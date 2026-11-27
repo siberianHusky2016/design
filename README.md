@@ -1,13 +1,32 @@
-# Friend cam model
+# Toy cam sizes
 
-`FriendEdited.stl` contains the 19 laid-out parts of the toy cam. All dimensions are in millimetres.
+Open the OpenSCAD file to edit a design, or load its matching STL into a slicer. Each STL contains separate pieces laid out for printing. All dimensions are in millimetres.
 
-## Change a marking
+| Size | OpenSCAD | STL | Fully open lobe span | Parts |
+| --- | --- | --- | --- | --- |
+| #1 | [Source](Cam%20%231.scad) | [Mesh](Cam%20%231.stl) | 52.1 mm target | 20 |
+| #2 | [Source](Cam%20%232.scad) | [Mesh](Cam%20%232.stl) | 64.9 mm target | 20 |
+| #3 | [Source](Cam%20%233.scad) | [Mesh](Cam%20%233.stl) | 84.5 mm modeled | 19 |
 
-1. Open `FriendEdited.scad` in OpenSCAD. Select **Stem only** under **View and export** to inspect the marked part.
-2. Edit `size_label` near the top of the file, for example `size_label = "0.75";`. Keep the quotes. Both `"2"` and `"0.75"` fit at the default font size. For longer text, check the space between the round eye and the slot. The side lettering has its own `brand_label` and `side_label` settings.
-3. Save the source. From this directory, run `python3 export.py` to rebuild the full `FriendEdited.stl`. The exporter renders the stem in OpenSCAD and copies the other 18 parts at their original positions. Set `OPENSCAD` to the executable path if the exporter cannot locate it.
+The targets for #1 and #2 use the full-open dimensions of the [Black Diamond Camalot C4](https://s3.us-west-2.amazonaws.com/catsy.865/13747_G_Camalot_C4-ULC4_IS-WEB.pdf). The size numbers are model names. The original [Friend project](references/Friend.3mf) supplies the #3 head and lists 84 mm as its maximum. All three values above refer to the distance across the opposing lobes at the open stop. These are toy models.
 
-The default size numeral is recessed 0.40 mm into the bed-facing surface. The side markings are recessed 0.50 mm. The top emblem stands 0.40 mm above the stem.
+## Swapping heads
 
-`source/stem.stl` is the centered base mesh from RoLeJo’s `references/Friend.3mf`. The side artwork and emblem in `source/artwork.scad` were traced from the original edited STL. The untouched parts from that same layout are in `source/other-parts.stl`.
+All three sizes use the same stem geometry, sleeve, and pins. Each stem carries its own engraved size. The two smaller heads each have four size-specific lobes, two matching trigger links, and a removable stop. Keep those seven pieces together when switching sizes. The #3 uses the original four lobes and two links with the full-length trigger stroke.
+
+1. Fit the four lobes and both links from the chosen size with the original pins, following the assembled and exploded views in the reference 3MF.
+2. For #1 or #2, slide the trigger toward the cam head to uncover the **long stem slot nearest the round hook eye**. The small loose part beside the stem in the print layout is the stop.
+3. Place the stop through the slot about 4 mm short of its seated position. Its flat end faces the moving trigger pin. Its two retaining lips point toward the hook eye. Slide it toward the eye until the round end seats and the lips straddle the stem faces. The pin then stops against the flat end.
+4. To change sizes, move the trigger away, slide the stop toward the head to free the lips, then lift it out. Install the stop that belongs to the new head. Check the motion of a printed set before treating the modeled travel as its measured span.
+
+![Trigger stop location and installation in the common stem](docs/stop-installation.png)
+
+## Edit and export
+
+Open the desired `.scad` file. Its `size_label` controls the underside text independently of the head geometry. The **View and export** selector can show the stem, the head kit, or all parts. Common lettering, recess depths and emblem height are in [source/cam.scad](source/cam.scad). The underside numeral is recessed 0.40 mm, the side lettering 0.50 mm, and the top emblem is raised 0.40 mm.
+
+The physical widths for #1 and #2 and the linkage calculations are in [source/linkage.scad](source/linkage.scad). These two designs retain the stock 8.2 mm axle bore, 6.2 mm trigger-pin socket and 6.5 mm thickness of each lobe including its axle collar. A motion check through the designed travel gives lobe spans of 36.2–52.1 mm for #1 and 43.9–64.9 mm for #2. The #3 uses the original lobe meshes.
+
+Run `python3 export.py 2` from this directory to rebuild Cam #2. Run `python3 export.py` to rebuild all three. Set `OPENSCAD` to the executable path if OpenSCAD is installed elsewhere.
+
+The centered stem comes from RoLeJo’s `references/Friend.3mf`. The original layout, stock hardware, and lettering outlines come from the prior `FriendEdited.stl` in the Git history.

@@ -1,5 +1,6 @@
-"""Rebuild FriendEdited.stl from OpenSCAD, retaining the original layout triangles."""
+"""Build the selected toy cams, keeping the original shared hardware meshes intact."""
 
+import argparse
 import os
 from pathlib import Path
 import shutil
@@ -9,6 +10,7 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parent
+SIZES = (1, 2, 3)
 
 
 def openscad_binary():
@@ -27,29 +29,55 @@ def binary_triangles(path):
     if len(data) >= 84:
         count = struct.unpack_from("<I", data, 80)[0]
         if count and len(data) == 84 + 50 * count:
-            return count, data[84:]
+            return data[84:]
     raise ValueError(f"Expected a complete binary STL in {path}")
 
 
+def render(executable, source, part, destination):
+    subprocess.run(
+        [executable, "--hardwarnings", "--export-format", "binstl",
+         "-D", f'output="{part}"', "-o", str(destination), str(source)],
+        check=True,
+    )
+    triangles = binary_triangles(destination)
+    # OpenSCAD may emit identical facets in a different order between runs.
+    return b"".join(sorted(triangles[i:i + 50] for i in range(0, len(triangles), 50)))
+
+
+def build(size, executable, common, work):
+    name = f"Cam #{size}"
+    source = ROOT / f"{name}.scad"
+    stem = render(executable, source, "Stem only", work / f"stem-{size}.stl")
+    if size == 3:
+        head = (binary_triangles(ROOT / "source/original-lobes.stl")
+                + binary_triangles(ROOT / "source/original-brackets.stl"))
+    else:
+        head = render(executable, source, "Head kit only", work / f"head-{size}.stl")
+    triangles = common + head + stem
+    count = len(triangles) // 50
+    header = f"{name} toy: common hardware, four lobes, engraved stem".encode("ascii")
+    path = work / f"{name}.stl"
+    path.write_bytes(header.ljust(80, b"\0") + struct.pack("<I", count) + triangles)
+    return path
+
+
 def main():
-    target = ROOT / "FriendEdited.stl"
-    with tempfile.TemporaryDirectory(dir=ROOT, prefix=".friend-export-") as work:
-        stem = Path(work) / "stem.stl"
-        subprocess.run(
-            [openscad_binary(), "--export-format", "binstl", "-D", 'output="Stem only"',
-             "-o", str(stem), str(ROOT / "FriendEdited.scad")],
-            check=True,
-        )
-        # The 18 other parts are already in world coordinates and need no booleans.
-        fixed_count, fixed = binary_triangles(ROOT / "source/other-parts.stl")
-        stem_count, marked = binary_triangles(stem)
-        # OpenSCAD can emit the same facets in a different order between renders.
-        ordered_stem = b"".join(sorted(marked[i:i + 50] for i in range(0, len(marked), 50)))
-        result = Path(work) / target.name
-        header = b"FriendEdited: original layout with parametrically marked stem".ljust(80, b"\0")
-        result.write_bytes(header + struct.pack("<I", fixed_count + stem_count) + fixed + ordered_stem)
-        result.replace(target)
-    print(f"Wrote {target.name} with {fixed_count + stem_count:,} triangles.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("sizes", type=int, nargs="*", metavar="SIZE",
+                        help="1, 2 or 3. With no arguments, rebuild all sizes.")
+    args = parser.parse_args()
+    if any(size not in SIZES for size in args.sizes):
+        parser.error("Choose toy cam sizes 1, 2 or 3.")
+    sizes = list(dict.fromkeys(args.sizes)) or SIZES
+    executable = openscad_binary()
+    common = binary_triangles(ROOT / "source/common-parts.stl")
+    # A failed render leaves every existing output in place.
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix=".cam-export-") as folder:
+        work = Path(folder)
+        outputs = [build(size, executable, common, work) for size in sizes]
+        for path in outputs:
+            path.replace(ROOT / path.name)
+            print(f"Wrote {path.name}.")
 
 
 if __name__ == "__main__":

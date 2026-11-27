@@ -1,7 +1,7 @@
 // Print artwork derived from the original planar faces of FriendEdited.stl.
 // Dimensions are millimetres. Complete marks use bounding-box centers as origins.
 // Individual source glyphs retain their original outlines with lower-left origins.
-// FriendEdited.scad imports these outlines for the side labels and top emblem.
+// cam.scad imports these outlines for the side labels and top emblem.
 //
 // Base-local face centers (base centered; width X, length Y, thickness Z):
 // Left    [-8, -29.16672, 0.19822], design right = -Y, up = +Z.

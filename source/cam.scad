@@ -1,8 +1,9 @@
-use <source/artwork.scad>
+use <artwork.scad>
+use <brackets.scad>
+use <lobes.scad>
+use <stop.scad>
 
-/* [Markings] */
-// Underside size. Keep the quotes for decimal sizes such as "0.75".
-size_label = "2";
+/* [Common markings] */
 size_font_mm = 4;
 brand_label = "MILDCOUNTRY";
 side_label = "2.2N";
@@ -11,9 +12,6 @@ side_label = "2.2N";
 size_recess = 0.4;
 side_recess = 0.5;
 emblem_height = 0.4;
-
-/* [View and export] */
-output = "All parts"; // [All parts, Stem only]
 
 /* [Hidden] */
 overlap = 0.02;
@@ -71,6 +69,18 @@ module marked_stem() {
 }
 
 if (output == "All parts")
-    import("source/other-parts.stl");
+    import("source/common-parts.stl");
 
-translate(stem_origin) marked_stem();
+if (output == "All parts" || output == "Head kit only") {
+    if (cam_number == 3) {
+        import("source/original-lobes.stl");
+        import("source/original-brackets.stl");
+    } else {
+        cam_lobes(cam_number);
+        cam_brackets(cam_number);
+        cam_stop(cam_number);
+    }
+}
+
+if (output == "All parts" || output == "Stem only")
+    translate(stem_origin) marked_stem();
