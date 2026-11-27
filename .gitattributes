@@ -1,0 +1,2 @@
+references/cams/*.zip filter=lfs diff=lfs merge=lfs -text
+references/*.zip filter=lfs diff=lfs merge=lfs -text
