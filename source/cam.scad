@@ -1,6 +1,7 @@
 use <artwork.scad>
 use <brackets.scad>
 use <lobes.scad>
+use <pin-5.scad>
 use <stop.scad>
 
 /* [Common markings] */
@@ -70,6 +71,12 @@ module marked_stem() {
 
 if (output == "All parts")
     import("source/common-parts.stl");
+
+if (output == "All parts" || output == "Kit pin positions")
+    pin_5_set(kit_positions = true);
+
+if (output == "Pin 5 set")
+    pin_5_set();
 
 if (output == "All parts" || output == "Head kit only") {
     if (cam_number == 3) {

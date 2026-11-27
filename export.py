@@ -1,4 +1,4 @@
-"""Build the selected toy cams, keeping the original shared hardware meshes intact."""
+"""Build the selected toy cams and the shared Pin 5 replacement set."""
 
 import argparse
 import os
@@ -44,6 +44,12 @@ def render(executable, source, part, destination):
     return b"".join(sorted(triangles[i:i + 50] for i in range(0, len(triangles), 50)))
 
 
+def write_stl(path, description, triangles):
+    header = description.encode("ascii").ljust(80, b"\0")
+    path.write_bytes(header + struct.pack("<I", len(triangles) // 50) + triangles)
+    return path
+
+
 def build(size, executable, common, work):
     name = f"Cam #{size}"
     source = ROOT / f"{name}.scad"
@@ -54,11 +60,8 @@ def build(size, executable, common, work):
     else:
         head = render(executable, source, "Head kit only", work / f"head-{size}.stl")
     triangles = common + head + stem
-    count = len(triangles) // 50
-    header = f"{name} toy: common hardware, four lobes, engraved stem".encode("ascii")
-    path = work / f"{name}.stl"
-    path.write_bytes(header.ljust(80, b"\0") + struct.pack("<I", count) + triangles)
-    return path
+    return write_stl(work / f"{name}.stl",
+                     f"{name} toy: common hardware, four lobes, engraved stem", triangles)
 
 
 def main():
@@ -74,7 +77,11 @@ def main():
     # A failed render leaves every existing output in place.
     with tempfile.TemporaryDirectory(dir=ROOT, prefix=".cam-export-") as folder:
         work = Path(folder)
-        outputs = [build(size, executable, common, work) for size in sizes]
+        source = ROOT / f"Cam #{sizes[0]}.scad"
+        common += render(executable, source, "Kit pin positions", work / "kit-pins.stl")
+        replacement = render(executable, source, "Pin 5 set", work / "replacement.stl")
+        outputs = [write_stl(work / "Pin 5.stl", "Pin 5: two pins and two caps", replacement)]
+        outputs.extend(build(size, executable, common, work) for size in sizes)
         for path in outputs:
             path.replace(ROOT / path.name)
             print(f"Wrote {path.name}.")

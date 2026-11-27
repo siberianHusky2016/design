@@ -1,6 +1,6 @@
 use <linkage.scad>
 
-// The upper trigger pivot and lower sleeve joint both use the original Ø6 pins.
+// The upper trigger pivot and lower sleeve joint both run on Ø6 journals.
 // Change only the uninterrupted straight shank between the eye and elastic hook.
 module cam_brackets(cam_number) {
     shorten = bracket_pitch(3) - bracket_pitch(cam_number);
