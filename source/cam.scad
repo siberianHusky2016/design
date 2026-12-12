@@ -2,7 +2,6 @@ use <artwork.scad>
 use <brackets.scad>
 use <lobes.scad>
 use <pin-5.scad>
-use <stop.scad>
 
 /* [Common markings] */
 size_font_mm = 4;
@@ -85,9 +84,11 @@ if (output == "All parts" || output == "Head kit only") {
     } else {
         cam_lobes(cam_number);
         cam_brackets(cam_number);
-        cam_stop(cam_number);
     }
 }
+
+if (output == "Trigger links only" && cam_number < 3)
+    cam_brackets(cam_number);
 
 if (output == "All parts" || output == "Stem only")
     translate(stem_origin) marked_stem();

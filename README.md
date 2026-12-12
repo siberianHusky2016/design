@@ -2,13 +2,13 @@
 
 Open the OpenSCAD file to edit a design, or load its matching STL into a slicer. Each STL contains separate pieces laid out for printing. All dimensions are in millimetres.
 
-| Size | OpenSCAD | STL | Fully open lobe span | Parts |
-| --- | --- | --- | --- | --- |
-| #1 | [Source](Cam%20%231.scad) | [Mesh](Cam%20%231.stl) | 52.1 mm target | 22 |
-| #2 | [Source](Cam%20%232.scad) | [Mesh](Cam%20%232.stl) | 64.9 mm target | 22 |
-| #3 | [Source](Cam%20%233.scad) | [Mesh](Cam%20%233.stl) | 84.5 mm modeled | 21 |
+| Size | OpenSCAD | STL | Fully open lobe span | Trigger travel | Link length between pins | Parts |
+| --- | --- | --- | --- | --- | --- | --- |
+| #1 | [Source](Cam%20%231.scad) | [Mesh](Cam%20%231.stl) | 52.1 mm | 21.9 mm | 70.6 mm | 21 |
+| #2 | [Source](Cam%20%232.scad) | [Mesh](Cam%20%232.stl) | 64.9 mm | 27.1 mm | 68.3 mm | 21 |
+| #3 | [Source](Cam%20%233.scad) | [Mesh](Cam%20%233.stl) | 84.5 mm | 35.0 mm | 65.0 mm | 21 |
 
-The targets for #1 and #2 use the full-open dimensions of the [Black Diamond Camalot C4](https://s3.us-west-2.amazonaws.com/catsy.865/13747_G_Camalot_C4-ULC4_IS-WEB.pdf). The size numbers are model names. The original [Friend project](references/Friend.3mf) supplies the #3 head and lists 84 mm as its maximum. All three values above refer to the distance across the opposing lobes at the open stop. These are toy models.
+The table gives modeled dimensions. The targets for #1 and #2 use the full-open dimensions of the [Black Diamond Camalot C4](https://s3.us-west-2.amazonaws.com/catsy.865/13747_G_Camalot_C4-ULC4_IS-WEB.pdf). The size numbers are model names. The original [Friend project](references/Friend.3mf) supplies the #3 head and lists 84 mm as its maximum. Each lobe span is the distance across the opposing lobes at the open stop. These are toy models.
 
 ## Installing Pin 5
 
@@ -24,14 +24,15 @@ Edit [source/pin-5.scad](source/pin-5.scad) to change the fit for all sizes. The
 
 ## Swapping heads
 
-All three sizes use the same stem geometry, sleeve, and pins. Each stem carries its own engraved size. The two smaller heads each have four size-specific lobes, two matching trigger links, and a removable stop. Keep those seven pieces together when switching sizes. The #3 uses the original four lobes and two links with the full-length trigger stroke.
+All three sizes share the same stem geometry, sleeve and pins. Each head has four lobes and two matching links. Keep those six parts together. Each stem carries its own engraved size.
 
-1. Fit the four lobes and both links from the chosen size, following the assembled and exploded views in the reference 3MF. Use the Pin 5 instructions above for the two sleeve joints. Gluing the caps makes each pair of links captive on its sleeve. For later size swaps, keep a sleeve with each pair of links or install fresh Pin 5 sets when replacing the links.
-2. For #1 or #2, slide the trigger toward the cam head to uncover the **long stem slot nearest the round hook eye**. The small loose part beside the stem in the print layout is the stop.
-3. Place the stop through the slot about 4 mm short of its seated position. Its flat end faces the moving trigger pin. Its two retaining lips point toward the hook eye. Slide it toward the eye until the round end seats and the lips straddle the stem faces. The pin then stops against the flat end.
-4. To change sizes, move the trigger away, slide the stop toward the head to free the lips, then lift it out. Install the stop that belongs to the new head. Check the motion of a printed set before treating the modeled travel as its measured span.
+1. Fit the four lobes and both links as shown in the reference 3MF. On #1 and #2, turn the links so the shoulders face inward toward the flat sides of the stem. Leave the long stem slot clear.
+2. Dry-fit the Pin 5 joints. Release the trigger and check that the two shoulders meet the stem as the lobes reach full opening. Squeeze the trigger and check that both shoulders swing clear and the guide pin reaches the hook end of the slot. The #3 uses its original straight links and both ends of the slot.
+3. After checking the motion, glue the Pin 5 caps as described above. The glued joints keep each pair of links captive on its sleeve. For subsequent size swaps, keep a sleeve with each pair of links or install fresh Pin 5 sets when replacing the links.
 
-![Trigger stop location and installation in the common stem](docs/stop-installation.png)
+**Upgrading an earlier #1 or #2:** Remove the old slot filler and replace both short links with the longer pair for that size. Keep the existing stem, sleeve and lobes. To print just the new pair, open the matching OpenSCAD file, choose **Trigger links only**, render and export the STL.
+
+![Three assembled cams with close-ups of the new shoulder touching and clearing the stem](docs/trigger-links.png)
 
 ## Edit and export
 

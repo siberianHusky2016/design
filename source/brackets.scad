@@ -1,27 +1,38 @@
 use <linkage.scad>
 
-// The upper trigger pivot and lower sleeve joint both run on Ø6 journals.
-// Change only the uninterrupted straight shank between the eye and elastic hook.
+// The shoulder is 6 mm thick like the link. Its four-millimetre contact face
+// sits on the same side as the elastic hook. The gussets extend into the shank.
+module bracket_shoulder(cam_number) {
+    land = shoulder_contact_points(cam_number);
+    linear_extrude(height = 6)
+        polygon([[land[0].x - 4, 2.8], land[0], land[1], [land[1].x + 4, 2.8]]);
+}
+
+// Select a lengthwise section from both links in the original print layout.
+module bracket_section(x_min, x_max) {
+    intersection() {
+        import("original-brackets.stl");
+        translate([x_min, -1, -1]) cube([x_max - x_min, 95, 8]);
+    }
+}
+
 module cam_brackets(cam_number) {
-    shorten = bracket_pitch(3) - bracket_pitch(cam_number);
-    if (shorten == 0) {
+    if (cam_number == 3) {
         import("original-brackets.stl");
     } else {
-        // Both stock brackets lie parallel to X. Their straight sections extend
-        // from X=357.87 to 387.51 mm. A small overlap joins the two cut ends.
-        splice_x = 367;
+        extension = bracket_pitch(cam_number) - bracket_pitch(3);
+        sleeve_eye_x = 331.18668;
+
+        // The stock shank has a constant section from X=357.87 to 387.51.
+        // Duplicate a short length within that run; both eyes and hooks keep
+        // their original shapes. A small overlap joins the matching sections.
+        splice = sleeve_eye_x + 36;
         union() {
-            intersection() {
-                import("original-brackets.stl");
-                translate([320, -1, -1])
-                    cube([splice_x - 320 + 0.05, 95, 8]);
-            }
-            translate([-shorten, 0, 0])
-                intersection() {
-                    import("original-brackets.stl");
-                    translate([splice_x + shorten, -1, -1])
-                        cube([401 - splice_x - shorten, 95, 8]);
-                }
+            bracket_section(320, splice + extension + 0.05);
+            translate([extension, 0, 0]) bracket_section(splice, 401);
+            for (sleeve_eye_y = [4.74976, 87.25052])
+                translate([sleeve_eye_x, sleeve_eye_y, 0])
+                    bracket_shoulder(cam_number);
         }
     }
 }

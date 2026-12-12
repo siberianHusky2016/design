@@ -31,15 +31,29 @@ function follower_at_angle(cam_number, angle) =
     let(p = follower_center(cam_number))
     [p.x * cos(angle) - p.y * sin(angle), p.x * sin(angle) + p.y * cos(angle)];
 
-// Match the original opening angle with the guide at the top end of its slot.
+// All three links reach the bottom of the common stem slot at full squeeze.
 function bracket_pitch(cam_number) =
-    let(distance = stock_guide_limits[0],
-        socket = follower_at_angle(cam_number, stock_open_angle()))
+    let(distance = stock_guide_limits[1],
+        socket = follower_at_angle(cam_number, stock_lobe_angle(distance)))
     norm(socket - sleeve_joint(distance));
 
-// At the original closing angle, project the new bracket onto the stem axis.
-function closed_guide_distance(cam_number) =
-    let(socket = follower_at_angle(cam_number, stock_lobe_angle(stock_guide_limits[1])),
+function guide_distance(cam_number, angle) =
+    let(socket = follower_at_angle(cam_number, angle),
         pitch = bracket_pitch(cam_number),
         dx = socket.x - sleeve_joint_offset.x)
     sleeve_joint_offset.y - socket.y + sqrt(pitch*pitch - dx*dx);
+
+// At full open, the shoulder rests against the stem's straight side at X = 8.
+// Return its two contact points in the flat link's coordinates: +X goes from
+// sleeve eye to follower eye, and the elastic hook points toward negative Y.
+function shoulder_contact_points(cam_number) =
+    let(angle = stock_open_angle(),
+        joint = sleeve_joint(guide_distance(cam_number, angle)),
+        axis = (follower_at_angle(cam_number, angle) - joint) / bracket_pitch(cam_number),
+        outward = [axis.y, -axis.x],
+        station = 0.65 * bracket_pitch(cam_number),
+        centerline = joint + station * axis,
+        center = centerline + ((8 - centerline.x) / outward.x) * outward)
+    [for (dy = [-2, 2])
+        let(from_joint = center + [0, dy] - joint)
+        [from_joint * axis, from_joint * outward]];

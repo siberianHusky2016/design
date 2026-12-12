@@ -3,7 +3,7 @@
 size_label = "1";
 
 /* [View and export] */
-output = "All parts"; // [All parts, Stem only, Head kit only, Pin 5 set]
+output = "All parts"; // [All parts, Stem only, Head kit only, Trigger links only, Pin 5 set]
 
 /* [Hidden] */
 cam_number = 1;
