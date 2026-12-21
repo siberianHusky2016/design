@@ -3,6 +3,8 @@ use <brackets.scad>
 use <lobes.scad>
 use <pin-3.scad>
 use <pin-5.scad>
+use <stem.scad>
+use <trigger-housing.scad>
 
 /* [Common markings] */
 size_font_mm = 4;
@@ -47,7 +49,7 @@ module side_mark() {
 module marked_stem() {
     difference() {
         union() {
-            import("source/stem.stl");
+            rounded_stem();
             translate([0, -39.64745, 5 - overlap])
                 linear_extrude(height = emblem_height + overlap)
                     friend_top_emblem();
@@ -74,12 +76,16 @@ show_unique = output == "All parts" || output == "Unique parts";
 show_head = show_unique || output == "Head kit only";
 
 if (show_common)
-    import("source/common-parts.stl");
+    import("source/stock-pins.stl");
 
-if (show_common || output == "Kit pin positions") {
+if (show_common || output == "Kit hardware") {
+    housing_for_print(kit_positions = true);
     pin_3_set(kit_positions = true);
     pin_5_set(kit_positions = true);
 }
+
+if (output == "Trigger housing")
+    housing_for_print();
 
 if (output == "Pin 3 set")
     pin_3_set();
@@ -87,12 +93,8 @@ if (output == "Pin 3 set")
 if (output == "Pin 5 set")
     pin_5_set();
 
-if (show_head) {
-    if (cam_number == 3)
-        import("source/original-lobes.stl");
-    else
-        cam_lobes(cam_number);
-}
+if (show_head || output == "Lobes only")
+    cam_lobes(cam_number);
 
 if (show_head || output == "Trigger links only")
     cam_brackets(cam_number);

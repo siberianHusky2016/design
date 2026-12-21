@@ -8,6 +8,8 @@ import struct
 import subprocess
 import tempfile
 
+from alpine import build_alpine
+
 
 ROOT = Path(__file__).resolve().parent
 DESIGNS = ROOT / "designs" / "cams"
@@ -57,18 +59,21 @@ def build(size, executable, common, work):
     name = f"Cam #{size}"
     source = DESIGNS / f"{name}.scad"
     stem = render(executable, source, "Stem only", work / f"stem-{size}.stl")
+    lobes = render(executable, source, "Lobes only", work / f"lobes-{size}.stl")
     if size == 3:
         links = binary_triangles(DESIGNS / "source/original-brackets.stl")
-        head = binary_triangles(DESIGNS / "source/original-lobes.stl") + links
     else:
-        head = render(executable, source, "Head kit only", work / f"head-{size}.stl")
         links = render(executable, source, "Trigger links only", work / f"links-{size}.stl")
-    unique = head + stem
+    unique = lobes + links + stem
     return [
         write_stl(work / "split" / f"{name} unique.stl",
                   f"{name}: four lobes, two links and engraved stem", unique),
         write_stl(work / "complete" / f"{name}.stl",
                   f"{name} toy: common hardware, four lobes, engraved stem", common + unique),
+        write_stl(work / "replacements" / f"{name} lobes.stl",
+                  f"{name}: four grooved lobes", lobes),
+        write_stl(work / "replacements" / f"{name} stem.stl",
+                  f"{name}: rounded engraved stem", stem),
         write_stl(work / "replacements" / f"{name} links.stl",
                   f"{name}: two trigger links", links),
     ]
@@ -83,15 +88,18 @@ def main():
         parser.error("Choose toy cam sizes 1, 2 or 3.")
     sizes = list(dict.fromkeys(args.sizes)) or SIZES
     executable = openscad_binary()
-    common = binary_triangles(DESIGNS / "source/common-parts.stl")
+    stock_pins = binary_triangles(DESIGNS / "source/stock-pins.stl")
     # A failed render leaves every existing output in place.
     with tempfile.TemporaryDirectory(dir=ROOT, prefix=".cam-export-") as folder:
         work = Path(folder)
         source = DESIGNS / f"Cam #{sizes[0]}.scad"
-        common += render(executable, source, "Kit pin positions", work / "kit-pins.stl")
+        common = stock_pins + render(executable, source, "Kit hardware", work / "kit.stl")
+        housing = render(executable, source, "Trigger housing", work / "housing.stl")
         outputs = [
             write_stl(work / "split" / "Common.stl",
                       "Shared cam hardware: sleeve, guide, pins and caps", common),
+            write_stl(work / "replacements" / "Trigger housing.stl",
+                      "Alpine trigger housing: paired fins for full-width Pin 5", housing),
         ]
         for pin, contents in [(3, "guide shaft and end button"), (5, "two pins and two caps")]:
             name = f"Pin {pin}"
@@ -100,6 +108,7 @@ def main():
                                      f"{name}: {contents}", replacement))
         for size in sizes:
             outputs.extend(build(size, executable, common, work))
+        outputs.extend(build_alpine(work, binary_triangles, write_stl, stock_pins, sizes))
         for path in outputs:
             destination = PRINTS / path.relative_to(work)
             destination.parent.mkdir(parents=True, exist_ok=True)
