@@ -7,6 +7,8 @@
 | [references](references/) | [Original cam files](references/cams/), [carabiner source archive](references/carabiners/) and [Gear Stik organizer](references/gear-organizer/) |
 | [docs](docs/) | [Cam assembly diagrams](docs/cams/) and [carabiner renders](docs/carabiners/blockdiamond-frames.png) |
 
+The [BD Number 2 reference ZIP](references/cams/BD%20Number%202%20Cam%20-%20859393.zip) uses Git LFS. If your clone contains a small pointer file, install Git LFS and run `git lfs pull` from the project folder. The designs and print files work without this archive.
+
 ## Printing a cam
 
 For one toy, use the **complete kit** for your size, or combine **one [Common.stl](prints/cams/split/Common.stl)** with **one matching unique STL**. Both routes give the same 21 pieces. For three complete toys, print the common set three times and each unique set once.
