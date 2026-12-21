@@ -1,5 +1,5 @@
 # Large generated STEP exports contain hundreds of thousands of entity records.
 designs/carabiners/step/*.step -diff
-prints/carabiners/*.step -diff
+prints/carabiners/**/*.step -diff
 references/cams/*.zip filter=lfs diff=lfs merge=lfs -text
 references/*.zip filter=lfs diff=lfs merge=lfs -text

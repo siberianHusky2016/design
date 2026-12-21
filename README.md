@@ -18,7 +18,7 @@ For one toy, use the **complete kit** for your size, or combine **one [Common.st
 | Common · 11 | Sleeve, one each of Pins 1, 2, 4 and 7, one Pin 3 shaft and its button, two Pin 5 pivots and their two caps |
 | Unique · 7 | Four lobes, two matching trigger links and the stem engraved with the size |
 
-The cam ends at the original stem eye. The hook, latch and hinge pin (Pin 6) shown in the old reference images are omitted. The separate BlockDiamond clips have their own files.
+The cam ends at the original stem eye. The hook, latch and hinge pin (Pin 6) shown in the old reference images are omitted. For an optional clip, print one [Cam D with its matching gate](#cam-d-for-toy-cams) separately.
 
 The stem fits all three sizes. Its engraved number determines which file includes it. The print layouts preserve the original part positions. Import at 100% scale in millimetres. In Bambu Studio, use **Split → To Objects** and **Arrange** to fit the pieces on the plate.
 
@@ -31,6 +31,33 @@ The stem fits all three sizes. Its engraved number determines which file include
 ## BlockDiamond carabiners
 
 **Accessory clips for light gear only. Never use these for climbing, fall protection or supporting a person.** The name and diamond mark are a joke. These clips have no load rating.
+
+### Cam D for toy cams
+
+One **Cam D** fits the modeled 16 mm eye on all three sizes. Print the pair at **100%** with both parts flat as supplied. The full-size Universal Gate is too large for this frame.
+
+![Front and back of the same Cam D showing the circular emblem to the left of MILDCOUNTRY and 2.2N with a double-headed arrow on the back](docs/carabiners/cam-d-sides.png)
+
+Print with **MILDCOUNTRY** facing up. The 3.8 mm [cam emblem](designs/cams/source/artwork.scad) sits 1.5 mm to the left of the M. Its two bars are 0.45 mm thick for a 0.4 mm nozzle. Turn the clip over with the spine still at the top to read **2.2N ↔**. This is a decorative toy marking. The clip has no load rating. [View the clip on the stem](docs/carabiners/cam-d.png).
+
+| File | Contents |
+| --- | --- |
+| [Single-color STL](prints/carabiners/cam/Cam%20D%20with%20Gate.stl) | Frame engraved on both faces and matching gate side by side |
+| [Two-color Bambu project](prints/carabiners/cam/Cam%20D%20with%20Gate.3mf) | Teal frame and gate in slot 1, flush black inlays on both faces in slot 2 |
+| [Frame](prints/carabiners/cam/Cam%20D%20frame.stl) or [gate](prints/carabiners/cam/Cam%20D%20gate.stl) | Individual replacement STLs |
+| [OpenSCAD](designs/carabiners/Cam%20D.scad) · [STEP](prints/carabiners/cam/Cam%20D%20with%20Gate.step) | Editable model and a faceted two-solid export |
+
+The **77.5 × 50.2 × 5.1 mm** frame matches the length of the previous hook. It keeps the Standard D proportions, so it is about 10 mm wider than that hook. The frame and gate both use 72.94% of their original dimensions. The [rounded edges](designs/carabiners/source/cam-roundover.scad) follow the spine and bends, leaving the catch and pivot seats intact. A 45° bevel meets the bed. The lettering sits on the flat face in a 0.6 mm recess.
+
+1. Print one pair first. Both versions sliced without supports on a Bambu P1S with a 0.4 mm nozzle, 0.20 mm layers and Generic PETG. The 3MF uses three walls and Arachne. Bambu Studio flagged the stock 70 °C textured plate setting. Check it against your spool and plate before printing.
+2. Follow [Daniel Nilsson’s gate assembly drawing](docs/carabiners/gate-assembly.png). Seat the first post in the curved slot, swing the gate into the frame and seat the second post in the round hole. Check that the spring arms move separately and the gate returns to the catch. No glue or Pin 6 is needed.
+3. Hold the gate open. Feed the hooked tip through the stem eye, slide the eye around the bend and release the gate. Check that it closes fully.
+
+The CAD check used the open and closed gate poses from the original Rhino file. The stem cleared the frame and open gate through 6,348 sampled positions and cleared the closed gate at the bend. The image shows the closed reference pose. Physical fit, spring return and durability still need a test print.
+
+To resize the pair, change `length_mm` in OpenSCAD and export both pieces together. Turn off `show_emblem` for the wordmark alone, or choose **BlockDiamond** under `front` for the earlier logo. Clear `back_mark` for a plain underside or turn off `rounded` to compare the original chamfers. For two colors, export **Engraved frame** and **Inlay** at the same origin. The inlay contains both faces. Add the **Gate** as a separate object.
+
+### Full-size clips
 
 ![Black BlockDiamond lettering and diamond on the side of a teal frame](docs/carabiners/blockdiamond.png)
 

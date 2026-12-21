@@ -35,18 +35,22 @@ module on_spine(y) {
             children();
 }
 
-module marking() {
+module marking(compact=false) {
+    // Keep the entire word on the flat before the rounded Cam D shoulder.
+    shift = compact ? -3.5 : 0;
     if (show_diamond)
         translate([frame == "Tactical Strap" ? 0.10 : 0.20, 0])
-            on_spine(0.8) scale(frame == "Tactical Strap" ? 0.92 : 1) diamond();
+            on_spine(0.8 + shift)
+                scale(compact ? [1,0.84] : (frame == "Tactical Strap" ? 0.92 : 1)) diamond();
     if (label == "BlockDiamond") {
         // Optical centres for this word in Liberation Sans Bold, in mm.
         stations = [6.50, 9.87, 12.79, 16.74, 20.39, 24.81,
                     28.15, 31.01, 35.93, 40.82, 44.75, 48.70];
         for (i = [0:len(label)-1])
-            on_spine(stations[i])
-                translate([0,-2.25])
-                    text(label[i], size=4.7, font=font_name, halign="center");
+            on_spine(stations[i] + shift)
+                translate([0, compact ? -2.17 : -2.25])
+                    scale([1, compact ? 0.94 : 1])
+                        text(label[i], size=4.7, font=font_name, halign="center");
     } else if (len(label) > 0) {
         // A custom word uses normal font spacing. Check the margins in F5.
         translate([-23.25,26]) rotate(90)
@@ -59,8 +63,8 @@ module insert(extra=0) {
     translate([0,0,face_z-depth]) linear_extrude(depth+extra) marking();
 }
 
-module blank() {
-    import(str("source/",frame,".stl"), convexity=12);
+module blank(name=frame) {
+    import(str("source/",name,".stl"), convexity=12);
 }
 
 if (output == "Blank frame")
