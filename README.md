@@ -38,6 +38,8 @@ Choose **one frame** from either column and print **one [Universal Gate](prints/
 | Rotation Stop | [3MF](prints/carabiners/two-color/BlockDiamond%20-%20Rotation%20Stop.3mf) | [STL](prints/carabiners/engraved/BlockDiamond%20-%20Rotation%20Stop.stl) |
 | Tactical Strap | [3MF](prints/carabiners/two-color/BlockDiamond%20-%20Tactical%20Strap.3mf) | [STL](prints/carabiners/engraved/BlockDiamond%20-%20Tactical%20Strap.stl) |
 
+The [Standard D with Gate STEP](prints/carabiners/BlockDiamond%20-%20Standard%20D%20with%20Gate.step) includes one engraved frame and one gate, laid flat side by side in millimetres. You can also open the [frame](designs/carabiners/step/BlockDiamond%20-%20Standard%20D.step) and [gate](designs/carabiners/step/Universal%20Gate.step) separately. These solid conversions preserve the STL facets and have no feature history. Edit the engraving in [BlockDiamond.scad](designs/carabiners/BlockDiamond.scad).
+
 Open the 3MF as a project in Bambu Studio. Slot 1 is the teal frame. Slot 2 prints the black lettering and logo in the last three 0.20 mm layers. For a single filament, use the [engraved version](docs/carabiners/blockdiamond-engraved.png). The recess can also take a paint fill.
 
 The frames and gate passed a test slice with the P1S 0.4 mm nozzle and Generic PETG. Bambu Studio flagged the default 70 °C textured plate temperature for this filament profile. Check your spool and plate settings before slicing. Physical fit and durability remain untested.
