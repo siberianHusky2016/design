@@ -1,4 +1,4 @@
-"""Build the selected toy cams and the shared Pin 5 replacement set."""
+"""Export complete toy cams, common and size-specific parts, and replacement sets."""
 
 import argparse
 import os
@@ -10,6 +10,8 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parent
+DESIGNS = ROOT / "designs" / "cams"
+PRINTS = ROOT / "prints" / "cams"
 SIZES = (1, 2, 3)
 
 
@@ -46,22 +48,30 @@ def render(executable, source, part, destination):
 
 def write_stl(path, description, triangles):
     header = description.encode("ascii").ljust(80, b"\0")
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(header + struct.pack("<I", len(triangles) // 50) + triangles)
     return path
 
 
 def build(size, executable, common, work):
     name = f"Cam #{size}"
-    source = ROOT / f"{name}.scad"
+    source = DESIGNS / f"{name}.scad"
     stem = render(executable, source, "Stem only", work / f"stem-{size}.stl")
     if size == 3:
-        head = (binary_triangles(ROOT / "source/original-lobes.stl")
-                + binary_triangles(ROOT / "source/original-brackets.stl"))
+        links = binary_triangles(DESIGNS / "source/original-brackets.stl")
+        head = binary_triangles(DESIGNS / "source/original-lobes.stl") + links
     else:
         head = render(executable, source, "Head kit only", work / f"head-{size}.stl")
-    triangles = common + head + stem
-    return write_stl(work / f"{name}.stl",
-                     f"{name} toy: common hardware, four lobes, engraved stem", triangles)
+        links = render(executable, source, "Trigger links only", work / f"links-{size}.stl")
+    unique = head + stem
+    return [
+        write_stl(work / "split" / f"{name} unique.stl",
+                  f"{name}: four lobes, two links and engraved stem", unique),
+        write_stl(work / "complete" / f"{name}.stl",
+                  f"{name} toy: common hardware, four lobes, engraved stem", common + unique),
+        write_stl(work / "replacements" / f"{name} links.stl",
+                  f"{name}: two trigger links", links),
+    ]
 
 
 def main():
@@ -73,18 +83,26 @@ def main():
         parser.error("Choose toy cam sizes 1, 2 or 3.")
     sizes = list(dict.fromkeys(args.sizes)) or SIZES
     executable = openscad_binary()
-    common = binary_triangles(ROOT / "source/common-parts.stl")
+    common = binary_triangles(DESIGNS / "source/common-parts.stl")
     # A failed render leaves every existing output in place.
     with tempfile.TemporaryDirectory(dir=ROOT, prefix=".cam-export-") as folder:
         work = Path(folder)
-        source = ROOT / f"Cam #{sizes[0]}.scad"
+        source = DESIGNS / f"Cam #{sizes[0]}.scad"
         common += render(executable, source, "Kit pin positions", work / "kit-pins.stl")
         replacement = render(executable, source, "Pin 5 set", work / "replacement.stl")
-        outputs = [write_stl(work / "Pin 5.stl", "Pin 5: two pins and two caps", replacement)]
-        outputs.extend(build(size, executable, common, work) for size in sizes)
+        outputs = [
+            write_stl(work / "split" / "Common.stl",
+                      "Shared cam hardware: sleeve, hook, latch, pins and caps", common),
+            write_stl(work / "replacements" / "Pin 5.stl",
+                      "Pin 5: two pins and two caps", replacement),
+        ]
+        for size in sizes:
+            outputs.extend(build(size, executable, common, work))
         for path in outputs:
-            path.replace(ROOT / path.name)
-            print(f"Wrote {path.name}.")
+            destination = PRINTS / path.relative_to(work)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            path.replace(destination)
+            print(f"Wrote {destination.relative_to(ROOT)}.")
 
 
 if __name__ == "__main__":

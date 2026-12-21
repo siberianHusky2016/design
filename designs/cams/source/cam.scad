@@ -68,27 +68,28 @@ module marked_stem() {
     }
 }
 
-if (output == "All parts")
+show_common = output == "All parts" || output == "Common parts";
+show_unique = output == "All parts" || output == "Unique parts";
+show_head = show_unique || output == "Head kit only";
+
+if (show_common)
     import("source/common-parts.stl");
 
-if (output == "All parts" || output == "Kit pin positions")
+if (show_common || output == "Kit pin positions")
     pin_5_set(kit_positions = true);
 
 if (output == "Pin 5 set")
     pin_5_set();
 
-if (output == "All parts" || output == "Head kit only") {
-    if (cam_number == 3) {
+if (show_head) {
+    if (cam_number == 3)
         import("source/original-lobes.stl");
-        import("source/original-brackets.stl");
-    } else {
+    else
         cam_lobes(cam_number);
-        cam_brackets(cam_number);
-    }
 }
 
-if (output == "Trigger links only" && cam_number < 3)
+if (show_head || output == "Trigger links only")
     cam_brackets(cam_number);
 
-if (output == "All parts" || output == "Stem only")
+if (show_unique || output == "Stem only")
     translate(stem_origin) marked_stem();
