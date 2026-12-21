@@ -2,10 +2,10 @@
 
 | Folder | Contents |
 | --- | --- |
-| [designs](designs/) | Editable cam models, their source meshes and the carabiner designer's download link |
-| [prints](prints/) | Cam STLs and the downloaded carabiner print job |
-| [references](references/) | [Original cam files](references/cams/), including the earlier FriendEdited STL, and the [Gear Stik organizer](references/gear-organizer/) |
-| [docs](docs/) | [Cam assembly diagrams](docs/cams/) and a [carabiner comparison](docs/carabiners/overview.png) |
+| [designs](designs/) | Editable [cams](designs/cams/) and [BlockDiamond clips](designs/carabiners/BlockDiamond.scad) with their source meshes |
+| [prints](prints/) | [Cam STLs](prints/cams/) and [clip STLs and 3MF projects](prints/carabiners/) |
+| [references](references/) | [Original cam files](references/cams/), [carabiner source archive](references/carabiners/) and [Gear Stik organizer](references/gear-organizer/) |
+| [docs](docs/) | [Cam assembly diagrams](docs/cams/) and [carabiner renders](docs/carabiners/blockdiamond-frames.png) |
 
 ## Printing a cam
 
@@ -24,11 +24,35 @@ The stem fits all three sizes. Its engraved number determines which file include
 | #2 | [OpenSCAD](designs/cams/Cam%20%232.scad) | [21 pieces](prints/cams/complete/Cam%20%232.stl) | [7 pieces](prints/cams/split/Cam%20%232%20unique.stl) | [Pair](prints/cams/replacements/Cam%20%232%20links.stl) |
 | #3 | [OpenSCAD](designs/cams/Cam%20%233.scad) | [21 pieces](prints/cams/complete/Cam%20%233.stl) | [7 pieces](prints/cams/split/Cam%20%233%20unique.stl) | [Pair](prints/cams/replacements/Cam%20%233%20links.stl) |
 
-## Carabiners
+## BlockDiamond carabiners
 
-The [downloaded G-code](prints/carabiners/pre-sliced/SUlClDE-MixPrint_0,4mm_PET-G_%5B19h%5D.gcode) is a pre-sliced PETG job with three standard D frames, three rotation-stopper frames, one tactical strap frame and seven gates. It contains printer instructions for that plate. The [comparison image](docs/carabiners/overview.png) shows all three designs.
+**Accessory clips for light gear only. Never use these for climbing, fall protection or supporting a person.** The name and diamond mark are a joke. These clips have no load rating.
 
-The local download contained only the G-code. Check the printer profile before using that job. For a new slice, use the [Finder shortcut](designs/carabiners/Original%20files%20on%20Printables.webloc) or [Printables](https://www.printables.com/model/267210-the-suicide-carabiner/files) to get the individual files. Each frame takes one universal gate. These are accessory clips for noncritical gear. Design by n.leinad, CC BY-NC-SA.
+![Black BlockDiamond lettering and diamond on the side of a teal frame](docs/carabiners/blockdiamond.png)
+
+Choose **one frame** from either column and print **one [Universal Gate](prints/carabiners/Universal%20Gate.stl)** per frame. The gate is unchanged and comes separately. [View all three frames](docs/carabiners/blockdiamond-frames.png).
+
+| Frame | Two colors, flush black inlay | Single color, 0.6 mm recess |
+| --- | --- | --- |
+| Standard D | [3MF](prints/carabiners/two-color/BlockDiamond%20-%20Standard%20D.3mf) | [STL](prints/carabiners/engraved/BlockDiamond%20-%20Standard%20D.stl) |
+| Rotation Stop | [3MF](prints/carabiners/two-color/BlockDiamond%20-%20Rotation%20Stop.3mf) | [STL](prints/carabiners/engraved/BlockDiamond%20-%20Rotation%20Stop.stl) |
+| Tactical Strap | [3MF](prints/carabiners/two-color/BlockDiamond%20-%20Tactical%20Strap.3mf) | [STL](prints/carabiners/engraved/BlockDiamond%20-%20Tactical%20Strap.stl) |
+
+Open the 3MF as a project in Bambu Studio. Slot 1 is the teal frame. Slot 2 prints the black lettering and logo in the last three 0.20 mm layers. For a single filament, use the [engraved version](docs/carabiners/blockdiamond-engraved.png). The recess can also take a paint fill.
+
+The frames and gate passed a test slice with the P1S 0.4 mm nozzle and Generic PETG. Bambu Studio flagged the default 70 °C textured plate temperature for this filament profile. Check your spool and plate settings before slicing. Physical fit and durability remain untested.
+
+### Editing the mark
+
+Open [BlockDiamond.scad](designs/carabiners/BlockDiamond.scad). Select the frame, edit `label`, toggle `show_diamond` or adjust `depth`. The default word follows the spine. Custom text uses a straight baseline, so check the margins. Choose **Blank frame** to remove both marks.
+
+F5 previews the black fill. F6 renders the selected output. For a new two-color job, export **Engraved frame** and **Inlay** separately without moving either. Import the pair together as one multipart object, then assign the inlay to black. The inlay is co-printed in place.
+
+### Original files and attribution
+
+The [original archive](references/carabiners/Thingiverse%205334642.zip) includes the Rhino model, STLs and illustrations by Daniel Nilsson (Nleinad), [Thingiverse 5334642](https://archive.org/details/thingiverse-5334642). The remix uses the same [CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/). The three [blank meshes](designs/carabiners/source/) have the original text pockets filled and the top faces retriangulated. The strap mesh also had degenerate triangles repaired. New lettering is on the long side of each frame, leaving the top of the strap version clear.
+
+The [original mixed-plate G-code](prints/carabiners/pre-sliced/SUlClDE-MixPrint_0,4mm_PET-G_%5B19h%5D.gcode) still prints the [old markings](docs/carabiners/overview.png). It was sliced for an Ender 3 Pro. Use the files above for BlockDiamond. The [Finder shortcut](designs/carabiners/Original%20files%20on%20Printables.webloc) opens the [original Printables listing](https://www.printables.com/model/267210-the-suicide-carabiner/files).
 
 | Part | Original STL on Printables | Copies on the downloaded plate |
 | --- | --- | --- |
@@ -71,7 +95,7 @@ To upgrade an earlier #1 or #2, remove the old slot filler and replace both shor
 
 ![Three assembled cams with close-ups of the new shoulder touching and clearing the stem](docs/cams/trigger-links.png)
 
-## Edit and export
+## Edit and export cams
 
 Open the desired `.scad` file. Its `size_label` controls the underside text independently of the head geometry. The **View and export** selector offers **Common parts** and **Unique parts** alongside the complete kit, stem, head kit, trigger links and Pin 5 set. **Head kit only** exports just the four lobes and two links. Common lettering, recess depths and emblem height are in [designs/cams/source/cam.scad](designs/cams/source/cam.scad). The underside numeral is recessed 0.40 mm, the side lettering 0.50 mm, and the top emblem is raised 0.40 mm.
 
