@@ -89,13 +89,15 @@ def main():
         work = Path(folder)
         source = DESIGNS / f"Cam #{sizes[0]}.scad"
         common += render(executable, source, "Kit pin positions", work / "kit-pins.stl")
-        replacement = render(executable, source, "Pin 5 set", work / "replacement.stl")
         outputs = [
             write_stl(work / "split" / "Common.stl",
-                      "Shared cam hardware: sleeve, hook, latch, pins and caps", common),
-            write_stl(work / "replacements" / "Pin 5.stl",
-                      "Pin 5: two pins and two caps", replacement),
+                      "Shared cam hardware: sleeve, guide, pins and caps", common),
         ]
+        for pin, contents in [(3, "guide shaft and end button"), (5, "two pins and two caps")]:
+            name = f"Pin {pin}"
+            replacement = render(executable, source, f"{name} set", work / f"{name}.stl")
+            outputs.append(write_stl(work / "replacements" / f"{name}.stl",
+                                     f"{name}: {contents}", replacement))
         for size in sizes:
             outputs.extend(build(size, executable, common, work))
         for path in outputs:

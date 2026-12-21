@@ -1,6 +1,7 @@
 use <artwork.scad>
 use <brackets.scad>
 use <lobes.scad>
+use <pin-3.scad>
 use <pin-5.scad>
 
 /* [Common markings] */
@@ -75,8 +76,13 @@ show_head = show_unique || output == "Head kit only";
 if (show_common)
     import("source/common-parts.stl");
 
-if (show_common || output == "Kit pin positions")
+if (show_common || output == "Kit pin positions") {
+    pin_3_set(kit_positions = true);
     pin_5_set(kit_positions = true);
+}
+
+if (output == "Pin 3 set")
+    pin_3_set();
 
 if (output == "Pin 5 set")
     pin_5_set();

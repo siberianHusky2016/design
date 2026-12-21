@@ -11,20 +11,22 @@ The [BD Number 2 reference ZIP](references/cams/BD%20Number%202%20Cam%20-%208593
 
 ## Printing a cam
 
-For one toy, use the **complete kit** for your size, or combine **one [Common.stl](prints/cams/split/Common.stl)** with **one matching unique STL**. Both routes give the same 21 pieces. For three complete toys, print the common set three times and each unique set once.
+For one toy, use the **complete kit** for your size, or combine **one [Common.stl](prints/cams/split/Common.stl)** with **one matching unique STL**. Both routes give the same 18 pieces. For three complete toys, print the common set three times and each unique set once.
 
 | Set | Pieces per cam |
 | --- | --- |
-| Common · 14 | Sleeve, hook, latch, one each of Pins 1, 2, 4, 6 and 7, two Pin 3s, two Pin 5s and two caps |
+| Common · 11 | Sleeve, one each of Pins 1, 2, 4 and 7, one Pin 3 shaft and its button, two Pin 5 pivots and their two caps |
 | Unique · 7 | Four lobes, two matching trigger links and the stem engraved with the size |
+
+The cam ends at the original stem eye. The hook, latch and hinge pin (Pin 6) shown in the old reference images are omitted. The separate BlockDiamond clips have their own files.
 
 The stem fits all three sizes. Its engraved number determines which file includes it. The print layouts preserve the original part positions. Import at 100% scale in millimetres. In Bambu Studio, use **Split → To Objects** and **Arrange** to fit the pieces on the plate.
 
 | Size | Edit | Complete kit | Unique set | Replacement links |
 | --- | --- | --- | --- | --- |
-| #1 | [OpenSCAD](designs/cams/Cam%20%231.scad) | [21 pieces](prints/cams/complete/Cam%20%231.stl) | [7 pieces](prints/cams/split/Cam%20%231%20unique.stl) | [Pair](prints/cams/replacements/Cam%20%231%20links.stl) |
-| #2 | [OpenSCAD](designs/cams/Cam%20%232.scad) | [21 pieces](prints/cams/complete/Cam%20%232.stl) | [7 pieces](prints/cams/split/Cam%20%232%20unique.stl) | [Pair](prints/cams/replacements/Cam%20%232%20links.stl) |
-| #3 | [OpenSCAD](designs/cams/Cam%20%233.scad) | [21 pieces](prints/cams/complete/Cam%20%233.stl) | [7 pieces](prints/cams/split/Cam%20%233%20unique.stl) | [Pair](prints/cams/replacements/Cam%20%233%20links.stl) |
+| #1 | [OpenSCAD](designs/cams/Cam%20%231.scad) | [18 pieces](prints/cams/complete/Cam%20%231.stl) | [7 pieces](prints/cams/split/Cam%20%231%20unique.stl) | [Pair](prints/cams/replacements/Cam%20%231%20links.stl) |
+| #2 | [OpenSCAD](designs/cams/Cam%20%232.scad) | [18 pieces](prints/cams/complete/Cam%20%232.stl) | [7 pieces](prints/cams/split/Cam%20%232%20unique.stl) | [Pair](prints/cams/replacements/Cam%20%232%20links.stl) |
+| #3 | [OpenSCAD](designs/cams/Cam%20%233.scad) | [18 pieces](prints/cams/complete/Cam%20%233.stl) | [7 pieces](prints/cams/split/Cam%20%233%20unique.stl) | [Pair](prints/cams/replacements/Cam%20%233%20links.stl) |
 
 ## BlockDiamond carabiners
 
@@ -75,6 +77,18 @@ The [original mixed-plate G-code](prints/carabiners/pre-sliced/SUlClDE-MixPrint_
 
 The table gives modeled dimensions. The targets for #1 and #2 use the full-open dimensions of the [Black Diamond Camalot C4](https://s3.us-west-2.amazonaws.com/catsy.865/13747_G_Camalot_C4-ULC4_IS-WEB.pdf). The size numbers are model names. The original [Friend project](references/cams/Friend.3mf) supplies the #3 head and lists 84 mm as its maximum. Each lobe span is the distance across the opposing lobes at the open stop. These are toy models.
 
+## Installing Pin 3
+
+Pin 3 passes through the sliding sleeve and the long slot in the stem. One continuous shaft replaces the two loose buttons. Each end has an 11 mm flange that cannot pass through the nominal 8.2 mm sleeve bore. The joint sits inside the outer button, clear of the slot.
+
+For an existing cam, print just the [Pin 3 replacement pair](prints/cams/replacements/Pin%203.stl) upright as supplied. The shaft and button fit all three sizes. Each complete kit and each common set already includes one pair.
+
+1. Remove both old Pin 3 halves. Align the sleeve holes with the **long** stem slot. Insert the shaft peg-first all the way through both sleeve walls.
+2. Dry-fit the button until its face rests against the end of the 8 mm shaft. The distance between the flanges is 16.8 mm for the 16.4 mm sleeve. Check for a little side play and smooth motion through the full trigger stroke. If it binds, check the fit before gluing.
+3. Remove the button. Put a small dab of adhesive inside its blind socket and press it back onto the peg. Keep the flange faces, shaft, sleeve and stem free of glue. Let the adhesive cure before using the trigger. Once bonded, the shaft captures the sleeve on the stem.
+
+The [shared Pin 3 design](designs/cams/source/pin-3.scad) keeps the original 40 mm grip span. Its 4 mm peg enters a 4.2 mm socket with 0.6 mm of room at the bottom. The nominal radial clearance is 0.1 mm at both the peg and the guide shaft. Print tolerances can use up that clearance.
+
 ## Installing Pin 5
 
 Each trigger link pivots on a two-piece Pin 5 where it meets the sleeve. The [Pin 5 replacement STL](prints/cams/replacements/Pin%205.stl) contains **two stepped pins and two caps**, enough to retrofit one existing toy. All four pieces sit flange-down for printing. Each full cam STL already includes them.
@@ -91,9 +105,9 @@ Edit [designs/cams/source/pin-5.scad](designs/cams/source/pin-5.scad) to change 
 
 All three sizes share the same stem geometry, sleeve and pins. Each head has four lobes and two matching links. Keep those six parts together. Each stem carries its own engraved size.
 
-1. Fit the four lobes and both links as shown in the [reference assembly views](docs/cams/reference-assembly.png). On #1 and #2, turn the links so the shoulders face inward toward the flat sides of the stem. Leave the long stem slot clear.
-2. Dry-fit the Pin 5 joints. Release the trigger and check that the two shoulders meet the stem as the lobes reach full opening. Squeeze the trigger and check that both shoulders swing clear and the guide pin reaches the hook end of the slot. The #3 uses its original straight links and both ends of the slot.
-3. After checking the motion, glue the Pin 5 caps as described above. The glued joints keep each pair of links captive on its sleeve. For subsequent size swaps, keep a sleeve with each pair of links or install fresh Pin 5 sets when replacing the links.
+1. Fit the four lobes and both links as shown in the [original assembly views](docs/cams/reference-assembly.png). On #1 and #2, turn the links so the shoulders face inward toward the flat sides of the stem. Leave the long stem slot clear.
+2. Dry-fit the Pin 5 joints. Release the trigger and check that the two shoulders meet the stem as the lobes reach full opening. Squeeze the trigger and check that both shoulders swing clear and the guide pin reaches the end of the slot nearest the stem eye. The #3 uses its original straight links and both ends of the slot.
+3. After checking the motion, glue the Pin 5 caps as described above. To reuse a stem and its captive sleeve, replace the Pin 5 hardware when changing links. To keep the links permanently attached, keep the corresponding stem, sleeve and links together.
 
 To upgrade an earlier #1 or #2, remove the old slot filler and replace both short links with the longer pair for that size. Keep the existing stem, sleeve and lobes. The [replacement folder](prints/cams/replacements/) contains the pairs as separate STLs.
 
@@ -113,10 +127,10 @@ For marker preparation and optional protection, see [POSCA on plastic](https://w
 
 ## Edit and export cams
 
-Open the desired `.scad` file. Its `size_label` controls the underside text independently of the head geometry. The **View and export** selector offers **Common parts** and **Unique parts** alongside the complete kit, stem, head kit, trigger links and Pin 5 set. **Head kit only** exports just the four lobes and two links. Common lettering, recess depths and emblem height are in [designs/cams/source/cam.scad](designs/cams/source/cam.scad). The underside numeral is recessed 0.40 mm, the side lettering 0.50 mm, and the top emblem is raised 0.40 mm.
+Open the desired `.scad` file. Its `size_label` controls the underside text independently of the head geometry. The **View and export** selector offers **Common parts** and **Unique parts** alongside the complete kit, stem, head kit, trigger links, **Pin 3 set** and **Pin 5 set**. **Head kit only** exports just the four lobes and two links. Common lettering, recess depths and emblem height are in [designs/cams/source/cam.scad](designs/cams/source/cam.scad). The underside numeral is recessed 0.40 mm, the side lettering 0.50 mm, and the top emblem is raised 0.40 mm.
 
 The physical widths for #1 and #2 and the linkage calculations are in [designs/cams/source/linkage.scad](designs/cams/source/linkage.scad). These two designs retain the stock 8.2 mm axle bore, 6.2 mm trigger-pin socket and 6.5 mm thickness of each lobe including its axle collar. A motion check through the designed travel gives lobe spans of 36.2–52.1 mm for #1 and 43.9–64.9 mm for #2. The #3 uses the original lobe meshes.
 
-Run `python3 export.py` from the project root to rebuild all three cams, or `python3 export.py 2` for Cam #2. Each run updates the selected complete kits, unique sets and replacement links, plus the shared common set and Pin 5 replacement set in [prints/cams](prints/cams/). After editing shared hardware, rebuild all three kits. Set `OPENSCAD` to the executable path if OpenSCAD is installed elsewhere.
+Run `python3 export.py` from the project root to rebuild all three cams, or `python3 export.py 2` for Cam #2. Each run updates the selected complete kits, unique sets and replacement links, plus the common set and both Pin 3 and Pin 5 replacement sets in [prints/cams](prints/cams/). After editing shared hardware, rebuild all three kits. Set `OPENSCAD` to the executable path if OpenSCAD is installed elsewhere.
 
 The centered stem comes from RoLeJo’s `references/cams/Friend.3mf`. The original layout, stock hardware, and lettering outlines come from the [original FriendEdited STL](references/cams/FriendEdited.stl).
