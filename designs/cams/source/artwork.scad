@@ -8,24 +8,26 @@
 // Right   [8, -33.93429, 0], design right = +Y, up = +Z.
 // Top     [0, -39.64745, 5], design right = +X, up = +Y.
 //
-// Side letters have 0.50 mm horizontal bounding-box gaps. MILD/COUNTRY has a
-// 0.70 mm gap, and the arrow stands 0.85 mm away from the side text.
+// Side letters normally have a 0.50 mm bounding-box gap. Use 1.05 mm at D-C
+// for the word break and 0.30 mm at R-Y (0.67 mm between the sloped edges).
+// The arrow stands 0.85 mm away from the side text.
 // Thin side glyphs expand 0.14 mm per edge. Bold MILD retains its source width.
-// The source emblem retains its original contours and bar positions.
+// Preserve the source rim and bar thicknesses. Lower the upper bar by 0.25 mm
+// and the lower one by 0.37 mm for 1.10 mm above and 0.90 mm between them.
 
-// 39.694 × 4.046 mm.
+// 39.844 × 4.046 mm.
 module friend_left_wordmark() {
-    translate([-19.84722, -2.023]) friend_glyph_bold_M();
-    translate([-15.31623, -2.023]) friend_glyph_bold_I();
-    translate([-13.86522, -2.023]) friend_glyph_bold_L();
-    translate([-10.52424, -2.023]) friend_glyph_bold_D();
-    translate([-6.26776, -1.865]) friend_side_stroke() friend_glyph_C();
-    translate([-2.29277, -1.865]) friend_side_stroke() friend_glyph_O();
-    translate([1.90723, -1.865]) friend_side_stroke() friend_glyph_U();
-    translate([5.55722, -1.785]) friend_side_stroke() friend_glyph_N();
-    translate([9.18222, -1.785]) friend_side_stroke() friend_glyph_T();
-    translate([12.81722, -1.785]) friend_side_stroke() friend_glyph_R();
-    translate([16.48722, -1.785]) friend_side_stroke() friend_glyph_Y();
+    translate([-19.92222, -2.023]) friend_glyph_bold_M();
+    translate([-15.39123, -2.023]) friend_glyph_bold_I();
+    translate([-13.94022, -2.023]) friend_glyph_bold_L();
+    translate([-10.59924, -2.023]) friend_glyph_bold_D();
+    translate([-5.99276, -1.865]) friend_side_stroke() friend_glyph_C();
+    translate([-2.01777, -1.865]) friend_side_stroke() friend_glyph_O();
+    translate([2.18223, -1.865]) friend_side_stroke() friend_glyph_U();
+    translate([5.83222, -1.785]) friend_side_stroke() friend_glyph_N();
+    translate([9.45722, -1.785]) friend_side_stroke() friend_glyph_T();
+    translate([13.09222, -1.785]) friend_side_stroke() friend_glyph_R();
+    translate([16.56222, -1.785]) friend_side_stroke() friend_glyph_Y();
 }
 
 // 19.605 × 3.850 mm.
@@ -51,8 +53,8 @@ module friend_print_arrow() {
 // 11.022 × 10.933 mm.
 module friend_top_emblem() {
     translate([-5.51108, -5.46627]) friend_glyph_emblem_ring();
-    translate([-4.51804, 0.84917]) friend_glyph_emblem_lower_bar();
-    translate([-3.57476, 2.37646]) friend_glyph_emblem_upper_bar();
+    translate([-4.51804, 0.47917]) friend_glyph_emblem_lower_bar();
+    translate([-3.57476, 2.12646]) friend_glyph_emblem_upper_bar();
 }
 
 // Original glyph outlines, each anchored at its lower-left corner.

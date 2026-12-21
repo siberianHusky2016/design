@@ -95,6 +95,18 @@ To upgrade an earlier #1 or #2, remove the old slot filler and replace both shor
 
 ![Three assembled cams with close-ups of the new shoulder touching and clearing the stem](docs/cams/trigger-links.png)
 
+## Mildcountry markings and paint
+
+All three stems use the [hand-drawn artwork](designs/cams/source/artwork.scad). The letters keep their two weights. The updated D–C gap is 1.05 mm, and the R–Y outlines come within 0.67 mm. The two bars sit lower in the original ring, with 1.10 mm of space above them and 0.90 mm between them. The [paint preview](docs/cams/mildcountry-paint.png) shows a charcoal stem with white lettering and an orange-red emblem. The STLs use a single filament.
+
+The [placement study](docs/cams/mildcountry-placement.png) compares the current stems with a proposed layout. Only the **Current** rows are in the print files. The #1 sleeve hides about 2.9 mm of the M when open. At full squeeze, the sleeve edge stops about 0.18 mm short of the raised emblem on all three sizes in CAD. Dry-fit and check the full travel before painting.
+
+1. Practice on the optional [marking sample STL](prints/cams/samples/Marking%20sample.stl). It reproduces the vertical engraving and raised top at full size. Use the same filament, layer height and orientation as the stem. To rebuild it, render and export [Marking sample.scad](designs/cams/Marking%20sample.scad) separately.
+2. Clean and dry the loose stem. For the recessed letters and number, put a drop of opaque water-based acrylic on a palette. Use a fine brush or toothpick to paint the floors of the grooves. Lift fresh excess with a barely damp, lint-free cloth wrapped tightly over a flat plastic card. Keep paint below the sliding surface.
+3. For the raised emblem, unload a small flat brush on scrap until it leaves only a thin film. Skim the top of the ring and bars. Let the first pass dry before repeating. Keep paint and any clear finish off the sleeve track, guide slot and pin holes. Let the paint cure per its instructions before reassembly.
+
+For marker preparation and optional protection, see [POSCA on plastic](https://www.posca.com/en/support/plastique/). Test the finish on the sample because adhesion and wicking along layer lines depend on the print.
+
 ## Edit and export cams
 
 Open the desired `.scad` file. Its `size_label` controls the underside text independently of the head geometry. The **View and export** selector offers **Common parts** and **Unique parts** alongside the complete kit, stem, head kit, trigger links and Pin 5 set. **Head kit only** exports just the four lobes and two links. Common lettering, recess depths and emblem height are in [designs/cams/source/cam.scad](designs/cams/source/cam.scad). The underside numeral is recessed 0.40 mm, the side lettering 0.50 mm, and the top emblem is raised 0.40 mm.
