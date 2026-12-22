@@ -1,3 +1,6 @@
 .DS_Store
 .cam-export-*/
 __pycache__/
+
+# Temporary print plates combining a cam with a Cam D frame or gate
+/prints/cams/alpine/single/* with Cam D *.stl
