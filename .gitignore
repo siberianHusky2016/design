@@ -5,4 +5,4 @@
 __pycache__/
 
 # Temporary print plates combining a cam with a Cam D frame or gate
-/prints/cams/alpine/single/* with Cam D *.stl
+/cams/Mildcountry/prints/alpine/single/* with Cam D *.stl
