@@ -41,7 +41,7 @@ LAYOUT = (
 
 
 def printed_parts():
-    """Extract actual assembled solids. The raised paint lands print in graphite."""
+    """Extract actual assembled solids. The raised paint lands print in black."""
     parts = {name: obj for name, _, obj in model.assembly()}
     trigger = parts["Front trigger"]
     for name, solid in parts.items():

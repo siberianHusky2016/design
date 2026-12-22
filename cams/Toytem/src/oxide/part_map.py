@@ -91,7 +91,7 @@ def export():
     page = [
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1080" width="1536" height="1080" role="img" aria-labelledby="title desc">',
         '<title id="title">Toytem #2 Red Oxide part map</title>',
-        '<desc id="desc">Five graphite pieces, six white pieces and four red links in their printing positions.</desc>',
+        '<desc id="desc">Five black pieces, six white pieces and four red links in their printing positions.</desc>',
         "<style>text{font-family:Arial,Helvetica,sans-serif} .tag{letter-spacing:1.7px}</style>",
         '<defs><pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M56 0H0V56" fill="none" stroke="#d8dedf" stroke-width="1.15"/></pattern></defs>',
         '<rect width="1536" height="1080" fill="#faf9f5"/>',

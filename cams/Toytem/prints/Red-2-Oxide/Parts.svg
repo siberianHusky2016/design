@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1080" width="1536" height="1080" role="img" aria-labelledby="title desc">
 <title id="title">Toytem #2 Red Oxide part map</title>
-<desc id="desc">Five graphite pieces, six white pieces and four red links in their printing positions.</desc>
+<desc id="desc">Five black pieces, six white pieces and four red links in their printing positions.</desc>
 <style>text{font-family:Arial,Helvetica,sans-serif} .tag{letter-spacing:1.7px}</style>
 <defs><pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M56 0H0V56" fill="none" stroke="#d8dedf" stroke-width="1.15"/></pattern></defs>
 <rect width="1536" height="1080" fill="#faf9f5"/>
@@ -11,7 +11,7 @@
 <path d="M48 134 L1488 134" stroke="#212930" stroke-width="2"/>
 <g transform="translate(48 0)">
 <text x="0" y="184" font-size="23" font-weight="700" fill="#ae2231" text-anchor="start" class="">01</text>
-<text x="43" y="184" font-size="29" font-weight="700" fill="#212930" text-anchor="start" class="">Graphite</text>
+<text x="43" y="184" font-size="29" font-weight="700" fill="#212930" text-anchor="start" class="">Black</text>
 <text x="448" y="183" font-size="19" font-weight="400" fill="#515f68" text-anchor="end" class="">5 parts</text>
 <g transform="translate(0 208)"><rect width="448" height="448" rx="13" fill="#ebeff0"/><rect width="448" height="448" rx="13" fill="url(#grid)" stroke="#c0cacf" stroke-width="1.4"/></g>
 <g transform="translate(0 656) scale(1.75 -1.75)">

@@ -1,6 +1,6 @@
 # Toytem Red #2 · Black Oxide shopping list
 
-For one tabletop toy, print the graphite, white and red plates once each. Buy **9 screws, 9 nuts and two matching elastics**. The one-piece stem and thumb loop lock together with a printed snap clip. Epoxy, ribbon and paint are optional. Never use this toy for climbing or supporting weight.
+For one tabletop toy, print the black, white and red plates once each. Buy **9 screws, 9 nuts and two matching elastics**. The one-piece stem and thumb loop lock together with a printed snap clip. Epoxy, ribbon and paint are optional. Never use this toy for climbing or supporting weight.
 
 ## Choose a hardware budget
 

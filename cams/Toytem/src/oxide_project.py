@@ -4,7 +4,7 @@ From the repository root, with the cam dependencies installed and Bambu Studio
 on macOS, build a project and optionally slice it into a separate directory::
 
     python -m cams.Toytem.src.oxide_project "Red Oxide.3mf" \
-        "01 Graphite.stl" "02 White.stl" "03 Red.stl" --slice-dir /tmp/oxide-slices
+        "01 Black.stl" "02 White.stl" "03 Red.stl" --slice-dir /tmp/oxide-slices
 
 To slice an existing project, omit all three STL paths. No printer is contacted.
 """
@@ -26,8 +26,8 @@ STUDIO = Path("/Applications/BambuStudio.app/Contents/MacOS/BambuStudio")
 PRINTER = "Bambu Lab A1 0.4 nozzle"
 PROCESS = "0.20mm Standard @BBL A1"
 FILAMENT = "Generic PETG @BBL A1"
-PLATES = ("01 Graphite", "02 White", "03 Red")
-COLORS = ("#2E353D", "#F7F7F2", "#D92E34")
+PLATES = ("01 Black", "02 White", "03 Red")
+COLORS = ("#141414", "#F7F7F2", "#D92E34")
 OBJECTS = "Metadata/model_settings.config"
 UPRIGHT = {"One-piece stem", "Thumb saddle"}
 
@@ -106,11 +106,12 @@ def _settings(directory, colors):
         "a1.json",
     )
     config = json.loads((directory / "a1.json").read_text())
+    slots = len(colors)
     if (
         config["printer_settings_id"] != PRINTER
         or config["print_settings_id"] != PROCESS
-        or config["filament_settings_id"] != [FILAMENT] * 3
-        or config["filament_type"] != ["PETG"] * 3
+        or config["filament_settings_id"] != [FILAMENT] * slots
+        or config["filament_type"] != ["PETG"] * slots
         or config["filament_colour"] != list(colors)
         or config["nozzle_diameter"] != ["0.4"]
         or any(config[k] != value for k, value in overrides.items())
@@ -118,9 +119,9 @@ def _settings(directory, colors):
         raise ValueError("Unexpected Studio profile after A1 preset export.")
     config.update(
         extruder_colour=[colors[0]],
-        wipe_tower_x=["15"] * 3,
-        wipe_tower_y=["220"] * 3,
-        different_settings_to_system=[";".join(sorted(overrides)), "", "", "", ""],
+        wipe_tower_x=["15"] * slots,
+        wipe_tower_y=["220"] * slots,
+        different_settings_to_system=[";".join(sorted(overrides))] + [""] * (slots + 1),
     )
     return config
 
@@ -156,31 +157,41 @@ def write_project(destination, stls, names=None, *, supported=None, colors=COLOR
 
     Labels follow the first triangle of each solid in its STL. Unlabelled inputs
     must follow the kit export order. Only the uprights and triggers get trees.
-    White and Red remain support-free. A single STL builds the thumb sample.
+    One input can be the five black parts or the three-part thumb sample.
     """
-    destination = Path(destination)
-    trial = len(stls) == 1
-    titles = ("Thumb fit check",) if trial else PLATES
-    if names is None:
-        # Preserve per-object settings when repacking the kit from the CLI.
-        from .oxide.plates import LAYOUT
+    from .oxide.plates import LAYOUT
 
-        names = [list(LAYOUT[0])[:3]] if trial else [list(group) for group in LAYOUT]
-    plates = [
-        (title, color, _bodies(path, title, labels))
-        for title, color, path, labels in zip(
-            titles, colors[: len(titles)], stls, names, strict=True
-        )
-    ]
-    graphite = {label for label, _ in plates[0][2]}
-    supported = graphite - {"Snap clip"} if supported is None else set(supported)
-    if supported - graphite:
-        raise ValueError(f"Unknown Graphite labels: {sorted(supported - graphite)}")
+    destination = Path(destination)
+    if len(stls) not in (1, 3):
+        raise ValueError("Expected one black plate, the thumb sample or three plates.")
+    colors = colors[: len(stls)]
+    plates = []
+    trial = False
+    for i, (title, color, path) in enumerate(
+        zip(PLATES[: len(stls)], colors, stls, strict=True)
+    ):
+        bodies = _bodies(path, title, names[i] if names else None)
+        trial = len(stls) == 1 and len(bodies) == 3
+        labels = list(LAYOUT[i])[:3] if trial else list(LAYOUT[i])
+        if len(labels) != len(bodies) or (names and names[i] != labels):
+            raise ValueError(f"Unexpected parts or print order for {path}")
+        if names is None:
+            # CLI exports follow the order of parts in each kit STL.
+            bodies = [
+                (label, body) for label, (_, body) in zip(labels, bodies, strict=True)
+            ]
+        plates.append(("Thumb fit check" if trial else title, color, bodies))
+    black = {label for label, _ in plates[0][2]}
+    supported = black - {"Snap clip"} if supported is None else set(supported)
+    if supported - black:
+        raise ValueError(f"Unknown Black labels: {sorted(supported - black)}")
     with TemporaryDirectory(prefix="toytem-oxide-") as tmp:
         directory = Path(tmp)
         config = _settings(directory, colors)
         template = directory / "plates.3mf"
-        title = "Toytem #2 Red Oxide" + (" thumb sample" if trial else "")
+        title = "Toytem #2 Red Oxide"
+        if len(plates) == 1:
+            title += " thumb sample" if trial else " - 01 Black"
         bp.write_project(template, plates, project_title=title)
         with ZipFile(template) as archive:
             settings = ET.fromstring(archive.read(OBJECTS))
@@ -244,8 +255,22 @@ def slice_project(project, output_dir):
         Path(project).resolve(),
     )
     if [plate["id"] for plate in report["sliced_plates"]] not in ([1], [1, 2, 3]):
-        raise RuntimeError("Expected the thumb sample or three sliced plates.")
-    for plate in report["sliced_plates"]:
+        raise RuntimeError("Expected one or three sliced plates.")
+    # Studio can leave result.json's warning_message empty while recording
+    # warnings in the actual slice. Surface them and reject missing parts.
+    with ZipFile(directory / "sliced.gcode.3mf") as z:
+        info = ET.fromstring(z.read("Metadata/slice_info.config"))
+    for plate, entry in zip(
+        report["sliced_plates"], info.findall("plate"), strict=True
+    ):
+        objects = entry.findall("object")
+        if any(item.get("skipped") != "false" for item in objects) or sorted(
+            item.get("name") for item in objects
+        ) != sorted(obj["name"] for obj in plate["objects"]):
+            raise RuntimeError(f"Missing or skipped parts on plate {plate['id']}.")
+        plate["archive_warnings"] = sorted(
+            {item.attrib["msg"] for item in entry.findall("warning")}
+        )
         if plate["filament_change_times"] or [f["id"] for f in plate["filaments"]] != [
             plate["id"]
         ]:
@@ -266,12 +291,12 @@ def main():
     if args.stls:
         if len(args.stls) not in (1, 3):
             parser.error(
-                "Supply the thumb sample STL, or Graphite, White and Red in that order."
+                "Supply Black, the thumb sample, or Black, White and Red in that order."
             )
         write_project(args.project, args.stls)
     elif not args.slice_dir:
         parser.error(
-            "Supply three STLs or use --slice-dir to slice an existing project."
+            "Supply one or three STLs or use --slice-dir to slice an existing project."
         )
     if args.slice_dir:
         print(json.dumps(slice_project(args.project, args.slice_dir), indent=2))

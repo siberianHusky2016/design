@@ -6,7 +6,7 @@
 
 ## #2 Red · Black Oxide
 
-[A1 print kit and assembly guide](prints/Red-2-Oxide/README.md) · [Shopping list](prints/Red-2-Oxide/SHOPPING.md) · [Download ZIP](prints/Red-2-Oxide/Toytem-Red-Oxide.zip) · [Inspect in 3D](docs/red-v2/visuals/Toytem-Red.html)
+[Black plate for A1](prints/Red-2-Oxide/01%20Black%20A1.3mf) · [Three colour STLs](prints/Red-2-Oxide/Toytem-Red-Oxide-STLs.zip) · [A1 print kit and assembly guide](prints/Red-2-Oxide/README.md) · [Shopping list](prints/Red-2-Oxide/SHOPPING.md) · [Download ZIP](prints/Red-2-Oxide/Toytem-Red-Oxide.zip) · [Inspect in 3D](docs/red-v2/visuals/Toytem-Red.html)
 
 All four Black Oxide lobes use the same #2 profile. Both pairs span **45.2–64.9 mm** with independent 18 mm triggers. The 15 printed parts include a one-piece stem, a one-piece thumb loop and a flat snap clip. Two T feet retain the loop along the stem. Both ends of the locking clip sit inside the curved sides. Epoxy at the clip head is optional. Only the axle and link pivots use metal. Start with the [three-piece thumb sample](prints/Red-2-Oxide/Thumb-fit%20A1.3mf) and [interactive clip cutaway](docs/red-v2/visuals/Toytem-Red.html#clip). The Black Oxide variant has passed CAD and slicing checks and awaits physical testing.
 

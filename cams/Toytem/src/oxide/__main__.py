@@ -11,6 +11,8 @@ import numpy as np
 from .. import oxide_project as studio
 from . import OUTPUT, VIEWS, access, model, part_map, plates, sample, validation, viewer
 
+BLACK = OUTPUT / "01 Black A1.3mf"
+STLS = OUTPUT / "Toytem-Red-Oxide-STLs.zip"
 TRIAL = OUTPUT / "Thumb-fit A1.3mf"
 BUNDLE = OUTPUT / "Toytem-Red-Oxide.zip"
 REFERENCES = ("Toytem-Red.html", "full.png", "details.png", "thumb.png", "explode.png")
@@ -25,19 +27,27 @@ def verify_project(path, files, labels):
         objects = ET.fromstring(z.read(studio.OBJECTS))
     assert settings["printer_settings_id"] == studio.PRINTER
     assert settings["layer_height"] == "0.2"
-    assert settings["filament_type"] == ["PETG"] * 3
+    assert settings["filament_type"] == ["PETG"] * len(files)
+    assert settings["filament_colour"] == list(studio.COLORS[: len(files)])
+    trial = path == TRIAL
+    if path == BLACK:
+        assert labels == [list(plates.LAYOUT[0])]
+        assert any(
+            e.get("key") == "plater_name" and e.get("value") == studio.PLATES[0]
+            for e in objects.find("plate").findall("metadata")
+        )
     assert len(objects.findall("plate")) == len(files)
     supported = set()
     for obj in objects.findall("object"):
         meta = {v.get("key"): v.get("value") for v in obj.findall("metadata")}
         if meta["name"] in studio.UPRIGHT:
             assert meta["support_on_build_plate_only"] == "1"
-            if len(files) == 1 or meta["name"] == "Thumb saddle":
-                assert meta["support_critical_regions_only"] == "1"
+            critical = trial or meta["name"] == "Thumb saddle"
+            assert (meta.get("support_critical_regions_only") == "1") == critical
             assert meta["brim_type"] == "outer_only" and meta["brim_width"] == "6"
         if meta.get("enable_support") == "1":
             supported.add(meta["name"])
-    assert supported == (plates.SUPPORTED if len(files) == 3 else studio.UPRIGHT)
+    assert supported == (studio.UPRIGHT if trial else plates.SUPPORTED)
     assert root.get("unit") == "millimeter"
     objects = {o.get("id"): o for o in root.findall("{*}resources/{*}object")}
     items = root.findall("{*}build/{*}item")
@@ -79,15 +89,19 @@ def bundle(outputs, rebuild):
     )
     for name in REFERENCES:
         files["Views/" + name] = (VIEWS / name).read_bytes()
+    archive(BUNDLE, files, rebuild)
+
+
+def archive(path, files, rebuild):
     if rebuild:
-        with ZipFile(BUNDLE, "w") as z:
+        with ZipFile(path, "w") as z:
             for name, payload in files.items():
                 z.writestr(ZipInfo(name), payload, compress_type=ZIP_DEFLATED)
-    with ZipFile(BUNDLE) as z:
+    with ZipFile(path) as z:
         assert not z.testzip() and set(z.namelist()) == set(files)
         for name, payload in files.items():
             assert z.read(name) == payload, name
-    print(BUNDLE.name, len(files), "verified entries")
+    print(path.name, len(files), "verified entries")
 
 
 def main():
@@ -110,15 +124,18 @@ def main():
     trial_names = [[name for name, *_ in sample.gauge()]]
     if rebuild:
         studio.write_project(plates.PROJECT, files, names, supported=plates.SUPPORTED)
+        studio.write_project(BLACK, files[:1], names[:1], supported=plates.SUPPORTED)
         studio.write_project(TRIAL, [coupon], trial_names)
         viewer.save(model.meshes(), VIEWS / "Toytem-Red.html")
         part_map.export()
     verify_project(plates.PROJECT, files, names)
+    verify_project(BLACK, files[:1], names[:1])
     verify_project(TRIAL, [coupon], trial_names)
     access.verify()
     validation.verify()
     if args.slice_dir:
         for project, subdir, counts in (
+            (BLACK, "black", [5]),
             (plates.PROJECT, "kit", [5, 6, 4]),
             (TRIAL, "sample", [3]),
         ):
@@ -126,6 +143,8 @@ def main():
             sliced = result["sliced_plates"]
             assert [len(plate["objects"]) for plate in sliced] == counts
             for plate in sliced:
+                for warning in plate["archive_warnings"]:
+                    print(project.name, "plate", plate["id"], "Studio warning", warning)
                 assert not plate["warning_message"], plate["warning_message"]
                 assert bool(plate["feature_type_times"].get("Support")) == (
                     plate["id"] == 1
@@ -138,7 +157,8 @@ def main():
                     round(plate["filaments"][0]["total_used_g"], 2),
                     "g",
                 )
-    bundle([plates.PROJECT, *files, TRIAL, coupon, spare], rebuild)
+    archive(STLS, {p.name: p.read_bytes() for p in files}, rebuild)
+    bundle([plates.PROJECT, BLACK, *files, TRIAL, coupon, spare], rebuild)
 
 
 if __name__ == "__main__":

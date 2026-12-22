@@ -14,11 +14,13 @@ Start with the [thumb sample](Thumb-fit%20A1.3mf) and [shopping list](SHOPPING.m
 
 ## Print
 
-Use either the A1 project **or** the three STL plates, once each. Printing both makes two sets. Keep the orientations shown on the part map. Print by layer, at 100% scale, with a 0.4 mm nozzle, 0.20 mm layers, three walls, 15% infill, Generic PETG and textured PEI. Each plate uses one colour. The project uses local Bambu Lab A1 settings. Check your actual filament and bed before printing.
+**Black first.** Open [01 Black A1.3mf](01%20Black%20A1.3mf) for just the five black parts. It contains the stem, thumb loop, clip and both triggers, with the support and brim settings already applied. The thumb-fit sample and spare clip are separate. After black, use only plates 02 and 03 from the three-plate project.
+
+For one toy, print each colour once. Choose the A1 projects or the STL plates listed below. Keep the orientations shown on the part map. Print by layer, at 100% scale, with a 0.4 mm nozzle, 0.20 mm layers, three walls, 15% infill, Generic PETG and textured PEI. Each plate uses one colour. The project uses local Bambu Lab A1 settings. **Check the spool before printing.** The A1 Generic PETG preset uses a 255 °C nozzle and an 80 °C textured bed. Studio flags the bed temperature in the sliced file. Confirm those temperatures suit the actual spool and plate. If the material differs, select the matching profile and reslice. Leave traditional timelapse off for White.
 
 | Plate | Parts | A1 estimate | Settings specific to this plate |
 |---|---:|---:|---|
-| [01 Graphite](01%20Graphite.stl) | 5 | 54.12 g · 4 h 6 min | Print 1 and 2 upright with 6 mm outer brims and build-plate-only tree supports. Use critical regions only on 2. Print clip 3 flat without supports or brim. Use regular tree supports on 4 and 5. |
+| [01 Black](01%20Black.stl) | 5 | 54.12 g · 4 h 6 min | Print 1 and 2 upright with 6 mm outer brims and build-plate-only tree supports. Use critical regions only on 2. Print clip 3 flat without supports or brim. Use regular tree supports on 4 and 5. |
 | [02 White](02%20White.stl) | 6 | 14.95 g · 1 h 22 min | No supports. Use a 3.5 mm outer brim on tall sleeve 10. |
 | [03 Red](03%20Red.stl) | 4 | 8.78 g · 31 min | No supports or brim. Recesses face up. |
 | **One complete set** | **15** | **77.9 g · 5 h 59 min** | Excludes the separate sample, spare clip and manual spool swaps. Times rounded independently. |
@@ -59,4 +61,4 @@ Use the numbered map above. View the logo side with the lobes at the top. Leave 
 
 ## Verification
 
-All four lobe profiles matched at 33 equal trigger positions. The assembly passed another 33 opposing positions, plus insertion checks for the triggers, loop, four arms and nine fasteners. CAD checks assumed 0.75 mm inward motion at each clip tip during insertion. In the rigid model the released hooks stop the clip from backing out, and the clip blocks a 0.8 mm shift toward the logo even when allowed to float in its slots. Both ends remained inside the loop across six sampled clip positions. A 0.55 × 1.2 mm tip gauge reached each hook in CAD. The sample and three full plates sliced without plate warnings. The actual snap force, retention, fatigue, adhesive bond and band return still need physical testing.
+All four lobe profiles matched at 33 equal trigger positions. The assembly passed another 33 opposing positions, plus insertion checks for the triggers, loop, four arms and nine fasteners. CAD checks assumed 0.75 mm inward motion at each clip tip during insertion. In the rigid model the released hooks stop the clip from backing out, and the clip blocks a 0.8 mm shift toward the logo even when allowed to float in its slots. Both ends remained inside the loop across six sampled clip positions. A 0.55 × 1.2 mm tip gauge reached each hook in CAD. Bambu Studio sliced the standalone black plate, the sample and all three kit plates. The slice metadata flags the Generic PETG bed temperature on each plate and traditional timelapse on White. The actual snap force, retention, fatigue, adhesive bond and band return still need physical testing.
