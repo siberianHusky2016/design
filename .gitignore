@@ -1,5 +1,7 @@
 .DS_Store
 .cam-export-*/
+
+# Local Python bytecode from the cam generators.
 __pycache__/
 
 # Temporary print plates combining a cam with a Cam D frame or gate

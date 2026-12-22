@@ -3,11 +3,24 @@
 | Folder | Contents |
 | --- | --- |
 | [designs](designs/) | Editable [cams](designs/cams/) and [BlockDiamond clips](designs/carabiners/BlockDiamond.scad) with their source meshes |
-| [prints](prints/) | [Cam STLs](prints/cams/) and [clip STLs and 3MF projects](prints/carabiners/) |
+| [prints](prints/) | [Cam STLs and 3MF kits](prints/cams/) and [clip STLs and 3MF projects](prints/carabiners/) |
 | [references](references/) | [Original cam files](references/cams/), [carabiner source archive](references/carabiners/) and [Gear Stik organizer](references/gear-organizer/) |
 | [docs](docs/) | [Cam assembly diagrams](docs/cams/) and [carabiner renders](docs/carabiners/blockdiamond-frames.png) |
 
 The [BD Number 2 reference ZIP](references/cams/BD%20Number%202%20Cam%20-%20859393.zip) uses Git LFS. If your clone contains a small pointer file, install Git LFS and run `git lfs pull` from the project folder. The designs and print files work without this archive.
+
+## Toytem and Needle prototypes
+
+**Tabletop toys only. Never climb on them or use them for protection.** Both PETG kits use replaceable rubber bands. Physical fit and return remain untested.
+
+- **A · [Toytem](prints/cams/pocket/Toytem.3mf)** has two independent bars. Each bar controls a pair of lobes.
+- **B · [Mildcountry Needle](prints/cams/pocket/Needle.3mf)** has three lobes and a single bar.
+
+Both have curved finger rests, a 31 × 40 mm oval thumb opening and 21 mm of travel. The names follow the curve of the loop. The paint in the render is optional.
+
+[Full-size hand check](docs/cams/pocket/grip-check.pdf) · [Fit plate](prints/cams/pocket/Fit%20check.3mf) · [Assembly guide and STL files](docs/cams/pocket/README.md) · [Part numbers](docs/cams/pocket/parts.pdf) · [Offline 3D viewer](docs/cams/pocket/assembly.html)
+
+![Toytem on the left and Mildcountry Needle on the right](docs/cams/pocket/lineup.png)
 
 ## Printing a cam
 
@@ -72,28 +85,50 @@ All three kits passed a CAD motion check at 2,001 positions each. Each kit slice
 
 ### Cam D for toy cams
 
-One **Cam D** fits the modeled 16 mm eye on all three sizes. Print the pair at **100%** with both parts flat as supplied. The full-size Universal Gate is too large for this frame.
+The **Cam D** fits the modeled 16 mm stem eye on all three cam sizes. The frame color identifies the size. All three clips use the same frame geometry and silver gate.
 
-![Front and back of the same Cam D showing the circular emblem to the left of MILDCOUNTRY and 2.2N with a double-headed arrow on the back](docs/carabiners/cam-d-sides.png)
+![Red #1, yellow #2 and blue #3 Cam D clips with silver gates and recessed shoulders](docs/carabiners/cam-d-colors.png)
 
-Print with **MILDCOUNTRY** facing up. The 3.8 mm [cam emblem](designs/cams/source/artwork.scad) sits 1.5 mm to the left of the M. Its two bars are 0.45 mm thick for a 0.4 mm nozzle. Turn the clip over with the spine still at the top to read **2.2N ↔**. This is a decorative toy marking. The clip has no load rating. [View the clip on the stem](docs/carabiners/cam-d.png).
+| Bambu Studio project | Plate 1 · frame and inlays | Plate 2 · gate |
+| --- | --- | --- |
+| [Cam #1](prints/carabiners/cam/Cam%20D%20with%20Gate.3mf) | Red in slot 1, black in slot 2 | Silver in slot 3 |
+| [Cam #2](prints/carabiners/cam/Cam%20D%20%232%20with%20Gate.3mf) | Yellow in slot 1, black in slot 2 | Silver in slot 3 |
+| [Cam #3](prints/carabiners/cam/Cam%20D%20%233%20with%20Gate.3mf) | Blue in slot 1, black in slot 2 | Silver in slot 3 |
+
+Print both plates at **100%**. Keep the parts flat with **MILDCOUNTRY** up. The full-size Universal Gate is too large for this frame.
+
+For a single color, use the engraved STL. The 3MF fills the letters even if you assign the same filament to both parts.
+
+To check the lettering on your plate, print the [marking test strip](prints/carabiners/cam/Cam%20D%20marking%20test.stl) at **100%** with the marks down. The strip reproduces the underside of the spine. Bambu Studio estimates 0.84 g of PETG. [Compare the original engraving, the larger engraving and the black inlay](docs/carabiners/cam-d-markings.png).
+
+The 3.8 mm [cam emblem](designs/cams/source/artwork.scad) sits 1.5 mm to the left of **MILDCOUNTRY**. The two bars are 0.45 mm thick. The [back markings](designs/carabiners/source/cam-markings.scad) show **22N ↔** along the spine, **7N ↕** across it and **10N** beside an open gate. **These markings are decorative. The clip has no load rating.**
+
+![Blue Cam D with the front emblem and wordmark on the left and all three marks on the right](docs/carabiners/cam-d-sides.png)
 
 | File | Contents |
 | --- | --- |
-| [Single-color STL](prints/carabiners/cam/Cam%20D%20with%20Gate.stl) | Frame engraved on both faces and matching gate side by side |
-| [Two-color Bambu project](prints/carabiners/cam/Cam%20D%20with%20Gate.3mf) | Teal frame and gate in slot 1, flush black inlays on both faces in slot 2 |
+| [Single-color STL](prints/carabiners/cam/Cam%20D%20with%20Gate.stl) | Frame with recesses on both faces and the matching gate side by side |
 | [Frame](prints/carabiners/cam/Cam%20D%20frame.stl) or [gate](prints/carabiners/cam/Cam%20D%20gate.stl) | Individual replacement STLs |
 | [OpenSCAD](designs/carabiners/Cam%20D.scad) · [STEP](prints/carabiners/cam/Cam%20D%20with%20Gate.step) | Editable model and a faceted two-solid export |
 
-The **77.5 × 50.2 × 5.1 mm** frame matches the length of the previous hook. It keeps the Standard D proportions, so it is about 10 mm wider than that hook. The frame and gate both use 72.94% of their original dimensions. The [rounded edges](designs/carabiners/source/cam-roundover.scad) follow the spine and bends, leaving the catch and pivot seats intact. A 45° bevel meets the bed. The lettering sits on the flat face in a 0.6 mm recess.
+The **77.5 × 50.2 × 5.1 mm** frame matches the length of the previous hook. It is about 10 mm wider than that hook. The frame and gate use 72.94% of their original dimensions.
 
-1. Print one pair first. Both versions sliced without supports on a Bambu P1S with a 0.4 mm nozzle, 0.20 mm layers and Generic PETG. The 3MF uses three walls and Arachne. Bambu Studio flagged the stock 70 °C textured plate setting. Check it against your spool and plate before printing.
-2. Follow [Daniel Nilsson’s gate assembly drawing](docs/carabiners/gate-assembly.png). Seat the first post in the curved slot, swing the gate into the frame and seat the second post in the round hole. Check that the spring arms move separately and the gate returns to the catch. No glue or Pin 6 is needed.
-3. Hold the gate open. Feed the hooked tip through the stem eye, slide the eye around the bend and release the gate. Check that it closes fully.
+The [rounded edges](designs/carabiners/source/cam-roundover.scad) follow the spine and bends. A 45° bevel meets the bed. The [I-beam channels](designs/carabiners/source/cam-channels.scad) extend 0.8 mm into each shoulder on both faces. They stop before the catch and pivot seats.
 
-The CAD check used the open and closed gate poses from the original Rhino file. The stem cleared the frame and open gate through 6,348 sampled positions and cleared the closed gate at the bend. The image shows the closed reference pose. Physical fit, spring return and durability still need a test print.
+The front recesses are 0.6 mm deep. The back characters are 4.2 mm tall and 0.8 mm deep. The arrows and open gate have 0.84 mm strokes. In OpenSCAD, `depth` controls the front recesses and `back_depth` controls the back recesses.
 
-To resize the pair, change `length_mm` in OpenSCAD and export both pieces together. Turn off `show_emblem` for the wordmark alone, or choose **BlockDiamond** under `front` for the earlier logo. Clear `back_mark` for a plain underside or turn off `rounded` to compare the original chamfers. For two colors, export **Engraved frame** and **Inlay** at the same origin. The inlay contains both faces. Add the **Gate** as a separate object.
+Bambu Studio sliced all six plates and the single-color STL without supports. The test used a Bambu P1S profile, a 0.4 mm nozzle, 0.20 mm layers, three walls, Arachne and Generic PETG.
+
+1. Print one pair first. Check the plate temperature against your filament and plate settings.
+2. Use [Daniel Nilsson’s gate assembly drawing](docs/carabiners/gate-assembly.png). Seat the first post in the curved slot. Swing the gate into the frame. Seat the second post in the round hole.
+3. Check that the spring arms move separately and the gate returns to the catch. The gate needs no glue or Pin 6.
+4. Hold the gate open. Feed the hooked tip through the stem eye. Slide the eye around the bend. Release the gate. Check that it closes fully.
+
+The earlier CAD check found clearance between the stem, frame and open gate at 6,348 sampled positions. The [assembled clip](docs/carabiners/cam-d.png) uses the closed gate pose from the original Rhino file. The modeled #1 stem clears the frame by 0.30 mm in this pose. Physical fit, spring return and durability still need a test print.
+
+In OpenSCAD, `cam_size` selects the preview color. To resize the pair, change `length_mm`. Export both pieces together. Clear `recessed_shoulders` to remove the channels. Clear `rounded` to restore the original chamfers. Clear `show_emblem` for the wordmark alone, or choose **BlockDiamond** under `front` for the earlier logo. Clear `back_mark` to remove all three back markings.
+
+For a multicolor print, export **Engraved frame** and **Inlay** at the same origin. Import them as one multipart object. Put the **Gate** on a separate plate.
 
 ### Full-size clips
 

@@ -2,18 +2,23 @@
 // Adapted from Daniel Nilsson (Nleinad), Thingiverse 5334642, CC BY-NC-SA 4.0.
 use <BlockDiamond.scad>
 use <source/cam-roundover.scad>
+use <source/cam-channels.scad>
+use <source/cam-markings.scad>
 use <../cams/source/artwork.scad>
 
 /* [Model] */
-output = "Frame and gate"; // [Frame and gate, Engraved frame, Inlay, Blank frame, Gate]
+output = "Frame and gate"; // [Frame and gate, Engraved frame, Inlay, Blank frame, Gate, Marking test]
 length_mm = 77.5; // [70:0.5:106]
 rounded = true;
+recessed_shoulders = true;
+cam_size = 1; // [1:Red, 2:Yellow, 3:Blue]
 
 /* [Markings] */
 front = "Mildcountry"; // [Mildcountry, BlockDiamond]
 show_emblem = true;
 back_mark = true;
 depth = 0.6; // [0.2:0.2:0.8]
+back_depth = 0.8; // [0.4:0.2:1.0]
 preview_black = true;
 
 /* [Hidden] */
@@ -23,12 +28,18 @@ ratio = length_mm / 106.25665;
 face = 7 * ratio;
 mark_scale = length_mm / 77.5;
 
+frame_color = ["#CB3038", "#FABD15", "#1769BA"][cam_size-1];
+
 module cam_blank() {
-    scale(ratio)
-        if (rounded)
-            round_shoulders() blank("Standard D");
-        else
-            blank("Standard D");
+    difference() {
+        scale(ratio)
+            if (rounded)
+                round_shoulders() blank("Standard D");
+            else
+                blank("Standard D");
+        if (recessed_shoulders)
+            scale([mark_scale,mark_scale,1]) cam_channels(face);
+    }
 }
 
 // The stem ring at 3.8 mm diameter, with 0.45 mm bars for a 0.4 mm nozzle.
@@ -72,25 +83,22 @@ module cam_inlay(extra=0) {
             else
                 scale(mark_scale) cam_wordmark();
 
-    // Read 2.2N and the double arrow from beneath with the spine at the top.
-    // This is the toy stem's decorative mark, never a load rating.
     if (back_mark)
-        translate([0,0,-extra]) linear_extrude(depth+extra)
-            scale(mark_scale) translate([-16.93,13.3]) rotate(92.92)
-                mirror([1,0]) friend_right_marking();
+        translate([0,0,-extra]) linear_extrude(back_depth+extra)
+            scale(mark_scale) cam_back_marks();
 }
 
 module cam_frame() {
-    color("teal") difference() {
+    color(frame_color) difference() {
         cam_blank();
         cam_inlay(0.05);
     }
-    if ($preview && preview_black)
+    if ($preview && preview_black && output != "Marking test")
         color("black") cam_inlay(0.01);
 }
 
 module cam_gate() {
-    color("teal") scale(ratio)
+    color("#B9C1C5") scale(ratio)
         import("../../prints/carabiners/Universal Gate.stl", convexity=12);
 }
 
@@ -105,3 +113,10 @@ else if (output == "Blank frame")
     cam_blank();
 else if (output == "Gate")
     cam_gate();
+else if (output == "Marking test")
+    // Print just the underside of the spine in its normal bed orientation.
+    intersection() {
+        cam_frame();
+        scale([mark_scale,mark_scale,1])
+            translate([-23,-14.75,-0.1]) cube([13,49.65,back_depth+1.1]);
+    }
