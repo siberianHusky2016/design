@@ -11,16 +11,23 @@ The [BD Number 2 reference ZIP](references/cams/BD%20Number%202%20Cam%20-%208593
 
 ## Toytem and Needle prototypes
 
-**Tabletop toys only. Never climb on them or use them for protection.** Both PETG kits use replaceable rubber bands. Physical fit and return remain untested.
+**Tabletop souvenirs only. Never use either toy for climbing or protection.** Physical fit and return remain untested.
 
-- **A · [Toytem](prints/cams/pocket/Toytem.3mf)** has two independent bars. Each bar controls a pair of lobes.
-- **B · [Mildcountry Needle](prints/cams/pocket/Needle.3mf)** has three lobes and a single bar.
+Choose a Toytem size. Each Bambu project contains three plates and 43 parts. The black frame, white head and colored links each use one spool. Each bar has its own return band.
 
-Both have curved finger rests, a 31 × 40 mm oval thumb opening and 21 mm of travel. The names follow the curve of the loop. The paint in the render is optional.
+| Toytem project | Front span, pulled → open | Rear span, pulled → open | Trigger travel |
+|---|---:|---:|---:|
+| [#1 Blue](prints/cams/pocket/numbered/1/Toytem%201.3mf) | 40.1 → 52.1 mm | 37.7 → 49.0 mm | 12 mm |
+| [#2 Red](prints/cams/pocket/numbered/2/Toytem%202.3mf) | 45.2 → 64.9 mm | 37.9 → 54.5 mm | 18 mm |
+| [#3 Orange](prints/cams/pocket/numbered/3/Toytem%203.3mf) | 64.1 → 84.5 mm | 53.8 → 70.9 mm | 16.2 mm |
 
-[Full-size hand check](docs/cams/pocket/grip-check.pdf) · [Fit plate](prints/cams/pocket/Fit%20check.3mf) · [Assembly guide and STL files](docs/cams/pocket/README.md) · [Part numbers](docs/cams/pocket/parts.pdf) · [Offline 3D viewer](docs/cams/pocket/assembly.html)
+[3D viewer](docs/cams/pocket/assembly.html) · [Fit check](prints/cams/pocket/Fit%20check.3mf) · [Assembly guide and STLs](docs/cams/pocket/README.md) · [Plate maps and sorting templates](docs/cams/pocket/numbered.pdf) · [Tabletop test](docs/cams/pocket/bench-check.pdf)
 
-![Toytem on the left and Mildcountry Needle on the right](docs/cams/pocket/lineup.png)
+Keep the black cheeks, white lobes and links together by size. All three sizes use the same plain white axle caps. The renders show optional paint and decorative ribbon.
+
+![The three Toytem sizes at the same scale](docs/cams/pocket/numbered/lineup.png)
+
+The [original Toytem](prints/cams/pocket/Toytem%20colors.3mf) and [Mildcountry Needle](prints/cams/pocket/Needle.3mf) still have 21 mm of travel. See the [hand check](docs/cams/pocket/grip-check.pdf) and [original plate maps](docs/cams/pocket/parts.pdf).
 
 ## Printing a cam
 

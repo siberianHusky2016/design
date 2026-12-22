@@ -5,6 +5,7 @@ from pathlib import Path
 import matplotlib as mpl
 import model
 import numpy as np
+import toytem
 from matplotlib.backends.backend_pdf import FigureCanvasPdf
 from matplotlib.figure import Figure
 from matplotlib.patches import Circle, PathPatch, Rectangle
@@ -24,6 +25,11 @@ MM = 25.4
 
 def project(item):
     """Orthographic XY silhouette, including the through holes in this part."""
+    if item.name.startswith("Side eye"):
+        outline = Polygon()
+        for path in item.solid.transform(item.matrix[:3]).project().to_polygons():
+            outline = outline.symmetric_difference(Polygon(path))
+        return outline
     plane = item.matrix[:2, [0, 1, 3]]
     paths = item.solid.project().transform(plane).to_polygons()
     outline = Polygon()
@@ -69,6 +75,7 @@ def draw_cam(ax, x, split):
     color, lobe = ("#a14116", "#f8dbc8") if split else ("#244e93", "#cdddf6")
     name = "01    Toytem" if split else "02    Needle"
     text(ax, x, 203.0, name, 12, color, True, "center")
+    finger_x = toytem.FINGER_X if split else FINGER_X
     y = AXLE_Y
     poses = []
     for distance in (model.OPEN, model.PULL):
@@ -77,7 +84,7 @@ def draw_cam(ax, x, split):
         poses.append(projected)
         # The gauge must clear the lobes, links, stem, band and trigger lips.
         for side in model.SIDES:
-            local = Point(side * FINGER_X, -distance + model.finger_height(split))
+            local = Point(side * finger_x, -distance + model.finger_height(split))
             assert min(local.distance(g) for _, g in projected) >= FINGER_R - 0.005
     released, squeezed = poses
     whole = unary_union([g for _, g in released])
@@ -85,14 +92,16 @@ def draw_cam(ax, x, split):
     # Use front outlines to show the parts that give the projection its shape.
     for suffix, fill in [
         ("cheek", "#e0e7e6"),
+        ("Side eye -1", "#c3d1d1"),
+        ("Side eye 1", "#c3d1d1"),
         ("inner", lobe),
         ("Broad centre", lobe),
         ("bar", "#dbe4e3"),
         ("Trigger", "#dbe4e3"),
-        ("link left", "#bdcccf"),
-        ("link right", "#bdcccf"),
+        ("link left", "#fa8c3e" if split else "#bdcccf"),
+        ("link right", "#fa8c3e" if split else "#bdcccf"),
         ("outer", lobe),
-        ("rubber band", "#cf8d2c"),
+        ("rubber band", INK if split else "#cf8d2c"),
         ("axle cap", "#ffffff"),
         ("axle button", "#ffffff"),
         ("fixed button", "#ffffff"),
@@ -104,8 +113,12 @@ def draw_cam(ax, x, split):
             if obj.name in (suffix, "Front " + suffix):
                 shape(ax, geom, x, y, fill, BAND if suffix == "rubber band" else INK)
     shape(ax, whole, x, y, "none", weight=0.95)
-    shape(ax, model.lettering(split), x, y, INK, edge="none")
-    shape(ax, model.trim(), x, y, color, edge="none")
+    if split:
+        shape(ax, toytem.marking(False), x, y, INK, edge="none")
+        shape(ax, toytem.icon(), x, y - model.OPEN, INK, edge="none")
+    else:
+        shape(ax, model.lettering(False), x, y, INK, edge="none")
+        shape(ax, model.trim(), x, y, color, edge="none")
 
     # A dashed envelope shows only the parts that change position.
     moving = unary_union([g for item, g in squeezed if item.group != "fixed"])
@@ -113,7 +126,7 @@ def draw_cam(ax, x, split):
         shape(ax, Polygon(p.exterior), x, y, "none", PULL_INK, 1.14, PULL_DASH)
 
     for direction in (-1, 1):
-        cx = x + direction * FINGER_X
+        cx = x + direction * finger_x
         for idx, d in enumerate((model.OPEN, model.PULL)):
             cy = y - d + model.finger_height(split)
             ink = PULL_INK if idx else INK
@@ -126,16 +139,21 @@ def draw_cam(ax, x, split):
                 line(ax, (cx - 1.4, cy), (cx + 1.4, cy), ink, 1)
                 line(ax, (cx, cy - 1.4), (cx, cy + 1.4), ink, 1)
 
-    hole = model.thumb_core()
-    hole = Polygon(hole.interiors[0])
-    assert np.allclose(np.subtract(hole.bounds[2:], hole.bounds[:2]), [31, 40])
-    thumb = y + hole.centroid.y
-    text(ax, x, thumb + 2.5, "THUMB", 8, SUB, True, "center")
-    text(ax, x, thumb - 2.5, "31 × 40", 9, INK, True, "center")
+    if split:
+        thumb = y + toytem.THUMB_Y
+        ax.add_patch(Circle((x, thumb), 15, fc="#f9e8d1", ec=BAND, lw=1.0))
+        text(ax, x, thumb + 2.5, "THUMB", 8, INK, True, "center")
+        text(ax, x, thumb - 2.5, "Ø30", 9, INK, True, "center")
+    else:
+        hole = Polygon(model.thumb_core().interiors[0])
+        assert np.allclose(np.subtract(hole.bounds[2:], hole.bounds[:2]), [31, 40])
+        thumb = y + hole.centroid.y
+        text(ax, x, thumb + 2.5, "THUMB", 8, SUB, True, "center")
+        text(ax, x, thumb - 2.5, "31 × 40", 9, INK, True, "center")
     # Use the nominal low point of each saddle for the travel arrows.
     top, bottom = y - model.OPEN + 5.4, y - model.PULL + 5.4
     for direction in (-1, 1):
-        sx = x + direction * (FINGER_X + 11.6)
+        sx = x + direction * (finger_x + 11.6)
         line(ax, (sx, top - 5.5), (sx, bottom + 3.2), PULL_INK, 1.1)
         ax.fill(
             [sx - 1.2, sx + 1.2, sx],
@@ -144,9 +162,9 @@ def draw_cam(ax, x, split):
             facecolor=PULL_INK,
         )
     tip = (
-        "Pull the front and rear bars together."
+        "Push up under the bridge. Pull both bars."
         if split
-        else "Pull the single bar toward your thumb."
+        else "Thumb through the oval. Pull the single bar."
     )
     text(ax, x, 6.2, tip, 8.5, SUB, align="center")
 
@@ -181,7 +199,7 @@ def key(ax):
         ax,
         x,
         121.4,
-        "Rest your thumb in the 31 × 40 mm oval.\nPut your index and middle fingertips on\nthe two solid 20 mm circles.",
+        "Put your thumb at the mark below the\nbridge or in the oval. Rest two fingertips\non the solid 20 mm circles.",
         9.2,
     )
     travel = model.PULL - model.OPEN

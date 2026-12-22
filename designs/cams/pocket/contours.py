@@ -16,6 +16,10 @@ GRIP_X = 30.7
 GRIP_Y = 5.4
 
 
+def rounded(x0, y0, x1, y1, r):
+    return box(x0 + r, y0 + r, x1 - r, y1 - r).buffer(r, quad_segs=10)
+
+
 def rounded_plate(shape, height, top, foot=0):
     """Loft a quarter round at the top and a self-supporting round at the bed.
 

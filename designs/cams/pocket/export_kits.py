@@ -7,12 +7,15 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 import numpy as np
 import rectpack
 import trimesh
+from bambu_project import write_project
 from model import (
     PIN,
     ROOT,
+    SIZES,
     Item,
     build,
     circle,
+    filament_palette,
     keeper,
     mesh_of,
     pivot,
@@ -21,6 +24,7 @@ from model import (
     rounded,
     slide_pin,
     slot,
+    toytem_filament,
     tube,
     union,
 )
@@ -100,6 +104,56 @@ def pack(parts):
     return [(p.name, m) for p, m in zip(parts, models)]
 
 
+def toytem_plates(spec=None):
+    """The three single-filament jobs cover exactly one Toytem."""
+    parts = build(True, spec=spec)
+    plates = []
+    for i, (name, color) in enumerate(filament_palette(spec).items(), 1):
+        group = [p for p in parts if toytem_filament(p.name, spec) == name]
+        bodies = pack(group)
+        if i == 3:
+            # Center the four long links in a close row to keep travel short.
+            pitch = max(min(m.extents[1], m.extents[0]) for _, m in bodies) + SPACING
+            for idx, (_, mesh) in enumerate(bodies):
+                if mesh.extents[0] > mesh.extents[1]:
+                    mesh.apply_transform(
+                        trimesh.transformations.rotation_matrix(-np.pi / 2, [0, 0, 1])
+                    )
+                center = mesh.bounds.mean(axis=0)
+                mesh.apply_translation(
+                    [128 + (idx - (len(bodies) - 1) / 2) * pitch - center[0], 128 - center[1], 0]
+                )
+        plates.append((f"{i:02} {name}", color, bodies))
+    return plates
+
+
+def color_paths(out, spec=None):
+    if spec is None:
+        return out / "Toytem colors", out / "Toytem colors.3mf"
+    folder = out / "numbered" / str(spec.number)
+    return folder, folder / f"Toytem {spec.number}.3mf"
+
+
+def export_colors(out=OUT, spec=None):
+    plates = toytem_plates(spec)
+    folder, project = color_paths(out, spec)
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, _, bodies in plates:
+        trimesh.util.concatenate([m for _, m in bodies]).export(folder / (name + ".stl"))
+    write_project(project, plates, project_title=f"Toytem {spec.number}" if spec else "Toytem")
+    print(project.name, [(label, len(bodies)) for label, _, bodies in plates])
+    return plates
+
+
+def export_numbered(out=OUT):
+    for spec in SIZES.values():
+        export_colors(out, spec)
+    # One universal spare pair for kits printed with the old engraved caps.
+    caps = pack([p for p in build(True) if p.name.endswith("axle cap")])
+    pair = trimesh.util.concatenate([mesh for _, mesh in caps])
+    pair.export(out / "numbered" / "Plain caps.stl")
+
+
 def threemf(filename, bodies):
     """Minimal 3MF Core file. No machine settings or G-code."""
     types = (
@@ -154,6 +208,8 @@ def export(out=OUT):
         assert len(check) == len(parts) and all(m.is_volume for m in check), name
         threemf(out / f"{name}.3mf", bodies)
         print(name, len(parts), "components, occupied mm", combined.extents.round(2))
+    export_colors(out)
+    export_numbered(out)
 
 
 if __name__ == "__main__":
