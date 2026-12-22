@@ -2,13 +2,12 @@ use <lobe-profile.scad>
 use <linkage.scad>
 
 // Cut at actual size so the small cam gets the same depth and width as #3.
-// Space the grooves along the arc, clearing both tips and the pin boss.
-module rim_grooves(cam_number, boss_radius) {
-    groove_radius = 0.70;
-    groove_depth = 0.55;
+// Keep an uninterrupted row, including over the trigger-pin socket.
+module rim_grooves(cam_number, crown) {
+    groove_radius = 0.85;
+    groove_depth = 0.70;
     stations = [16, 20, 26][cam_number - 1];
     factor = lobe_scale(cam_number);
-    center = factor * rim_center();
     radius = factor * rim_radius();
     first = rim_start() + 2.5 / radius * 180 / PI;
     last = rim_end() - 4 / radius * 180 / PI;
@@ -16,10 +15,12 @@ module rim_grooves(cam_number, boss_radius) {
 
     for (i = [0:stations-1]) {
         angle = first + (last - first) * i / (stations - 1);
-        pos = center + (radius + groove_radius - groove_depth) * [cos(angle), sin(angle)];
-        // Skipping three positions on #1 and #2 leaves 13, 17 and 26 cuts.
-        if (norm(pos - follower) >= boss_radius + groove_radius + 0.5)
-            translate(pos) circle(r = groove_radius, $fn = 48);
+        pos = factor * rim_point(angle, crown)
+            + (groove_radius - groove_depth) * [cos(angle), sin(angle)];
+        // The link eye has radius 4.75. Keep it below the groove roots,
+        // including on #1 where a scaled circular rim would expose the pin.
+        assert(norm(pos - follower) - groove_radius > 4.85);
+        translate(pos) circle(r = groove_radius, $fn = 48);
     }
 }
 
@@ -38,7 +39,8 @@ module opposite_pin_relief(cam_number) {
 module toy_lobe(cam_number) {
     factor = lobe_scale(cam_number);
     follower = follower_center(cam_number);
-    boss_radius = 4.5;
+    // Extra rim height in finished millimetres, converted to profile units.
+    crown = [2.2, 1.35, 0][cam_number - 1] / factor;
     // On #3 the original window arcs share the collar circle. Rounding
     // down by 0.003125 mm avoids slivers between their different facets.
     collar_radius = cam_number == 3 ? 8.72 : 8.723125;
@@ -50,10 +52,11 @@ module toy_lobe(cam_number) {
             linear_extrude(height = 6)
                 difference() {
                     union() {
-                        scale([factor, factor]) smooth_lobe_profile();
-                        translate(follower) circle(r = boss_radius);
+                        scale([factor, factor]) smooth_lobe_profile(crown);
+                        // Reinforce the window side of the socket.
+                        translate(follower) circle(r = 4.5);
                     }
-                    rim_grooves(cam_number, boss_radius);
+                    rim_grooves(cam_number, crown);
                     if (cam_number == 1)
                         opposite_pin_relief(cam_number);
                 }

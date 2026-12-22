@@ -7,12 +7,12 @@ use <stem.scad>
 use <trigger-housing.scad>
 
 /* [Common markings] */
-size_font_mm = 4;
+size_font_mm = 8;
 brand_label = "MILDCOUNTRY";
 side_label = "2.2N";
 
 /* [Surface depths (mm)] */
-size_recess = 0.4;
+size_recess = 1.2;
 side_recess = 0.5;
 emblem_height = 0.4;
 
@@ -46,20 +46,25 @@ module side_mark() {
     }
 }
 
+// The underside is printed on the bed. Leave six 0.20 mm layers for
+// paint before bridging the numeral. The sample uses this same cutter.
+module underside_number(label) {
+    rotate([180, 0, 0])
+        engraving(size_recess)
+            text(label, size = size_font_mm, font = label_font,
+                 halign = "center", valign = "center");
+}
+
 module marked_stem() {
     difference() {
         union() {
             rounded_stem();
-            translate([0, -39.64745, 5 - overlap])
+            translate([0, -41.64745, 5 - overlap])
                 linear_extrude(height = emblem_height + overlap)
                     friend_top_emblem();
         }
 
-        translate([0, -40.60539, -5])
-            rotate([180, 0, 0])
-                engraving(size_recess)
-                    text(size_label, size = size_font_mm, font = label_font,
-                         halign = "center", valign = "center");
+        translate([0, -41.64745, -5]) underside_number(size_label);
 
         translate([-8, -29.16672, 0.19822])
             rotate([90, 0, -90])

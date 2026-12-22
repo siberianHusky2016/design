@@ -31,9 +31,10 @@ function follower_at_angle(cam_number, angle) =
     let(p = follower_center(cam_number))
     [p.x * cos(angle) - p.y * sin(angle), p.x * sin(angle) + p.y * cos(angle)];
 
-// All three links reach the bottom of the common stem slot at full squeeze.
+// #1 returns to the axle end of the slot, exposing the whole wordmark.
+// #2 and #3 retain the original full-squeeze stop at the thumb end.
 function bracket_pitch(cam_number) =
-    let(distance = stock_guide_limits[1],
+    let(distance = stock_guide_limits[cam_number == 1 ? 0 : 1],
         socket = follower_at_angle(cam_number, stock_lobe_angle(distance)))
     norm(socket - sleeve_joint(distance));
 
@@ -43,17 +44,20 @@ function guide_distance(cam_number, angle) =
         dx = socket.x - sleeve_joint_offset.x)
     sleeve_joint_offset.y - socket.y + sqrt(pitch*pitch - dx*dx);
 
-// At full open, the shoulder rests against the stem's straight side at X = 8.
+// #1 stops at full squeeze just below the follower. #2 stops at full open
+// partway along the link. Both bear on the stem's straight side at X = 8.
 // Return its two contact points in the flat link's coordinates: +X goes from
 // sleeve eye to follower eye, and the elastic hook points toward negative Y.
 function shoulder_contact_points(cam_number) =
-    let(angle = stock_open_angle(),
+    let(angle = cam_number == 1 ? stock_lobe_angle(stock_guide_limits[1]) : stock_open_angle(),
         joint = sleeve_joint(guide_distance(cam_number, angle)),
-        axis = (follower_at_angle(cam_number, angle) - joint) / bracket_pitch(cam_number),
+        socket = follower_at_angle(cam_number, angle),
+        axis = (socket - joint) / bracket_pitch(cam_number),
         outward = [axis.y, -axis.x],
         station = 0.65 * bracket_pitch(cam_number),
         centerline = joint + station * axis,
-        center = centerline + ((8 - centerline.x) / outward.x) * outward)
+        center = cam_number == 1 ? [8, socket.y - 2.5]
+                 : centerline + ((8 - centerline.x) / outward.x) * outward)
     [for (dy = [-2, 2])
         let(from_joint = center + [0, dy] - joint)
         [from_joint * axis, from_joint * outward]];

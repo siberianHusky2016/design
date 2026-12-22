@@ -6,7 +6,7 @@
 // Base-local face centers (base centered; width X, length Y, thickness Z):
 // Left    [-8, -29.16672, 0.19822], design right = -Y, up = +Z.
 // Right   [8, -33.93429, 0], design right = +Y, up = +Z.
-// Top     [0, -39.64745, 5], design right = +X, up = +Y.
+// Top     [0, -41.64745, 5], design right = +X, up = +Y.
 //
 // Side letters normally have a 0.50 mm bounding-box gap. Use 1.05 mm at D-C
 // for the word break and 0.30 mm at R-Y (0.67 mm between the sloped edges).

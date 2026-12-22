@@ -4,8 +4,15 @@ use <linkage.scad>
 // sits on the same side as the elastic hook. The gussets extend into the shank.
 module bracket_shoulder(cam_number) {
     land = shoulder_contact_points(cam_number);
+    pitch = bracket_pitch(cam_number);
     linear_extrude(height = 6)
-        polygon([[land[0].x - 4, 2.8], land[0], land[1], [land[1].x + 4, 2.8]]);
+        if (cam_number == 1)
+            // Tie the stop into the shank and the outside of the eye.
+            // Return along the rim of the eye, clear of its 3.1 mm bore.
+            polygon([[pitch - 8.5, 2.8], land[0], land[1],
+                     [pitch + 2, -3.9], [pitch - 3, -3], [pitch - 4.5, 2.8]]);
+        else
+            polygon([[land[0].x - 4, 2.8], land[0], land[1], [land[1].x + 4, 2.8]]);
 }
 
 // Select a lengthwise section from both links in the original print layout.
@@ -24,8 +31,8 @@ module cam_brackets(cam_number) {
         sleeve_eye_x = 331.18668;
 
         // The stock shank has a constant section from X=357.87 to 387.51.
-        // Duplicate a short length within that run; both eyes and hooks keep
-        // their original shapes. A small overlap joins the matching sections.
+        // Shorten (#1) or extend (#2) only that run. The small overlap
+        // joins the two sections without changing either hole or the hook.
         splice = sleeve_eye_x + 36;
         union() {
             bracket_section(320, splice + extension + 0.05);

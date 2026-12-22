@@ -66,25 +66,27 @@ The stem fits all three sizes. Its engraved number determines which file include
 | #2 | [OpenSCAD](designs/cams/Cam%20%232.scad) | [18 pieces](prints/cams/complete/Cam%20%232.stl) | [7 pieces](prints/cams/split/Cam%20%232%20unique.stl) | [Pair](prints/cams/replacements/Cam%20%232%20links.stl) |
 | #3 | [OpenSCAD](designs/cams/Cam%20%233.scad) | [18 pieces](prints/cams/complete/Cam%20%233.stl) | [7 pieces](prints/cams/split/Cam%20%233%20unique.stl) | [Pair](prints/cams/replacements/Cam%20%233%20links.stl) |
 
-### Rounded stem, grooved lobes and spool grips
+### Upgrading a printed cam
 
-![Cam 2 with round-bottom grooves, a rounded stem and raised rings on the trigger grips](docs/cams/rounded-cam.png)
+![Cam 1 before and after, showing the continuous rim, the new released position and the enlarged numeral](docs/cams/mildcountry-placement.png)
 
-Each part prints in **one filament**. The [loose parts view](docs/cams/rounded-parts.png) shows different colors on separate pieces. Print the stem and lobes flat and both halves of Pin 3 upright as supplied. The cam is a toy only.
+**For #1, replace just [both links](prints/cams/replacements/Cam%20%231%20links.stl) to uncover MILDCOUNTRY.** The slider returns 13.1 mm farther toward the head. The original Alpine stem, lobes, housing and pins still fit. Check the [stop orientation](#swapping-heads) before gluing. Glued joints may need new pins and caps.
 
-For one set of the seven revised pieces, choose the two files for your size and one [Pin 3 pair](prints/cams/replacements/Pin%203.stl). Each complete kit already includes them.
+For all three changes on #1, print [04 Red](prints/cams/alpine/04%20Red.stl) and [#1 black](prints/cams/alpine/single/Cam%20%231%20black.stl). The black plate includes a spare housing. In Bambu Studio, use **Split → To Objects** and remove that housing if reusing yours. Keep all four lobes of a size together. Mixing old and new profiles gives uneven contact.
+
+For individual replacements, use the files below. Print the stem and lobes flat and both halves of [Pin 3](prints/cams/replacements/Pin%203.stl) upright as supplied. Each part prints in one filament. These are toys only. Never use them for climbing or to support weight.
 
 | Size | Four matching lobes | Grooves per lobe | Engraved stem |
 | --- | --- | ---: | --- |
-| #1 | [Lobes](prints/cams/replacements/Cam%20%231%20lobes.stl) | 13 | [Stem](prints/cams/replacements/Cam%20%231%20stem.stl) |
-| #2 | [Lobes](prints/cams/replacements/Cam%20%232%20lobes.stl) | 17 | [Stem](prints/cams/replacements/Cam%20%232%20stem.stl) |
+| #1 | [Lobes](prints/cams/replacements/Cam%20%231%20lobes.stl) | 16 | [Stem](prints/cams/replacements/Cam%20%231%20stem.stl) |
+| #2 | [Lobes](prints/cams/replacements/Cam%20%232%20lobes.stl) | 20 | [Stem](prints/cams/replacements/Cam%20%232%20stem.stl) |
 | #3 | [Lobes](prints/cams/replacements/Cam%20%233%20lobes.stl) | 26 | [Stem](prints/cams/replacements/Cam%20%233%20stem.stl) |
 
 The existing links fit the new housing. Use the [matching full-width Pin 5 set](prints/cams/replacements/Pin%205.stl) with this housing. The earlier stepped pins are too short to reach both fins.
 
-The round-bottom grooves are about 1.36 mm wide and 0.55 mm deep. The smooth sections on #1 and #2 protect the material around the trigger-pin socket. The stem curves around the guide slots and transitions to flat faces at the link stops, lettering and emblem. The lower curves end in 45° bevels for printing.
+The round-bottom grooves are about 1.66 mm wide and 0.70 mm deep. The #1 and #2 rims rise smoothly over the link eyes so the grooves continue past the pin sockets. This increases the fully squeezed lobe spans by 2.6 mm and 2.1 mm respectively. The open spans and all pin locations stay the same.
 
-All three kits passed a CAD motion check at 2,001 positions each. Each kit sliced on one plate without supports in Bambu Studio using a P1S, 0.4 mm nozzle, 0.20 mm Standard profile and Generic PETG. The toolpaths retained the grooves and both rings on each grip. This profile sliced the 6.5 mm lobe collars at 6.4 mm. Physical fit is untested. Dry-fit the stack and check for side play and free movement before gluing.
+All three sizes passed a CAD motion check at 2,001 positions each. The five Alpine plates and three single-cam black plates sliced without supports in Bambu Studio using a P1S, 0.4 mm nozzle, 0.20 mm Standard profile and Generic PETG. Check the actual stack for side play and free movement before gluing. The revised parts have not been physically tested.
 
 ## BlockDiamond carabiners
 
@@ -176,13 +178,13 @@ The [original mixed-plate G-code](prints/carabiners/pre-sliced/SUlClDE-MixPrint_
 
 ## Cam dimensions
 
-| Size | Fully open lobe span | Trigger travel | Link length between pins |
+| Size | Lobe span, squeezed to open | Trigger travel | Link length between pins |
 | --- | --- | --- | --- |
-| #1 | 52.1 mm | 21.9 mm | 70.6 mm |
-| #2 | 64.9 mm | 27.1 mm | 68.3 mm |
-| #3 | 84.5 mm | 35.0 mm | 65.0 mm |
+| #1 | 38.8–52.1 mm | 21.9 mm | 57.5 mm |
+| #2 | 46.0–64.9 mm | 27.1 mm | 68.3 mm |
+| #3 | 57.2–84.5 mm | 35.0 mm | 65.0 mm |
 
-The table gives modeled dimensions. The targets for #1 and #2 use the full-open dimensions of the [Black Diamond Camalot C4](https://s3.us-west-2.amazonaws.com/catsy.865/13747_G_Camalot_C4-ULC4_IS-WEB.pdf). The size numbers are model names. The original [Friend project](references/cams/Friend.3mf) supplies the #3 head and lists 84 mm as its maximum. Each lobe span is the distance across the opposing lobes at the open stop. These are toy models.
+The table gives modeled dimensions. The targets for #1 and #2 use the full-open dimensions of the [Black Diamond Camalot C4](https://s3.us-west-2.amazonaws.com/catsy.865/13747_G_Camalot_C4-ULC4_IS-WEB.pdf). The size numbers are model names. The original [Friend project](references/cams/Friend.3mf) supplies the #3 head and lists 84 mm as its maximum. Lobe span measures the distance across the opposing lobes. The trigger housing is 42.4 mm wide on every size. These are toy models.
 
 ## Installing the Alpine trigger housing
 
@@ -226,21 +228,31 @@ Edit [pin-5.scad](designs/cams/source/pin-5.scad) to change the cap fit for all 
 
 All three sizes share the same stem geometry, sleeve and pins. Each head has four lobes and two matching links. Keep those six parts together. Each stem carries its own engraved size.
 
-1. Fit the four lobes and both links as shown in the [original assembly views](docs/cams/reference-assembly.png). On #1 and #2, turn the links so the shoulders face inward toward the flat sides of the stem. Leave the long stem slot clear.
-2. Dry-fit the Pin 5 joints. Release the trigger and check that the two shoulders meet the stem as the lobes reach full opening. Squeeze the trigger and check that both shoulders swing clear and the guide pin reaches the end of the slot nearest the stem eye. The #3 uses its original straight links and both ends of the slot.
-3. After checking the motion, glue the Pin 5 caps as described above. To reuse a stem and its captive sleeve, replace the Pin 5 hardware when changing links. To keep the links permanently attached, keep the corresponding stem, sleeve and links together.
+1. Fit the four lobes and both links using the [original assembly views](docs/cams/reference-assembly.png) for the lobe order. Turn the small elastic hooks inward near the slider. On #1 and #2, both shoulders also face the stem. Keep the long slot clear.
+2. Dry-fit the Pin 5 joints. Check the stops in the table below. On #1 the small shoulder sits right beside the lobe pin. On #2 the larger shoulder sits partway along the link.
+3. Once the trigger moves freely between both stops, glue the Pin 5 caps as described above. Replace the Pin 5 hardware when changing links if the caps are glued.
 
-For a link-only upgrade on an earlier #1 or #2, remove the old slot filler and replace both short links with the [matching longer pair](prints/cams/replacements/). Keep the existing stem and lobes. The older housing takes the original stepped pivots. If you need to replace those pivots, upgrade the housing and pins together. The original assembly and shoulder views show the earlier housing. Use the Alpine diagram above for the current pivot stack.
+| Size | Trigger released | Fully squeezed |
+| --- | --- | --- |
+| #1 | Guide at the axle end of the slot | Both shoulders meet the stem. About 13 mm of slot travel remains unused. |
+| #2 | Both shoulders meet the stem | Guide at the thumb end of the slot |
+| #3 | Guide at the axle end of the slot | Guide at the thumb end of the slot |
 
-![Three assembled cams with close-ups of the new shoulder touching and clearing the stem](docs/cams/trigger-links.png)
+![Link shoulders in contact at full squeeze on #1 and release on #2, with all three links shown to scale](docs/cams/trigger-links.png)
+
+On older builds, remove any loose slot filler and replace the links as a pair. The old housing uses stepped pivots. If switching to the Alpine housing, replace both pivots with the full-width Pin 5 set.
 
 ## Mildcountry markings and paint
 
-All three stems use the [hand-drawn artwork](designs/cams/source/artwork.scad). The letters keep their two weights. The updated D–C gap is 1.05 mm, and the R–Y outlines come within 0.67 mm. The two bars sit lower in the original ring, with 1.10 mm of space above them and 0.90 mm between them. The [paint preview](docs/cams/mildcountry-paint.png) shows white paint in the recessed lettering and orange-red paint on the raised emblem and grip rings. Each piece uses one filament.
+All three stems use the [hand-drawn artwork](designs/cams/source/artwork.scad). The letters keep their two weights. The updated D–C gap is 1.05 mm, and the R–Y outlines come within 0.67 mm. The two bars sit lower in the original ring, with 1.10 mm of space above them and 0.90 mm between them. The [earlier paint preview](docs/cams/mildcountry-paint.png) shows white paint in the recessed lettering and orange-red paint on the raised emblem and grip rings. Each piece uses one filament.
 
-The [placement study](docs/cams/mildcountry-placement.png) compares the current stems with a proposed layout. Only the **Current** rows are in the print files. The #1 sleeve hides about 2.9 mm of the M when open. At full squeeze, the sleeve edge stops about 0.18 mm short of the raised emblem on all three sizes in CAD. Dry-fit and check the full travel before painting.
+The full-size MILDCOUNTRY mark clears the released housing by 10.2 mm on #1 and #3 and 2.3 mm on #2. The slider still covers part of the word as you squeeze it. The raised emblem sits 2 mm closer to the thumb eye, with at least 2.18 mm clearance at full squeeze. The back number sits directly opposite it.
 
-1. Practice on the optional [marking sample STL](prints/cams/samples/Marking%20sample.stl). It reproduces the vertical engraving and raised top at full size. Use the same filament, layer height and orientation as the stem. To rebuild it, render and export [Marking sample.scad](designs/cams/Marking%20sample.scad) separately.
+![Optional painted finish on the revised #1, showing a red head with silver rims, black grips, white letters and a red back numeral](docs/cams/cam-1-finish.png)
+
+For a finish inspired by the [Wild Country Friend](https://www.wildcountry.com/en-us/friend-40-0000003005), leave the red lobe faces exposed, dry-brush the curved edges silver, use dark grips and paint the number red. Keep paint out of the bores, sockets and sliding joints. The illustration shows optional colors on the printed parts. The toy retains its single axle.
+
+1. Practice on the optional [marking sample STL](prints/cams/samples/Marking%20sample.stl). It reproduces the vertical engraving, raised emblem and recessed 1 at full size. Use the same filament, layer height and orientation as the stem. To rebuild it, render and export [Marking sample.scad](designs/cams/Marking%20sample.scad) separately.
 2. Clean and dry the loose stem. For the recessed letters and number, put a drop of opaque water-based acrylic on a palette. Use a fine brush or toothpick to paint the floors of the grooves. Lift fresh excess with a barely damp, lint-free cloth wrapped tightly over a flat plastic card. Keep paint below the sliding surface.
 3. For the raised emblem, unload a small flat brush on scrap until it leaves only a thin film. Skim the top of the ring and bars. Let the first pass dry before repeating. Keep paint and any clear finish off the sleeve track, guide slot and pin holes. Let the paint cure per its instructions before reassembly.
 
@@ -248,9 +260,9 @@ For marker preparation and optional protection, see [POSCA on plastic](https://w
 
 ## Edit and export cams
 
-Open the desired `.scad` file. Its `size_label` controls the underside text independently of the head geometry. The **View and export** selector offers **Common parts** and **Unique parts** alongside the complete kit, stem, head kit, **Lobes only**, trigger links, **Trigger housing**, **Pin 3 set** and **Pin 5 set**. **Head kit only** exports the four lobes and two links. Common lettering, recess depths and emblem height are in [designs/cams/source/cam.scad](designs/cams/source/cam.scad). The underside numeral is recessed 0.40 mm, the side lettering 0.50 mm, and the top emblem is raised 0.40 mm.
+Open the desired `.scad` file. Its `size_label` controls the underside text independently of the head geometry. The **View and export** selector offers **Common parts** and **Unique parts** alongside the complete kit, stem, head kit, **Lobes only**, trigger links, **Trigger housing**, **Pin 3 set** and **Pin 5 set**. **Head kit only** exports the four lobes and two links. Common lettering, recess depths and emblem height are in [designs/cams/source/cam.scad](designs/cams/source/cam.scad). The underside numeral uses an 8 mm bold font recessed 1.20 mm, the side lettering 0.50 mm, and the top emblem is raised 0.40 mm.
 
-The widths and linkage calculations are in [linkage.scad](designs/cams/source/linkage.scad). All three sizes use [lobes.scad](designs/cams/source/lobes.scad) to cut the same groove size into a scaled [smooth profile](designs/cams/source/lobe-profile.scad). The 8.2 mm axle bore, 6.2 mm trigger-pin socket and 6.5 mm overall lobe thickness stay constant. Modeled travel gives spans of 36.2–52.1 mm for #1, 43.9–64.9 mm for #2 and 57.2–84.5 mm for #3. Edit the rounded cross sections in [stem.scad](designs/cams/source/stem.scad).
+The widths and linkage calculations are in [linkage.scad](designs/cams/source/linkage.scad). All three sizes use [lobes.scad](designs/cams/source/lobes.scad) to cut the same groove size into a scaled [smooth profile](designs/cams/source/lobe-profile.scad). The 8.2 mm axle bore, 6.2 mm trigger-pin socket and 6.5 mm overall lobe thickness stay constant. See [cam dimensions](#cam-dimensions) for the resulting spans. Edit the rounded cross sections in [stem.scad](designs/cams/source/stem.scad).
 
 Run `python3 export.py` from the project root to rebuild all three cams, or `python3 export.py 2` for Cam #2. Each run updates the selected complete kits, single-cam black plates, unique sets, replacement lobes, stems and links, plus the common set, trigger housing and Pin 3 and Pin 5 sets in [prints/cams](prints/cams/). Only a build of all three sizes regenerates the five combined color plates with [alpine.py](alpine.py). Run the full export after any change you want on those plates. Set `OPENSCAD` to the executable path if OpenSCAD is installed elsewhere.
 

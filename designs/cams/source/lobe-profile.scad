@@ -10,11 +10,18 @@ function rim_radius() = 35;
 function rim_start() = -0.42176625;
 function rim_end() = 125.06597790;
 
-module smooth_lobe_profile() {
+// Blend extra material over the follower into the whole arc. Keep the
+// open stop's contact patch and both tip tangents on the original circle.
+function rim_point(angle, crown) =
+    let(t = max(0, (angle - 3) / (rim_end() - 3)),
+        radius = rim_radius() + crown * pow(sin(180 * t), 2))
+    rim_center() + radius * [cos(angle), sin(angle)];
+
+module smooth_lobe_profile(crown = 0) {
     steps = 240;
     rim = [for (i = [0:steps])
         let(angle = rim_start() + (rim_end() - rim_start()) * i / steps)
-        rim_center() + rim_radius() * [cos(angle), sin(angle)]];
+        rim_point(angle, crown)];
 
     difference() {
         polygon(concat([
