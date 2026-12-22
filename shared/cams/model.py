@@ -324,7 +324,8 @@ def frame(split, filler=False, rear=False, spec=None):
         )
     h = 3.6
     blank = rounded_plate(profile - toytem.press_gap(), h, 1.14)
-    blank -= prism(toytem.marking(rear), 0.85, h - 0.6)
+    if not rear:
+        blank -= prism(toytem.marking(), 0.85, h - 0.6)
     limit = PULL if spec is None else spec.pull
     bores |= slot(0, -OPEN - 0.3, -limit - TRACK + 0.3, 6.6)
     # Taper the upper window toward the outer face.

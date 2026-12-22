@@ -1,4 +1,4 @@
-"""Package three single-filament Toytem plates as a Bambu Studio project."""
+"""Package a fit gauge or three Toytem plates as a Bambu Studio project."""
 
 import json
 from pathlib import Path
@@ -33,7 +33,8 @@ def _profile(destination, colors):
     ):
         raise ValueError(f"Expected a three-slot P1S 0.4 mm PETG project in {template}")
     config.update(
-        filament_colour=colors,
+        # Retain the template's unused PETG slots for the single-plate gauge.
+        filament_colour=colors + config["filament_colour"][len(colors):],
         extruder_colour=colors[:1],
         layer_height="0.2",
         initial_layer_print_height="0.2",
@@ -64,8 +65,8 @@ def _metadata(element, **values):
 
 def write_project(destination, plates, project_title="Toytem"):
     """Write (name, #RRGGBB, [(part name, mesh in bed coordinates), ...]) triples."""
-    if len(plates) != 3:
-        raise ValueError("Expected one plate each for black, white and the accent filament.")
+    if len(plates) not in (1, 3):
+        raise ValueError("Expected one fit plate or three kit plates.")
     destination = Path(destination)
     profile = _profile(destination, [color for _, color, _ in plates])
     model = [

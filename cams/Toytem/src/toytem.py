@@ -120,8 +120,8 @@ def press_gap():
     return symmetric(p)
 
 
-def marking(rear):
-    letters = "TOY" if rear else "TOYTEM"
+def marking():
+    letters = "TOYTEM"
     step, w, h, sw, y = 4.46, 2.54, 3.12, 0.81, -127.45
     group = []
     for k, ch in enumerate(letters):

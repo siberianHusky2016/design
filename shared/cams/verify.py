@@ -168,8 +168,13 @@ def bands(split, spec=None):
 
 def check_grip(split):
     if split:
-        for rear in [False, True]:
-            assert (toytem.press_ext() - toytem.press_gap()).contains(toytem.marking(rear))
+        mark = toytem.marking()
+        assert (toytem.press_ext() - toytem.press_gap()).contains(mark)
+        # Only the front cheek has the 0.6 mm lettering recess.
+        for spec in (None, *cam.SIZES.values()):
+            front = cam.frame(True, spec=spec)
+            rear = cam.frame(True, rear=True, spec=spec)
+            assert np.isclose(rear.volume() - front.volume(), cam.prism(mark, 0.6).volume())
         assert toytem.short_outline().bounds[1] - PULL > -109.5
         return
     x0, y0, x1, y1 = opening().bounds

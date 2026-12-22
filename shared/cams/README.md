@@ -1,6 +1,6 @@
 # Toytem and Needle workshop
 
-**Tabletop souvenirs only. Never climb on them, load them, clip them to a climbing rack or judge a placement with them.** Keep the TOY and DEMO marks visible. Keep small parts away from children. Wear eye protection during the first return tests.
+**Tabletop souvenirs only. Never climb on them, load them, clip them to a climbing rack or judge a placement with them.** Store them separately from climbing gear. Keep Needle's DEMO mark visible. Keep small parts away from children. Wear eye protection during the first return tests.
 
 [Build Toytem](../../cams/Toytem/README.md) · [Build Needle](../../cams/Needle/README.md) · [Offline assembly viewer](docs/assembly.html)
 
@@ -8,7 +8,7 @@ The two kits share the fit gauge, pivot joints, grip template and viewer. Each k
 
 ## Fit gauge and print settings
 
-Print the six-piece gauge first. Choose the [3MF](prints/Fit%20check.3mf) or the [STL](prints/Fit%20check.stl). The estimated print uses 5.4 g of PETG and takes 25 minutes.
+Print the six-piece gauge first. Open the [P1S project with PETG settings](../../cams/Toytem/prints/Fit%20check%20P1S.3mf) or import the geometry as [3MF](prints/Fit%20check.3mf) or [STL](prints/Fit%20check.stl). The estimated print uses 5.4 g of PETG and takes about 26 minutes.
 
 ![Toytem with the decorative ribbon and Needle with the oval grip](renders/lineup.png)
 
@@ -90,7 +90,7 @@ Toytem has a 78.3 mm trigger and 58 mm between fingertip centers. Needle has a 9
 
 The [geometry checks](verify.py) sample 43 trigger positions per motion case. This includes unequal strokes on the original Toytem and full-depth thumb and fingertip gauges for both 21 mm kits. The head-width check samples 211 positions. The smallest clearance from a link head to the outer contact edge is 0.35 mm on the rear pair. Inspect that area for burrs.
 
-Bambu Studio 2.9.2.65 sliced all three color plates without warnings or mid-print color changes. All 43 named objects survived re-import without mesh repairs. The single-color plates used the same nominal process settings. Physical fit, comfort and cycle life remain untested.
+Bambu Studio 2.7.1.62 sliced all three Toytem color plates without warnings or mid-print color changes. All 43 named objects survived re-import without mesh repairs. The single-color plates used the same nominal process settings. Physical fit, comfort and cycle life remain untested.
 
 The [Toytem profiles](../../cams/Toytem/src/toytem.py) define the shorter trigger, split rails, curved bridge and transverse eyes. The [grip profiles and edge radii](contours.py) control the outlines, raised ends and engraving. The [editable source](model.py) uses the [Friend lobe profile](lobe-profile.scad) from RoLeJo’s project. The new kits use different followers, pins, frames and triggers. Keep these parts separate from the basic Mildcountry cam kits.
 

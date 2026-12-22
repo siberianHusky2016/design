@@ -10,6 +10,7 @@ import trimesh
 
 from cams.Toytem.src.bambu_project import write_project
 from shared.cams.model import (
+    BLACK,
     PIN,
     SIZES,
     Item,
@@ -214,6 +215,12 @@ def export(product=None):
         check = trimesh.load_mesh(stl).split(only_watertight=False, repair=False)
         assert len(check) == len(parts) and all(m.is_volume for m in check), name
         threemf(out / f"{name}.3mf", bodies)
+        if name == "Fit check" and product != "Needle":
+            write_project(
+                OUT / "Fit check P1S.3mf",
+                [("Fit check", BLACK, bodies)],
+                project_title="Toytem fit check",
+            )
         print(name, len(parts), "components, occupied mm", combined.extents.round(2))
     if product in (None, "Toytem"):
         export_colors()

@@ -114,7 +114,7 @@ def draw_cam(ax, x, split):
                 shape(ax, geom, x, y, fill, BAND if suffix == "rubber band" else INK)
     shape(ax, whole, x, y, "none", weight=0.95)
     if split:
-        shape(ax, toytem.marking(False), x, y, INK, edge="none")
+        shape(ax, toytem.marking(), x, y, INK, edge="none")
         shape(ax, toytem.icon(), x, y - model.OPEN, INK, edge="none")
     else:
         shape(ax, model.lettering(False), x, y, INK, edge="none")

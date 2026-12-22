@@ -1,6 +1,6 @@
 # Toytem
 
-**Tabletop souvenirs only. Never climb on them, load them, clip them to a climbing rack or judge a placement with them.** Keep the TOY and DEMO marks visible. Keep small parts away from children. Wear eye protection during the first return tests.
+**Tabletop souvenirs only. Never climb on them, load them, clip them to a climbing rack or judge a placement with them.** Store them separately from climbing gear. Keep small parts away from children. Wear eye protection during the first return tests.
 
 [Print by size](#numbered-toytem-kits) · [Original Toytem](#original-toytem) · [Assembly](#toytem-assembly) · [Source](src/toytem.py)
 
@@ -8,19 +8,21 @@
 
 ## Numbered Toytem kits
 
-Start with the [fit check](../../shared/cams/prints/Fit%20check.3mf). Then try **#2 Red**. Its 18 mm stroke gives the most trigger motion. Each size keeps the same thumb press, two separate returns and 78.3 mm trigger. The head, links and travel stops change together.
+Start with the [P1S fit check](prints/Fit%20check%20P1S.3mf). Then try **#2 Red**. Its 18 mm stroke gives the most trigger motion of the three sizes. Each size keeps the same thumb press, two separate returns and 78.3 mm trigger. The head, links and travel stops change together.
 
 | Bambu project | Front span, pulled → open | Rear span, pulled → open | Travel | PETG | Estimated time |
 |---|---:|---:|---:|---:|---:|
-| [#1 Blue](prints/%231%20Blue/Toytem%201.3mf) | 40.1 → 52.1 mm | 37.7 → 49.0 mm | 12 mm | 62.1 g | 3 h 12 min |
+| [#1 Blue](prints/%231%20Blue/Toytem%201.3mf) | 40.1 → 52.1 mm | 37.7 → 49.0 mm | 12 mm | 62.0 g | 3 h 12 min |
 | [#2 Red](prints/%232%20Red/Toytem%202.3mf) | 45.2 → 64.9 mm | 37.9 → 54.5 mm | 18 mm | 63.7 g | 3 h 15 min |
-| [#3 Orange](prints/%233%20Orange/Toytem%203.3mf) | 64.1 → 84.5 mm | 53.8 → 70.9 mm | 16.2 mm | 68.4 g | 3 h 23 min |
+| [#3 Orange](prints/%233%20Orange/Toytem%203.3mf) | 64.1 → 84.5 mm | 53.8 → 70.9 mm | 16.2 mm | 68.3 g | 3 h 24 min |
 
 [Compare the three sizes in 3D](../../shared/cams/docs/assembly.html#toytem-2) · [Plate maps and actual-size sorting guide](docs/numbered.pdf) · [Tabletop test sheet](docs/bench-check.pdf)
 
 The link and ribbon colors follow [Totem’s size order](https://www.totemmt.com/product/totem-cam/) for blue (0.65), red (1.50) and orange (1.80). Toytem uses its own dimensions and kit numbers. The toys have no strength rating. The spans measure the two pairs separately. Both pairs must reach the walls in the tabletop test. The render shows optional paint and ribbon.
 
 ### Print one size
+
+Open the [six-piece gauge](prints/Fit%20check%20P1S.3mf) as a project in Bambu Studio. It uses the kit's P1S, 0.4 mm nozzle, textured PEI and Generic PETG settings. Check the plate and spool settings against your machine. Allow about 26 minutes and 5.4 g. Follow the [fit checks](../../shared/cams/README.md#before-you-glue-anything). The axle and pivot should turn freely, the guide pin should slide along the slot and the 3 mm peg should enter the 3.3 mm hole without force. If anything binds, tune the fit and repeat the gauge before printing a kit.
 
 Open **one** project in Bambu Studio. Keep the scale at 100%. Print each of its three plates once. Change the spool between plates if needed. No AMS is necessary. Use the STLs below if you prefer another slicer.
 
@@ -60,7 +62,7 @@ These are nominal CAD positions. Squeeze again to remove the toy. Release it awa
 - Each span decreased at 211 sampled positions. The return bands stay stretched and pull in the opening direction throughout the stroke. Actual rubber force, friction, comfort and fatigue need a physical test.
 - Both lobe pairs reached both walls in the straight and stepped tests. Inspect the rear links on #1 and #2. Their smallest clearances to the contact edge are 0.62 and 0.64 mm.
 - The #3 stop preserves 2.41 mm between the front lobe and the fixed band seat at full pull. A separate sensitivity check allowed 0.6 mm more effective motion. That left 0.98 mm. Keep the supplied slot length.
-- Bambu Studio 2.9.2.65 sliced all nine plates with no warnings, repairs or mid-plate filament changes. Each of the 129 parts has toolpaths on the first two layers.
+- Bambu Studio 2.7.1.62 sliced all nine plates with no warnings, repairs or mid-plate filament changes. Each of the 129 parts has toolpaths on the first two layers.
 - Inspect the narrow rear window on #1. The thinnest #1 window web measures 2.15 mm at mid-height. Remove loose strands before assembly.
 
 ## Original Toytem
@@ -86,7 +88,7 @@ For the original Toytem, you can change the trim color on **03** without changin
 
 ### Single-color option
 
-For one color, use the [3MF](prints/original/Toytem.3mf) or the [STL](prints/original/Toytem.stl). Both files contain the same 43 parts. The estimated print uses 64.6 g of PETG and takes 3 h 03 min. Skip this plate if you print the three color plates.
+For one color, use the [3MF](prints/original/Toytem.3mf) or the [STL](prints/original/Toytem.stl). Both files contain the same 43 parts. The estimated print uses 64.6 g of PETG and takes 3 h 04 min. Skip this plate if you print the three color plates.
 
 ## Toytem assembly
 
@@ -100,7 +102,7 @@ Keep the larger white pair **7/14** at the front and the smaller pair **26/33** 
 4. Put the long slider **12/31** above the short slider **13/32**. Fit each bar on its two pegs.
 5. Bond the pegs to the bar. Fit the hollow button **15/34** over the upper peg. The engraved button **15** faces front. Bond it to the peg only.
 6. Check that each bar slides freely on its own cheek. Keep the slot and sliding surfaces dry.
-7. Put core **1** between cheeks **3/22**. Face TOYTEM forward and TOY backward. Align the axle and fixed post holes.
+7. Put core **1** between cheeks **3/22**. Face the TOYTEM engraving forward. The rear thumb press is blank. On both cheeks, face the grooves beside the upper window outward. Align the axle and fixed post holes.
 8. Dry-fit the axle as a guide. Put the separate bridge **41** between the curved lower ends of the cheeks. Keep the high point of the arch in the middle. Bond the flat faces away from the slider cavity and axle.
 9. Fit eyes **42/43** over the bridge tabs. Face the recessed pockets inward and the openings downward. Bond each tab and its flat mating face.
 10. Put seat **5/24** under fixed button **6/25**. Pass the peg through the seat. Bond the peg inside the hole above the slot.
@@ -123,9 +125,9 @@ Try the return with the ribbon off first. The bridge is the thumb contact. The t
 
 The modeled ribbon passed within about 0.5 mm of the left fingertip gauge at full pull. Actual fabric can shift. Never use the ribbon as a load-bearing sling.
 
-![TOY on the back of the thumb press](renders/toytem-rear.png)
+![Plain back of the thumb press](renders/toytem-rear.png)
 
-The lettering recesses are 0.60 mm deep. The emblem on the front button is 0.50 mm deep. The white details and accent dot are optional. Keep paint off all contact surfaces. Use **Inspect grip** and **Back** in the [viewer](../../shared/cams/docs/assembly.html) to see the TOY mark.
+The front lettering is recessed 0.60 mm. The emblem on the front button is 0.50 mm deep. The white details and accent dot are optional. Keep paint off all contact surfaces. Use **Inspect grip** and **Back** in the [viewer](../../shared/cams/docs/assembly.html) to see the plain rear face.
 
 Follow the [physical checks](../../shared/cams/README.md#first-physical-checks) before you use the toy.
 
