@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="978" viewBox="0 0 1200 978" role="img" aria-labelledby="title desc">
+<title id="title">Toytem #2 Red — proposed joints</title>
+<desc id="desc">A single thumb saddle with two locating tongues, two T-shaped sliding shoes, a solid band post with a larger emblem, and three views of a captive pivot.</desc>
+<style>
+ text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;fill:#1c2c37;font-size:17px}
+ .cap{font-size:15px;font-weight:700;letter-spacing:1.6px}
+ .title{font-weight:700;font-size:25px;letter-spacing:-.45px}
+ .note{font-size:16px;fill:#435764}
+ .key{font-size:17px;font-weight:600}
+ .line{stroke:#8496a1;stroke-width:1.5;fill:none;stroke-linejoin:round}
+ .teal{fill:#087b76}.dark{fill:#253947}.red{fill:#cb333b}.steel{fill:#8ca6b2}
+ .accent{fill:#c4313a}.old{fill:#677984}
+ .mid{text-anchor:middle}
+</style>
+<defs>
+ <marker id="arr" viewBox="0 0 8 8" orient="auto" refX="7" refY="4" markerWidth="6" markerHeight="6"><path fill="#8496a1" d="M0 0 8 4 0 8Z"/></marker>
+ <g id="slide">
+   <path class="teal" d="M-145 -122H145V-69H30V-27H50V-9H-50V-27H-30V-69H-145Z"/>
+   <path class="dark" d="M-98 -65H-33V-29H-98ZM33 -65H98V-29H33Z"/>
+ </g>
+ <g id="eye">
+   <path d="M-30 72V61Q-30 52 -41 40A57 57 0 1 1 41 40Q30 52 30 61V72Z" class="red"/>
+   <circle r="43.77" fill="#972631"/>
+   <path d="M-3.826 -1.85H-2.035A2.75 2.75 0 0 1 2.035 -1.85H3.826A4.25 4.25 0 0 1 3.826 1.85H2.035A2.75 2.75 0 0 1 -2.035 1.85H-3.826A4.25 4.25 0 0 1 -3.826 -1.85Z" fill="#fff" transform="scale(10.18)"/>
+   <circle r="25.45" fill="#8da6af"/>
+ </g>
+ <path id="head" d="M-37.32 -16.29H37.32A40.72 40.72 0 0 1 37.32 16.29H-37.32A40.72 40.72 0 0 1 -37.32 -16.29Z" fill="#143c4c"/>
+</defs>
+<rect fill="#fff" width="1200" height="978"/>
+<rect x="42" y="32" width="25" height="7" rx="3.5" fill="#ca353b"/>
+<text class="cap" x="79" y="41">TOYTEM   /   #2 RED</text>
+<text x="1158" y="41" text-anchor="end" class="cap old">CONCEPT   ·   DIMENSIONS IN MM   ·   NOT TO SCALE</text>
+<path d="M42 65H1158M42 501H1158M600 89V474M600 527V904M42 925H1158" stroke="#d4dedf" stroke-width="1.7"/>
+<text class="title" x="42" y="111">One-piece thumb saddle</text>
+<text x="42" y="140" class="note">Two tabs align the fork. Two bolts hold it closed.</text>
+<g transform="translate(205 178)">
+  <path class="dark" d="M-51 -16H-16V39H-63V15Z M51 -16H16V39H63V15Z"/>
+  <circle cx="-40" cy="16" r="8.5" fill="#fff"/><circle cx="40" cy="16" r="8.5" fill="#fff"/>
+  <path class="line" marker-end="url(#arr)" d="M-40 60V30"/><path class="line" marker-end="url(#arr)" d="M40 60V30"/>
+  <path class="teal" fill-rule="evenodd" d="M-60 70H-20V115H20V70H60V115Q67 126 81 139Q121 145 121 164V228Q121 242 109 242Q97 242 97 228V183Q0 140 -97 183V228Q-97 242 -109 242Q-121 242 -121 228V164Q-121 145 -81 139Q-67 126 -60 115Z
+ M-48.5 92a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M31.5 92a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0"/>
+  <path class="line" d="M57 92H125V62H147"/>
+  <text x="155" y="67" class="note">Locating tab</text>
+</g>
+<g transform="translate(463 365)">
+ <path class="teal" fill-rule="evenodd" d="M-50 4V-40Q-50 -77 -22 -77H22Q50 -77 50 -40V4A50 50 0 0 1 -50 4Z M-28 -18A28 28 0 0 1 28 -18V5L0 33L-28 5Z"/>
+</g>
+<text class="key mid" x="205" y="464">Front · exploded</text>
+<text class="key mid" x="463" y="464">Side · ribbon eye</text>
+<text x="642" y="111" class="title">A sliding shoe on each bar</text>
+<text x="642" y="140" class="note">Slide onto each cheek from below, then close the stem.</text>
+<g transform="translate(898 300)">
+ <use xlink:href="#slide"/>
+ <use xlink:href="#slide" transform="scale(1 -1)"/>
+ <path class="steel" d="M59 -28H98V28H59Z M-98 -28H-59V28H-98Z"/>
+ <text class="mid key" style="fill:white" y="-90">Front trigger</text>
+ <text class="mid key" style="fill:white" y="101">Rear trigger</text>
+ <path class="line" d="M-73 -46H-160L-173 -59M67 0H155L166 11M0 -18H162L175 -31"/>
+ <text class="note" x="-180" y="-64" text-anchor="end">Cheek</text>
+ <text class="note" x="181" y="-34">Shoe</text>
+ <text class="note" x="172" y="24">Core</text>
+</g>
+<text x="898" y="464" class="key mid">Cross section · two independent sliders</text>
+<text class="title" x="42" y="550">Solid band post and larger mark</text>
+<text x="42" y="579" class="note">Keep the Ø6 band seat. Remove the Ø3 glued peg.</text>
+<g transform="translate(48 655)">
+ <path class="dark" d="M0 -57H65V57H0Z M65 -46.4H110V46.4H65Z"/>
+ <path fill="#fff" d="M31 -13.2H110V13.2H31Z"/>
+ <path fill="#cc8c3e" d="M31.6 -12H110V-24H132.4V-46.4H148.4V46.4H132.4V24H110V12H31.6Z"/>
+ <path d="M65 -46V46" stroke="white" stroke-width="1.5"/>
+ <rect x="114.8" y="-32" width="12.8" height="8" rx="3" class="red"/>
+ <rect x="114.8" y="24" width="12.8" height="8" rx="3" class="red"/>
+ <circle cx="218" r="46.4" class="dark"/>
+ <path d="M-1.25,-2.63 -1.80,-2.07 -2.05,-1.64 -2.21,-1.16 -2.27,-0.63 -2.24,-0.06 -2.16,0.07 -2.18,0.25 -2.03,0.37 -1.88,0.34 -1.79,0.22 -1.85,0.04 -1.79,-0.10 -1.81,-0.48 -1.65,-1.13 -1.36,-1.66 -0.96,-2.08 -0.44,-2.43 0.21,-2.69 1.27,-2.91 1.76,-2.90 1.88,-2.97 2.08,-2.91 2.21,-2.99 2.24,-3.14 2.11,-3.28 1.89,-3.24 1.71,-3.32 1.57,-3.27 1.40,-3.33 0.48,-3.28 -0.59,-3.00Z M0.50,0.36 0.32,0.06 -0.03,-0.02 -0.34,0.15 -0.43,0.48 -0.25,0.78 0.10,0.86 0.41,0.69Z M0.55,2.38 -0.33,2.77 -1.38,2.92 -1.49,3.03 -1.49,3.18 -1.38,3.28 -1.11,3.32 -0.11,3.27 0.62,3.04 1.16,2.68 1.54,2.24 1.81,1.63 1.90,0.74 1.88,0.46 1.79,0.33 1.64,0.30 1.51,0.39 1.43,1.04 1.25,1.56 0.99,1.97Z" transform="translate(218 0)scale(8 -8)" fill="#d4dfe4"/>
+ <text x="299" y="-9" class="key">Current · Ø11.6</text><text x="299" y="17" class="note">Recessed dot ≈ Ø0.9</text>
+</g>
+<g transform="translate(48 810)">
+ <path class="teal" d="M0 -57H65V-46.4H110V-29Q110 -24 115 -24H137.4L169.4 -56H181.4V56H169.4L137.4 24H115Q110 24 110 29V46.4H65V57H0Z" transform="scale(.85 1)"/>
+ <rect x="101" y="-32" width="11" height="8" rx="3" class="red"/>
+ <rect x="101" y="24" width="11" height="8" rx="3" class="red"/>
+ <circle cx="218" r="56" class="dark"/>
+ <path d="M-3.61,-0.07 -3.50,0.48 -3.27,0.74 -3.02,0.81 -2.73,0.75 -2.61,0.66 -2.44,0.38 -2.49,-0.34 -2.40,-1.02 -2.24,-1.60 -1.84,-2.34 -1.29,-2.93 -0.56,-3.41 0.74,-3.89 1.92,-4.09 3.21,-4.13 3.55,-4.41 3.60,-4.73 3.48,-5.00 3.24,-5.16 2.86,-5.15 2.59,-5.23 2.38,-5.18 2.10,-5.25 1.88,-5.19 1.65,-5.25 1.41,-5.18 1.21,-5.22 0.94,-5.15 0.67,-5.17 -0.14,-5.01 -0.96,-4.74 -2.02,-4.15 -2.37,-3.85 -2.91,-3.25 -3.30,-2.57 -3.46,-2.14 -3.66,-0.94Z M1.24,0.47 1.09,0.03 0.78,-0.32 0.36,-0.53 -0.10,-0.56 -0.55,-0.41 -0.90,-0.10 -1.11,0.32 -1.14,0.79 -0.99,1.23 -0.68,1.58 -0.26,1.79 0.21,1.82 0.65,1.67 1.00,1.36 1.21,0.94Z M-0.57,3.92 -2.19,4.16 -2.47,4.44 -2.46,4.89 -2.17,5.15 -1.69,5.23 -0.80,5.24 -0.14,5.16 1.03,4.79 1.91,4.21 2.51,3.50 2.95,2.52 3.07,1.88 3.11,1.09 3.04,0.88 3.06,0.61 2.86,0.32 2.41,0.21 2.06,0.44 1.96,0.72 1.95,1.20 1.74,2.01 1.29,2.81 1.01,3.11 0.10,3.68Z" transform="translate(218 0)scale(8 -8)" fill="#f8f9f9"/>
+ <text x="299" y="-10" class="key">Proposed · Ø14</text><text x="299" y="16" class="note">Raised dot Ø2.4</text>
+</g>
+<text class="note" x="42" y="897">Fixed post in section · moving button shown face-on</text>
+<text class="title" x="642" y="550">Keyed lobe pivot</text>
+<text x="642" y="579" class="note">The head passes through only when the slots line up.</text>
+<g transform="translate(719 703)"><use xlink:href="#eye"/><use xlink:href="#head"/></g>
+<g transform="translate(899 703)"><use xlink:href="#eye"/><use xlink:href="#head" transform="rotate(127.74)"/></g>
+<g transform="translate(1079 703)"><use xlink:href="#eye"/><use xlink:href="#head" transform="rotate(53.46)"/></g>
+<g class="mid">
+ <text x="719" y="819" class="key">Insert · 135°</text>
+ <text x="899" y="819" class="key">Open · 7.3°</text>
+ <text x="1079" y="819" class="key">Pulled · 81.5°</text>
+</g>
+<text x="642" y="865" class="note">Angles show the link relative to the lobe.</text>
+<text x="642" y="891" class="note">Mirror the joint on the opposite side.</text>
+<text x="42" y="957" class="note">Tabletop toy only · no load rating</text>
+<text x="1158" y="957" text-anchor="end" class="note">Proposed geometry · physical fit and retention untested</text>
+</svg>

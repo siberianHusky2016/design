@@ -4,9 +4,17 @@
 
 [Print by size](#numbered-toytem-kits) · [Original Toytem](#original-toytem) · [Assembly](#toytem-assembly) · [Source](src/toytem.py)
 
+## #2 Red · Black Oxide
+
+[A1 print kit and assembly guide](prints/Red-2-Oxide/README.md) · [Shopping list](prints/Red-2-Oxide/SHOPPING.md) · [Download ZIP](prints/Red-2-Oxide/Toytem-Red-Oxide.zip) · [Inspect in 3D](docs/red-v2/visuals/Toytem-Red.html)
+
+All four Black Oxide lobes use the same #2 profile. Both pairs span **45.2–64.9 mm** with independent 18 mm triggers. The 15 printed parts include a one-piece stem, a one-piece thumb loop and a flat snap clip. Two T feet retain the loop along the stem. Both ends of the locking clip sit inside the curved sides. Epoxy at the clip head is optional. Only the axle and link pivots use metal. Start with the [three-piece thumb sample](prints/Red-2-Oxide/Thumb-fit%20A1.3mf) and [interactive clip cutaway](docs/red-v2/visuals/Toytem-Red.html#clip). The Black Oxide variant has passed CAD and slicing checks and awaits physical testing.
+
 ![Toytem sizes 1, 2 and 3 at the same scale](renders/lineup.png)
 
 ## Numbered Toytem kits
+
+These original printed-pin kits retain the two-size demonstration. The tables, part numbers and instructions below describe those kits. See the [Black Oxide guide](prints/Red-2-Oxide/README.md) for the equal-size build.
 
 Start with the [P1S fit check](prints/Fit%20check%20P1S.3mf). Then try **#2 Red**. Its 18 mm stroke gives the most trigger motion of the three sizes. Each size keeps the same thumb press, two separate returns and 78.3 mm trigger. The head, links and travel stops change together.
 
