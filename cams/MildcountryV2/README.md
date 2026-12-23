@@ -1,6 +1,10 @@
 # MildCountry V2
 
-**Tabletop mechanical toy only. Never climb with it, hang anything from it or use it to judge a placement.** Keep the TOY marking visible. Keep the small parts away from children and wear eye protection for the first elastic tests.
+**Tabletop mechanical toy only. Never climb with it, hang anything from it or use it to judge a placement.** Keep the small parts away from children and wear eye protection for the first elastic tests.
+
+**Silver-wire variant** · [Gold #2 prototype and assembly](docs/metal-study/README.md) · [Shopping list](docs/metal-study/SHOPPING.md) · [Complete ZIP](docs/metal-study/MildCountry%20V2%20-%20Gold%20study.zip) · [Wire close-up](docs/metal-study/study.html#2-wire)
+
+All three silver-wire sizes use a [snap-in stem](docs/metal-study/study.html#3-joint), one-piece trigger and smooth thumb loop. Only the pivot axles use screws. For an earlier #6-32 build, replace 01 and 02 as a pair. For the earlier M3 silver-wire #2, print the [four-part conversion plate](docs/metal-study/Gold%202%20fastener%20upgrade%20A1.3mf). The original cord kits below use different parts.
 
 [Open the 3D assembly](docs/assembly.html#2) · [Numbered plate maps](docs/plates.pdf) · [Return routing and actual-size cord guide](docs/cord-setup.pdf) · [All print files](prints/)
 
@@ -107,7 +111,7 @@ The spans describe the unloaded toy's outer edges. The saddle reference is the m
 
 ### Optional paint
 
-The renders show silver paint on the grooved tread edges and on the integral black thumb loop. The number is recessed 1.4 mm on **both sides**, with a 2 mm stroke. The wordmark and TOY marking are 0.8 mm deep. Fill the wells with a small brush and wipe the flats. Keep the TOY marking legible and all moving interfaces clean.
+The renders show silver paint on the grooved tread edges and on the integral black thumb loop. The number is recessed 1.4 mm on **both sides**, with a 2 mm stroke. On these cord kits, the wordmark and TOY marking are 0.8 mm deep. Fill the wells with a small brush and wipe the flats. Keep the TOY marking legible and all moving interfaces clean.
 
 ## Edit and verify
 

@@ -243,7 +243,7 @@ def stem_outline(spec):
 
 
 @lru_cache(None)
-def spine(spec):
+def spine(spec, *, include_toy=True):
     # Round the grip separately from the slot and retain long, flat rail lands.
     outline = stem_outline(spec)
     foot = soften(outline & box(-26, -230, 26, -spec.saddle + 29), 2.0)
@@ -252,7 +252,7 @@ def spine(spec):
     # The bed-facing track bridges 4.6 mm, keeping the front unbroken.
     solid -= prism(guide(spec), DEPTH + 0.5, -0.5)
     letters, number, toy = marks(spec)
-    solid -= prism(letters | toy, 1, WIDTH - 0.8)
+    solid -= prism((letters | toy) if include_toy else letters, 1, WIDTH - 0.8)
     solid -= prism(number, 1.6, WIDTH - 1.4)
     # The back also carries a paint well. Mirror it so it reads from +X.
     solid -= prism(af.scale(number, xfact=-1, origin=(0, 0)), 1.6, -0.2)
