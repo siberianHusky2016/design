@@ -6,7 +6,11 @@
 
 ## Silver-wire prototype
 
-[Illustrated assembly guide for sizes #1–3](docs/metal-study/bench-guide.html) · Print on A4 at 100% and check the 50 mm bar before using the wire marks on page 2.
+**V2.1 Blue #3 with printed snap axles** · [Assembly guide](docs/metal-study/bench-guide.html) · [A4 PDF](docs/metal-study/bench-guide.pdf) · [3D assembly](docs/metal-study/blue-3-v21.html). Page 4 has separate wire marks for the inner and outer lobes.
+
+**V2 with screw axles** · [Assembly guide for sizes #1–3](docs/metal-study/bench-guide-v2.html). This version uses the wire marks on page 2.
+
+Print the correct guide on A4 at 100%. Check the 50 mm bar before you mark the wires.
 
 [Gold #2 prototype and assembly](docs/metal-study/README.md) · [Shopping list](docs/metal-study/SHOPPING.md) · [Complete ZIP](docs/metal-study/MildCountry%20V2%20-%20Gold%20study.zip) · [Wire close-up](docs/metal-study/study.html#2-wire)
 

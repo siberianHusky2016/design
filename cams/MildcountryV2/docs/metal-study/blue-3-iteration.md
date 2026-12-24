@@ -1,5 +1,7 @@
 # MildCountry V2.1 · Blue #3 design and print plan
 
+[Illustrated assembly guide](bench-guide.html) · [Printable A4 guide](bench-guide.pdf) · [Inner and outer wire marks](bench-guide.html#wires)
+
 [Open the interactive design](blue-3-v21.html) · [Lobe seats](blue-3-seats.svg) · [Upper stem](blue-3-upper.png) · [Grip and trigger](blue-3-grip.svg) · [Cam D](blue-3-clip.svg)
 
 **Each lobe now has two guides.** A round bore turns on a printed axle. A circular boss around that bore turns inside a matching pocket. The pockets limit how far the lobes can lean. The end plates stop against the axle shoulders, so the lobes can turn without a tight clamp.
