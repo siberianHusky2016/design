@@ -1,0 +1,57 @@
+{
+  "model": "Totem Cam 1.50 Red",
+  "asset": "Totem-1.50.glb",
+  "revision": 1,
+  "scope": "Independent visual reconstruction in one open pose. It does not model load, strength, or motion. No physical cam was measured.",
+  "coordinates": {
+    "sourceUnit": "mm",
+    "glbUnit": "m",
+    "origin": "Axle midpoint",
+    "axes": "Lobes spread across X. The head points up along Y. The axle and trigger run along Z. View from positive Z for the lobe face or positive X for the trigger insignia."
+  },
+  "published": {
+    "operatingRangeMm": [31.6, 52.2],
+    "color": "Red",
+    "source": "https://www.totemmt.com/product/totem-cam/"
+  },
+  "scaleAssumption": "The photographed open lobe span is set to the upper end of the published range. The maximum mechanical opening may differ.",
+  "estimatedModelDimensionsMm": {
+    "openLobeSpan": 52.2,
+    "axleEndToEnd": 44.9,
+    "axleToGuideCenter": 34.25,
+    "axleToTriggerMark": 84.36,
+    "triggerWidthAlongAxle": 58.5,
+    "axleToThumbBridgeUndersideAtCenter": 146.8,
+    "axleToBottomOfEyes": 174.9,
+    "overallHeightExcludingWebbing": 189.1,
+    "webbingWidth": 10
+  },
+  "references": [
+    {
+      "url": "https://www.totemmt.com/wp-content/uploads/2018/10/TotemCam150_product.jpg",
+      "use": "Totem MT product photograph. Overall proportions, transverse trigger, silver and red finishes, mark, folds of the sling and black eye loops."
+    },
+    {
+      "url": "https://www.backcountry.com/images/items/1200/TOC/TOC0001/RD_D2.jpg",
+      "use": "Near-axial detail. The visible outline, lightening windows, stop pins, carrier and guide informed the lobe sketch."
+    },
+    {
+      "url": "https://www.backcountry.com/images/items/1200/TOC/TOC0001/RD.jpg",
+      "use": "Second view of the grip, thumb bridge, loop terminations and folded webbing."
+    },
+    {
+      "url": "https://www.totemmt.com/documents/TotemCam_Instructions_For_Use.pdf",
+      "use": "Manufacturer illustrations of cable channels and the dual-eye arrangement."
+    }
+  ],
+  "approximations": [
+    "All dimensions other than the published operating range rely on image proportions and visual judgement.",
+    "The model uses simplified groove profiles, hidden intersections, ferrules, cable paths and mirrored lobe pairs.",
+    "The woven pattern, insignia and fabric label are drawn procedurally. The sling fold and finishes are illustrative."
+  ],
+  "rebuild": {
+    "policy": "Keep the GLB fixed during print iterations. Run model.py only for a deliberate reference revision. Review the result and update the SHA-256 in ../commercial.json.",
+    "commandFromRepositoryRoot": "python3 references/cams/Totem/model.py",
+    "environment": "Python 3.12 with shared/cams/requirements.txt, mapbox-earcut==2.1.0 and Pillow==13.0.0"
+  }
+}

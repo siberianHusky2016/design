@@ -1,0 +1,22 @@
+{
+  "friend": {
+    "name": "Wild Country Friend #2",
+    "kit": "MildCountry V2",
+    "colors": ["Red", "Gold", "Blue"],
+    "asset": "WildCountry/Friend-2.glb",
+    "sha256": "0956567300c62b28ca7d1e91dc83589aba08bf751c85c6e3a111d5e2910d7ac7",
+    "photo": "photos/Friend-2.png",
+    "credit": "Wild Country",
+    "photoSource": "https://oberalp.imgix.net/222fe50b-d647-483e-a4ae-0a54228f2f25.png?type=still"
+  },
+  "totem": {
+    "name": "Totem Cam 1.50",
+    "kit": "Toytem",
+    "colors": ["Blue", "Red", "Orange"],
+    "asset": "Totem/Totem-1.50.glb",
+    "sha256": "82c88545cd73adc858cd58aaee9a1c4f338b3cc91b8c2233772977f4c97ac5e8",
+    "photo": "photos/Totem-1.50.jpg",
+    "credit": "Totem MT",
+    "photoSource": "https://www.totemmt.com/wp-content/uploads/2018/10/TotemCam150_product.jpg"
+  }
+}

@@ -92,7 +92,7 @@ The [geometry checks](verify.py) sample 43 trigger positions per motion case. Th
 
 Bambu Studio 2.7.1.62 sliced all three Toytem color plates without warnings or mid-print color changes. All 43 named objects survived re-import without mesh repairs. The single-color plates used the same nominal process settings. Physical fit, comfort and cycle life remain untested.
 
-The [Toytem profiles](../../cams/Toytem/src/toytem.py) define the shorter trigger, split rails, curved bridge and transverse eyes. The [grip profiles and edge radii](contours.py) control the outlines, raised ends and engraving. The [editable source](model.py) uses the [Friend lobe profile](lobe-profile.scad) from RoLeJo’s project. The new kits use different followers, pins, frames and triggers. Keep these parts separate from the basic Mildcountry cam kits.
+The [Toytem profiles](../../cams/Toytem/src/toytem.py) define the shorter trigger, split rails, curved bridge and transverse eyes. The [grip profiles and edge radii](contours.py) control the outlines, raised ends and engraving. The [editable source](model.py) uses the [Friend lobe profile](lobe-profile.scad) from RoLeJo’s project. The new kits use different followers, pins, frames and triggers. Keep these parts separate from the [MildCountry V2](../../cams/MildcountryV2/README.md) and [MildCountry Legacy](../../cams/MildcountryLegacy/README.md) kits.
 
 ## Rebuild both kits
 

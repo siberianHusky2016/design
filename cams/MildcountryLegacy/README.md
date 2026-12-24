@@ -1,6 +1,9 @@
-# Mildcountry toy cams
+# MildCountry Legacy
 
 **Warning. Never use a toy cam for climbing, fall protection or load support.**
+
+These original single-axle kits use rigid trigger links and a stem eye for the [Cam D](../../carabiners/CamD/README.md).
+For the twin-axle models with a thumb loop, see [MildCountry V2](../MildcountryV2/README.md).
 
 Choose the [five Alpine plates](#alpine-set) for a set of three toys.
 For one size, use the [single-cam kits](#single-cam).
@@ -154,7 +157,7 @@ Open the desired `.scad` file. Its `size_label` controls the underside text inde
 
 The widths and linkage calculations are in [linkage.scad](src/source/linkage.scad). All three sizes use [lobes.scad](src/source/lobes.scad) to cut the same groove size into a scaled [smooth profile](src/source/lobe-profile.scad). The 8.2 mm axle bore, 6.2 mm trigger-pin socket and 6.5 mm overall lobe thickness stay constant. See [cam dimensions](#cam-dimensions) for the resulting spans. Edit the rounded cross sections in [stem.scad](src/source/stem.scad).
 
-Run these commands from `cams/Mildcountry/`. The scripts locate files relative to their own directory.
+Run these commands from `cams/MildcountryLegacy/`. The scripts locate files relative to their own directory.
 If OpenSCAD is outside your `PATH`, set `OPENSCAD` to its executable path.
 
 | Command | Result |
@@ -167,6 +170,10 @@ Each [export](export.py) updates the complete kit, single-cam black plate, uniqu
 It also updates the common set, trigger housing, Pin 3 and Pin 5 in [prints](prints/).
 Only a full export runs [alpine.py](alpine.py) for all five combined plates.
 After you change a part, run the full export before you check all plates.
+
+## Earlier Cam D plates
+
+The [two archived Cam D plates](archive/cam-d/) combine the clip with earlier Legacy #1 parts. The links and lobe profiles differ from the current Legacy kit. Keep those plates separate from the replacement parts and V2 kits.
 
 ## Original files and attribution
 

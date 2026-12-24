@@ -24,9 +24,20 @@ Start with the [P1S fit check](prints/Fit%20check%20P1S.3mf). Then try **#2 Red*
 | [#2 Red](prints/%232%20Red/Toytem%202.3mf) | 45.2 → 64.9 mm | 37.9 → 54.5 mm | 18 mm | 63.7 g | 3 h 15 min |
 | [#3 Orange](prints/%233%20Orange/Toytem%203.3mf) | 64.1 → 84.5 mm | 53.8 → 70.9 mm | 16.2 mm | 68.3 g | 3 h 24 min |
 
-[Compare the three sizes in 3D](../../shared/cams/docs/assembly.html#toytem-2) · [Plate maps and actual-size sorting guide](docs/numbered.pdf) · [Tabletop test sheet](docs/bench-check.pdf)
+[Compare the three sizes in 3D](docs/toytem.html) · [Inspect individual parts](../../shared/cams/docs/assembly.html#toytem-2) · [Plate maps and actual-size sorting guide](docs/numbered.pdf) · [Tabletop test sheet](docs/bench-check.pdf)
 
 The link and ribbon colors follow [Totem’s size order](https://www.totemmt.com/product/totem-cam/) for blue (0.65), red (1.50) and orange (1.80). Toytem uses its own dimensions and kit numbers. The toys have no strength rating. The spans measure the two pairs separately. Both pairs must reach the walls in the tabletop test. The render shows optional paint and ribbon.
+
+### Try the triggers in 3D
+
+Save [toytem.html](docs/toytem.html) and open it in a WebGL browser. All three models work offline.
+
+- Drag to rotate. Scroll or pinch to zoom. Select a size to see its trigger travel in millimeters.
+- Press **Hold to squeeze** or drag a trigger down. Release it to watch the lobes open. **Cycle** repeats the motion.
+- Select the chain icon to adjust the front and rear triggers separately.
+- Select **Test slot** to place each model between two blocks. The sliders now start at wall contact. Select **Front** or **Back** to inspect either pair.
+
+The linkage follows the CAD model. The animation illustrates return motion. It cannot predict rubber tension or friction.
 
 ### Print one size
 
@@ -153,6 +164,7 @@ python3 cams/Toytem/export.py
 python3 cams/Toytem/verify.py
 python3 -m cams.Toytem.src.numbered_sheet
 python3 -m cams.Toytem.src.bench_sheet
+python3 -m cams.Toytem.src.update_interactive
 ```
 
 The exporter also rebuilds the shared fit gauge. See the [workshop guide](../../shared/cams/README.md#rebuild-both-kits) to update shared templates and the viewer.

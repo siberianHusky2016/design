@@ -1,4 +1,4 @@
-"""Check the Mildcountry print sets without writing any files."""
+"""Check the MildCountry Legacy print sets without writing any files."""
 
 if __package__:
     from .alpine import build_alpine, parts

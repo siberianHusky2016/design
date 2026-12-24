@@ -1,0 +1,48 @@
+{
+  "name": "Wild Country Friend #2",
+  "generation": "Flow Cord",
+  "sku": "40-0000003005_0000000006",
+  "asset": "Friend-2.glb",
+  "pose": "Released, doubled cord",
+  "purpose": "Static visual reconstruction for comparison with tabletop toys. Unsuitable for manufacture, load analysis or climbing.",
+  "coordinates": {
+    "assetUnits": "m",
+    "sourceUnits": "mm",
+    "origin": "Midpoint of the two axle centers at the middle of the head",
+    "axes": "+Y toward the head, X across the open lobes, Z along both axles",
+    "grip": "The trigger and thumb loop span Z. The stem text faces +X.",
+    "slingNodePrefix": "Sling"
+  },
+  "manufacturer": {
+    "source": "https://www.wildcountry.com/en-us/friend-40-0000003005?sku=40-0000003005_0000000006",
+    "crackRangeMm": [44.2, 62.3],
+    "headWidthMm": 56.0,
+    "camAngleDegrees": 13.75,
+    "useInModel": "The head width sets the axial envelope. The maximum published crack range sets the approximate span of the released silhouette. The lobe outline is a visual fit and does not solve the cam angle or motion."
+  },
+  "visualSources": [
+    {
+      "url": "https://oberalp.imgix.net/222fe50b-d647-483e-a4ae-0a54228f2f25.png?type=still",
+      "role": "Wild Country #2 product photograph. Main proportions, colors, windows, trigger, markings, wire loop and cord pattern."
+    },
+    {
+      "url": "https://oberalp.imgix.net/c972a1c1-4835-442f-8add-aee1ea0f9062.png?type=perspective_view",
+      "role": "Wild Country #3 front photograph. Guide for occluded contours and relative orientation of head and grip."
+    },
+    {
+      "url": "https://oberalp.imgix.net/b7509084-1dbe-4f66-a13a-b6c1a18bc342.png?type=perspective_view",
+      "role": "Wild Country #3 head detail. Guide for alternating split pads, springs, washers and hollow-axle shoulders."
+    }
+  ],
+  "estimatedModelDimensionsMm": {
+    "axleSpacing": 16.6,
+    "outerLobeThickness": 6.7,
+    "innerLobeThickness": 6.85,
+    "triggerSpan": 53.0,
+    "axlesToThumbLoopBottom": 165.4,
+    "bodyHeightWithoutCord": 193.36,
+    "overallHeightWithCord": 278.9
+  },
+  "limitations": "No physical measurements or manufacturer CAD were available. Wild Country labels its photos as early prototypes. Hardware, hidden connections, grip contours, lettering, materials, wire routes and sling drape are estimates. Some surfaces overlap for display.",
+  "authoring": "Run model.py only for an intentional revision. Use the versions in shared/cams/requirements.txt with mapbox_earcut 2.1.0. The script writes Friend-2.glb beside itself."
+}

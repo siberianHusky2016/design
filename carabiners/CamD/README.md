@@ -2,7 +2,7 @@
 
 **WARNING** — Use this accessory clip for light gear only. Never use it for climbing, fall protection or support of a person. The numbers and symbols are decorative. The clip has no load rating.
 
-The Cam D fits the modeled 16 mm stem eye on all three [Mildcountry toy cams](../../cams/Mildcountry/README.md). Only the frame color changes with the cam size. All three projects use the same frame geometry and silver gate.
+The Cam D fits the modeled 16 mm stem eye on all three [MildCountry Legacy cams](../../cams/MildcountryLegacy/README.md). [MildCountry V2](../../cams/MildcountryV2/README.md) uses a different thumb loop. Only the frame color changes with the Legacy cam size. All three projects use the same frame geometry and silver gate.
 
 ![Red, yellow and blue Cam D clips with silver gates and recessed shoulders](renders/cam-d-colors.png)
 
@@ -10,9 +10,9 @@ The Cam D fits the modeled 16 mm stem eye on all three [Mildcountry toy cams](..
 
 | Bambu Studio project | Plate 1 · frame and inlays | Plate 2 · gate |
 | --- | --- | --- |
-| [Mildcountry #1](prints/Cam%20D%20with%20Gate.3mf) | Red in slot 1, black in slot 2 | Silver in slot 3 |
-| [Mildcountry #2](prints/Cam%20D%20%232%20with%20Gate.3mf) | Yellow in slot 1, black in slot 2 | Silver in slot 3 |
-| [Mildcountry #3](prints/Cam%20D%20%233%20with%20Gate.3mf) | Blue in slot 1, black in slot 2 | Silver in slot 3 |
+| [MildCountry Legacy #1](prints/Cam%20D%20with%20Gate.3mf) | Red in slot 1, black in slot 2 | Silver in slot 3 |
+| [MildCountry Legacy #2](prints/Cam%20D%20%232%20with%20Gate.3mf) | Yellow in slot 1, black in slot 2 | Silver in slot 3 |
+| [MildCountry Legacy #3](prints/Cam%20D%20%233%20with%20Gate.3mf) | Blue in slot 1, black in slot 2 | Silver in slot 3 |
 
 1. Open the project for your cam size in Bambu Studio. Start with one pair.
 2. Check the plate temperature against your filament and plate settings.

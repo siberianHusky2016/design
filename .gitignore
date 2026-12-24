@@ -5,7 +5,7 @@
 __pycache__/
 
 # Temporary print plates combining a cam with a Cam D frame or gate
-/cams/Mildcountry/prints/alpine/single/* with Cam D *.stl
+/cams/MildcountryLegacy/prints/alpine/single/* with Cam D *.stl
 
 # Local bucket grip plate prepared for A1 White PLA.
 /prints/bucket-grip/Bucket Grip V2 - A1 White PLA.3mf

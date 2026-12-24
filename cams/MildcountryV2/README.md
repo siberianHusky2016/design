@@ -2,11 +2,19 @@
 
 **Tabletop mechanical toy only. Never climb with it, hang anything from it or use it to judge a placement.** Keep the small parts away from children and wear eye protection for the first elastic tests.
 
-**Silver-wire variant** · [Gold #2 prototype and assembly](docs/metal-study/README.md) · [Shopping list](docs/metal-study/SHOPPING.md) · [Complete ZIP](docs/metal-study/MildCountry%20V2%20-%20Gold%20study.zip) · [Wire close-up](docs/metal-study/study.html#2-wire)
+[Compare V2 with the Wild Country Friend #2](../../shared/cams/docs/comparison.html#friend-2) · [Compare the V2 cord kit](../../shared/cams/docs/comparison.html#friend-2-cord) · [Single-axle Legacy kits](../MildcountryLegacy/README.md)
+
+## Silver-wire prototype
+
+[Illustrated assembly guide for sizes #1–3](docs/metal-study/bench-guide.html) · Print on A4 at 100% and check the 50 mm bar before using the wire marks on page 2.
+
+[Gold #2 prototype and assembly](docs/metal-study/README.md) · [Shopping list](docs/metal-study/SHOPPING.md) · [Complete ZIP](docs/metal-study/MildCountry%20V2%20-%20Gold%20study.zip) · [Wire close-up](docs/metal-study/study.html#2-wire)
 
 All three silver-wire sizes use a [snap-in stem](docs/metal-study/study.html#3-joint), one-piece trigger and smooth thumb loop. Only the pivot axles use screws. For an earlier #6-32 build, replace 01 and 02 as a pair. For the earlier M3 silver-wire #2, print the [four-part conversion plate](docs/metal-study/Gold%202%20fastener%20upgrade%20A1.3mf). The original cord kits below use different parts.
 
-[Open the 3D assembly](docs/assembly.html#2) · [Numbered plate maps](docs/plates.pdf) · [Return routing and actual-size cord guide](docs/cord-setup.pdf) · [All print files](prints/)
+## Original cord kits
+
+[Open the 3D assembly](docs/assembly.html#2) · [Numbered plate maps](docs/plates.pdf) · [Return routing and actual-size cord guide](docs/cord-setup.pdf) · [Cord kit print files](prints/)
 
 ![Red, gold and blue MildCountry V2 toys at the same scale with optional paint](renders/lineup.png)
 
@@ -115,7 +123,7 @@ The renders show silver paint on the grooved tread edges and on the integral bla
 
 ## Edit and verify
 
-The [parametric model](src/model.py) defines the common hardware, three lobe profiles, tendon geometry and individual stem stops. The [V1 kits](../Mildcountry/README.md) remain separate. Use the repository checkout so the shared mesh, plate and project helpers are available.
+The [parametric model](src/model.py) defines the common hardware, three lobe profiles, tendon geometry and individual stem stops. The single-axle [MildCountry Legacy kits](../MildcountryLegacy/README.md) remain separate. Use the repository checkout so the shared mesh, plate and project helpers are available.
 
 From the repository root, in a Python 3.12 virtual environment, run
 
