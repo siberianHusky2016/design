@@ -6,15 +6,32 @@
 
 **Each lobe now has two guides.** A round bore turns on a printed axle. A circular boss around that bore turns inside a matching pocket. The pockets limit how far the lobes can lean. The end plates stop against the axle shoulders, so the lobes can turn without a tight clamp.
 
-This design study covers the [silver-wire #3](README.md) and [Cam D clip](../../../../carabiners/CamD/README.md). The dimensions below are nominal millimeters. The moving model is a design preview. The existing production CAD, STL and 3MF files remain unchanged.
+This design study covers the [silver-wire #3](README.md) and [Cam D clip](../../../../carabiners/CamD/README.md). The dimensions below are nominal millimeters. The moving model is a design preview. The replacement stem fits the V2.1 round bridge and keyed trigger. The earlier V2 screw kits use different parts.
 
 **Tabletop toy only.** Never use either print for climbing or load support. The clip markings are decorative. Wear eye protection for the snap and elastic tests.
 
-## White thumb loop trial
+## Replacement stem
 
-Open the [Blue #3 stem trial](MildCountry%20V2.1%20Blue%203%20-%20One-swap%20stem%20trial%20A1.3mf) as a project in Bambu Studio. This plate contains the upright stem and two flat inlays. Keep the 6 mm brim and tree supports for the first test.
+**Replace only part 01.** Keep the round bridge (02) and keyed trigger (03) if both are undamaged. Discard the broken stem. Remove any fragments from the socket and both windows.
 
-Select the A1 with a 0.4 mm nozzle. Map white PETG to filament 1 and black PETG to filament 2. Slice at 0.20 mm and check for one change to black after layer 240 (48 mm). After printing, check the fit of the 3 on the front and the logo on the back. The upright stem and inlays still need a physical test.
+| Print in this order | Bambu A1 project | Other printers | PETG | A1 estimate |
+| --- | --- | --- | ---: | ---: |
+| 1. Short sample with the full latch | [Fit check](V2.1%20Blue%203%20-%20Stem%20fit%20check%20A1.3mf) | [STL](V2.1%20Blue%203%20-%20Stem%20fit%20check.stl) | 2.67 g | 20 min |
+| 2. Stem with the integral thumb loop | [Replacement](V2.1%20Blue%203%20-%20Replacement%20stem%20A1.3mf) | [STL](V2.1%20Blue%203%20-%20Replacement%20stem.stl) | 13.11 g | 45 min |
+
+Print each part flat at 100% with the rear groove up. Use the same PETG and settings for both prints. This orientation puts the layer paths along the legs and through their roots. The replacement uses one color. The original badge recesses accept the optional white inlays.
+
+The projects use Bambu PETG Basic in slot 1 on textured PEI. The A1 estimates include preparation and supports. For the STLs, use a 0.4 mm nozzle, 0.20 mm layers, four Arachne walls and 15% infill. Use normal snug supports from the bed only, three interface layers, 0.25 mm interface spacing and a 0.20 mm top gap.
+
+### Try the sample without wires or rings
+
+1. Remove the supports without bending the legs. Clear the split, the rear groove and both window ledges. Leave the square catches intact.
+2. Align the trigger rib with the groove. Slide the trigger over the relaxed tabs. **If it catches, stop.** Do not force the trigger or squeeze the tips together.
+3. Push the sample straight into the bridge with light finger pressure. Both pads must spring into their windows. Tug gently and check for slip or rocking. The short guide allows 6.4 mm of trigger travel.
+4. Push the sample slightly toward the bridge. Press both pads inward through the windows and withdraw the sample straight. Check that both legs spring back. Stop if either leg stays bent, turns white or cracks.
+5. If the sample passes, print the full stem. Repeat the fit check before you attach the wires. The full trigger travel is 26.4 mm.
+
+The earlier upright white-loop trial has the tight latch. Keep that file for comparison only.
 
 ## The complete assembly
 
@@ -39,7 +56,7 @@ All 12 requests have a design response. The preview includes the 11 cam changes 
 | 2.2 · Thick stem | Use a Ø10 mm upper neck and a 9 mm lower guide. | Check grip comfort and wall quality. |
 | 2.3 · Two size marks | Keep one 3 and put the emblem on the reverse. | Check both faces after printing. |
 | 2.4 · Brand on shaft | Put MILDCOUNTRY on the trigger. Leave the bridge unmarked. | Check clearance at the wire ports. |
-| 2.5 · Loose joint | Tighten the socket entrance and halve axial play to 0.15. | Test the bare joint for rocking and release. |
+| 2.5 · Stem fit | Keep the bridge and reduce the stem key and pad widths. | Check both catches, release and rocking with the short sample. |
 | 2.6 · Sharp stem edges | Blend the round neck into a socket with 4 mm corner radii. Round the lower guide and loop. | Inspect the socket corners and release windows. |
 | 3 · Cable location | Move each wire pair inward by 4.1 mm and place the upper crimp 10 mm from the eye. | Check finger room and off-center pulls. |
 | 4.1 · Wobbly lobes | Add four recessed seats, tighten the pivot fit and reduce play to 0.4 per seated pair. | Compare tooth movement and free return. |
@@ -177,25 +194,32 @@ First soften each wing tip to a 2.2 mm radius in the front view. Then round the 
 - **Reverse of the same junction** — Use the Wild Country ring and two bars from the [existing Friend artwork](../../../../shared/artwork.scad). Check the orientation from the back. No second numeral.
 - **Side of the trigger** — Center **MILDCOUNTRY** on the flat cheek. Keep the lettering clear of the wire ports and finger pads. Leave the stem shaft plain.
 
-### Tighter two-piece stem
+### Stem latch dimensions
 
-The upper bridge and lower stem need a snug fit. A short rectangular key resists rocking and twist. Two flexible tabs hold the parts together. The trigger slides on a separate surface.
+One leg broke near the root during assembly. The old pads had to pass through the narrow entrance before they could reach the wider cavity. The revised legs taper toward the pads. The slot has a rounded end. The longer ramps guide the legs into the socket.
 
-1. Center the latch and socket on the new stem. Add a close-fitting rectangular seat at the socket entrance for the first 3 mm. The 7.1 × 6.0 mm stem root locates the joint. The wider inner cavity gives the tabs room to flex.
-2. Start with a **7.4 × 6.3 mm** entrance. That gives 0.15 mm per face, down from 0.25 and 0.30 mm. Compare 0.10, 0.15 and 0.20 mm per face on printed samples.
-3. Move the retaining edges of both windows 0.15 mm toward the head. This halves nominal axial play from **0.30 to 0.15 mm**. Keep both release windows accessible.
-4. First check the bare joint for rocking and twist. Select the tightest sample that seats fully and releases without damage. Separate the parts for trigger assembly.
-5. Pinch the two latch pads together and slide the trigger over them. Release the pads and snap the stem into the bridge. The relaxed pads span 9.8 mm. They cannot pass through the smaller bore at full width.
+| Dimension in mm | Upright trial | Replacement |
+| --- | ---: | ---: |
+| Key at the 7.40 × 6.30 entrance | 7.10 × 6.00 | 6.80 × 5.60 |
+| Clearance per side / per face | 0.15 / 0.15 | 0.30 / 0.35 |
+| Width across both relaxed pads | 9.80 | 8.80 |
+| Minimum inward travel per leg at the entrance | 1.20 | 0.70 |
+| Length of each ramp | 3.20 | 4.80 |
+| Engagement per side at the 7.60 cavity | 1.10 | 0.60 |
+| Axial play before the shoulders catch | 0.15 | 0.30 |
+
+The 0.75 mm bevels clear the rounded trigger bore. The square shoulders still catch in both windows. The smaller overlap makes the gentle pull test important.
 
 ### Grip geometry check
 
 The junction measures 9 wide and 11.5 deep at its contact face. It blends into a 6.8 deep loop with a 2.95 edge radius. The viewer shows the full loop, both badge recesses and the wordmark.
 
 - The trigger cleared **125 positions** with the agreed wire route. At full pull the hub contacted the junction. Moving another 0.1 mm produced solid overlap. Moving back 0.1 mm restored clearance.
-- The 0.15 mm joint setting also cleared the extra travel from the available joint play with taut wires.
-- All three joint samples cleared 125 insertion positions, 21 latch positions and 80 trigger assembly positions with the pads compressed.
+- The revised stem cleared 125 insertion and withdrawal positions and 21 positions as the legs flexed. The model assumes 0.90 mm of inward movement per shoulder. Both shoulders caught with the latch centered and with a 0.20 mm shift to either side.
+- The relaxed pads cleared the trigger by at least 0.25 mm across 81 assembly positions. The wire check included the extra 0.30 mm of travel from axial play.
+- Bambu Studio 2.9.2.65 sliced both projects. The toolpaths kept the two legs separate through all 28 latch layers. Physical fit, retention and fatigue still need a print test.
 
-These checks predict contact and clearance. They cannot establish the feel of the joint, friction, print quality or latch life.
+The [latch model](blue_3_stem.py) uses the [keyed guide and grip](blue_3_grip.py). Install the [shared dependencies](../../../../shared/cams/requirements.txt). From this directory, run `python check_blue_3_stem.py` for the [joint checks](check_blue_3_stem.py). Run `python blue_3_stem.py` to regenerate the two projects and STLs.
 
 ### Basis for the dimensions
 
@@ -229,7 +253,7 @@ The study included the full grip and rounded bridge. The head included both plat
 | Sideways travel | Four additional sweeps put the entire 0.4 of play at each possible gap in turn. Each sweep cleared 125 positions. |
 | Closest sampled clearances over all five sweeps | About 0.48 from the straight wire to a lobe, 1.08 from the upper crimp to a lobe and 0.65 at the opposite slot. |
 | Snap ends | Each axle tip cleared 55 insertion positions and 12 release positions in a simplified deflection model. The relaxed hooks contacted the retaining face after about 0.10 of plate movement. |
-| Stem connection | With the latch closed, the model allowed 0.15 of travel before the retaining edges caught. The trigger could slide over the compressed tabs. |
+| Stem connection | The replacement allows 0.30 of axial travel before both catches engage. The trigger clears the relaxed tabs. |
 
 **What remains uncertain.** The 625 positions cover aligned axes with the plates seated. The four extreme sweeps recentered the ideal wire paths in the available gap. They do not predict the movement of a fixed crimp, unequal wear, a tilted lobe or real ring tension. The snap check assumes that each hook can deflect by 0.35. A printed sample must establish whether the shorter A tip can flex without damage.
 
@@ -239,16 +263,16 @@ The study included the full grip and rounded bridge. The head included both plat
 2. **Print the shortest snap and one plate section.** Test axle A first. Check insertion, full engagement, removal and springback. Reject cracks, white stress marks, permanent set or a plate that lifts off its shoulder.
 3. **Print one pair of revised lobes.** Compare Ø8.6, Ø8.7 and Ø8.8 pockets on a small fixture. Start at Ø8.7 with the Ø5.8 shaft. Keep the same 4.0 spacer and 24.4 face spacing. If the pivot bore alone binds, try Ø5.7. Select the smallest free-running pocket that reduces tooth movement.
 4. **Isolate the effect of the seat.** Compare the chosen pocket against an oversized relief of equal depth. Keep the floor, axle and plate positions identical. Reject any apparent improvement that requires squeezing the lobes. Check both returns and the stud lips at both ends of the play.
-5. **Test the grip and clip.** Compare the three stem joint fits, full trigger, and two lettering samples. Check single-wing pulls, thumb space, cable rub and free return. Inspect the first and last layers of the clip.
-6. **Check print orientation in the slicer.** The centered tabs, rail and rounded loop sit at different heights. With the 11.5 deep junction flat, the rail starts 1.25 above the bed. The tabs start 2.75 above it. Test supports or a common printing flat. Keep support scars off the moving surfaces. Inspect the roofs of the bearing pockets and both rod slots.
+5. **Test the grip and clip.** Test the short stem sample first. Compare the two lettering samples. Check single-wing pulls, thumb space, cable rub and free return. Inspect the first and last layers of the clip.
+6. **Check print orientation in the slicer.** Keep the rear groove up. Check the supports under both tabs, the rail and the loop. Keep support scars off the moving surfaces. Inspect the roofs of the bearing pockets and both rod slots.
 
 ### Full prototype assembly
 
-1. Slide the keyed trigger over the compressed stem tabs. Snap the stem into the bridge. Check both release windows and both ends of trigger travel.
+1. Slide the keyed trigger over the relaxed stem tabs. Snap the stem into the bridge. Check both release windows and both ends of trigger travel.
 2. Insert A from the left and B from the right. Seat each collar in its recess. Use the side with the **3** as the front.
 3. On each side, fit the inner lobe on B, the two-hole spacer, then the outer lobe on A. Face both bosses toward their matching pockets. Dry-fit the two end plates. Check both rods for full seating without pressure on the lobe faces.
 4. Release the plates. Fit the upper wire loops off the head and use fresh crimp tubes. Rebuild each side with the inner ring on A and the outer ring on B. Check both grooves before closing the end plates.
 5. Route each inner wire to the front trigger pair and each outer wire to the rear pair on the same side. Adjust the four lengths before the final crimps. Check full release, partial release and full pull.
 6. Run **100 unloaded cycles**. Recheck after an overnight rest. All four lobes must return together. Reject any binding, ring drift, cable damage, fresh rocking, stress marks or loose hooks.
 
-**Release decision.** Keep the existing print kit until the revised head and grip pass these tests. Then update the printable parts, separate inner and outer wire guides, plate layouts and assembly instructions together.
+**Release decision.** Discard damaged parts. Test the replacement stem before assembly. Then update the printable parts, separate inner and outer wire guides, plate layouts and assembly instructions together.

@@ -6,7 +6,7 @@
 
 ## Silver-wire prototype
 
-**V2.1 Blue #3 with printed snap axles** · [Assembly guide](docs/metal-study/bench-guide.html) · [A4 PDF](docs/metal-study/bench-guide.pdf) · [3D assembly](docs/metal-study/blue-3-v21.html). Page 4 has separate wire marks for the inner and outer lobes.
+**V2.1 Blue #3 with printed snap axles** · [Stem fit check and replacement](docs/metal-study/blue-3-iteration.md#replacement-stem) · [Assembly guide](docs/metal-study/bench-guide.html) · [A4 PDF](docs/metal-study/bench-guide.pdf) · [3D assembly](docs/metal-study/blue-3-v21.html). Page 4 has separate wire marks for the inner and outer lobes.
 
 **V2 with screw axles** · [Assembly guide for sizes #1–3](docs/metal-study/bench-guide-v2.html). This version uses the wire marks on page 2.
 

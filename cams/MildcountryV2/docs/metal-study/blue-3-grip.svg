@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 880" width="1080" height="880" role="img" aria-labelledby="title desc">
   <title id="title">MildCountry Blue #3 · Grip and trigger revision</title>
-  <desc id="desc">The upper stem has a 10 mm round neck. The original step disappears. The released trigger moves 26.4 mm to meet the top of the thumb-loop junction. The front carries a 3. The back carries the ring and bars. Detail views show the slim rounded guide, softer trigger edges and keyed stem joint.</desc>
+  <desc id="desc">The upper stem has a 10 mm round neck. The original step disappears. The released trigger moves 26.4 mm to meet the top of the thumb-loop junction. The front carries a 3. The back carries the ring and bars. Detail views show the slim rounded guide, softer trigger edges and the replacement stem joint with 0.30 mm axial play.</desc>
   <defs>
     <style>
       text {font-family:Inter, "DejaVu Sans",Arial,sans-serif;fill:#182e42;text-anchor:middle}
@@ -115,12 +115,12 @@
   <text x="540" y="797" class="dim">R2.0 top · R1.8 underside</text>
   <text x="540" y="820" class="note">Rounded tips and finger edges</text>
   <text class="detail" x="899" y="694">Stem joint</text>
-  <g transform="translate(797 741)">
-    <path d="M48 -30H194V30H48V15H68V16H120V26H159V16H168V-16H159V-26H120V-16H68V-15H48Z" fill="#ccdde7" stroke="#718da1" stroke-width="1.3"/>
-    <path d="M0 -23H48V-13H122V-22H140L155 -13V-8H68C58 -8 58 8 68 8H155V13L140 22H122V13H48V23H0Z" fill="#05698f"/>
-    <path d="M48 -29V-15 M48 15V29 M120 16V25 M120 -16V-25" stroke="#a24814" stroke-width="2.2"/>
+  <g transform="translate(838.4 741) scale(4.85)">
+    <path d="M0 -5.2H22.25V-3.8H3V-3.7H0Z M0 5.2H22.25V3.8H3V3.7H0Z M31.55 -5.2H34V5.2H31.55Z" fill="#ccdde7" stroke="#718da1" stroke-width=".2"/>
+    <path d="M-9 -4.5H0V-3.4H22.55V-4.32L22.63 -4.4H25.4L30.2 -3.15V-1.95L22.55 -1.85L2.6 -1.6A1.6 1.6 0 0 0 2.6 1.6L22.55 1.85L30.2 1.95V3.15L25.4 4.4H22.63L22.55 4.32V3.4H0V4.5H-9Z" fill="#05698f"/>
+    <path d="M0 -5.2V-3.7 M0 3.7V5.2 M22.25 -5.2V-3.8 M22.25 3.8V5.2" stroke="#a24814" stroke-width=".32"/>
   </g>
-  <text x="899" y="797" class="dim">0.15 mm axial play</text>
-  <text x="899" y="820" class="note">Rigid key and two release tabs</text>
+  <text x="899" y="797" class="dim">0.30 mm axial play</text>
+  <text x="899" y="820" class="note">0.60 mm engagement per tab</text>
   <text x="540" y="860" class="note">Same scale above · Details enlarged below · Dimensions for a tabletop prototype</text>
 </svg>

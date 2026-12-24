@@ -1,6 +1,6 @@
 # MildCountry V2 · Snap-in stem and silver trigger wires
 
-**For Blue #3 with printed snap axles**, use the [V2.1 assembly guide](bench-guide.html) or [A4 PDF](bench-guide.pdf). The [3D assembly](blue-3-v21.html) shows the snap joints and wire paths. The instructions below cover the [earlier V2 screw kits](bench-guide-v2.html).
+**For Blue #3 with printed snap axles**, start with the [stem fit check and replacement](blue-3-iteration.md#replacement-stem). Use the [V2.1 assembly guide](bench-guide.html) or [A4 PDF](bench-guide.pdf). The [3D assembly](blue-3-v21.html) shows the snap joints and wire paths. The instructions below cover the [earlier V2 screw kits](bench-guide-v2.html).
 
 [Shopping list](SHOPPING.md) · [See the clip engage](study.html#3-joint) · [Watch a wire move](study.html#2-wire) · [Whole model](study.html#2) · [Wire diagram](Wire%20guide.png) · [Two-piece clip test](Snap%20test%20A1.3mf)
 
