@@ -8,6 +8,12 @@ This design study covers the [silver-wire #3](README.md) and [Cam D clip](../../
 
 **Tabletop toy only.** Never use either print for climbing or load support. The clip markings are decorative. Wear eye protection for the snap and elastic tests.
 
+## White thumb loop trial
+
+Open the [Blue #3 stem trial](MildCountry%20V2.1%20Blue%203%20-%20One-swap%20stem%20trial%20A1.3mf) as a project in Bambu Studio. This plate contains the upright stem and two flat inlays. Keep the 6 mm brim and tree supports for the first test.
+
+Select the A1 with a 0.4 mm nozzle. Map white PETG to filament 1 and black PETG to filament 2. Slice at 0.20 mm and check for one change to black after layer 240 (48 mm). After printing, check the fit of the 3 on the front and the logo on the back. The upright stem and inlays still need a physical test.
+
 ## The complete assembly
 
 | Assembly | Proposed V2.1 design |
