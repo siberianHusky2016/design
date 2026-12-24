@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 920" width="1080" height="920" role="img" aria-labelledby="title desc">
+  <title id="title">MildCountry V2.1 · Blue #3 lobe seats</title>
+  <desc id="desc">A section through axle A shows the outer lobe's 5.2 mm boss seated 1.2 mm into the end plate. The axle shoulder rests on the pocket floor and preserves the 4 mm space beside the lobe. Even if all 0.4 mm of side play opens here, 0.8 mm of the boss remains in the pocket. The side diagram shows which axle gets each seat and return ring.</desc>
+  <defs>
+    <style>
+      text {font-family:Inter,"DejaVu Sans",Arial,sans-serif;fill:#182e42;text-anchor:middle}
+      .title {font-size:23px;font-weight:700}
+      .detail {font-size:19px;font-weight:650}
+      .dim {font-size:17px;font-weight:600}
+      .note {font-size:15px;fill:#475f71}
+      .small {font-size:14px;font-weight:600}
+      .blue {fill:#00648e}
+      .ink {fill:#354a5c}
+      .rust {fill:#983e0e}
+      .white {fill:#fff}
+      .fine {fill:none;stroke:#9eafbb;stroke-width:1.3}
+      .line {fill:none;stroke:#48677c;stroke-width:1.5}
+      .dash {fill:none;stroke:#718b9c;stroke-width:1.25;stroke-dasharray:9 4 2 4}
+      .call {fill:none;stroke:#a24814;stroke-width:1.7;stroke-linejoin:round}
+    </style>
+    <pattern id="lobe" patternUnits="userSpaceOnUse" width="11" height="11">
+      <rect width="11" height="11" fill="#076b91"/>
+      <path d="M0 11L11 0" stroke="#2d84a6" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="plate" patternUnits="userSpaceOnUse" width="11" height="11">
+      <rect width="11" height="11" fill="#354a5c"/>
+      <path d="M0 0L11 11" stroke="#50687a" stroke-width="1.3"/>
+    </pattern>
+    <g id="cut">
+      <path d="M86 112H270V192H478V236H86L95 214 82 190 93 170 80 144Z" fill="url(#lobe)"/>
+      <path d="M430 112H581L571 143 584 172 573 212 582 233 573 278H478V186H430Z" fill="url(#plate)"/>
+      <path d="M430 186H478V236" class="call"/>
+      <path d="M430 189H478" stroke="#f6af6e" stroke-width="4"/>
+    </g>
+    <g id="seat">
+      <rect x="-16" y="-21" width="32" height="42" rx="2" fill="#eeac70"/>
+      <rect x="-11" y="-17" width="27" height="34" fill="#00648e"/>
+    </g>
+    <g id="ring">
+      <ellipse rx="8" ry="18" fill="none" stroke="#a24814" stroke-width="4"/>
+    </g>
+  </defs>
+
+  <rect width="1080" height="920" rx="12" fill="#f7fafc"/>
+  <text x="540" y="35" class="title">Blue #3 · Four recessed lobe seats</text>
+  <text x="540" y="63" class="note">MildCountry V2.1 · Tabletop prototype · Nominal dimensions in millimeters</text>
+  <path d="M30 82H1050 M622 104V615" class="fine"/>
+
+  <!-- Section scale 40 px/mm. The plate is shown cut short, before the snap. -->
+  <use href="#cut"/>
+  <use href="#cut" transform="translate(0 720) scale(1 -1)"/>
+  <path d="M85 244H478V284H576L582 314 574 345 583 376 574 411 576 436H478V476H85L94 447 83 419 92 381 83 348 94 317 83 288 94 266Z" fill="#cedee8" stroke="#8da9ba" stroke-width="1.3"/>
+  <path d="M69 360H600" class="dash"/>
+  <text x="178" y="155" class="dim white">Outer lobe</text>
+  <text x="505" y="155" class="dim white">End plate</text>
+  <text x="350" y="141" class="dim">4.0 standoff</text>
+  <path d="M270 157H430 M278 152L270 157 278 162 M422 152L430 157 422 162" class="line"/>
+  <text x="341" y="220" class="dim white">Ø8.4 boss</text>
+  <path d="M478 244V278 M478 442V476" stroke="#a24814" stroke-width="3"/>
+  <path d="M478 261H447L414 292H378" class="call"/>
+  <circle cx="478" cy="261" r="3.5" fill="#a24814"/>
+  <text x="253" y="298" class="dim rust">The axle shoulder seats</text>
+  <text x="253" y="321" class="dim rust">on the pocket floor</text>
+  <text x="281" y="402" class="detail">Ø5.8 axle A</text>
+  <text x="281" y="427" class="note">The plate leaves the lobe free to turn.</text>
+  <text x="341" y="513" class="dim white">Ø6.2 bore</text>
+  <path d="M270 534V588 M478 534V588" class="fine"/>
+  <path d="M270 576H430 M278 571L270 576 278 581" class="line"/>
+  <path d="M430 576H478 M470 571L478 576 470 581" fill="none" stroke="white" stroke-width="1.6"/>
+  <text x="350" y="561" class="dim blue">5.2 boss length</text>
+  <text x="178" y="569" class="dim white">Lobe face</text>
+  <text x="329" y="638" class="note">Axle A in section · Snap end and entry chamfer omitted</text>
+
+  <!-- Right inset at 160 px/mm, in the same direction as the section. -->
+  <text x="840" y="124" class="detail">How the seat limits tilt</text>
+  <text x="840" y="151" class="note">The pocket guides the end of the boss.</text>
+  <text x="840" y="173" class="note">The shaft supports the bore along its length.</text>
+  <path d="M782 229H974 M782 223V249 M974 223V249 M790 224L782 229 790 234 M966 224L974 229 966 234" class="line"/>
+  <text x="878" y="215" class="dim">1.2 pocket depth</text>
+  <path d="M782 249H1023V404H974V303H782Z" fill="url(#plate)"/>
+  <path d="M782 303H974V404" class="call"/>
+  <path d="M662 327H910V404H662Z" fill="url(#lobe)"/>
+  <path d="M782 306V415 M910 406V445 M974 406V445" class="fine"/>
+  <path d="M782 315H910" stroke="#f4b577" stroke-width="5"/>
+  <text x="859" y="283" class="dim white">End plate</text>
+  <text x="725" y="370" class="dim white">Boss</text>
+  <text x="846" y="370" class="dim white">0.8 overlap</text>
+  <path d="M782 384H910 M790 379L782 384 790 389 M902 379L910 384 902 389" fill="none" stroke="white" stroke-width="1.5"/>
+  <path d="M910 432H974 M918 427L910 432 918 437 M966 427L974 432 966 437" class="call"/>
+  <text x="837" y="438" class="dim rust">0.4 play</text>
+  <text x="840" y="477" class="note">With the plate seated, play totals 0.4.</text>
+  <text x="840" y="498" class="note">This leaves 0.8 of overlap at full shift.</text>
+  <path d="M655 522H1026" class="fine"/>
+  <text x="840" y="552" class="dim blue">Ø8.7 pocket · Ø8.4 boss</text>
+  <text x="840" y="575" class="note">0.15 radial clearance at the seat</text>
+  <text x="840" y="607" class="dim blue">Ø6.2 bore · Ø5.8 shaft</text>
+  <text x="840" y="630" class="note">0.20 radial clearance at the shaft</text>
+
+  <path d="M30 662H1050" class="fine"/>
+  <text x="540" y="695" class="detail">One side of the head · Mirror the layout on the other side</text>
+  <!-- Schematic, with the bridge at left. The two seats and two return
+       rings are on opposite axles. The rings are shown in section. -->
+  <g>
+    <text x="202" y="730" class="dim">Bridge</text>
+    <text x="397" y="730" class="dim blue">Inner lobe</text>
+    <text x="540" y="730" class="dim">Spacer</text>
+    <text x="683" y="730" class="dim blue">Outer lobe</text>
+    <text x="878" y="730" class="dim">End plate</text>
+    <rect x="142" y="748" width="120" height="110" rx="6" class="ink"/>
+    <rect x="818" y="748" width="120" height="110" rx="6" class="ink"/>
+    <rect x="333" y="748" width="128" height="110" class="blue"/>
+    <rect x="619" y="748" width="128" height="110" class="blue"/>
+    <rect x="490" y="748" width="100" height="110" rx="3" fill="#b8cbd7"/>
+    <path d="M333 790H249V824H333 M747 782H831V748H747" fill="#00648e" transform="translate(0 19)"/>
+    <use href="#seat" transform="translate(262 826)"/>
+    <use href="#seat" transform="translate(818 784) scale(-1 1)"/>
+    <path d="M122 784H958 M122 826H958" stroke="#e3ebf0" stroke-width="19"/>
+    <path d="M122 784H330 M464 784H616 M750 784H958 M122 826H330 M464 826H616 M750 826H958" stroke="#7894a7" stroke-width="1.2" stroke-dasharray="11 5 2 5"/>
+    <use href="#ring" transform="translate(297 784)"/>
+    <use href="#ring" transform="translate(783 826)"/>
+    <text x="94" y="790" class="dim">A</text>
+    <text x="94" y="832" class="dim">B</text>
+    <text x="397" y="790" class="small" fill="#172e42">Slot</text>
+    <text x="683" y="832" class="small">Slot</text>
+    <text x="397" y="832" class="small">Pivot</text>
+    <text x="683" y="790" class="small">Pivot</text>
+  </g>
+  <text x="540" y="892" class="note">Each pivot gets one seat. Each return ring wraps around the opposite axle, beside the curved slot.</text>
+</svg>

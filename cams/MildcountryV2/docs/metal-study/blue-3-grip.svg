@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 880" width="1080" height="880" role="img" aria-labelledby="title desc">
+  <title id="title">MildCountry Blue #3 · Grip and trigger revision</title>
+  <desc id="desc">The upper stem has a 10 mm round neck. The original step disappears. The released trigger moves 26.4 mm to meet the top of the thumb-loop junction. The front carries a 3. The back carries the ring and bars. Detail views show the slim rounded guide, softer trigger edges and keyed stem joint.</desc>
+  <defs>
+    <style>
+      text {font-family:Inter, "DejaVu Sans",Arial,sans-serif;fill:#182e42;text-anchor:middle}
+      .title {font-size:22px;font-weight:700}
+      .note {font-size:15px;fill:#475f71}
+      .dim {font-size:17px;font-weight:600}
+      .blue {fill:#00648e}
+      .ink {fill:#354a5c}
+      .fine {fill:none;stroke:#9eafbb;stroke-width:1.3}
+      .dash {fill:none;stroke:#a3b2be;stroke-width:1.3;stroke-dasharray:6 5}
+      .call {fill:none;stroke:#a24814;stroke-width:1.5;stroke-linejoin:round}
+      .rust {fill:#983e0e}
+      .wire {stroke:#aa4b13;stroke-width:.98;fill:none}
+      .crimp {stroke:#8c390d;stroke-width:2.4;stroke-linecap:round;fill:none}
+      .white {fill:#fff}
+      .detail {font-size:18px;font-weight:650}
+    </style>
+    <linearGradient id="round" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#439ac1"/><stop offset=".3" stop-color="#08769f"/><stop offset=".79" stop-color="#05688e"/><stop offset="1" stop-color="#044868"/>
+    </linearGradient>
+    <linearGradient id="shank">
+      <stop stop-color="#045070"/><stop offset=".32" stop-color="#2484ab"/><stop offset=".68" stop-color="#0b729a"/><stop offset="1" stop-color="#064f72"/>
+    </linearGradient>
+    <path id="oldWing" d="M0 -7.6 H5.9 C10 -7.6 11.8 0 14.9 0 H21.6 C29 0 31.5 -4.55 35 -3.55 C39 -2.35 34 6.15 22.5 6.15 C13 6.15 10.8 7 0 7 C-10.8 7 -13 6.15 -22.5 6.15 C-34 6.15 -39 -2.35 -35 -3.55 C-31.5 -4.55 -29 0 -21.6 0 H-14.9 C-11.8 0 -10 -7.6 -5.9 -7.6Z"/>
+    <g id="wing">
+      <path fill="url(#round)" d="M0 -7.6 H5.9 C10 -7.6 11.8 0 14.9 0 H21.6 C28.7 0 31.2 -3.75 33.8 -3.75 C39.0 -3.75 36.4 6.15 22.5 6.15 C13 6.15 10.8 7 7.8 7 H-7.8 C-10.8 7 -13 6.15 -22.5 6.15 C-36.4 6.15 -39 -3.75 -33.8 -3.75 C-31.2 -3.75 -28.7 0 -21.6 0 H-14.9 C-11.8 0 -10 -7.6 -5.9 -7.6Z"/>
+      <path d="M-34.8 -1.8 Q-30 .7 -24 1.45 M24 1.45 Q30 .7 34.8 -1.8" stroke="#73b8d3" stroke-width=".8" fill="none" stroke-linecap="round"/>
+    </g>
+    <g id="newGrip">
+      <path fill="url(#shank)" d="M-5.2 0H5.2V4Q5 11 5 15V23C5 26 5.2 27 5.2 30V62.4H4.5V104H-4.5V62.4H-5.2V30C-5.2 27 -5 26 -5 23V15Q-5 11 -5.2 4Z"/>
+      <path fill="#05698f" fill-rule="evenodd" d="M-4.5 103.4H4.5 C4.5 114 9.2 124 14.5 135.2 C20.5 147 24 155 24 171 C24 187 14.5 196 0 196 C-14.5 196 -24 187 -24 171 C-24 155 -20.5 147 -14.5 135.2 C-9.2 124 -4.5 114 -4.5 103.4Z M0 149.5 C13 149.5 17.5 156 17.5 171 C17.5 183 10 189.5 0 189.5 C-10 189.5 -17.5 183 -17.5 171 C-17.5 156 -13 149.5 0 149.5Z"/>
+      <path d="M-18.4 147 C-21 154 -22.4 162 -22.4 171 C-22.4 184 -14.7 194.3 0 194.3 C14.7 194.3 22.4 184 22.4 171 C22.4 162 21 154 18.4 147" fill="none" stroke="#398fb0" stroke-width=".75" stroke-linecap="round"/>
+      <path d="M-9.7 145Q-12.4 145 -10.9 142.1L-2.2 125.5Q0 121.9 2.2 125.5L10.9 142.1Q12.4 145 9.7 145Z" fill="#024d71" stroke="#529abb" stroke-width=".6"/>
+      <path d="M-4.5 62.4H4.5" stroke="#053b52" stroke-width=".5"/>
+    </g>
+    <!-- Ring and bars follow the repository's friend_top_emblem artwork. -->
+    <g id="emblem" fill="#fff">
+      <ellipse rx="4.72" ry="4.72" stroke="white" stroke-width="1.56" fill="none"/>
+      <path d="M-4.52 -1.22H4.51V-.48H-4.52Z M-3.58 -2.87H3.36V-2.13H-3.58Z"/>
+    </g>
+  </defs>
+  <rect width="1080" height="880" rx="12" fill="#f7fafc"/>
+  <text class="title" x="166" y="36">Current #3</text>
+  <text class="title blue" x="530" y="36">Proposed · released</text>
+  <text class="title blue" x="894" y="36">Proposed · full pull</text>
+  <text x="166" y="61" class="note">Front · separate stop</text>
+  <text x="530" y="61" class="note">Front · size on the loop</text>
+  <text x="894" y="61" class="note">Back · Wild Country emblem</text>
+  <path d="M47 106 H1035" class="dash"/>
+  <text class="note" x="346" y="98">Axle line</text>
+  <g transform="translate(166 106) scale(2.5)" class="ink">
+    <path d="M-5.2 0 H5.2 V103.4 H7.7 V105.2 L5.2 111.4 V137.4 C5.2 146.4 14.8 153.4 18.3 165.4 C22.6 180.4 25.4 214.4 0 214.4 C-25.4 214.4 -22.6 180.4 -18.3 165.4 C-14.8 153.4 -5.2 146.4 -5.2 137.4 V111.4 L-7.7 105.2 V103.4 H-5.2Z M-15.45 185 A15.45 20.15 0 1 0 15.45 185 A15.45 20.15 0 1 0 -15.45 185Z" fill-rule="evenodd"/>
+    <path d="M-18.1 -10V70 M18.1 -10V70" class="wire"/>
+    <path d="M-18.1 2v3 M18.1 2v3 M-18.1 56.5v3 M18.1 56.5v3" class="crimp"/>
+    <use href="#oldWing" y="70"/>
+    <path d="M-8.95 154 L-2.95 140.6 H2.95 L8.95 154 L5.4 159.6 H-5.4Z" fill="none" stroke="#a4b7c9" stroke-width=".6"/>
+    <text x="0" y="154.5" class="white" font-size="8" font-weight="bold">3</text>
+    <text transform="translate(0 125) rotate(90)" class="white" font-size="3.1">MILDCOUNTRY</text>
+  </g>
+  <g transform="translate(530 106) scale(2.5)">
+    <use href="#newGrip"/>
+    <path d="M-17.4 -10L-14 70 M17.4 -10L14 70" class="wire"/>
+    <path d="M-17.15 -4l.13 3 M17.15 -4l-.13 3 M-14.57 56.5l.13 3 M14.57 56.5l-.13 3" class="crimp"/>
+    <use href="#wing" y="70"/>
+    <text x="0" y="73.15" class="white" font-size="3.5" letter-spacing=".18" font-weight="600">MILDCOUNTRY</text>
+    <text x="0" y="142" class="white" font-size="12.4" font-weight="700">3</text>
+  </g>
+  <g transform="translate(894 106) scale(2.5)">
+    <use href="#newGrip"/>
+    <path d="M-1.5 62.4H1.5V89H-1.5Z" fill="#074665"/>
+    <path d="M-17.4 14L-14 96.4 M17.4 14L14 96.4" class="wire"/>
+    <path d="M-17.03 22l.13 3 M17.03 22l-.13 3 M-14.56 82.9l.13 3 M14.56 82.9l-.13 3" class="crimp"/>
+    <use href="#wing" y="96.4"/>
+    <use href="#emblem" transform="translate(0 137.1) scale(.93)"/>
+  </g>
+  <path d="M166 642 H49 V106 M39 106H59 M39 642H59 M530 596 H374 V106 M364 596H384 M364 106H384" class="fine"/>
+  <text class="dim" transform="translate(34 375) rotate(-90)">214.4 mm</text>
+  <text class="dim blue" transform="translate(359 350) rotate(-90)">196 mm</text>
+  <path class="call" d="M183 365 H222 L242 345 H289"/>
+  <circle cx="183" cy="365" r="3.3" fill="#a24814"/>
+  <text class="note rust" x="266" y="335">Remove</text>
+  <path d="M624 281H812 M747 347H798" class="dash"/>
+  <path d="M756 281V347 M751 288L756 281 761 288 M751 340L756 347 761 340" class="fine"/>
+  <text x="688" y="310" class="dim blue">26.4 mm</text>
+  <text x="688" y="331" class="note">travel</text>
+  <path d="M883 364.5H905 M883 364.5L838 395H762" class="call"/>
+  <circle cx="885" cy="364.5" r="3.2" fill="#a24814"/>
+  <text x="764" y="420" class="dim rust">Trigger seats here</text>
+  <text x="764" y="442" class="note">On the loop junction</text>
+  <path d="M543 154L581 135H677" class="fine"/>
+  <circle cx="543" cy="154" r="2.8" fill="#086b90"/>
+  <text x="672" y="128" class="dim blue">Ø10 mm neck</text>
+  <path d="M566 278L607 226H687" class="fine"/>
+  <circle cx="566" cy="278" r="2.8" fill="#aa4b13"/>
+  <text x="676" y="214" class="dim">14 mm from center</text>
+  <path class="fine" d="M470 540 V617 M590 540 V617 M470 610H590 M477 605L470 610 477 615 M583 605L590 610 583 615"/>
+  <text x="530" y="637" class="dim blue">48 mm outside</text>
+  <text x="894" y="637" class="dim blue">35 × 40 mm opening</text>
+  <path d="M30 663H1050" class="fine"/>
+  <text class="detail" x="183" y="694">Sliding stem section</text>
+  <rect x="92" y="713" width="56.2" height="56.2" rx="3.9" fill="#354a5c"/>
+  <path d="M163 741H196 M189 735L196 741 189 747" class="fine"/>
+  <rect x="211" y="716" width="51.3" height="51.3" rx="18.63" stroke="#00648e" stroke-width="1.2" stroke-dasharray="3 2" fill="none"/>
+  <rect x="212.35" y="717.35" width="48.6" height="48.6" rx="17.28" fill="#05698f"/>
+  <path d="M228.55 716v6.75h16.2V716" fill="#f7fafc"/><path d="M229.63 715.6v5.8h14.04v-5.8" fill="#476071"/>
+  <text x="183" y="797" class="dim">10.4 → 9 mm</text>
+  <text x="183" y="820" class="note">Keyed guide · 9.5 mm bore</text>
+  <text class="detail" x="540" y="694">Trigger edge section</text>
+  <path d="M436 717 H493 Q499 717 499 723 V761 Q499 765 495 765 H436Z" fill="#354a5c"/>
+  <path d="M512 741H548 M541 735L548 741 541 747" class="fine"/>
+  <path d="M563 717 H612 A16 16 0 0 1 628 733 V750 Q628 756 624 760 L619 765H563Z" fill="#05698f"/>
+  <text x="540" y="797" class="dim">R2.0 top · R1.8 underside</text>
+  <text x="540" y="820" class="note">Rounded tips and finger edges</text>
+  <text class="detail" x="899" y="694">Stem joint</text>
+  <g transform="translate(797 741)">
+    <path d="M48 -30H194V30H48V15H68V16H120V26H159V16H168V-16H159V-26H120V-16H68V-15H48Z" fill="#ccdde7" stroke="#718da1" stroke-width="1.3"/>
+    <path d="M0 -23H48V-13H122V-22H140L155 -13V-8H68C58 -8 58 8 68 8H155V13L140 22H122V13H48V23H0Z" fill="#05698f"/>
+    <path d="M48 -29V-15 M48 15V29 M120 16V25 M120 -16V-25" stroke="#a24814" stroke-width="2.2"/>
+  </g>
+  <text x="899" y="797" class="dim">0.15 mm axial play</text>
+  <text x="899" y="820" class="note">Rigid key and two release tabs</text>
+  <text x="540" y="860" class="note">Same scale above · Details enlarged below · Dimensions for a tabletop prototype</text>
+</svg>
