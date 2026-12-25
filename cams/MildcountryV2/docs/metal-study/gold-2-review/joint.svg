@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 450" role="img" aria-labelledby="title desc">
   <title id="title">Gold #2 longitudinal stem joint, viewed along the axles</title>
-  <desc id="desc">The uncut #6-32 × 2 inch screw enters from above between the axles and seats 47 mm below them. A 5.1 mm pilot aligns the white bridge and black stem. A hex nut slides into the yoke from the emblem side. The tip stops 2.6 mm short of the blind end. The two zigzags shorten the view.</desc>
+  <desc id="desc">The uncut #6-32 × 2 inch screw enters from above between the axles and seats 47 mm below them. A 5.1 mm pilot aligns the black bridge and stem. A hex nut slides into the yoke from the emblem side. The tip stops 2.6 mm short of the blind end. The two zigzags shorten the view.</desc>
   <defs>
     <pattern id="section" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-      <rect width="7" height="7" fill="#fff"/>
-      <path d="M0 0V7" stroke="#c1d3dd" stroke-width="2"/>
+      <rect width="7" height="7" fill="#293d4b"/>
+      <path d="M0 0V7" stroke="#748e9d" stroke-width="2"/>
     </pattern>
     <pattern id="thread" width="24" height="4.7625" patternUnits="userSpaceOnUse">
       <rect width="24" height="4.7625" fill="#f5bc73"/>
@@ -69,7 +69,7 @@
   <g>
     <text x="15" y="63" class="label">Axle line</text>
     <text x="15" y="87" class="label">D 0</text>
-    <text x="15" y="134" class="label">White bridge</text>
+    <text x="15" y="134" class="label">Black bridge</text>
     <text x="15" y="182" class="label">Head seat</text>
     <text x="15" y="205">D 47</text>
     <text x="15" y="249" class="label">D 54.4</text>

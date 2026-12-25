@@ -64,22 +64,20 @@ output{min-width:3.6em;text-align:right}
   #batch .check,#batch li+li{margin-top:.46em}#batch td,#batch th{padding:.4em .5em}
   h1,h2{font-size:2.1em}a{color:inherit;text-decoration:none}.check input{appearance:none;border:1px solid #466273}.check input:checked{appearance:auto}
 }
-.maplist section,.map{display:grid;align-items:center;grid-template-columns:55% 1fr;gap:1.4em}
-.maplist section{border-top:1px solid var(--line);padding:.87em 0}
-.map{grid-template-columns:1fr 1fr;gap:.6em}
-.maplist h3{margin:.2em 0 .36em}
-.run{font-weight:700;color:var(--blue);font-size:.95em}
-.map figure{aspect-ratio:1;border-radius:7px;position:relative}
-.map img,.map svg{width:100%;position:absolute;inset:0}
-.map img{filter:drop-shadow(1px 3px 2px #12242a44)}
-.bed{background-color:#526a77;background-image:linear-gradient(90deg,#b8d4df30 1px,transparent 1px),linear-gradient(#b8d4df30 1px,transparent 1px);background-size:6.25% 6.25%}
-.bed svg{fill:#fff;font:600 25px Arial,sans-serif;text-anchor:middle}
-.bed path{fill:none;stroke:#ecf5fc;stroke-width:2.1;stroke-linecap:round}
-.bed .bednote{fill:#e0edf5;font-weight:400;font-size:22px}
-.angle{background:#cbdbe3}
-.angle img{transform:scale(1.08)}
-@media screen and (max-width:800px){.maplist section{grid-template-columns:1fr;gap:.6em}.map{max-width:560px;width:100%;margin:auto}.maplist section>div:last-child{margin-bottom:.6em}}
-@media print{#plates{font-size:9.4pt;line-height:1.33}.maplist section{gap:1.15em;padding:.9em 0}.maplist section>div{min-width:0}.maplist .run{font-size:.94em}.map img{filter:none}}
+#plate-layout{display:grid;grid-template-columns:55% 1fr;gap:1.35em;align-items:center;margin:1em 0 .65em}
+.bed{aspect-ratio:1;position:relative;background-color:#617987;background-image:linear-gradient(90deg,#b8d4df30 1px,transparent 1px),linear-gradient(#b8d4df30 1px,transparent 1px);background-size:6.25% 6.25%}
+.bed img,.bed svg{position:absolute;inset:0;width:100%}
+.bed img{filter:drop-shadow(1px 3px 2px #12242a55)}
+.bed svg{font:600 18px Arial,sans-serif;fill:white;text-anchor:middle}
+.bed .lines{stroke:white;stroke-width:1.65;fill:none}
+.bed .num{fill:#122f40;stroke:#dfedf2;stroke-width:1.8}
+.bed .counts{font-size:21px}.bed .front{fill:#ecf5f7;font:600 13px Arial,sans-serif;letter-spacing:2px}
+.bed .smalllabels{font-size:16px;fill:#fff}
+.planlist h3{display:flex;align-items:center;gap:.5em;margin:.15em 0 .28em;font-size:1.07em}
+.planlist h3 span{display:inline-grid;place-items:center;border-radius:50%;background:#133649;color:white;font-size:.9em;width:1.65em;height:1.65em}
+.planlist p{font-size:.94em;line-height:1.4}.planlist>div+div{border-top:1px solid var(--line);margin-top:.65em;padding-top:.65em}
+@media screen and (max-width:780px){#plate-layout{grid-template-columns:1fr;gap:1em}.bed{width:min(100%,510px)}}
+@media print{#plates{font-size:9.6pt;line-height:1.36}.bed img{filter:none}#plate-layout{grid-template-columns:55% 1fr}}
 .toggle{background:#133649;color:white;border:none;border-radius:5px;padding:.55em 1em;font:inherit;cursor:pointer}
 .toggle:hover{background:#076654}
 .toggle:focus-visible{outline:3px solid #b1651d;outline-offset:3px}
@@ -139,17 +137,17 @@ img{display:block;width:100%;height:auto}
 <div class="links"><a download href="MildCountry%20V2.2%20Gold%202%20A1.3mf">A1 multicolor project ↓</a><a href="gold-2-v22.html">Explore the 3D assembly</a><a download href="MildCountry%20V2.2%20Gold%202%20STLs.zip">Single-body STLs ↓</a></div>
 <p class="warn"><b>Tabletop toy only.</b> Never use it for climbing or load support. Wear eye protection when cutting wire and installing elastics. Keep small parts away from children.</p>
 <div class="grid intro">
-<figure class="hero"><img src="gold-2-review/assembly.webp" alt="CAD render of the complete Gold #2 with white loop, white head, four gold lobes and a black stem."></figure>
+<figure class="hero"><img src="gold-2-review/assembly.webp" alt="CAD render of the complete Gold #2 with white loop, black bridge, four gold lobes and a black stem."></figure>
 <div>
-<h3>Print all three plates once</h3>
-<p>Open the 3MF as a project. Keep each multipart object together at 100%. Keep the saved orientations. See the <a href="#plates">plate map</a> before removing parts. The 3MF preserves all color assignments. The STLs merge each part into one solid.</p>
-<table class="times"><thead><tr><th>Plate</th><th>Pieces</th><th>PETG</th><th>A1 estimate</th></tr></thead><tbody>
-<tr><td>01 · Grip</td><td>2</td><td>113.43 g</td><td>8 h 03 min</td></tr>
-<tr><td>02 · Head</td><td>7</td><td>16.70 g</td><td>1 h 08 min</td></tr>
-<tr><td>03 · Lobes</td><td>4</td><td>22.38 g</td><td>1 h 24 min</td></tr>
-<tr><td>Complete kit</td><td>13</td><td>152.51 g</td><td>10 h 35 min</td></tr>
+<h3>Print one plate with four groups</h3>
+<p>Open the 3MF as a project on the A1 with a 0.4 mm nozzle and textured PEI. Use the saved <b>By object</b> sequence at 100%. The <a href="#plates">plate map</a> shows the order. The separate STLs omit the groups and color assignments.</p>
+<table class="times"><thead><tr><th>Slot</th><th>PETG</th><th>Estimated use</th></tr></thead><tbody>
+<tr><td>1</td><td>Black</td><td>27.18 g</td></tr>
+<tr><td>2</td><td>White</td><td>87.23 g</td></tr>
+<tr><td>3</td><td>Gold</td><td>22.56 g</td></tr>
+<tr><td>13 parts</td><td>9 h 35 min</td><td>136.97 g</td></tr>
 </tbody></table>
-<p class="small">Bambu Studio 2.9.2.65 estimates include preparation, supports and purge. Map PETG slots 1, 2 and 3 to black, white and gold. Plate 01 uses 190 filament changes. Use automatic filament switching for that plate.</p>
+<p class="small">Bambu Studio 2.9.2.65 estimates include preparation, supports and purge. Match all three spools in the filament mapping before printing. Use automatic filament switching. The black and white grip accounts for 190 of 192 changes.</p>
 <h3>Gather the hardware</h3>
 <ul><li>One <b>#6-32 × 2 in</b> round-head machine screw (846-725) and one matching plain hex nut (846-645). Leave the screw uncut. Use a long #1 square driver.</li>
 <li>Four 180 mm lengths of 0.61 mm flexible wire, eight fresh #2 crimp tubes and four light return rings (nominal 11 mm inside diameter and 1 mm round section). Bring a #2 tube crimper.</li></ul>
@@ -160,7 +158,7 @@ img{display:block;width:100%;height:auto}
 <h3>Identify the two axles and the four lobes</h3>
 <figure class="exploded"><img alt="Exploded Gold head from the side with axle A at left, B at right and the paired lobes on each side of the central bridge." src="gold-2-review/split.webp">
 <figcaption>Left to right &nbsp; 12 A · 07 cap · 06 outer · 05 spacer · 04 inner · 02 bridge · 08 inner · 09 spacer · 10 outer · 11 cap · 13 B</figcaption></figure>
-<p>With the head up and the 2 facing you, A is the front axle. Its grooves sit near the center collar. B has grooves near its ends. On plate 03, the left column contains the left lobes. The right column contains the right lobes. Keep each pair together.</p>
+<p>With the head up and the 2 facing you, A is the front axle. Its grooves sit near the center collar. B has grooves near its ends. In the gold group, the left column contains the left lobes. The right column contains the right lobes. Keep each pair together.</p>
 <footer><a href="#joint">Fit the recessed screw</a><a href="#batch">Wire marks and final assembly</a><span>Do not mix with V2 screw parts.</span></footer>
 </article>
 
@@ -263,67 +261,50 @@ img{display:block;width:100%;height:auto}
 </article>
 <article id="plates">
 <header><span>MildCountry &nbsp; / &nbsp; Gold #2</span><span>03 &nbsp; Print plan</span></header>
-<h2>One kit on three A1 plates</h2>
-<p class="lede">Open the <a download href="MildCountry%20V2.2%20Gold%202%20A1.3mf">3MF</a> as a project in Bambu Studio. Keep the saved positions, part groups and 100% scale. The top views below have the front of the bed at the bottom.</p>
-<div class="maplist">
-<section>
-<div class="map">
+<h2>One A1 plate, four print zones</h2>
+<p class="lede">Choose <b>By object</b>. Each numbered zone is one object in Bambu Studio. Its parts print together. The printer finishes one zone before it starts the next.</p>
+<div id="plate-layout">
 <figure class="bed">
-<img src="gold-2-review/bed-1.png" alt="Plate 1 from above. The stem lies on its narrow edge at left and the trigger lies face up at right.">
+<img src="gold-2-review/bed.png" alt="Top view of the plate. The gold lobes are front right, the black bridge is back left, the white hardware is back right, and the two-color grip is front left.">
 <svg viewBox="0 0 512 512" aria-hidden="true">
-<path d="M92 166 H152 L202 194 M364 194 V228"/>
-<text x="102" y="150">01 Stem</text><text x="364" y="177">03 Trigger</text>
-<text x="339" y="396" class="bednote">Loop end ↓</text>
+<g class="lines"><path d="M86 56V87M388 163V178M386 275V299M120 285H95L78 311"/></g>
+<g class="num"><circle cx="86" cy="109" r="19"/><circle cx="388" cy="198" r="19"/><circle cx="386" cy="254" r="19"/><circle cx="142" cy="285" r="19"/></g>
+<g class="counts"><text x="86" y="116">2</text><text x="388" y="205">3</text><text x="386" y="261">1</text><text x="142" y="292">4</text></g>
+<g class="labels">
+<text x="86" y="151">Black bridge</text>
+<text x="287" y="204">White parts</text>
+<text x="296" y="260">Gold lobes</text>
+<text x="145" y="255">Grip</text>
+</g>
+<g class="smalllabels">
+<text x="171" y="45">02</text>
+<text x="278" y="44">13 B</text><text x="278" y="81">12 A</text>
+<text x="274" y="119">Caps</text><text x="255" y="156">Spacers</text>
+<text x="67" y="248">01</text><text x="141" y="387">03</text>
+<text x="245" y="357">Inner</text><text x="241" y="454">Outer</text>
+<text x="332" y="282">L</text><text x="440" y="282">R</text>
+</g>
+<text x="172" y="493" class="front">FRONT EDGE</text>
 </svg>
 </figure>
-<figure class="angle"><img src="gold-2-review/angle-1.png" alt="Angled view of the integral thumb loop, badge and black inlay on the white trigger."></figure>
+<div class="planlist">
+<div><h3><span>1</span> Gold lobes</h3><p>Four lobes, studs up. Keep the left and right columns separate. Inner lobes sit behind the outer pair.</p></div>
+<div><h3><span>2</span> Black bridge</h3><p>Part 02 prints alone in black. Its 90° bridge angle keeps the strands across the screw tunnel.</p></div>
+<div><h3><span>3</span> White hardware</h3><p>Two caps, two spacers and two axles. Axle B is closest to the back edge. Axle A has grooves near its center.</p></div>
+<div><h3><span>4</span> Two-color grip</h3><p>Keep the stem on edge beside the trigger. Both retain their black and white details. The 48 mm tall stem prints last.</p></div>
 </div>
-<div><h3>01 &nbsp; Grip</h3>
-<p class="run">Black + white · 113.43 g · 8 h 03 min</p>
-<p>Keep the stem on edge, with its 6 mm outer brim. Leave the lettering face up on the trigger. This plate needs automatic switching for 190 filament changes. Check the prime tower in Preview.</p></div>
-</section>
-<section>
-<div class="map">
-<figure class="bed">
-<img src="gold-2-review/bed-2.png" alt="Plate 2 from above. Axle A is at upper left and B at upper right. The bridge is between the caps. Two spacers sit below them.">
-<svg viewBox="0 0 512 512" aria-hidden="true">
-<path d="M159 106 V136 M350 106 V136 M93 220 L120 229 M417 220 L392 229 M91 332 L129 307 M419 332 L392 307 M252 317 V373"/>
-<text x="159" y="90">12 Axle A</text><text x="350" y="90">13 Axle B</text>
-<text x="75" y="206">07 Cap</text><text x="438" y="206">11 Cap</text>
-<text x="94" y="364">05 Spacer</text><text x="417" y="364">09 Spacer</text>
-<text x="252" y="404">02 Bridge</text>
-</svg>
-</figure>
-<figure class="angle"><img src="gold-2-review/angle-2.png" alt="Two horizontal split axles, two spacers, two end caps and the white bridge."></figure>
 </div>
-<div><h3>02 &nbsp; Head</h3>
-<p class="run">White · 16.70 g · 1 h 08 min</p>
-<p>Keep both axles horizontal. A has grooves near the collar. B has grooves near the tips. Keep them separate after removal. Clear the split ends, cap wells and screw tunnel.</p></div>
-</section>
-<section>
-<div class="map">
-<figure class="bed">
-<img src="gold-2-review/bed-3.png" alt="Plate 3 from above. The left and right inner lobes are in the back row. The outer lobes are in front.">
-<svg viewBox="0 0 512 512" aria-hidden="true">
-<path d="M145 114 L177 152 M367 114 L335 152 M149 393 L180 358 M363 393 L332 358"/>
-<text x="142" y="96">04 L inner</text><text x="370" y="96">08 R inner</text>
-<text x="142" y="427">06 L outer</text><text x="370" y="427">10 R outer</text>
-</svg>
-</figure>
-<figure class="angle"><img src="gold-2-review/angle-3.png" alt="Angled view of all four gold lobes with studs and bosses facing up."></figure>
-</div>
-<div><h3>03 &nbsp; Lobes</h3>
-<p class="run">Gold · 22.38 g · 1 h 24 min</p>
-<p>Print stud side up without supports. Keep the two left lobes together and the two right lobes together. The top row is for the inner positions. The bottom row is for the outer positions.</p></div>
-</section>
-</div>
-<p class="note"><strong>Before printing</strong> &nbsp; Match the A1, 0.4 mm nozzle, textured PEI and PETG slots to your machine. Slice all plates. Keep bed-only supports where enabled, the 60° stem bridge angle and the 180° bridge-part angle. These angles control strand direction over the screw passage.</p>
-<footer><span>Model views from Bambu Studio. Supports, brims and prime tower appear after slicing.</span><a href="#batch">Assembly order</a></footer>
+<p class="small">Bambu Studio top view. The overlay shows print order and part numbers. Brim and supports appear after slicing.</p>
+<div class="note"><strong>Before starting the job</strong> &nbsp; Keep the four groups intact. Do not auto-arrange, split, rescale or move them. Check the order in Preview. If Studio reports a collision or shows a different order, stop and reopen the saved project.</div>
+<h3>What the spacing changes</h3>
+<p>Only two switches separate the four groups. White carries over into the grip. The two colors share many grip layers, which account for the remaining 190 changes. The tested A1 slice uses 192 changes versus 271 for the same parts printed together by layer.</p>
+<p>The smallest measured gap between printed zones is 75.2 mm, including the brim and supports. The A1 profile specifies 73 mm. The first three groups stay below 19 mm. Leave the prime tower off for this sequential print.</p>
+<footer><a href="gold-2-review/angle.png">Angled plate view</a><a href="gold-2-review/plate-map.png">Labeled plate map</a><a href="#batch">Assembly order</a></footer>
 </article>
 <article id="joint">
 <header><span>MildCountry &nbsp; / &nbsp; Gold #2</span><span>04 &nbsp; Joint and caps</span></header>
 <h2>Hide the 2-inch screw inside the stem</h2>
-<p class="lede">Use one uncut <a href="https://www.homedepot.ca/product/paulin--6-32-x-2-inch-flat-round-head-square-drive-machine-screw-zinc-plated-14-pcs-/1000120211">846-725 screw</a> and one <a href="https://www.homedepot.ca/product/paulin--6-32-hex-machine-screw-nut-zinc-plated-20pcs/1000146245">846-645 hex nut</a>. The screw runs lengthwise from the top of the white bridge into the black stem. The head, nut and threaded tip all sit inside the plastic.</p>
+<p class="lede">Use one uncut <a href="https://www.homedepot.ca/product/paulin--6-32-x-2-inch-flat-round-head-square-drive-machine-screw-zinc-plated-14-pcs-/1000120211">846-725 screw</a> and one <a href="https://www.homedepot.ca/product/paulin--6-32-hex-machine-screw-nut-zinc-plated-20pcs/1000146245">846-645 hex nut</a>. The screw runs lengthwise from the top of the black bridge into the stem. The head, nut and threaded tip all sit inside the plastic.</p>
 <div class="grid">
 <figure><img src="gold-2-review/joint.svg" alt="Axial joint section. The screw enters between the axles. Its head seats 47 mm below the axle centers. The nut slides in below the trigger.">
 <figcaption><a href="gold-2-v22.html#joint">Inspect the joint in 3D</a> · The drawing omits two straight sections for clarity.</figcaption></figure>

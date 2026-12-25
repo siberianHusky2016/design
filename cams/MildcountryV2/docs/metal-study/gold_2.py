@@ -45,7 +45,7 @@ def build(gaps=NOMINAL):
     inner, washer, outer = stack(gaps)
     parts = [
         a.Item("Stem", stem.stem(), m.front(a.SIDE), COLORS["Black"], "fixed"),
-        a.Item("Bridge", stem.bridge(), a.pose(z=-a.SIDE), COLORS["White"], "fixed"),
+        a.Item("Bridge", stem.bridge(), a.pose(z=-a.SIDE), COLORS["Black"], "fixed"),
         a.Item(
             "Trigger",
             grip.trigger(),

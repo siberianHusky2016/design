@@ -6,7 +6,7 @@
 
 ## Silver-wire prototype
 
-**V2.2 Gold #2 with printed axles and a recessed stem screw** · [A1 project](docs/metal-study/MildCountry%20V2.2%20Gold%202%20A1.3mf) · [13 STLs](docs/metal-study/MildCountry%20V2.2%20Gold%202%20STLs.zip) · [Assembly guide and wire gauges](docs/metal-study/next-iteration.html) · [Interactive assembly](docs/metal-study/gold-2-v22.html). Use one uncut #6-32 × 2 in round-head screw and a matching hex nut. [See the longitudinal joint](docs/metal-study/gold-2-v22.html#joint). Plate 01 uses automatic black and white filament changes. Print the guide on A4 at 100% for the wire marks on page 6.
+**V2.2 Gold #2 with printed axles and a recessed stem screw** · [A1 project](docs/metal-study/MildCountry%20V2.2%20Gold%202%20A1.3mf) · [13 STLs](docs/metal-study/MildCountry%20V2.2%20Gold%202%20STLs.zip) · [Assembly guide and wire gauges](docs/metal-study/next-iteration.html) · [Interactive assembly](docs/metal-study/gold-2-v22.html). Use one uncut #6-32 × 2 in round-head screw and a matching hex nut. [See the longitudinal joint](docs/metal-study/gold-2-v22.html#joint). The [single plate](docs/metal-study/gold-2-review/plate-map.png) prints four groups in order. Keep the two-color grip last. Print the guide on A4 at 100% for the wire marks on page 6.
 
 **V2.1 Blue #3 with printed snap axles** · [Stem fit check and replacement](docs/metal-study/blue-3-iteration.md#replacement-stem) · [Assembly guide](docs/metal-study/bench-guide.html) · [A4 PDF](docs/metal-study/bench-guide.pdf) · [3D assembly](docs/metal-study/blue-3-v21.html). Page 4 has separate wire marks for the inner and outer lobes.
 

@@ -7,7 +7,7 @@ import numpy as np
 import trimesh
 
 import gold_2 as g
-from gold_2_export import PLATES
+from gold_2_export import ZONES
 
 # isort: split
 from cams.MildcountryV2.src import viewer as v
@@ -19,7 +19,7 @@ INFO = {
     ),
     "Bridge": (
         (0, 0, 0),
-        "The bridge carries four curved pads and a driver tunnel between the axles. Seat the keyed pilot before tightening.",
+        "The black bridge carries four curved pads and a driver tunnel between the axles. Seat the keyed pilot before tightening.",
     ),
     "Trigger": (
         (-44, -29, 0),
@@ -89,7 +89,9 @@ def dataset():
     poses = np.array([g.transforms(t) for t in steps])
     shapes = {}
     parts = []
-    plate_number = {key: i for i, (_, plate) in enumerate(PLATES, 1) for key in plate}
+    zone_number = {
+        key: i for i, (_, _, layout) in enumerate(ZONES, 1) for key in layout
+    }
     for n, part in enumerate(g.build() + g.hardware(), 1):
         if part.name in INFO:
             shift, note = INFO[part.name]
@@ -97,8 +99,8 @@ def dataset():
             side, what = part.name.split(" ", 1)
             z, note = STACK[what]
             shift = (0, 0, z if side == "Right" else -z)
-        plate = plate_number.get(n)
-        groups = g.materials(n) if plate else [(part.name, None, part.solid)]
+        zone = zone_number.get(n)
+        groups = g.materials(n) if zone else [(part.name, None, part.solid)]
         shape = geometry(groups)
         section = None
         if n in (1, 2):
@@ -113,16 +115,11 @@ def dataset():
                 "section": section,
                 "name": part.name,
                 "number": n,
-                "plate": plate,
+                "zoneID": zone,
                 "trim": None,
                 "color": part.color,
-                "metal": not plate,
-                "material": {
-                    1: "Black + white",
-                    2: "White",
-                    3: "Gold",
-                    None: "Hardware",
-                }[plate],
+                "metal": not zone,
+                "material": ZONES[zone - 1][0] if zone else "Hardware",
                 "note": note,
                 "shift": shift,
                 "shape": shapes.setdefault(shape, len(shapes)),
@@ -139,7 +136,7 @@ def dataset():
                 {
                     "name": f"{name} {label} crimp",
                     "number": 0,
-                    "plate": None,
+                    "zoneID": None,
                     "trim": None,
                     "color": "#8C969F",
                     "metal": True,
@@ -266,7 +263,7 @@ function visible() {""",
         "  const trial = size ===",
         "function select(item",
         """  $("#part-id").textContent = !item ? "Gold #2 · Tabletop toy" :
-    item.plate ? "Part " + item.code + " · Plate " + pad(item.plate) + " · " + item.material : "Separate hardware or supply";
+    item.plate ? "Part " + item.code + " · Zone " + pad(item.plate) + " · " + item.material : "Separate hardware or supply";
   $("#part").textContent = item?.name || "Gold #2 assembly";
   $("#description").textContent = !item ?
     "Use Joint to see the recessed screw and nut. Separate the parts to see the curved supports on the caps and bridge." :
@@ -303,6 +300,12 @@ window.addEventListener("hashchange", loadHash);
 #stage{background:radial-gradient(ellipse at 44% 50%,#fff,#dce4e6)}
 </style>""",
     )
+    # In the shared UI, list the four sequential zones on the single plate.
+    change(".plate", ".zoneID")
+    change('"Plate " + pad(item.zoneID)', '"Zone " + pad(item.zoneID)')
+    change("p.zoneID === 3", "p.zoneID === 1")
+    change("a[1][0].zoneID || 4", "a[1][0].zoneID || 5")
+    change("b[1][0].zoneID || 4", "b[1][0].zoneID || 5")
     change("<!-- THREE -->", v.three_library())
     change("/* KITS */", dataset())
     g.VIEW.write_text(page)

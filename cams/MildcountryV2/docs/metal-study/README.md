@@ -4,9 +4,18 @@
 
 **V2.2 · Tabletop toy only. Never use for climbing or load support.** [A1 project](MildCountry%20V2.2%20Gold%202%20A1.3mf) · [Single-body STLs](MildCountry%20V2.2%20Gold%202%20STLs.zip) · [Build guide](next-iteration.html) · [Plate map](gold-2-review/plate-map.png) · [3D assembly](gold-2-v22.html) · [Wire marks](next-iteration.html#batch)
 
-Open the 3MF as a project in Bambu Studio. Print each of the three plates once. Plate 01 uses black and white PETG for the stem, loop, badge, emblem and trigger. The trigger has 11 flush black letters. Plate 02 contains the white bridge, spacers, caps and split axles. Plate 03 contains the four gold lobes. The STL files combine all colors for each part. Use the 3MF to preserve filament assignments.
+Open the 3MF as a project in Bambu Studio. Select the A1 with a 0.4 mm nozzle and textured PEI. Map PETG slots 1–3 to black, white and gold. Keep **By object**, 100% scale, the saved orientations and all four groups. Do not split the groups or auto-arrange them. The loose STLs omit the sequence and filament assignments.
 
-![Three Gold #2 build plates with numbered parts, print times and colors](gold-2-review/plate-map.png)
+| Order | Bed location | Parts | Filament |
+| --- | --- | --- | --- |
+| 1 | Front right | Four lobes | Gold |
+| 2 | Back left | 02 bridge | Black |
+| 3 | Back right | Two axles, two caps and two spacers | White |
+| 4 | Front left | 01 stem with integral loop and 03 trigger | Black and white |
+
+The tallest part prints last. Slice and check the order in Preview. Stop if Studio reports a collision. The saved A1 slice leaves at least 75.2 mm between groups including supports and brims. The profile requires 73 mm. The two-color grip uses 190 of the 192 filament changes. Sequential printing uses no prime tower. Bambu Studio 2.9.2.65 estimates 9 h 35 min and 136.97 g of PETG. Keep automatic filament switching enabled.
+
+![Gold 2 plate showing the four numbered groups](gold-2-review/plate-map.png)
 
 Use one [#6-32 × 2 in round-head screw, 846-725](https://www.homedepot.ca/product/paulin--6-32-x-2-inch-flat-round-head-square-drive-machine-screw-zinc-plated-14-pcs-/1000120211) and a [matching hex nut, 846-645](https://www.homedepot.ca/product/paulin--6-32-hex-machine-screw-nut-zinc-plated-20pcs/1000146245). The uncut screw runs through the center of the stem. Load the nut from the emblem side below the trigger. The [joint section](gold-2-review/joint.svg) shows the recessed head, nut and tip. Use a long #1 square driver with at least 55 mm of working reach. Keep it straight to protect the thin walls between the tool passage and the axles. The ⅜ in screw (846-717) is too short.
 
@@ -21,6 +30,8 @@ python gold_2_export.py
 python gold_2_view.py
 python check_gold_2.py
 ```
+
+After a Bambu Studio 2.9.2.65 CLI slice, run `python check_gold_2_plate.py SLICER_OUTPUT_DIR` on the directory with `plate_1.gcode` and `result.json`. This checks the four groups, filament order, separation, heights and tool-change lifts. It does not simulate the printer firmware.
 
 The [assembly](gold_2.py) combines the [head](gold_2_head.py), [grip and bridge](gold_2_stem.py) and [trigger and wires](gold_2_trigger.py). The checks cover joint insertion, axle clips, pad contact areas, trigger travel and wire paths at five stack positions. They use rigid geometry and approximate elastic shapes. A print must establish springback, surface finish, comfort and durability.
 
