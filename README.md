@@ -6,8 +6,9 @@ Choose a product for its print files, assembly steps and editable source.
 
 | Product | Design | Print files |
 | --- | --- | --- |
+| [MildCountry V2.2 Gold #2](cams/MildcountryV2/docs/metal-study/next-iteration.html) | Recessed #6-32 stem screw, eight curved pads and two-color trigger. [3D assembly](cams/MildcountryV2/docs/metal-study/gold-2-v22.html) · [Wire gauges](cams/MildcountryV2/docs/metal-study/next-iteration.html#batch) | [Three-plate A1 project](cams/MildcountryV2/docs/metal-study/MildCountry%20V2.2%20Gold%202%20A1.3mf) · [13 STLs](cams/MildcountryV2/docs/metal-study/MildCountry%20V2.2%20Gold%202%20STLs.zip) |
 | [MildCountry V2.1 Blue #3](cams/MildcountryV2/docs/metal-study/blue-3-iteration.md) | Printed snap axles and a flat-printed replacement stem. [Assembly guide](cams/MildcountryV2/docs/metal-study/bench-guide.html) · [A4 PDF](cams/MildcountryV2/docs/metal-study/bench-guide.pdf) | [A1 stem fit check](cams/MildcountryV2/docs/metal-study/V2.1%20Blue%203%20-%20Stem%20fit%20check%20A1.3mf) · [Replacement stem](cams/MildcountryV2/docs/metal-study/V2.1%20Blue%203%20-%20Replacement%20stem%20A1.3mf) |
-| [MildCountry V2](cams/MildcountryV2/README.md) | Twin axles and a thumb loop. Choose the [silver-wire prototype](cams/MildcountryV2/docs/metal-study/README.md) or the [original cord kits](cams/MildcountryV2/README.md#original-cord-kits). | [Gold #2 silver-wire kit](cams/MildcountryV2/docs/metal-study/Gold%202%20prototype%20A1.3mf) · [Cord kits #1–3](cams/MildcountryV2/prints/complete/) |
+| [MildCountry V2](cams/MildcountryV2/README.md) | Twin axles and a thumb loop. Choose the [silver-wire prototype](cams/MildcountryV2/docs/metal-study/README.md) or the [original cord kits](cams/MildcountryV2/README.md#original-cord-kits). | [Gold #2 screw kit](cams/MildcountryV2/docs/metal-study/Gold%202%20prototype%20A1.3mf) · [Cord kits #1–3](cams/MildcountryV2/prints/complete/) |
 | [MildCountry Legacy](cams/MildcountryLegacy/README.md) | Original single-axle cam with rigid trigger links and a stem eye | [Kits](cams/MildcountryLegacy/prints/complete/) · [Alpine set](cams/MildcountryLegacy/prints/alpine/) |
 | [Toytem](cams/Toytem/README.md) | Two independent triggers, a curved thumb press and replaceable bands | [#1 Blue](cams/Toytem/prints/%231%20Blue/Toytem%201.3mf) · [#2 Red](cams/Toytem/prints/%232%20Red/Toytem%202.3mf) · [#3 Orange](cams/Toytem/prints/%233%20Orange/Toytem%203.3mf) · [Original](cams/Toytem/prints/original/) |
 | [Needle](cams/Needle/README.md) | Three lobes, one trigger and an oval thumb loop | [3MF](cams/Needle/prints/Needle.3mf) · [STL](cams/Needle/prints/Needle.stl) |
@@ -26,6 +27,7 @@ Open [Wild Country Friend #2 and MildCountry V2](shared/cams/docs/comparison.htm
 
 Product folders contain the CAD source in `src/` and the print files in `prints/`. Look for illustrations in `renders/` and printable guides in `docs/`. Each product README lists its build steps.
 
+- [MildCountry V2.2](cams/MildcountryV2/docs/metal-study/gold_2.py) uses Python. See the [Gold #2 build commands](cams/MildcountryV2/docs/metal-study/README.md#gold-2-with-a-recessed-stem-screw).
 - MildCountry V2 uses Python for both the [silver-wire prototype](cams/MildcountryV2/docs/metal-study/mechanism.py) and the [original cord kits](cams/MildcountryV2/src/model.py).
 - [MildCountry Legacy](cams/MildcountryLegacy/src/), [BlockDiamond](carabiners/BlockDiamond/src/) and [Cam D](carabiners/CamD/src/) use OpenSCAD. MildCountry Legacy and Cam D share the [mark artwork](shared/artwork.scad).
 - [Toytem](cams/Toytem/src/) and [Needle](cams/Needle/src/) use Python. Their [workshop guide](shared/cams/README.md) covers the shared model, fit gauge, viewer and verification commands.

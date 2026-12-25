@@ -1,5 +1,31 @@
 # MildCountry V2 · Snap-in stem and silver trigger wires
 
+## Gold #2 with a recessed stem screw
+
+**V2.2 · Tabletop toy only. Never use for climbing or load support.** [A1 project](MildCountry%20V2.2%20Gold%202%20A1.3mf) · [Single-body STLs](MildCountry%20V2.2%20Gold%202%20STLs.zip) · [Build guide](next-iteration.html) · [Plate map](gold-2-review/plate-map.png) · [3D assembly](gold-2-v22.html) · [Wire marks](next-iteration.html#batch)
+
+Open the 3MF as a project in Bambu Studio. Print each of the three plates once. Plate 01 uses black and white PETG for the stem, loop, badge, emblem and trigger. The trigger has 11 flush black letters. Plate 02 contains the white bridge, spacers, caps and split axles. Plate 03 contains the four gold lobes. The STL files combine all colors for each part. Use the 3MF to preserve filament assignments.
+
+![Three Gold #2 build plates with numbered parts, print times and colors](gold-2-review/plate-map.png)
+
+Use one [#6-32 × 2 in round-head screw, 846-725](https://www.homedepot.ca/product/paulin--6-32-x-2-inch-flat-round-head-square-drive-machine-screw-zinc-plated-14-pcs-/1000120211) and a [matching hex nut, 846-645](https://www.homedepot.ca/product/paulin--6-32-hex-machine-screw-nut-zinc-plated-20pcs/1000146245). The uncut screw runs through the center of the stem. Load the nut from the emblem side below the trigger. The [joint section](gold-2-review/joint.svg) shows the recessed head, nut and tip. Use a long #1 square driver with at least 55 mm of working reach. Keep it straight to protect the thin walls between the tool passage and the axles. The ⅜ in screw (846-717) is too short.
+
+The pack listings omit the head and nut dimensions. Check your hardware against the [guide limits](next-iteration.html#joint) before printing. The [round-head reference](https://boltdepot.com/Product-Details?product=1722) and [machine nut dimensions](https://boltdepot.com/Product-Details?product=2643) give representative sizes. The square recess in the viewer is illustrative. The head model allows Ø7.0 × 2.65 mm. The nut model allows 7.94 mm across flats and 2.90 mm thickness.
+
+Use the new bridge, stem, caps and lobes together. The trigger, spacers and snap axles are unchanged from the earlier Gold V2.2 kit. The smaller return studs have 3.8 mm shafts and 5.8 mm retaining lips. Each of the eight mirrored pads spans 44° and has a 1.8 mm wide base.
+
+Install the [shared dependencies](../../../../shared/cams/requirements.txt). Run these commands in this directory to regenerate the V2.2 files and check the assembly.
+
+```sh
+python gold_2_export.py
+python gold_2_view.py
+python check_gold_2.py
+```
+
+The [assembly](gold_2.py) combines the [head](gold_2_head.py), [grip and bridge](gold_2_stem.py) and [trigger and wires](gold_2_trigger.py). The checks cover joint insertion, axle clips, pad contact areas, trigger travel and wire paths at five stack positions. They use rigid geometry and approximate elastic shapes. A print must establish springback, surface finish, comfort and durability.
+
+## Previous versions
+
 **For Blue #3 with printed snap axles**, start with the [stem fit check and replacement](blue-3-iteration.md#replacement-stem). Use the [V2.1 assembly guide](bench-guide.html) or [A4 PDF](bench-guide.pdf). The [3D assembly](blue-3-v21.html) shows the snap joints and wire paths. The instructions below cover the [earlier V2 screw kits](bench-guide-v2.html).
 
 [Shopping list](SHOPPING.md) · [See the clip engage](study.html#3-joint) · [Watch a wire move](study.html#2-wire) · [Whole model](study.html#2) · [Wire diagram](Wire%20guide.png) · [Two-piece clip test](Snap%20test%20A1.3mf)
