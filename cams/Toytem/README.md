@@ -2,6 +2,26 @@
 
 **Tabletop souvenirs only. Never climb on them, load them, clip them to a climbing rack or judge a placement with them.** Store them separately from climbing gear. Keep small parts away from children. Wear eye protection during the first return tests.
 
+## Red V3.10
+
+**[Print the two-color screw cap](prints/Red-V3/Toytem%20Red%20V3.10%20Upgrade%20A1.3mf)** or open the [V3.10 guide](docs/v3/README.md). Only part 16 changes from V3.9. Its white PETG logo prints flush with the black face. The posts, trigger and cables fit as before. The [one-change cap](prints/Red-V3/Toytem%20Red%20V3.10%20Low%20purge%20cap%20A1.3mf) saves purge with a thinner white layer.
+
+[![Installed two-color logo and the individual filament volumes](docs/v3/logo.png)](docs/v3/index.html#logo)
+
+The [trigger](docs/v3/index.html#trigger-photo) keeps its 14.5 mm finger ledges and 11.5° tilt. The pins can differ by 4.98 mm in height. Each pair retains its PETG return spring. Both [red stripes](docs/v3/index.html#rails) run 46.8 mm on each face. The [round thumb bridge](docs/v3/index.html#thumb) widens into a smooth contact pad.
+
+[Cap only for V3.9](prints/Red-V3/Toytem%20Red%20V3.10%20Upgrade%20A1.3mf) · [Compare pivot rims](docs/v3/pivot-ab.png) · [Compare the guides](docs/v3/index.html#guide) · [See the ribbon route](docs/v3/index.html#threaded) · [View both sides](docs/v3/index.html#both-sides) · [Try unequal pulls](docs/v3/index.html#offset) · [Compare stems](docs/v3/index.html#grip) · [Watch the springs move](docs/v3/index.html#springs) · [Pull the trigger beside the Totem 1.50 reference](docs/v3/index.html) · [Inspect the wiring](docs/v3/index.html#routes) · [A1 project](prints/Red-V3/Toytem%20Red%20V3.10%20A1.3mf) · [Plate map](prints/Red-V3/plate.png) · [STLs](prints/Red-V3/Toytem%20Red%20V3.10%20STLs.zip) · [Setup sheet](docs/v3/bench.pdf) · [CAD](src/v3/model.py)
+
+With a level trigger, the CAD spans 32.0–52.2 mm over 18 mm of travel. Keep the manual supports under the rails and the thumb arch. Fit and spring return still need a physical print.
+
+[![Trigger comparison](docs/v3/trigger.png)](docs/v3/index.html#trigger)
+
+[![Thumb bridge and contact pad](docs/v3/thumb.png)](docs/v3/index.html#thumb)
+
+## Earlier kits
+
+Use these files for the older designs. Keep their hardware, printed parts and assembly steps separate from Red V3.10.
+
 [Print by size](#numbered-toytem-kits) · [Original Toytem](#original-toytem) · [Assembly](#toytem-assembly) · [Source](src/toytem.py)
 
 ## #2 Red · Black Oxide

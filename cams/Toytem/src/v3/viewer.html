@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toytem Red V3.10 · Mechanism viewer</title>
+<style>
+:root{--paper:#fff;--ink:#212729;--faint:#636b72;--line:#d9dddf;--red:#bb2131;--paper2:#f0f2f3;--p:clamp(16px,2.3vw,44px);color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0}
+h1,h2{font-size:21px;font-weight:680;letter-spacing:-.73px}
+h1{white-space:nowrap}
+main{height:100vh;height:100dvh;min-height:570px;display:flex;flex-direction:column}
+header,footer,.controls,.row,.tabs,.tool,.group,button,.scale,.stamp,.readings{display:flex;align-items:center}
+header,footer,.controls{justify-content:space-between;padding:0 var(--p);gap:14px}
+header{display:grid;grid-template-columns:1fr auto 1fr;min-height:74px;border-bottom:1px solid var(--line)}
+.row{gap:11px}
+.brand{width:37px;height:37px;flex-shrink:0}
+.red{color:var(--red)}
+button,input{font:inherit;color:inherit;cursor:pointer}
+button{border:1px solid transparent;background:transparent;border-radius:7px;gap:7px;min-height:35px;justify-content:center;padding:6px 13px;white-space:nowrap;font-weight:550;font-size:13px;letter-spacing:-.1px;touch-action:manipulation}
+button:hover{background:#eceff0}
+button:focus-visible,input:focus-visible,#stage:focus-visible{outline:3px solid #2673af;outline-offset:1px}
+#stage:focus-visible{outline-offset:-3px}
+button svg,.hint svg,.warning svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tabs{background:var(--paper2);padding:4px;border-radius:11px;gap:2px}
+.tabs button{color:#4f575b}
+.tabs button[aria-pressed=true]{color:#fff;background:#24292b;box-shadow:0 1px 3px #1112}
+#info{justify-self:end;border-color:var(--line)}
+#stage{position:relative;isolation:isolate;flex:1;overflow:hidden;min-height:285px;touch-action:none;user-select:none;cursor:grab;background:#f1f2f2}
+#stage:active{cursor:grabbing}
+.pane{pointer-events:none;position:absolute;inset:0 50% 0 0;overflow:hidden;background:radial-gradient(ellipse at 48% 46%,#fbfbfb 13%,#f1f3f3 76%,#e9eded 115%)}
+#right{inset:0 0 0 50%}
+#stage[data-mode=solo] #right,#stage[data-mode=explode] #right{left:0}
+#stage[data-mode=solo] #left,#stage[data-mode=explode] #left{display:none}
+#stage[data-mode=both-sides] #right,#stage[data-mode=compare] #right,#stage[data-mode=photo] #right{border-left:1px solid #d4d9da}
+#stage[data-mode=photo] #left{background:#fff}
+canvas,#photo{position:absolute;inset:0;width:100%;height:100%}
+#photo{display:grid;place-items:center;overflow:hidden}
+#photo img{position:absolute;transform-origin:center;object-fit:contain;max-width:none}
+.caption{position:absolute;top:clamp(16px,2.7vh,32px);left:var(--p);pointer-events:none}
+.stamp{font-weight:650;font-size:10px;letter-spacing:1.55px;text-transform:uppercase;margin-bottom:5px;gap:7px;color:#697176}
+#right .stamp{color:var(--red)}
+.stamp:before{content:"";background:currentColor;width:16px;height:2px}
+.scale{position:absolute;left:var(--p);bottom:21px;gap:8px;font-variant-numeric:tabular-nums;font-size:11px;color:#586166}
+.scale i{width:var(--scale);height:6px;display:inline-block;border:1px solid currentColor;border-top:0}
+#stage[data-mode=both-sides] #right .scale,#stage[data-mode=compare] #right .scale,#stage[data-mode=photo] #right .scale{left:auto;right:var(--p)}
+#finishes{position:absolute;right:calc(var(--p) + 125px);top:clamp(16px,2.7vh,32px);display:flex;align-items:center;gap:6px}
+#finishes button{background:#fff;color:#445054;border:1px solid var(--line);border-radius:10px;font-size:12px;height:38px;padding-inline:10px}
+#finishes button[aria-pressed=true]{color:#9c1e2e;background:#fff7f7;border-color:#e9bbbf}
+#finishes button[aria-pressed=false] .tick{display:none}
+#finishes button:hover{border-color:#a3acb1}
+@media(max-width:1280px){#finishes button{padding-inline:7px;gap:5px}}
+#toolbar{position:absolute;right:var(--p);top:clamp(16px,2.7vh,32px);display:flex;align-items:center;gap:8px}
+.group{background:#fffffff0;padding:3px;border-radius:10px;border:1px solid var(--line);box-shadow:0 2px 4px #1e202108;gap:1px}
+.group button{font-size:12px;color:#414a50;min-height:30px;padding:5px 10px;font-weight:550;border-radius:6px}
+.group button[aria-pressed=true]{background:var(--paper2);color:var(--ink);box-shadow:inset 0 0 0 1px #dce1e3}
+#toolbar button{width:31px;padding:4px}
+#toolbar button svg{width:16px;height:16px}
+#views{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);gap:2px}
+#views button svg{width:16px;height:16px}
+#name{position:absolute;display:block;border-radius:7px;padding:7px 10px;background:#1f272af0;font-size:12px;color:#fff;max-width:min(90%,280px);pointer-events:none}
+#loading{position:absolute;inset:0;background:#f1f2f2;display:grid;place-items:center;text-align:center;color:#566066;padding:18px}
+.controls{display:grid;grid-template-columns:104px minmax(250px,1fr) minmax(160px,20%) auto;min-height:110px;border-top:1px solid var(--line);gap:clamp(18px,3vw,55px);font-variant-numeric:tabular-nums}
+.actions{display:grid;gap:5px}
+#cycle,#offset{min-height:35px;border-radius:8px;font-size:13px;padding:6px}
+#cycle{background:var(--red);color:white}
+#cycle:hover{background:#981827}
+#cycle svg{fill:currentColor;stroke-width:1;width:14px}
+#cycle[aria-pressed=true] .play,#cycle[aria-pressed=false] .pause{display:none}
+#offset{border-color:#ced2d4}
+#offset[aria-pressed=true]{color:#911b29;background:#fff5f6;border-color:#dfadb4}
+.leftPair{--pair:#b82134}.rightPair{--pair:#056e81}
+.pulls{display:grid;column-gap:10px;grid-template-columns:auto 1fr;align-items:center}
+.pulls label{display:grid;grid-template-columns:36px 1fr 59px;gap:10px;align-items:center;color:var(--pair);font-weight:600;font-size:13px}
+.pulls span{text-align:right;font-weight:500;color:#40494d}
+#link{grid-row:1/3;width:32px;min-height:40px;border:1px solid var(--line);padding:0;border-radius:8px}
+#link[aria-pressed=true]{background:#f0f3f4}
+#link[aria-pressed=true] .break{display:none}
+#link[aria-pressed=false] svg{color:#889495}
+.tiltControl{display:grid;gap:0;align-items:center}
+.tiltControl label,.ends{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.tiltControl label{font-size:13px;font-weight:550}
+.tiltControl output{color:#4d565a;font-size:12px}
+.ends button{font-size:12px;min-height:19px;padding:0 2px;color:#556168}
+input[type=range]{--pct:0%;--track:linear-gradient(to right,var(--pair) var(--pct),#d6dbdd var(--pct));background:transparent;min-width:40px;width:100%;margin:0;accent-color:var(--pair);height:34px;appearance:none}
+#tilt{--pair:#394347;--track:linear-gradient(to right,#ebb4bc,#d9dddf 49%,#848c90 49%,#848c90 51%,#d9dddf 51%,#8fc8d0)}
+input[type=range]::-webkit-slider-runnable-track{height:5px;background:var(--track);border-radius:4px}
+input[type=range]::-moz-range-track{height:5px;background:var(--track);border-radius:4px}
+input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-7.5px;border-radius:50%;width:20px;height:20px;border:2px solid #fff;box-shadow:0 1px 4px #161a1c3d;background:var(--pair)}
+input[type=range]::-moz-range-thumb{border-radius:50%;width:17px;height:17px;border:2px solid #fff;box-shadow:0 1px 4px #161a1c3d;background:var(--pair)}
+.readings{gap:clamp(14px,2vw,38px)}
+.readings>div{min-width:93px}
+.readings small{font-size:12px;font-weight:600;color:var(--pair);display:block;padding-bottom:1px;white-space:nowrap}
+.readings strong{font-size:23px;letter-spacing:-.6px;font-weight:600;line-height:1.2}
+.readings span{font-size:14px;font-weight:500;letter-spacing:0;color:#535d62}
+#pairCards{position:absolute;inset:0;pointer-events:none}
+.pairCard{position:absolute;top:49%;transform:translateY(-50%);width:clamp(90px,25%,350px);color:var(--pair);text-align:center}
+.pairCard.leftPair{left:19%;translate:-50%}
+.pairCard.rightPair{right:19%;translate:50%}
+.pairCard .stamp{font-size:clamp(10px,1.1vw,15px);color:var(--pair);justify-content:center}
+.pairCard .stamp:before{width:8px;height:8px;border-radius:50%}
+.endName,.gapLabel{color:#5f696d;font-size:clamp(11px,1.1vw,14px)}
+.pairCard svg{display:block;width:100%;max-height:min(37vh,300px);margin:clamp(6px,1.1vh,14px) auto;color:var(--pair)}
+.pairCard strong{font-size:clamp(17px,2.45vw,34px);font-weight:620;letter-spacing:-.055em;line-height:1.05;font-variant-numeric:tabular-nums}
+.pairCard small{font-size:.57em;letter-spacing:0}
+.gapLabel{margin-top:4px}
+footer{font-size:12px;min-height:39px;padding-block:8px;color:#586167;border-top:1px solid #e7e9ea;background:#f8f9f9}
+.warning,.hint{gap:7px}
+.warning svg,.hint svg{height:15px;width:15px}
+.warning{font-weight:540;color:#3c4549}
+dialog{border:0;box-shadow:0 16px 65px #10212b40;width:min(465px,93%);max-height:92dvh;border-radius:16px;padding:23px;color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:#14212666}
+dialog .row{justify-content:space-between}
+dialog h2{font-size:20px}
+dialog p{margin-top:14px;color:#475257;line-height:1.5;font-size:13px}
+dialog table{border-collapse:collapse;width:100%;margin-top:13px;font-variant-numeric:tabular-nums;font-size:13px}
+dialog th,dialog td{border-bottom:1px solid #e2e5e6;text-align:right;padding:8px 1px}
+dialog td:last-child{color:var(--red);font-weight:600}
+dialog th:first-child{text-align:left;font-weight:500}
+dialog a{color:#992432;text-underline-offset:3px}
+#close{padding:6px}
+[hidden]{display:none!important}
+.short,.spring-note{display:none}
+#stage[data-mode=springs] #right{border-left:1px solid #d4d9da}
+#stage[data-mode=springs] #right .scale{left:auto;right:var(--p)}
+#stage[data-mode=springs] .spring-note{display:block;color:#4d565a;font-size:13px;margin-top:5px;font-variant-numeric:tabular-nums}
+#stage[data-mode=springs] .caption{right:var(--p)}
+#springTools{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:8px}
+#springTools .legend{display:flex;gap:16px;font-size:12px;white-space:nowrap;color:#485056;border-radius:7px;padding:4px 9px;background:#f4f6f6d9}
+#springTools .legend span{display:flex;align-items:center;gap:5px}
+#springTools .legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#207087}
+#springTools .legend span:nth-child(2):before{background:#ce801b}
+#springTools .legend span:nth-child(3):before{background:#ca2437}
+#ghost[aria-pressed=true]{background:#fff6f7;color:var(--red);box-shadow:inset 0 0 0 1px #e9bbbf}
+#stage[data-mode=springs] .scale{bottom:23px}
+#stage[data-mode=springs] #toolbar{top:auto;bottom:16px}
+#stage[data-mode=springs] #right .scale{display:none}
+@media(max-width:1120px){.tabs button{padding-inline:8px}.tabs button svg{display:none}}
+@media(max-width:835px){.tabs .short{display:inline}.tabs .long{display:none}}
+
+@media(max-width:990px){
+ #toolbar{top:auto;bottom:16px}
+ #finishes{right:var(--p)}
+ header{grid-template-columns:auto auto auto;gap:9px}
+ header .tabs button{padding:6px 11px}
+ .tabs button svg{display:none}
+ .readings{gap:16px}.readings>div{min-width:85px}.hint{font-size:11px}
+ #right .scale{display:none}
+ #views button svg{display:none}
+}
+@media(min-width:1121px) and (max-width:1190px){.tabs button{padding-inline:10px}}
+@media(max-width:780px){
+ #finishes{top:auto;bottom:63px;right:var(--p)}
+ #finishes button{height:33px;min-height:33px}
+ :root{--p:15px}
+ header{min-height:60px;gap:7px}
+ h1{font-size:18px}.brand{width:28px;height:28px}h2{font-size:18px}
+ .row{gap:7px}#info span{display:none}#info{padding-inline:8px}
+ header .tabs button{padding:5px 8px;font-size:12px}
+ .controls{min-height:75px;gap:12px}
+ .readings{gap:12px}.readings>div{min-width:72px}.readings strong{font-size:19px}
+ .readings small{font-size:11px}.readings span{font-size:12px}
+ #cycle{min-width:76px;height:36px;padding-inline:9px}
+
+ footer{justify-content:center}.hint{display:none}
+ #views button{padding-inline:6px}
+ #toolbar button{width:25px}
+ .scale{bottom:64px}
+}
+@media(max-width:640px){
+ #stage[data-mode=springs] .spring-note{font-size:11px;line-height:1.35}
+ #stage[data-mode=springs] .caption{top:12px}
+ #stage[data-mode=springs] .scale{display:none}
+ #stage[data-mode=springs] #toolbar{bottom:10px}
+ #springTools{left:var(--p);transform:none;bottom:10px;justify-items:start}
+ #springTools .legend{font-size:11px;gap:11px;padding-inline:0;background:none}
+ #springTools .group button{font-size:11px;min-height:28px;padding:4px 7px}
+
+ #finishes{top:auto;bottom:52px;right:var(--p)}
+ #finishes button{height:31px;min-height:31px;padding-inline:7px;font-size:11px}
+ #stage[data-mode=compare] #right .scale{display:none}
+ header{grid-template-columns:1fr auto;gap:5px;padding-block:8px}
+ header .tabs{grid-row:2;grid-column:1/-1;justify-content:space-between}
+ header .tabs button{flex:1;min-height:30px}
+ #info span{display:inline}
+ h2{font-size:16px;letter-spacing:-.45px}
+ .caption{top:14px}.stamp{font-size:9px;letter-spacing:1.1px}
+
+
+ .readings>div{display:flex;align-items:baseline;gap:8px}
+ .readings strong{font-size:17px}
+
+ #views{left:var(--p);transform:none;bottom:11px}
+ #views button{font-size:11px;min-height:28px;padding:4px 7px}#toolbar{bottom:11px}
+ .scale{font-size:10px;bottom:58px}
+
+ .warning{font-size:11px}
+ footer{min-height:31px;padding-block:6px}
+}
+@media(max-width:430px){
+ header .tabs button{padding-inline:4px;font-size:11px}
+ #springTools .legend{font-size:10.5px;gap:9px}
+ #springTools .legend span{gap:4px}
+
+ :root{--p:10px}
+ #toolbar button{width:22px}#views button{padding:4px 5px}
+ #views{gap:0}#info{font-size:12px}
+ .readings>div{gap:5px}.readings small{font-size:10px}
+}
+@media(max-width:410px){
+ #views button{padding-inline:4px;font-size:10.5px}
+}
+@media(max-width:365px){
+ h1{font-size:16px}#info{padding-inline:5px}
+
+ #minus,#plus{display:none}
+ .stamp{letter-spacing:.75px}h2{font-size:15px}
+ header .tabs button{padding:3px 5px}
+ .readings span{font-size:10px}
+ .readings strong{font-size:15px}
+ footer .warning{font-size:10px}
+}
+@media(max-width:530px) and (max-aspect-ratio:1/2){
+ #stage[data-mode=springs] #left{inset:0 0 calc(50% + 41px)}
+ #stage[data-mode=springs] #right{inset:calc(50% - 41px) 0 82px;border:0;border-top:1px solid #d4d9da}
+ #stage[data-mode=springs] .caption{top:8px}
+ #stage[data-mode=springs] .stamp{margin-bottom:2px}
+ #stage[data-mode=springs] .spring-note{margin-top:2px}
+}
+@media(max-width:920px){
+ .controls{grid-template-columns:90px minmax(235px,1fr) minmax(140px,21%) auto;gap:14px}
+ .readings{display:grid;gap:4px}
+ .readings>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+ .readings strong{font-size:18px}.readings small{font-size:11px}
+ .readings span{font-size:11px}
+}
+@media(max-width:780px){
+ .controls{grid-template-columns:86px 1fr 145px;min-height:0;padding-block:8px;gap:12px 16px}
+ .readings{grid-column:2/3;display:flex;justify-content:space-between;gap:12px}
+ .actions{grid-row:1/3}.tiltControl{grid-column:3;grid-row:1/3}
+ .pulls{column-gap:7px}.pulls label{grid-template-columns:32px 1fr 53px;font-size:12px;gap:6px}
+ #link{width:28px}
+ .pulls input{height:25px}
+ .pairCard.leftPair{left:17%}.pairCard.rightPair{right:17%}
+}
+@media(max-width:610px){
+ .controls{grid-template-columns:103px 1fr;gap:6px 13px;padding-block:8px}
+ .actions{grid-row:1}.actions button{height:30px}
+ #cycle,#offset{min-height:30px;padding:4px;font-size:12px}
+ .pulls{grid-column:2;grid-row:1}.pulls input{height:29px}
+ .readings{display:grid;grid-column:1;grid-row:2;gap:2px}
+ .readings>div{gap:3px;justify-content:space-between}
+ .readings small{font-size:10px}.readings strong{font-size:13px;white-space:nowrap}.readings span{font-size:9px}
+ .tiltControl{grid-column:2;grid-row:2;display:grid;grid-template-columns:72px 1fr;gap:0 9px}
+ .tiltControl label{display:block;font-size:11px;grid-row:1/3}
+ .tiltControl output{display:block;font-size:11px}
+ .tiltControl input{height:23px}.ends button{font-size:11px}
+ .pairCard{width:27%;min-width:0}.pairCard .stamp{letter-spacing:.55px;gap:3px;font-size:9px}
+ .pairCard .stamp:before{width:5px;height:5px}.endName,.gapLabel{font-size:10px}
+ .pairCard.leftPair{left:15.9%}.pairCard.rightPair{right:15.9%}
+}
+@media(max-width:390px){
+ .controls{padding-inline:9px;gap:6px 7px}
+ .pulls label{font-size:11px;grid-template-columns:28px 1fr 47px;gap:5px}
+ .pulls{column-gap:5px}.tiltControl{grid-template-columns:62px 1fr}
+}
+#stage[data-mode=both-sides] #left .stamp{color:var(--red)}
+@media(max-width:985px){
+ header .tabs button{padding-inline:8px}
+}
+@media(max-width:885px){
+ .tabs .short{display:inline}.tabs .long{display:none}
+}
+@media(max-width:795px){
+ #info span{display:none}#info{padding-inline:8px}
+}
+@media(max-width:690px){
+ header .tabs button{padding-inline:6px}
+}
+@media(max-width:640px){
+ #info span{display:inline}
+}
+@media(max-width:470px){
+ #views button{padding-inline:4px;font-size:10.5px}
+ header .tabs button{padding-inline:3px}
+}
+@media(max-width:380px){
+ #views button{padding-inline:3px;font-size:10px}
+ #minus,#plus{display:none}
+}
+#camera{display:none;position:absolute;bottom:12px;left:var(--p);font-family:inherit;font-size:12px;font-weight:550;background:white;border-radius:9px;border:1px solid var(--line);color:var(--ink);height:34px;padding:4px 10px;min-width:116px}
+@media(max-width:1540px){
+ #toolbar{top:auto;bottom:16px}
+ #finishes{right:var(--p)}
+ #right .scale{display:none}
+}
+@media(max-width:1140px){
+ #finishes{top:auto;bottom:61px}
+ #finishes button{height:33px;min-height:33px}
+ #views button{padding-inline:6px}
+ #stage:not([data-mode=springs]) .scale{bottom:67px}
+}
+@media(max-width:1090px){
+ #views{display:none}
+ #camera{display:block}
+}
+@media(max-width:640px){
+ #finishes{bottom:52px}
+ #toolbar{bottom:11px}
+ #finishes button{height:31px;min-height:31px}
+ #stage:not([data-mode=springs]) .scale{bottom:58px}
+}
+@media(max-width:480px){
+ #stage .scale{display:none}
+ #finishes{gap:4px}
+ #finishes button{padding-inline:5px;font-size:11px;gap:4px}
+ #finishes button svg{width:14px;height:14px}
+}
+#stage[data-focus=close] .pane canvas,
+#stage[data-focus=close] #photo{mask-image:linear-gradient(to bottom,transparent 0,transparent 75px,#000 98px,#000 calc(100% - 48px),transparent 100%)}
+@media(max-width:640px){
+ #stage[data-focus=close] .pane canvas,
+ #stage[data-focus=close] #photo{mask-image:linear-gradient(to bottom,transparent 0,transparent 55px,#000 76px,#000 calc(100% - 84px),transparent calc(100% - 44px))}
+}
+#stage[data-detail=guide] .stamp{text-transform:none}
+@media(max-width:530px) and (max-aspect-ratio:3/5){
+ #stage:is([data-mode=compare],[data-mode=both-sides]):is([data-detail=guide],[data-detail=eyes],[data-detail=trigger],[data-detail=pivot],[data-detail=ledge],[data-detail=thumb],[data-detail=crown],[data-detail=logo]) #left{inset:0 0 calc(50% + 45px)}
+ #stage:is([data-mode=compare],[data-mode=both-sides]):is([data-detail=guide],[data-detail=eyes],[data-detail=trigger],[data-detail=pivot],[data-detail=ledge],[data-detail=thumb],[data-detail=crown],[data-detail=logo]) #right{inset:calc(50% - 45px) 0 90px;border:0;border-top:1px solid #d4d9da}
+ #stage:is([data-mode=compare],[data-mode=both-sides]):is([data-detail=guide],[data-detail=eyes],[data-detail=trigger],[data-detail=pivot],[data-detail=ledge],[data-detail=thumb],[data-detail=crown],[data-detail=logo]) .scale{display:none}
+ #stage:is([data-mode=compare],[data-mode=both-sides]):is([data-detail=guide],[data-detail=eyes],[data-detail=trigger],[data-detail=pivot],[data-detail=ledge],[data-detail=thumb],[data-detail=crown],[data-detail=logo]) .caption{top:9px}
+ #stage:is([data-mode=compare],[data-mode=both-sides]):is([data-detail=guide],[data-detail=eyes],[data-detail=trigger],[data-detail=pivot],[data-detail=ledge],[data-detail=thumb],[data-detail=crown],[data-detail=logo]) canvas{mask-image:linear-gradient(transparent 0,transparent 50px,#000 65px)}
+}
+@media(max-width:340px){
+ #finishes button{font-size:10px;padding-inline:4px;gap:3px}
+}
+#stemFocus[aria-pressed=true] .tick{display:none}
+#stemFocus[aria-pressed=false] .tick{display:block!important}
+#stage[data-detail=logo] .pane{background:radial-gradient(ellipse at 45% 42%,#f4f6f7 2%,#e4e9ec 77%,#d7dfe5 120%)}
+#stage[data-detail=logo] #right{background:radial-gradient(ellipse at 36% 42%,#d8e0e6 10%,#a8b9c5 95%)}
+#logoControls,.splitRange{display:flex;align-items:center;gap:14px}
+#logoControls{justify-content:space-between;padding:14px var(--p);min-height:86px;border-top:1px solid var(--line)}
+#logoControls p{color:var(--faint);font-size:13px;line-height:1.45}
+#onTrigger{background:var(--ink);color:#fff}
+#onTrigger:hover{background:#354046}
+.splitRange{flex:1;min-width:290px;max-width:600px;gap:8px}
+.splitRange button{font-size:12px;padding:4px 6px}
+#separate{--pair:var(--red)}
+@media(max-width:1280px){#views button{padding-inline:6px}}
+@media(max-width:780px){
+ #logoControls{display:grid;grid-template-columns:auto 1fr;padding-block:8px;column-gap:10px;row-gap:2px}
+ .splitRange{grid-column:1/-1;min-width:0;width:100%;max-width:none}
+ #logoControls p{font-size:11px}
+ #onTrigger{padding-inline:8px;font-size:12px}
+}
+@media(max-width:345px){h1{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="row">
+    <svg viewBox="0 0 40 40" class="brand" aria-hidden="true">
+      <g fill="#be2132">
+        <path fill-rule="evenodd" d="M3 18.8C3.1 8.2 10.7 3.1 20.4 3.1c6.4 0 10.5 4 11.6 10.3a4.7 4.7 0 0 1-4.7 5.4ZM9 13.6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0Zm11-1.4a3.1 3.1 0 1 0 6.2 0 3.1 3.1 0 1 0-6.2 0Z"/>
+        <path fill-rule="evenodd" transform="rotate(180 20 20)" d="M3 18.8C3.1 8.2 10.7 3.1 20.4 3.1c6.4 0 10.5 4 11.6 10.3a4.7 4.7 0 0 1-4.7 5.4ZM9 13.6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0Zm11-1.4a3.1 3.1 0 1 0 6.2 0 3.1 3.1 0 1 0-6.2 0Z"/>
+      </g>
+    </svg>
+    <h1>Toytem <span class="red">Red V3.10</span></h1>
+  </div>
+  <nav class="tabs" aria-label="Display">
+    <button data-mode="compare"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="2"/><rect x="14" y="4" width="8" height="16" rx="2"/></svg>Compare</button>
+    <button data-mode="solo"><svg viewBox="0 0 24 24"><path d="M12 2 2.5 7v10L12 22l9.5-5V7ZM2.5 7 12 12l9.5-5M12 12v10"/></svg><span class="long">Prototype</span><span class="short">Model</span></button>
+    <button data-mode="both-sides" title="Inspect the grip face and the reverse at the same scale"><svg viewBox="0 0 24 24"><path d="M12 2v20M9 5 3 7v10l6 2ZM15 5l6 2v10l-6 2Z"/></svg><span class="long">Both sides</span><span class="short">Sides</span></button>
+    <button data-mode="springs" title="See how the printed spring returns a pair of lobes"><svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-10 10 8 8 0 1 0-8-8 6 6 0 1 0 6-6 4 4 0 1 0 4 4 2 2 0 1 0-2 2"/></svg>Springs</button>
+    <button data-mode="explode"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span class="long">Exploded</span><span class="short">Parts</span></button>
+    <button data-mode="photo"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="10" r="2"/><path d="m3 19 6-5 3 2 5-6 5 6"/></svg>Photo</button>
+  </nav>
+  <button id="info"><svg viewBox="0 0 24 24"><path d="M2 15 15 2l7 7L9 22ZM6 11l2 2m1-5 3 3m0-6 2 2"/></svg><span>Dimensions</span></button>
+</header>
+<section id="stage" tabindex="0" aria-label="3D model. Drag or use arrow keys to rotate. Scroll or pinch to zoom. Select a part to identify it.">
+  <div id="left" class="pane">
+    <div id="photo" hidden><img src="data:image/jpeg;base64,__PHOTO__" alt="Totem MT’s product photograph of the red 1.50 cam"></div>
+    <div class="caption"><span class="stamp" id="source">Fixed reference</span><h2 id="sourceTitle">Totem Cam 1.50</h2>
+      <p class="spring-note">White PETG shown in gray. The tip is free.</p>
+    </div>
+    <div class="scale"></div>
+  </div>
+  <div id="right" class="pane">
+    <div class="caption"><span class="stamp" id="target">Prototype</span><h2 id="targetTitle">Toytem Red V3.10</h2>
+      <p class="spring-note" id="wind"></p>
+    </div>
+    <div class="scale"></div>
+  </div>
+  <div id="finishes" role="group" aria-label="Assembly and finish options">
+    <button id="accent" aria-pressed="true" title="Preview red or black PETG on both faces of the upper rails"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path class="tick" d="m7 12 3.4 3.5 6.8-7"/></svg>Red rails</button>
+    <button id="caps" aria-pressed="true" title="Show or remove the logo and nut covers on the trigger"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path class="tick" d="m7 12 3.4 3.5 6.8-7"/></svg>Caps</button>
+    <button id="paint" aria-pressed="false" title="Preview white paint in the lettering facing the trigger"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path class="tick" d="m7 12 3.4 3.5 6.8-7"/></svg>Paint</button>
+    <button id="ribbon" aria-pressed="false" title="Show the original sling and an optional decorative ribbon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path class="tick" d="m7 12 3.4 3.5 6.8-7"/></svg>Ribbon</button>
+    <button id="stemFocus" hidden aria-pressed="false" title="Zoom in on the lower stem or show the whole cam"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="tick" d="M10 7v6"/></svg><span>Lower stem</span></button>
+    <button id="otherEnd" hidden title="Turn the model to inspect the other end of the axle"><svg viewBox="0 0 24 24"><path d="M5 7h15l-4-4M19 17H4l4 4"/></svg><span>Nut end</span></button>
+    <button id="turnPad" hidden title="Turn the bridge to inspect the lettering and the thumb rest"><svg viewBox="0 0 24 24"><path d="M5 7h15l-4-4M19 17H4l4 4"/></svg><span>Lettering</span></button>
+    <button id="context" hidden aria-pressed="false" title="Show the cable guides in their assemblies"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path class="tick" d="m7 12 3.4 3.5 6.8-7"/></svg>In context</button>
+  </div>
+  <div id="toolbar" class="group" role="group" aria-label="Zoom and reset">
+    <button id="minus" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+    <button id="plus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M4 12h16m-8-8v16"/></svg></button>
+    <button id="reset" aria-label="Reset camera" title="Reset camera"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+  </div>
+  <nav id="views" class="group" aria-label="Camera">
+    <button data-view="angle">Angle</button>
+    <button data-view="lobes" title="Look along the axle from the screw end">Lobes</button>
+    <button data-view="side" title="Inspect the lower stem from the axle nut end">Side</button>
+    <button data-view="grip" title="Look straight at the emblem">Grip</button>
+    <button data-view="front" title="Compare the flare of the lower rails on the grip side">Stem</button>
+    <button data-view="back" title="Look straight at the back of the trigger">Back</button>
+    <button data-view="trigger" title="Inspect the two-color screw cover and rear nut cover">Trigger</button>
+    <button data-view="logo" title="Compare the finished screw cover and its two filament volumes">Logo</button>
+    <button data-view="ledge" title="Inspect the finger ledges and cable loops from above">Ledge</button>
+    <button data-view="head">Head</button>
+    <button data-view="pivot" title="Inspect the white rim and metal axle end">Pivot</button>
+    <button data-view="guide" title="Inspect both cable guides at the same scale">Guide</button>
+    <button data-view="rails" title="Inspect the upper rails between the guide and the trigger">Rails</button>
+    <button data-view="routes" title="See the silver pull wires and printed springs through the body">Routes</button>
+    <button data-view="thumb" title="Inspect the thumb rest and loops from below">Thumb</button>
+    <button data-view="eyes" title="Look through the lower ribbon eyes">Eyes</button>
+  </nav>
+  <select id="camera" aria-label="Camera preset">
+    <option value="" disabled>Camera</option>
+    <option value="angle">Angle</option><option value="lobes">Lobes</option>
+    <option value="side">Nut side</option><option value="stem">Lower stem</option>
+    <option value="front">Front stem</option>
+    <option value="grip">Grip</option><option value="back">Back</option>
+    <option value="trigger">Trigger</option><option value="logo">Logo</option>
+    <option value="ledge">Finger ledges</option>
+    <option value="pivot">Pivot</option>
+    <option value="head">Head</option><option value="guide">Guide</option>
+    <option value="rails">Rails</option><option value="routes">Routes</option><option value="thumb">Thumb</option><option value="crown">Lettering</option>
+    <option value="eyes">Eyes</option><option value="offset" disabled>Off-axis</option>
+  </select>
+  <div id="springTools" hidden>
+    <div class="legend"><span>Outer lobe key</span><span>Inner tab</span><span>Printed spring</span></div>
+    <div class="group">
+      <button id="springFace" aria-pressed="true">Face</button>
+      <button id="springAngle" aria-pressed="false">Angle</button>
+      <button id="ghost" aria-pressed="true" title="Superimpose the free spring on the installed spring"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="3 4"/></svg>Free outline</button>
+    </div>
+  </div>
+  <div id="pairCards" hidden>
+    <section class="pairCard leftPair" aria-label="Left pair, screw side">
+      <span class="stamp">Left pair</span>
+      <p class="endName">Screw side</p>
+      <svg viewBox="-31 -24 62 59" aria-hidden="true"></svg>
+      <strong><output id="leftGap"></output> <small>mm</small></strong>
+      <p class="gapLabel">Lobe span</p>
+    </section>
+    <section class="pairCard rightPair" aria-label="Right pair, nut side">
+      <span class="stamp">Right pair</span>
+      <p class="endName">Nut side</p>
+      <svg viewBox="-31 -24 62 59" aria-hidden="true"></svg>
+      <strong><output id="rightGap"></output> <small>mm</small></strong>
+      <p class="gapLabel">Lobe span</p>
+    </section>
+  </div>
+  <span id="name" hidden></span>
+  <div id="loading" role="status">Opening the two models…</div>
+</section>
+<section id="logoControls" hidden aria-label="Screw cover colors">
+  <button id="onTrigger">On trigger</button>
+  <p>Both colors print as one part. Slide to separate the white inlay for inspection.</p>
+  <div class="splitRange">
+    <button id="flush">Flush</button>
+    <input id="separate" type="range" min="0" max="100" value="100" aria-label="Inlay separation in the right view">
+    <button id="apart">Separated</button>
+  </div>
+</section>
+<section class="controls" aria-label="Trigger motion">
+  <div class="actions">
+    <button id="cycle" aria-pressed="false"><svg class="play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9Z"/></svg><svg class="pause" viewBox="0 0 24 24"><path d="M5 4h4v16H5zm10 0h4v16h-4z"/></svg><span>Cycle</span></button>
+    <button id="offset" title="Show unequal travel from the grip side"><svg viewBox="0 0 24 24"><path d="m2 16 20-8M5 3v8m-3-3 3 3 3-3m11 13v-8m-3 3 3-3 3 3"/></svg>Off-axis</button>
+  </div>
+  <div class="pulls">
+    <button id="link" aria-pressed="true" title="Link or separate the two pulls" aria-label="Link left and right pulls">
+      <svg viewBox="0 0 24 24"><path d="m10 13 4-4m-3-2 2-2a4.5 4.5 0 0 1 6 6l-2 2m-4 4-2 2a4.5 4.5 0 0 1-6-6l2-2"/><path class="break" d="M4 4 20 20"/></svg>
+    </button>
+    <label class="leftPair">Left<input id="pull" type="range" min="0" max="40" value="0" aria-label="Left trigger pull"><span><output id="stroke">0.0</output> mm</span></label>
+    <label class="rightPair">Right<input id="pullRight" type="range" min="0" max="40" value="0" aria-label="Right trigger pull"><span><output id="strokeRight">0.0</output> mm</span></label>
+  </div>
+  <div class="tiltControl">
+    <label for="tilt">Tilt <output id="angleReadout">0°</output></label>
+    <input id="tilt" type="range" min="-1" max="1" value="0" aria-label="Trigger tilt">
+    <div class="ends"><button id="opened">Open</button><button id="level">Level</button><button id="pulled">Pulled</button></div>
+  </div>
+  <div class="readings">
+    <div class="leftPair"><small>Left span</small><strong><output id="span">—</output> <span>mm</span></strong></div>
+    <div class="rightPair"><small>Right span</small><strong><output id="spanRight">—</output> <span>mm</span></strong></div>
+  </div>
+</section>
+<footer>
+  <div class="row warning"><svg viewBox="0 0 24 24"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3ZM12 9v5m0 3v.2"/></svg>Tabletop toy only. Never use for climbing or supporting weight.</div>
+  <div class="row hint">Drag to rotate · Scroll to zoom · Select a part to identify it</div>
+</footer>
+</main>
+<dialog id="notes" aria-labelledby="title">
+  <div class="row"><h2 id="title">Open models in millimeters</h2><button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></svg></button></div>
+  <table><thead><tr><th>Dimension</th><th>Reference</th><th>Toytem V3.10</th></tr></thead><tbody id="metrics"></tbody></table>
+  <p>Both models use the same scale and axle center. The fixed 1.50 reference estimates proportions from photographs. The product photo is unscaled.</p>
+  <p id="summary"></p>
+  <p id="limits"></p>
+  <p>Springs shows the left pair in section. It follows the left slider. The outer lobe turns the hub. The inner lobe turns the tip the other way, unwinding the spring. Gold marks the tab behind the rim. The dashed outline rotates with the hub and shows the spring before assembly. The section colors identify the parts. Both printed springs use white PETG.</p>
+  <p>Stem shows the lower rails from the grip side. Ledge looks down onto the trigger so you can see where each pair of wires meets the finger ledge.</p>
+  <p>Side looks straight along the axle from the nut end. Select Lower stem to inspect the two branches where they meet the eye.</p>
+  <p>Trigger shows the white PETG emblem flush with the black front cover. Logo shows both filament volumes of this single print. Switch Caps off to see the screws and nuts. Choose Both sides and then Trigger to inspect the front and back together.</p>
+  <p>Pivot shows the white printed rim around each exposed metal axle end. Select Nut end or Screw end to switch sides.</p>
+  <p>Guide compares width along the axle and height along the stem. Select In context to restore the surrounding parts. Eyes shows the lower openings. Ribbon adds the reference sling and an optional 8 × 0.6 mm decorative ribbon through both toy eyes. The ribbon is a static illustration. Never hang weight from it.</p>
+  <p>Both sides shows the grip face and reverse at the same scale. Select Grip or Back for a straight view. The left and right controls always follow the grip face.</p>
+  <p>Rails shows the upper stem between the guide and trigger. Choose Both sides and then Rails to see both faces at once. The red stripes print as part of the frame. Thumb shows the small rest from below. Select Lettering to see the engraved surface that faces the trigger. Paint applies only to the thumb lettering. The white trigger emblem uses filament.</p>
+  <p>Off-axis uses red for the left pair and blue for the right. Routes and Exploded highlight the printed springs in red. These views show the rails in black to keep the highlights clear.</p>
+  <p>The viewer samples the printed spring at 45 deflections. Motion shows nominal CAD positions. Actual return force, friction, fatigue and strength remain untested. This toy has no load rating.</p>
+  <p><a href="https://www.totemmt.com/product/totem-cam/" target="_blank" rel="noopener">Totem MT product and photo</a></p>
+</dialog>
+<script type="application/octet-stream" id="assets">__DATA__</script>
+<!-- THREE -->
+<script>/* VIEWER */</script>
+</body>
+</html>

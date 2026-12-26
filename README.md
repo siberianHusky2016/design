@@ -13,18 +13,20 @@ Choose a product for its print files, assembly steps and editable source.
 | [MildCountry V2.1 Blue #3](cams/MildcountryV2/docs/metal-study/blue-3-iteration.md) | Printed snap axles and a flat-printed replacement stem. [Assembly guide](cams/MildcountryV2/docs/metal-study/bench-guide.html) · [A4 PDF](cams/MildcountryV2/docs/metal-study/bench-guide.pdf) | [A1 stem fit check](cams/MildcountryV2/docs/metal-study/V2.1%20Blue%203%20-%20Stem%20fit%20check%20A1.3mf) · [Replacement stem](cams/MildcountryV2/docs/metal-study/V2.1%20Blue%203%20-%20Replacement%20stem%20A1.3mf) |
 | [MildCountry V2](cams/MildcountryV2/README.md) | Twin axles and a thumb loop. Choose the [silver-wire prototype](cams/MildcountryV2/docs/metal-study/README.md) or the [original cord kits](cams/MildcountryV2/README.md#original-cord-kits). | [Gold #2 screw kit](cams/MildcountryV2/docs/metal-study/Gold%202%20prototype%20A1.3mf) · [Cord kits #1–3](cams/MildcountryV2/prints/complete/) |
 | [MildCountry Legacy](cams/MildcountryLegacy/README.md) | Original single-axle cam with rigid trigger links and a stem eye | [Kits](cams/MildcountryLegacy/prints/complete/) · [Alpine set](cams/MildcountryLegacy/prints/alpine/) |
-| [Toytem](cams/Toytem/README.md) | Two independent triggers, a curved thumb press and replaceable bands | [#1 Blue](cams/Toytem/prints/%231%20Blue/Toytem%201.3mf) · [#2 Red](cams/Toytem/prints/%232%20Red/Toytem%202.3mf) · [#3 Orange](cams/Toytem/prints/%233%20Orange/Toytem%203.3mf) · [Original](cams/Toytem/prints/original/) |
+| [Toytem Red V3.10](cams/Toytem/docs/v3/README.md) | [White PETG logo](cams/Toytem/docs/v3/index.html#logo), [round thumb rest](cams/Toytem/docs/v3/index.html#thumb) and [longer red rails](cams/Toytem/docs/v3/index.html#rails). [Compare with Totem 1.50 in 3D](cams/Toytem/docs/v3/index.html) · [A4 setup sheet](cams/Toytem/docs/v3/bench.pdf) | [One-plate A1 project](cams/Toytem/prints/Red-V3/Toytem%20Red%20V3.10%20A1.3mf) · [STLs](cams/Toytem/prints/Red-V3/Toytem%20Red%20V3.10%20STLs.zip) · [Cap only](cams/Toytem/prints/Red-V3/Toytem%20Red%20V3.10%20Upgrade%20A1.3mf) |
 | [Needle](cams/Needle/README.md) | Three lobes, one trigger and an oval thumb loop | [3MF](cams/Needle/prints/Needle.3mf) · [STL](cams/Needle/prints/Needle.stl) |
 | [BlockDiamond](carabiners/BlockDiamond/README.md) | Standard D, Rotation Stop and Tactical Strap clips | [Frames and gate](carabiners/BlockDiamond/prints/) |
 | [Cam D](carabiners/CamD/README.md) | Small clip for the MildCountry Legacy stem eye | [Frames and gate](carabiners/CamD/prints/) |
 
-![Toytem in blue, red and orange](cams/Toytem/renders/lineup.png)
+[![Totem Cam 1.50 and the Toytem Red V3.10 tabletop prototype](cams/Toytem/docs/v3/hero.png)](cams/Toytem/docs/v3/index.html)
 
-[Interactive Toytem comparison](cams/Toytem/docs/toytem.html) · [Toytem and Needle assembly viewer](shared/cams/docs/assembly.html) · [Fit gauge](shared/cams/prints/Fit%20check.3mf) · [Sorting guide](cams/Toytem/docs/numbered.pdf) · [Tabletop test](cams/Toytem/docs/bench-check.pdf)
+[Earlier Toytem sizes](cams/Toytem/docs/toytem.html) · [Toytem and Needle assembly viewer](shared/cams/docs/assembly.html) · [Fit gauge](shared/cams/prints/Fit%20check.3mf) · [Sorting guide](cams/Toytem/docs/numbered.pdf) · [Tabletop test](cams/Toytem/docs/bench-check.pdf)
 
 ## Compare the cam designs
 
-Open [Wild Country Friend #2 and MildCountry V2](shared/cams/docs/comparison.html#friend-2) or [Totem Cam 1.50 and Toytem](shared/cams/docs/comparison.html#totem-2) in the offline viewer. The Friend comparison starts with the Gold #2 silver-wire prototype. Use **Overlay** to compare the outlines or **Product photo** to see the original cam. See the [model notes and rebuild steps](shared/cams/comparison/README.md).
+Open [Toytem Red V3.10 and Totem Cam 1.50](cams/Toytem/docs/v3/index.html) to compare the new model at actual scale. Select **Logo** to inspect the two filament colors or **Ledge** to inspect the trigger. Select **Side** for the nut-side profile. Choose **Eyes** and toggle **Ribbon** to see the sling orientation. Select **Guide** to compare the cable guides. Choose **Off-axis** to compare the two lobe pairs. Select **Grip** to compare the stems. Use **Springs** to see the printed returns.
+
+Open [Wild Country Friend #2 and MildCountry V2](shared/cams/docs/comparison.html#friend-2) or [Totem Cam 1.50 and earlier Toytem sizes](shared/cams/docs/comparison.html#totem-2) in the offline viewer. The Friend comparison starts with the Gold #2 silver-wire prototype. Use **Overlay** to compare the outlines or **Product photo** to see the original cam. See the [model notes and rebuild steps](shared/cams/comparison/README.md).
 
 ## Where to edit
 
@@ -34,7 +36,8 @@ Product folders contain the CAD source in `src/` and the print files in `prints/
 - MildCountry V2 uses Python for both the [silver-wire prototype](cams/MildcountryV2/docs/metal-study/mechanism.py) and the [original cord kits](cams/MildcountryV2/src/model.py).
 - [MildCountry family](design/products/mildcountry/assemblies/cam.py) uses [three size specifications](design/products/mildcountry/specs.py). The [Gold V2.3 reference](cams/MildcountryV2/docs/metal-study/README.md#v23-gold-2) provides the print baseline.
 - [MildCountry Legacy](cams/MildcountryLegacy/src/), [BlockDiamond](carabiners/BlockDiamond/src/) and [Cam D](carabiners/CamD/src/) use OpenSCAD. MildCountry Legacy and Cam D share the [mark artwork](shared/artwork.scad).
-- [Toytem](cams/Toytem/src/) and [Needle](cams/Needle/src/) use Python. Their [workshop guide](shared/cams/README.md) covers the shared model, fit gauge, viewer and verification commands.
+- [Toytem Red V3.10](cams/Toytem/src/v3/model.py) uses Python. See the [build and verification steps](cams/Toytem/docs/v3/README.md#rebuild).
+- [Earlier Toytem kits](cams/Toytem/src/) and [Needle](cams/Needle/src/) use Python. Their [workshop guide](shared/cams/README.md) covers the shared model, fit gauge, viewer and verification commands.
 
 ## References and archive
 
