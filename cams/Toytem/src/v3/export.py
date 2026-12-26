@@ -6,20 +6,23 @@ The V3.9 upgrade prints only the new front cover, part 16.
 """
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from io import BytesIO
 from itertools import combinations
 from xml.etree import ElementTree as ET
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from zipfile import ZipFile
 
 import numpy as np
 import trimesh
+from manifold3d import Manifold
 from matplotlib.collections import PolyCollection
 from matplotlib.figure import Figure
 from matplotlib.patches import Circle
 from shapely.geometry import box
 
 from design.components.printing import bambu as bp
+from design.components.printing.bambu import archive, translation
 from design.components.printing.profiles import a1_petg, add_third_slot
 from shared.cams.model import mesh_of
 from shared.cams.paths import TOYTEM
@@ -33,11 +36,42 @@ MODEL = "3D/3dmodel.model"
 SETTINGS = "Metadata/model_settings.config"
 COLORS = {"white": "#FFFFFF", "black": "#141414"}
 BRIM = 4.0
-SPOOLS = {**COLORS, "red": m.RED}
 NAMES = {2: "1 - Frame and covers", 1: "2 - White parts"}
 UPGRADE_LABEL = "16 Trigger logo cover"
 LOW_LABEL = "16 Low purge logo cover"
 CAP_OPTIONS = {"Upgrade": m.LOGO_DEPTH, "Low purge cap": 0.2}
+
+
+@dataclass(frozen=True)
+class PlateSpec:
+    """Per-project inputs. Defaults reproduce the original Red V3.10 archives."""
+
+    title: str = TITLE
+    accent: str = "red"
+    color: str = m.RED
+    frame: Callable[[], Manifold] = m.frame
+    stem_masks: Callable[[int], Manifold] = m.stem_masks
+    stem_trim: Callable[[int], Manifold] = m.stem_trim
+    clock_deg: float = 0
+    numbers: frozenset[int] = frozenset(range(1, 18))
+    positions: tuple[tuple[int, float, float], ...] = ()
+    mixed_name: str = NAMES[2]
+    description: str = "Keep both groups in place. Print the white sleeve group last."
+
+    @property
+    def spools(self):
+        if 1 not in self.numbers:
+            return COLORS
+        return {**COLORS, self.accent: self.color}
+
+    def frame_origin(self, part):
+        return part.body.bounds[0] - np.array(
+            self.frame().rotate((0, -90, 0)).bounding_box()[:3]
+        )
+
+
+RED = PlateSpec()
+SPOOLS = RED.spools
 
 
 @dataclass
@@ -56,7 +90,7 @@ class Part:
         return box(*self.body.bounds[:, :2].ravel())
 
 
-def layout(parts):
+def layout(parts, *, spec=RED):
     """Keep the 48.8 mm white axle last. Both covers face down."""
     zones = {"black": [], "white": []}
     centers = {
@@ -78,8 +112,11 @@ def layout(parts):
         16: (166, 81),
         17: (166, 43.5),
     }
+    centers.update({n: (x, y) for n, x, y in spec.positions})
     assert len(parts) == len(centers)
     for n, (name, color, solid, support) in enumerate(parts, 1):
+        if n not in spec.numbers:
+            continue
         assert color == ("white" if 4 <= n <= 13 else "black"), name
         if n in (2, 3, 16, 17):
             solid = solid.rotate((0, 0, 90))
@@ -95,7 +132,7 @@ def layout(parts):
         assert hi[2] < (25 if color == "black" else 256)
         zones[color].append(Part(f"{n:02} {name}", color, body, support))
     springs = [p for p in zones["white"] if p.spring]
-    assert [p.label[:2] for p in springs] == ["06", "07", "12", "13"]
+    assert [p.label[:2] for p in springs] in ([], ["06", "07", "12", "13"])
     for working, spare in zip(springs[:2], springs[2:], strict=True):
         assert np.allclose(
             working.body.triangles - working.body.bounds[0],
@@ -123,22 +160,16 @@ def upgrade(zones):
     return {"black": [replace(cover, body=cover.body.copy().apply_translation(delta))]}
 
 
-def archive(path, files):
-    with ZipFile(path, "w") as z:
-        for name, data in files.items():
-            z.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
-
-
-def profile(is_upgrade=False, *, low_purge=False):
+def profile(is_upgrade=False, *, low_purge=False, spec=RED):
     cfg = a1_petg()
     assert cfg["printer_settings_id"] == "Bambu Lab A1 0.4 nozzle"
     assert cfg["filament_colour"] == list(COLORS.values())
     assert cfg["filament_settings_id"] == ["Bambu PETG Basic @BBL A1"] * 2
-    if not is_upgrade:
+    if not is_upgrade and 1 in spec.numbers:
         add_third_slot(cfg)
         cfg.update(
-            filament_colour=list(SPOOLS.values()),
-            default_filament_colour=list(SPOOLS.values()),
+            filament_colour=list(spec.spools.values()),
+            default_filament_colour=list(spec.spools.values()),
             flush_volumes_matrix=[
                 "0",
                 "121",
@@ -154,7 +185,7 @@ def profile(is_upgrade=False, *, low_purge=False):
     # Black first lets white finish layer one and start layer two.
     # A single white layer needs only one switch when white prints first.
     first = ["2", "3", "1"]
-    if is_upgrade:
+    if is_upgrade or 1 not in spec.numbers:
         first = ["1", "2"] if low_purge else ["2", "1"]
     changes = {
         "print_sequence": "by object",
@@ -185,36 +216,31 @@ def profile(is_upgrade=False, *, low_purge=False):
     return cfg
 
 
-def translation(xyz):
-    return "1 0 0 0 1 0 0 0 1 " + " ".join(f"{v:.7f}" for v in xyz)
-
-
-def frame_volumes(base, layers):
+def frame_volumes(base, layers, *, spec=RED):
     """Keep both colors of 01 on the very same assembly transform."""
-    origin = base.body.bounds[0] - np.array(
-        m.frame().rotate((0, -90, 0)).bounding_box()[:3]
-    )
+    origin = spec.frame_origin(base)
 
     def part(name, color, solid):
         body = mesh_of(solid.rotate((0, -90, 0))).apply_translation(origin)
         assert body.is_volume and body.body_count == 1, name
         return Part("01 " + name, color, body, m.RAIL_BED > 0)
 
-    core = m.frame() - m.stem_masks(layers)
+    frame = spec.frame()
+    core = frame - spec.stem_masks(layers)
     assert len(core.decompose()) == 1
     black = [part("Frame core", "black", core)]
-    red = []
+    accents = []
     remade = core
     # X is print height. Z identifies the left or right rail in the grip view.
     trims = sorted(
-        m.stem_trim(layers).decompose(),
+        spec.stem_trim(layers).decompose(),
         key=lambda x: (x.bounding_box()[0] > m.RAIL_X, x.bounding_box()[2] < 0),
     )
     assert len(trims) == 4
     for i, trim in enumerate(trims):
         face = "Bed" if i < 2 else "Grip"
         rail = "left" if i % 2 == 0 else "right"
-        accent = part(f"{face} face - {rail} accent", "red", trim)
+        accent = part(f"{face} face - {rail} accent", spec.accent, trim)
         limits = (0.0, 0.2 * layers) if i < 2 else (4.4 - 0.2 * layers, 4.4)
         assert np.allclose(
             accent.body.bounds[:, 2], np.array(limits) + m.RAIL_BED, atol=1e-5
@@ -222,13 +248,13 @@ def frame_volumes(base, layers):
         assert np.allclose(
             accent.body.bounds[:, 1] - origin[1], [m.TRIM_LOW, m.TRIM_HIGH], atol=1e-5
         )
-        red.append(accent)
+        accents.append(accent)
         remade += trim
-    assert abs(sum(k.body.volume for k in [*black, *red]) - base.body.volume) < 0.01
+    assert abs(sum(k.body.volume for k in [*black, *accents]) - base.body.volume) < 0.01
     assert len(remade.decompose()) == 1
-    assert (remade - m.frame()).volume() < 1e-5
-    assert (m.frame() - remade).volume() < 1e-5
-    return [*black, *red]
+    assert (remade - frame).volume() < 1e-5
+    assert (frame - remade).volume() < 1e-5
+    return [*black, *accents]
 
 
 def cover_volumes(base, depth):
@@ -262,12 +288,12 @@ def cover_volumes(base, depth):
     return parts
 
 
-def color_zones(zones, layers=m.TRIM_LAYERS, *, depth=m.LOGO_DEPTH):
+def color_zones(zones, layers=m.TRIM_LAYERS, *, depth=m.LOGO_DEPTH, spec=RED):
     """Keep the frame and cap in the first object with their registered volumes."""
     assembled = []
     for p in zones["black"]:
         if p.label.startswith("01 "):
-            assembled.extend(frame_volumes(p, layers))
+            assembled.extend(frame_volumes(p, layers, spec=spec))
         elif p.label.startswith("16 "):
             assembled.extend(cover_volumes(p, depth))
         else:
@@ -295,22 +321,20 @@ def support_mask(part, origin):
     )
 
 
-def package(zones, layers=m.TRIM_LAYERS, *, depth=m.LOGO_DEPTH):
+def package(zones, layers=m.TRIM_LAYERS, *, depth=m.LOGO_DEPTH, spec=RED):
     """The white sleeve prints last in the kit. The upgrade uses one group."""
     is_upgrade = len(zones) == 1
     assert depth in CAP_OPTIONS.values()
     low_purge = depth == 0.2
     assert is_upgrade or not low_purge
-    zones = color_zones(zones, layers, depth=depth)
-    if "white" in zones:
-        frame_origin = zones["black"][0].body.bounds[0] - np.array(
-            m.frame().rotate((0, -90, 0)).bounding_box()[:3]
-        )
-    title = TITLE
+    zones = color_zones(zones, layers, depth=depth, spec=spec)
+    if not is_upgrade and 1 in spec.numbers:
+        frame_origin = spec.frame_origin(zones["black"][0])
+    title = spec.title
     if is_upgrade:
         title += " - Low purge cap" if low_purge else " - Upgrade"
     items = [(p.label, p.body) for group in zones.values() for p in group]
-    cfg = profile(is_upgrade, low_purge=low_purge)
+    cfg = profile(is_upgrade, low_purge=low_purge, spec=spec)
     files = bp.project_files([(title, COLORS["white"], items)], title, profile=cfg)
     ET.register_namespace("", CORE[1:-1])
     root = ET.fromstring(files[MODEL])
@@ -321,7 +345,7 @@ def package(zones, layers=m.TRIM_LAYERS, *, depth=m.LOGO_DEPTH):
     description = (
         f"Print cover 16 with its {depth:.2f} mm white mark against the bed. Use white in slot 1 and black in slot 2."
         if is_upgrade
-        else "Keep both groups in place. Print the white sleeve group last."
+        else spec.description
     )
     root.find(f"{CORE}metadata[@name='Description']").text = (
         description + " Tabletop toy only. Never use for climbing."
@@ -341,13 +365,13 @@ def package(zones, layers=m.TRIM_LAYERS, *, depth=m.LOGO_DEPTH):
     config = ET.Element("config")
     plate = ET.Element("plate")
     bp.metadata(plate, plater_id=1, plater_name=title, locked="false")
-    spools = COLORS if is_upgrade else SPOOLS
+    spools = COLORS if is_upgrade else spec.spools
     for color, hex_color in spools.items():
         ET.SubElement(bases, CORE + "base", name=color, displaycolor=hex_color + "FF")
     for color, group in zones.items():
-        slot = list(SPOOLS).index(color) + 1
+        slot = list(spec.spools).index(color) + 1
         key = str(100 + slot)
-        label = NAMES[slot]
+        label = spec.mixed_name if slot == 2 else NAMES[slot]
         if is_upgrade:
             label = LOW_LABEL if low_purge else UPGRADE_LABEL
         origin = np.mean([p.body.bounds.mean(0) for p in group], axis=0)
@@ -367,7 +391,7 @@ def package(zones, layers=m.TRIM_LAYERS, *, depth=m.LOGO_DEPTH):
         bp.metadata(meta, brim_type="no_brim" if is_upgrade else brim, brim_width=BRIM)
         for p in group:
             leaf = leaves.pop(p.label)
-            extruder = list(SPOOLS).index(p.color) + 1
+            extruder = list(spec.spools).index(p.color) + 1
             leaf.set("pindex", str(extruder - 1))
             if p.support:
                 # Bambu triangle-selector state 4 is a support enforcer.
@@ -407,28 +431,30 @@ def package(zones, layers=m.TRIM_LAYERS, *, depth=m.LOGO_DEPTH):
     return files
 
 
-def registered_stls(printed):
+def registered_stls(printed, *, spec=RED):
     """Load each pair of files as one multipart object, sharing its original origin."""
     group = printed["black"]
-    logo = [p.body for p in group if p.label.startswith("16 ")]
-    return {
-        "Logo/16 Base - black": logo[0],
-        "Logo/16 Emblem - white": trimesh.util.concatenate(logo[1:]),
-        "Frame/01 Base - black": group[0].body,
-        "Frame/01 Rail accents - red": trimesh.util.concatenate(
-            [p.body for p in group if p.color == "red"]
-        ),
-    }
+    pairs = {}
+    if 16 in spec.numbers:
+        logo = [p.body for p in group if p.label.startswith("16 ")]
+        pairs["Logo/16 Base - black"] = logo[0]
+        pairs["Logo/16 Emblem - white"] = trimesh.util.concatenate(logo[1:])
+    if 1 in spec.numbers:
+        pairs["Frame/01 Base - black"] = group[0].body
+        pairs[f"Frame/01 Rail accents - {spec.accent}"] = trimesh.util.concatenate(
+            [p.body for p in group if p.color == spec.accent]
+        )
+    return pairs
 
 
-def verify_project(project, printed, *, depth=m.LOGO_DEPTH):
+def verify_project(project, printed, *, depth=m.LOGO_DEPTH, spec=RED):
     """Read the kit or upgrade back, including every placed colored volume."""
     with ZipFile(project) as z:
         assert z.testzip() is None
         root = ET.fromstring(z.read(MODEL))
         cfg = ET.fromstring(z.read(SETTINGS))
         assert json.loads(z.read(bp.SETTINGS)) == profile(
-            len(printed) == 1, low_purge=depth == 0.2
+            len(printed) == 1, low_purge=depth == 0.2, spec=spec
         )
     (plate,) = cfg.findall("plate")
     leaves = {
@@ -448,12 +474,10 @@ def verify_project(project, printed, *, depth=m.LOGO_DEPTH):
         plate.findall("model_instance"),
         strict=True,
     )
-    if "white" in printed:
-        frame_origin = printed["black"][0].body.bounds[0] - np.array(
-            m.frame().rotate((0, -90, 0)).bounding_box()[:3]
-        )
+    if "white" in printed and 1 in spec.numbers:
+        frame_origin = spec.frame_origin(printed["black"][0])
     for (color, group), item, meta, inst in groups:
-        slot = list(SPOOLS).index(color) + 1
+        slot = list(spec.spools).index(color) + 1
         oid = item.get("objectid")
         assert oid == meta.get("id") == value(inst, "object_id")
         assert int(value(meta, "extruder")) == slot
@@ -473,7 +497,7 @@ def verify_project(project, printed, *, depth=m.LOGO_DEPTH):
                 part, "name"
             ) == leaf.get("name")
             assert (
-                list(SPOOLS).index(p.color) + 1
+                list(spec.spools).index(p.color) + 1
                 == int(leaf.get("pindex")) + 1
                 == int(value(part, "extruder"))
             )
@@ -500,23 +524,26 @@ def verify_project(project, printed, *, depth=m.LOGO_DEPTH):
                 assert not any(masks)
 
 
-def verify(project, stls, zones):
+def verify(project, stls, zones, *, spec=RED, include_caps=True):
     """Compare all exported meshes to the oriented physical parts."""
-    printed = color_zones(zones)
-    verify_project(project, printed)
-    for name, depth in CAP_OPTIONS.items():
-        verify_project(
-            project.with_name(f"{TITLE} {name} A1.3mf"),
-            color_zones(upgrade(zones), depth=depth),
-            depth=depth,
-        )
+    printed = color_zones(zones, spec=spec)
+    verify_project(project, printed, spec=spec)
+    if include_caps:
+        for name, depth in CAP_OPTIONS.items():
+            verify_project(
+                project.with_name(f"{TITLE} {name} A1.3mf"),
+                color_zones(upgrade(zones), depth=depth),
+                depth=depth,
+            )
+    if stls is None:
+        return
     with ZipFile(stls) as z:
         assert z.testzip() is None
 
         def read(name):
             return trimesh.load_mesh(BytesIO(z.read(name + ".stl")), file_type="stl")
 
-        for name, body in registered_stls(printed).items():
+        for name, body in registered_stls(printed, spec=spec).items():
             mesh = read(name)
             assert mesh.is_volume and np.allclose(
                 mesh.triangles, body.triangles, atol=2e-5, rtol=0
@@ -538,13 +565,21 @@ def verify(project, stls, zones):
                 )
 
 
-def export(parts, out=OUT):
-    zones = layout(parts)
-    out.mkdir(parents=True, exist_ok=True)
-    project, stls = out / (TITLE + " A1.3mf"), out / (TITLE + " STLs.zip")
-    archive(project, package(zones))
-    for name, depth in CAP_OPTIONS.items():
-        archive(out / f"{TITLE} {name} A1.3mf", package(upgrade(zones), depth=depth))
+def write_project(zones, project, stls=None, *, spec=RED, include_caps=False):
+    """Write and verify one A1 plate and its optional STL set."""
+    archive(project, package(zones, spec=spec))
+    if include_caps:
+        for name, depth in CAP_OPTIONS.items():
+            archive(
+                project.with_name(f"{TITLE} {name} A1.3mf"),
+                package(upgrade(zones), depth=depth),
+            )
+    if stls is not None:
+        write_stls(zones, stls, spec=spec)
+    verify(project, stls, zones, spec=spec, include_caps=include_caps)
+
+
+def write_stls(zones, stls, *, spec=RED):
     files = {}
     for slot, (color, group) in enumerate(zones.items(), 1):
         bodies = [p.body for p in group]
@@ -553,17 +588,24 @@ def export(parts, out=OUT):
         ).export(file_type="stl")
         for p in group:
             files[f"Parts/{p.label}.stl"] = p.body.export(file_type="stl")
-    for name, body in registered_stls(color_zones(zones)).items():
+    for name, body in registered_stls(color_zones(zones, spec=spec), spec=spec).items():
         files[name + ".stl"] = body.export(file_type="stl")
     archive(stls, files)
-    verify(project, stls, zones)
+
+
+def export(parts, out=OUT):
+    zones = layout(parts)
+    project, stls = out / (TITLE + " A1.3mf"), out / (TITLE + " STLs.zip")
+    write_project(zones, project, stls, include_caps=True)
     bed_map(zones, out / "plate.png")
 
 
-def bed_map(zones, path):
+def bed_map(zones, path, *, spec=RED):
     """Orthographic preview in actual bed coordinates. Omit the slicer's brim."""
     fig = Figure(figsize=(12.8, 8), facecolor="#faf9f5")
-    ink, gray, red = "#1d2a30", "#526471", "#bc3034"
+    ink, gray = "#1d2a30", "#526471"
+    # Blue has enough contrast for white numbers at the exact spool color.
+    highlight = {"red": "#bc3034", "orange": "#b25012"}.get(spec.accent, spec.color)
     ax = fig.add_axes([0.048, 0.107, 0.5, 0.8], aspect="equal", facecolor="#c3ced2")
     ticks = np.arange(0, 257, 32)
     ax.set(xticks=ticks, yticks=ticks, xlim=(0, 256), ylim=(0, 256))
@@ -609,21 +651,26 @@ def bed_map(zones, path):
             )
             x, y = body.bounds.mean(0)[:2]
             n = int(p.label[:2])
-            if n in (1, 4, 5, 6, 7, 12, 13):
+            if p.spring and spec.positions:
+                direction = -1 if n in (6, 12) else 1
+                edge = body.bounds[int(direction > 0), 0] + direction
+                x += direction * 17
+                ax.plot([edge, x], [y, y], color=highlight, lw=0.9)
+            elif n in (1, 4, 5, 6, 7, 12, 13):
                 top = n in (1, 6, 7)
                 edge = body.bounds[int(top), 1] + (1 if top else -1)
                 y = {1: 235, 4: 10, 5: 10, 6: 248, 7: 248, 12: 44, 13: 44}[n]
-                ax.plot([x, x], [edge, y], color=red, lw=0.9)
+                ax.plot([x, x], [edge, y], color=highlight, lw=0.9)
             else:
                 d = 1 if p.color == "white" or n == 15 else -1
                 x += d * (37 if p.color == "white" else 16 if n in (14, 15) else 26)
                 ax.plot(
                     [body.bounds[(d + 1) // 2, 0] + 1.5 * d, x],
                     [y, y],
-                    color=red,
+                    color=highlight,
                     lw=0.9,
                 )
-            ax.add_patch(Circle((x, y), 6.2, color=red, lw=0, zorder=3))
+            ax.add_patch(Circle((x, y), 6.2, color=highlight, lw=0, zorder=3))
             ax.text(
                 x,
                 y,
@@ -637,13 +684,13 @@ def bed_map(zones, path):
             )
 
     # Show only the grip face stripes here. The reverse faces the bed.
-    for p in color_zones(zones)["black"]:
-        if p.color == "red" and p.body.bounds[0, 2] > m.RAIL_BED + 0.5:
+    for p in color_zones(zones, spec=spec)["black"]:
+        if p.color == spec.accent and p.body.bounds[0, 2] > m.RAIL_BED + 0.5:
             triangles = p.body.triangles[p.body.face_normals[:, 2] > 0.0001, :, :2]
             ax.add_collection(
                 PolyCollection(
                     triangles,
-                    facecolor=m.RED,
+                    facecolor=spec.color,
                     edgecolor="face",
                     linewidth=0.15,
                     zorder=3,
@@ -671,16 +718,16 @@ def bed_map(zones, path):
         True,
         "center",
     )
-    note(0.6, 0.93, TITLE, 25, ink, True)
+    note(0.6, 0.93, spec.title, min(25, 485 / len(spec.title)), ink, True)
     note(0.6, 0.874, "0.4 mm nozzle    /    0.20 mm layers    /    PETG", 11, gray)
     y = 0.8
     for color, group in zones.items():
         note(
             0.6,
             y,
-            NAMES[list(SPOOLS).index(color) + 1].upper(),
+            NAMES[list(spec.spools).index(color) + 1].upper(),
             12,
-            red,
+            highlight,
             True,
         )
         note(0.95, y, "HEIGHT", 8.5, gray, True, "right")
@@ -690,7 +737,7 @@ def bed_map(zones, path):
             note(
                 0.643,
                 y,
-                "Frame, red on both faces"
+                f"Frame, {spec.accent} on both faces"
                 if p.label.startswith("01 ")
                 else "Cover, white logo down"
                 if p.label.startswith("16 ")
@@ -704,11 +751,18 @@ def bed_map(zones, path):
     note(
         0.6,
         0.106,
-        "Slot 1 white    /    Slot 2 black    /    Slot 3 red    •    PETG",
+        f"Slot 1 white    /    Slot 2 black    /    Slot 3 {spec.accent}    •    PETG",
         9.8,
         gray,
     )
-    note(0.6, 0.045, "TABLETOP TOY ONLY    /    NEVER USE FOR CLIMBING", 9, red, True)
+    note(
+        0.6,
+        0.045,
+        "TABLETOP TOY ONLY    /    NEVER USE FOR CLIMBING",
+        9,
+        "#bc3034",
+        True,
+    )
     fig.savefig(path, dpi=165)
 
 

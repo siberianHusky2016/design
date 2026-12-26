@@ -131,14 +131,21 @@ def main(argv=None):
         sub = commands.add_parser(name)
         sub.add_argument(
             "product",
-            choices=("mildcountry",),
+            choices=("mildcountry", "toytem"),
             **({"nargs": "?", "default": "mildcountry"} if name == "test" else {}),
         )
         if name in ("build", "test"):
             selection = sub.add_mutually_exclusive_group()
-            selection.add_argument("--size", type=int, choices=SIZES)
+            selection.add_argument(
+                "--size", help="MildCountry number or Toytem color / catalog size"
+            )
             selection.add_argument(
                 "--all", action="store_true", help="All three sizes (default)"
+            )
+            sub.add_argument(
+                "--verify-red",
+                action="store_true",
+                help="Compare Toytem Red to the V3.10 archive",
             )
             if name == "test":
                 selection.add_argument(
@@ -152,7 +159,7 @@ def main(argv=None):
                     help="Three motion samples per stack position",
                 )
             else:
-                sub.add_argument("--output", type=Path, default=BUILD)
+                sub.add_argument("--output", type=Path)
                 sub.add_argument(
                     "--verify-gold",
                     action="store_true",
@@ -161,7 +168,13 @@ def main(argv=None):
         elif name == "release":
             sub.add_argument("--version", required=True)
         else:
-            sub.add_argument("--size", type=int, required=True, choices=SIZES)
+            sub.add_argument("--size", required=True)
+            sub.add_argument(
+                "--kind",
+                choices=("kit", "shared", "sized"),
+                default="kit",
+                help="Toytem plate to check",
+            )
             sub.add_argument("slice_dir", type=Path)
             sub.add_argument(
                 "--project", type=Path, help="Override the 3MF under build/"
@@ -169,9 +182,19 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not __debug__:
         parser.error("CAD validation requires assertions. Run Python without -O.")
+    if args.product == "toytem":
+        from design.products.toytem import cli
+
+        return cli.run(args, parser)
+    if getattr(args, "verify_red", False) or getattr(args, "kind", "kit") != "kit":
+        parser.error("--verify-red and --kind apply to Toytem.")
+    if getattr(args, "size", None):
+        if args.size not in {str(s) for s in SIZES}:
+            parser.error(f"Choose a MildCountry size from {list(SIZES)}")
+        args.size = int(args.size)
     specs = [SIZES[args.size]] if getattr(args, "size", None) else list(SIZES.values())
     if args.command == "build":
-        build_sizes(specs, args.output)
+        build_sizes(specs, args.output or BUILD)
         if args.verify_gold:
             verify_gold(ARCHIVED_GOLD)
     elif args.command == "test":

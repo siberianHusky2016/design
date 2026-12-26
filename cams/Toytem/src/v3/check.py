@@ -27,7 +27,13 @@ def clear(a, b, label):
 
 def check_pose(args):
     t, tilt, gaps = args
-    bodies = {n: p for n, _, p, _ in m.rigid(t, gaps, tilt)}
+    check_assembly(args, m.rigid(t, gaps, tilt))
+
+
+def check_assembly(args, parts, leads=l):
+    """Check solids and routed lines in the same pose, including axial float."""
+    t, tilt, gaps = args
+    bodies = {n: p for n, _, p, _ in parts}
     assert len(bodies) == 21
     for (a, sa), (b, sb) in combinations(bodies.items(), 2):
         # The six narrow friction ribs are the only deliberate press fit.
@@ -45,7 +51,7 @@ def check_pose(args):
             key = f"{label} {row}"
             body = bodies[key + " lobe"]
             face = max(abs(v) for v in body.bounding_box()[2::3]) - m.THICK
-            paths = l.route(t, j, side, face, tilt)
+            paths = leads.route(t, j, side, face, tilt)
             for name, d in (
                 ("wire", l.WIRE),
                 ("upper crimp", l.CRIMP[0]),
@@ -61,11 +67,13 @@ def check_pose(args):
                         continue
                     clear(sample, b, (key, name, lane, kind, t, gaps))
                 routes[key, name] = sample
+    return bodies
 
 
-def cable(t, tilt, side, j):
+def cable(t, tilt, side, j, cam=None):
     """Fixed lengths of the lobe eye, free run and trigger eye separately."""
-    path = l.route(t, j, side, tilt=tilt)
+    leads = l if cam is None else cam
+    path = leads.route(t, j, side, tilt=tilt)
     wire = path["wire"]
     for crimp, legs in (
         ("upper crimp", [(0, 1), (17, 18)]),
@@ -242,7 +250,7 @@ def frame_features():
     )
 
 
-def grip_clearance():
+def grip_clearance(cam=None):
     """Check a rigid, transverse Ø18 mm gauge on the dimpled ledge.
 
     Projecting along the axle-normal X spans the two grip halves, rails
@@ -255,6 +263,7 @@ def grip_clearance():
         rings = part.rotate((0, 90, 0)).project().to_polygons()
         return union_all([Polygon(r) for r in rings])
 
+    leads = l if cam is None else cam
     body = profile(m.frame())
     cover = profile(m.cover(True))
     pad = profile(m.wing(True)).union(cover)
@@ -288,7 +297,7 @@ def grip_clearance():
             center = Point(z, y - t * m.STROKE)
             clearance = [body.distance(center) - r]
             for j in (0, 1):
-                route = l.route(t, j, 1, tilt=q)
+                route = leads.route(t, j, 1, tilt=q)
                 for k, w in (
                     ("wire", l.WIRE),
                     ("upper crimp", l.CRIMP[0]),
@@ -401,6 +410,29 @@ def fit():
     assert 2 * l.WIRE < 1.30 and 2 * 0.32 + l.WIRE < 1.30
 
 
+def spring_fit(cam=None):
+    """Verify both driving keys from insertion through the installed angle."""
+    head = m if cam is None else cam
+    springs = sp if cam is None else cam
+    # Test insertion at zero preload. The inner lobe starts 26 degrees
+    # ahead of its open angle. Neither key should require a snap or force.
+    for d in np.linspace(0, sp.PRELOAD, 14):
+        spring = springs.spring(d)
+        inner = (
+            head.lobe(-1)
+            .rotate((0, 0, sp.PRELOAD - d))
+            .translate((0, 0, -m.THICK - 0.1))
+        )
+        outer = head.lobe(1).translate((0, 0, m.RING + 0.1))
+        for c in np.linspace(0, 3, 16) if d == 0 else [0]:
+            clear(spring, inner.translate((0, 0, -c)), ("inner key", c, d))
+            clear(spring, outer.translate((0, 0, c)), ("hub key", c, d))
+    # A small angular overrun in either working direction must engage the
+    # key flanks. This catches models where the spring floats freely.
+    assert (spring ^ inner.rotate((0, 0, -3))).volume() > 0.01
+    assert (spring ^ outer.rotate((0, 0, 5))).volume() > 0.01
+
+
 def spring_screen():
     """Check motion, changing strain energy and clearance in the spring plane.
 
@@ -436,21 +468,7 @@ def spring_screen():
     print(
         f"Minimum strip edge gap {min(gap):.3f} mm, tab gap {min(tip_clearance):.3f} mm. Peak beam strain {max(strain):.2%}."
     )
-    # Test insertion at zero preload. The inner lobe starts 26 degrees
-    # ahead of its open angle. Neither key should require a snap or force.
-    for d in np.linspace(0, sp.PRELOAD, 14):
-        spring = sp.spring(d)
-        inner = (
-            m.lobe(-1).rotate((0, 0, sp.PRELOAD - d)).translate((0, 0, -m.THICK - 0.1))
-        )
-        outer = m.lobe(1).translate((0, 0, m.RING + 0.1))
-        for c in np.linspace(0, 3, 16) if d == 0 else [0]:
-            clear(spring, inner.translate((0, 0, -c)), ("inner key", c, d))
-            clear(spring, outer.translate((0, 0, c)), ("hub key", c, d))
-    # A small angular overrun in either working direction must engage the
-    # key flanks. This catches models where the spring floats freely.
-    assert (spring ^ inner.rotate((0, 0, -3))).volume() > 0.01
-    assert (spring ^ outer.rotate((0, 0, 5))).volume() > 0.01
+    spring_fit()
     torque = np.gradient(energy, np.radians(rotations), edge_order=2)
     t = np.linspace(0, 1, 121)
     angles = np.array([m.angle(x) for x in t])
@@ -471,14 +489,8 @@ def spring_screen():
         )
 
 
-def run():
-    fit()
-    frame_features()
-    grip_clearance()
-    finish()
-    mechanics()
-    spring_screen()
-    rocker_fit()
+def collision_poses():
+    """Nominal symmetric/tilted strokes and all eight limits of the axial stack."""
     poses = []
     for tilt in np.linspace(-m.MAX_TILT, m.MAX_TILT, 13):
         f = abs(m.differential(tilt)) / m.STROKE
@@ -488,6 +500,18 @@ def run():
         poses.extend(
             (t, q, tuple(row)) for row in 0.8 * np.eye(8) for t in (f, 0.5, 1 - f)
         )
+    return poses
+
+
+def run():
+    fit()
+    frame_features()
+    grip_clearance()
+    finish()
+    mechanics()
+    spring_screen()
+    rocker_fit()
+    poses = collision_poses()
     with ProcessPoolExecutor(6) as pool:
         list(pool.map(check_pose, poses))
     print(

@@ -19,7 +19,7 @@ from scipy.optimize import brentq
 
 from . import model
 from .check_finish import check_pilots
-from .export import LOW_LABEL, NAMES, UPGRADE_LABEL, layout, upgrade
+from .export import LOW_LABEL, NAMES, RED, UPGRADE_LABEL, layout, upgrade
 from .lines import WIRE
 
 FIELDS = re.compile(r"([XYZEIJ])([-+.\d]+)")
@@ -116,13 +116,13 @@ def check_roof(paths, eye, y, close, opening, *, walls_only=False):
     return len(bridges)
 
 
-def fork_windows():
+def fork_windows(spec=RED):
     """Use the two through-openings visible from the side of the finished frame.
 
     The thumb saddle hides part of the lower opening. The projected silhouette
     locates the actual accessible part instead of assuming a fixed station.
     """
-    rings = model.frame().project().to_polygons()
+    rings = spec.frame().project().to_polygons()
     area = sh.build_area(sh.MultiLineString([np.vstack([r, r[0]]) for r in rings]))
     bounds = model.fork().bounding_box()
     windows = []
@@ -135,12 +135,12 @@ def fork_windows():
     return sorted(windows, reverse=True)
 
 
-def check_fork(origin, lo, hi, paths):
+def check_fork(origin, lo, hi, paths, spec=RED):
     """Check all four unsupported roofs where the fork crosses its windows."""
     z = paths[:, 4]
     x, y, h = origin
     bounds = model.fork().bounding_box()
-    for at in fork_windows():
+    for at in fork_windows(spec):
         section = y + at
         for side, name in model.SIDE:
             a, b = sorted((x - side * bounds[2], x - side * bounds[5]))
@@ -241,7 +241,7 @@ def check_eyes(origin, lo, hi, paths):
         )
 
 
-def check_bores(group, lo, hi, paths):
+def check_bores(group, lo, hi, paths, spec=RED):
     """Estimate horizontal openings from conservative bead boxes in bed axes.
 
     Use the full bead footprint of each toolpath and the full 0.2 mm
@@ -261,11 +261,10 @@ def check_bores(group, lo, hi, paths):
 
     # Bed axes for the frame are (-Z, Y, X) in assembly coordinates.
     # Use the axle as the origin even when the two faces differ in depth.
-    x0, y0, _, _, _, z1 = model.frame().bounding_box()
-    x, y, height = group[0].body.bounds[0] - (-z1, y0, x0)
+    x, y, height = spec.frame_origin(group[0])
     axle = diameter(0, x - model.BASE, x + model.BASE, y, height)
     check_eyes((x, y, height), lo, hi, paths)
-    check_fork((x, y, height), lo, hi, paths)
+    check_fork((x, y, height), lo, hi, paths, spec)
     pull, ports, turns = [], [], []
     # An open-sided notch can pass a diameter test. Check for deposited
     # walls on both sides, above and below each cable at the throat.
@@ -368,15 +367,14 @@ def check_legs(rows, x, y):
         print(f"Frame legs · minimum width {min(spans):.2f} mm at Z{z:g}")
 
 
-def check_pivots(group, paths):
+def check_pivots(group, paths, spec=RED):
     """Check the vertical dowels, blind seats and simultaneous straight stroke.
 
     Use the largest deposited pin radius for the full stroke. The ends of
     each slot are stops, so find contact from mid-travel in both directions.
     """
     frame, *wings = group[:3]
-    _, y0, _, _, _, z1 = model.frame().bounding_box()
-    x, y = frame.body.bounds[0, :2] - (-z1, y0)
+    x, y, _ = spec.frame_origin(frame)
     all_mids = (paths[:, :2] + paths[:, 2:4]) / 2
     material = paths[:, 6] == 0
 
@@ -459,6 +457,8 @@ def check_pivots(group, paths):
 
     channel, halves = within(frame), [within(p) for p in wings]
     check_legs(channel, x, y)
+    if not wings:
+        return
     pins = [p for p in group if p.label.startswith(("14 ", "15 "))]
     assert len(pins) in (0, 2)
     for index, (side, name) in enumerate(model.SIDE):
@@ -574,7 +574,51 @@ def check_spring(part, blank, paths):
     )
 
 
-def check_keys(white):
+def check_lobe(number, rows, clock_deg):
+    """Probe both cable ports, the axle bore and the closed rims on the two faces."""
+    from .spring import tip_key
+
+    segments = sh.linestrings(rows[:, :4].reshape(-1, 2, 2))
+
+    def gauge(x, y):
+        return 2 * (sh.distance(segments, sh.Point(x, y)) - rows[:, 5] / 2).min()
+
+    hand = -1 if number % 2 == 0 else 1
+    bore = gauge(0, 0)
+    ends = [
+        (hand * (model.PULL[0] + sign * model.PITCH / 2), model.PULL[1])
+        for sign in (-1, 1)
+    ]
+    ports = [gauge(*point) for point in ends]
+    assert bore > 7 and min(ports) > WIRE, (number, bore, ports)
+
+    def check_rim(z, pocket):
+        # A clear probe alone also passes an open notch. The projected
+        # beads must leave an independent pocket, including on layer one.
+        mask = np.isclose(rows[:, 4], z)
+        layer = sh.union_all(sh.buffer(segments[mask], rows[mask, 5] / 2))
+        point = pocket.representative_point()
+        holes = [
+            sh.Polygon(ring)
+            for island in sh.get_parts(layer)
+            for ring in island.interiors
+        ]
+        assert any(
+            h.contains(point) and 0.6 * pocket.area < h.area < 1.5 * pocket.area
+            for h in holes
+        ), (number, z, "broken rim or closed pocket")
+
+    check_rim(model.THICK, sh.LineString(ends).buffer(1.48))
+    if hand < 0:
+        check_rim(
+            0.2, sh.affinity.rotate(tip_key().buffer(0.22), clock_deg, origin=(0, 0))
+        )
+    print(
+        f"Lobe {number:02} · axle bore {bore:.2f} mm, smallest cable hole {min(ports):.2f} mm"
+    )
+
+
+def check_keys(white, clock_deg=0):
     """Compare toolpaths of the printed mating sectors in the open pose.
 
     Project every engaged layer into XY. This checks lateral fit only. The
@@ -591,7 +635,13 @@ def check_keys(white):
 
     hubs, tips = [], []
     for n in (6, 7, 12, 13):
-        spring = white[n]
+        spring = white[n].copy()
+        # The strip is shared. Rotate the printed spring into the installed
+        # hub orientation before checking the two mating lobe sectors.
+        if clock_deg:
+            spring[:, :4] = (
+                spring[:, :4].reshape(-1, 2) @ model.rot(clock_deg).T
+            ).reshape(-1, 4)
         inner, outer = (white[k + 2 * (n % 2)] for k in (8, 9))
         # The 3.6 mm hub slot is open through its full depth. Only the
         # sector above the outer lobe's 0.6 mm land enters it.
@@ -690,20 +740,21 @@ def check_axle(part, paths):
         print(f"Nut cap · nominal hex clearance {clearance:.3f} mm")
 
 
-def check_accents(zones, accents):
-    red = np.asarray(accents)
+def check_accents(zones, accents, spec=RED):
+    color = np.asarray(accents)
     expected = np.round(model.RAIL_BED + np.array([0.2, 0.4, 4.2, 4.4]), 1)
-    assert np.allclose(np.unique(red[:, 4]), expected)
-    origin = (
-        zones["black"][0].body.bounds[0]
-        - model.frame().rotate((0, -90, 0)).bounding_box()[:3]
-    )
+    assert np.allclose(np.unique(color[:, 4]), expected)
+    origin = spec.frame_origin(zones["black"][0])
     for z in expected:
-        ends = red[red[:, 4] == z, :4].reshape(-1, 2) - origin[:2]
+        ends = color[color[:, 4] == z, :4].reshape(-1, 2) - origin[:2]
         assert np.all(
             (ends[:, 1] > model.TRIM_LOW - 0.1) & (ends[:, 1] < model.TRIM_HIGH + 0.1)
         )
-        profile = model.stem_trim().rotate((0, -90, 0)).slice(z - origin[2] - 0.1)
+        profile = (
+            spec.stem_trim(model.TRIM_LAYERS)
+            .rotate((0, -90, 0))
+            .slice(z - origin[2] - 0.1)
+        )
         regions = sh.union_all([sh.Polygon(poly) for poly in profile.to_polygons()])
         assert np.all(sh.contains_xy(regions.buffer(0.08), ends[:, 0], ends[:, 1])), (
             z,
@@ -714,15 +765,13 @@ def check_accents(zones, accents):
             assert extent > model.TRIM_HIGH - model.TRIM_LOW - 1.0
 
 
-def check_thumb(frame, paths, supports):
+def check_thumb(frame, paths, supports, spec=RED):
     """Sample the underside of the arch between its end collars.
 
     Use the actual low point of the oval or padded CAD section at each
     station. The nominal centerline is not the bottom of the thumb pad.
     """
-    x, y, h = (
-        frame.body.bounds[0] - model.frame().rotate((0, -90, 0)).bounding_box()[:3]
-    )
+    x, y, h = spec.frame_origin(frame)
     arch = model.thumb_bridge()
     extent = model.lower_eye().bounding_box()[2] - 0.5
     stations = np.arange(-extent, extent + 0.001, 0.25)
@@ -768,11 +817,9 @@ def check_thumb(frame, paths, supports):
     )
 
 
-def check_support(frame, paths):
+def check_support(frame, paths, spec=RED):
     """Check that every support bead stays under frame 01 and away from holes."""
-    x, y, _ = (
-        frame.body.bounds[0] - model.frame().rotate((0, -90, 0)).bounding_box()[:3]
-    )
+    x, y, _ = spec.frame_origin(frame)
     xys = paths[:, :4].reshape(-1, 2, 2) - [x, y]
     assert np.max(abs(xys[:, :, 0])) < frame.body.extents[0] / 2 + 0.5
     assert xys[:, :, 1].min() > model.thumb_bridge().bounding_box()[1] - 2.5
@@ -783,7 +830,7 @@ def check_support(frame, paths):
     assert paths[~under_arch, 4].max() <= model.RAIL_BED + 0.01
     assert paths[under_arch, 4].max() < -model.BED
     assert xys[:, :, 1].min() > model.EYE_Y + 5
-    windows = fork_windows()
+    windows = fork_windows(spec)
     for side, _ in model.SIDE:
         halves = xys[:, 0, 0] * side > 0
         for a, b in [
@@ -797,7 +844,7 @@ def check_support(frame, paths):
     print(f"Support under frame only · {grams:.3f} g")
 
 
-def check(folder, parts):
+def check(folder, parts, *, spec=RED):
     report = json.loads((folder / "result.json").read_text())
     assert report["return_code"] == 0
     (plate,) = report["sliced_plates"]
@@ -806,16 +853,22 @@ def check(folder, parts):
     groups = [2] if small else [2, 1]
     low = small and plate["objects"][0]["name"] == LOW_LABEL
     depth = 0.2 if low else model.LOGO_DEPTH
-    swaps = [1] if low else [0, 1]
+    frame = not small and 1 in spec.numbers
+    swaps = [1] if low else [0, 1] if 16 in spec.numbers else []
+    if frame:
+        swaps.extend([2, 1, 2, 1])
     if not small:
-        swaps += [2, 1, 2, 1, 0]
-    assert plate["filament_change_times"] == len(swaps)
+        swaps.append(0)
+    assert plate["filament_change_times"] == len(swaps), (
+        swaps,
+        plate["filament_change_times"],
+    )
     expected = (
-        [LOW_LABEL if low else UPGRADE_LABEL] if small else [NAMES[i] for i in groups]
+        [LOW_LABEL if low else UPGRADE_LABEL] if small else [spec.mixed_name, NAMES[1]]
     )
     assert [o["name"] for o in plate["objects"]] == expected
     assert bool(plate["feature_type_times"].get("Support")) == (
-        not small and model.RAIL_BED > 0
+        frame and model.RAIL_BED > 0
     )
     if (folder / "qa.gcode.3mf").is_file():
         with ZipFile(folder / "qa.gcode.3mf") as z:
@@ -829,7 +882,7 @@ def check(folder, parts):
         print("Slice metadata", sorted(warnings))
         assert all("timelapse" in msg for msg in warnings)
 
-    zones = layout(parts)
+    zones = layout(parts, spec=spec)
     if small:
         zones = upgrade(zones)
     cfg, order, tools, lifts = {}, [], [], []
@@ -908,24 +961,24 @@ def check(folder, parts):
     assert order == groups and tools == swaps and len(lifts) == len(swaps)
     assert cfg["use_relative_e_distances"] == "1"
     colors = cfg["filament_colour"].split(";")
-    assert colors == ["#FFFFFF", "#141414"] + ([] if small else [model.RED])
+    assert colors == ["#FFFFFF", "#141414"] + ([spec.color] if frame else [])
     purge = sum(f["total_used_g"] - f["main_used_g"] for f in plate["filaments"])
     assert np.isclose(
         purge, extruded * np.pi * (1.75 / 2) ** 2 * 1.25 / 1000, atol=0.0001
     )
     print(f"Tool changes {tools}. Color-change flush {purge:.3f} g.")
     assert min(lifts) >= 2.999, ("cutter travel clearance", lifts)
-    if small:
+    if not frame:
         assert not accents and not supports
     else:
-        check_accents(zones, accents)
+        check_accents(zones, accents, spec)
         if model.RAIL_BED > 0:
-            check_support(zones["black"][0], np.asarray(supports))
+            check_support(zones["black"][0], np.asarray(supports), spec)
     bounds, white = [], {}
     for i, group in zip(groups, zones.values(), strict=True):
         data = np.array(paths[i])
         z, w, brim, tool = data[:, 4:8].T
-        assert bool(brim.any()) == (not small)
+        assert bool(brim.any()) == (not small and (i == 2 or 4 in spec.numbers))
         lo = np.minimum(data[:, :2], data[:, 2:4]) - w[:, None] / 2
         hi = np.maximum(data[:, :2], data[:, 2:4]) + w[:, None] / 2
         assert lo.min() > 0 and hi.max() < 256
@@ -933,10 +986,11 @@ def check(folder, parts):
         if i == 2:
             assert z.max() < float(cfg["extruder_clearance_height_to_rod"])
             assert cfg["layer_height"] == "0.2"
-            if not small:
-                check_thumb(group[0], data, np.asarray(supports))
-                check_bores(group, lo, hi, data)
-                check_pivots(group, data)
+            if frame:
+                check_thumb(group[0], data, np.asarray(supports), spec)
+                check_bores(group, lo, hi, data, spec)
+                check_pivots(group, data, spec)
+            if not small and 16 in spec.numbers:
                 check_pilots(data, group)
         else:
             assert z.max() < float(cfg["extruder_clearance_height_to_lid"])
@@ -971,6 +1025,8 @@ def check(folder, parts):
                 section[:, :4] -= np.tile(a[:2] - blank.bounding_box()[:2], 2)
                 if n in (6, 8, 9, 12):
                     section[:, [1, 3]] *= -1
+                if n in (8, 9, 10, 11):
+                    check_lobe(n, section, spec.clock_deg)
                 white[n] = section
             if p.label.startswith(("04 ", "14 ", "15 ")):
                 radius = p.body.extents[0] / 2
@@ -983,7 +1039,8 @@ def check(folder, parts):
     if small:
         print(f"Cover 16 only. Full height verified. Color changes {len(swaps)}.")
         return
-    check_keys(white)
+    if 6 in white and 8 in white:
+        check_keys(white, spec.clock_deg)
     gap = bounds[0][0][0] - bounds[1][1][0]
     assert gap >= float(cfg["extruder_clearance_max_radius"])
     print(

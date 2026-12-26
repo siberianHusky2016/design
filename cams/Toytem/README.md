@@ -2,6 +2,16 @@
 
 **Tabletop souvenirs only. Never climb on them, load them, clip them to a climbing rack or judge a placement with them.** Store them separately from climbing gear. Keep small parts away from children. Wear eye protection during the first return tests.
 
+## Shared family V4.1
+
+[Blue 1.25, Red 1.50 and Orange 1.80](../../design/products/toytem/README.md) use one cable mechanism. Only lobes 08–11 change shape. Frame 01 changes color. Blue replaces the commercial green on the 1.25. Use the common batch with any one color set, or print a full kit.
+
+[Workshop and print files](../../releases/toytem/v4.1/index.html) · [Compare heads](../../releases/toytem/v4.1/family.html#heads) · [Shared parts](../../releases/toytem/v4.1/family.html#parts) · [Size inputs](../../design/products/toytem/specs.py)
+
+[![Three Toytem sizes at the same scale](docs/v4/lineup.png)](../../releases/toytem/v4.1/family.html)
+
+[Lobe travel](docs/v4/heads.png) · [Shared shapes](docs/v4/sharing.png) · [Orange spring comparison](../../design/products/toytem/README.md#orange-spring)
+
 ## Red V3.10
 
 **[Print the two-color screw cap](prints/Red-V3/Toytem%20Red%20V3.10%20Upgrade%20A1.3mf)** or open the [V3.10 guide](docs/v3/README.md). Only part 16 changes from V3.9. Its white PETG logo prints flush with the black face. The posts, trigger and cables fit as before. The [one-change cap](prints/Red-V3/Toytem%20Red%20V3.10%20Low%20purge%20cap%20A1.3mf) saves purge with a thinner white layer.

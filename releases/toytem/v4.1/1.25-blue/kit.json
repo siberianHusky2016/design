@@ -1,0 +1,340 @@
+{
+  "title": "Toytem Blue 1.25 V4.1",
+  "spec": {
+    "size": "1.25",
+    "name": "Blue",
+    "color": "#1854CC",
+    "reference_mm": [
+      25.7,
+      42.3
+    ],
+    "arc": [
+      [
+        -21.15,
+        -2.65
+      ],
+      [
+        -21.105,
+        -0.55
+      ],
+      [
+        -21.02,
+        0.7
+      ],
+      [
+        -20.84,
+        2.55
+      ],
+      [
+        -20.38,
+        4.3
+      ],
+      [
+        -19.43,
+        5.48
+      ],
+      [
+        -17.5,
+        6.67
+      ],
+      [
+        -13.95,
+        8.65
+      ],
+      [
+        -9.8,
+        10.21
+      ],
+      [
+        -5.0,
+        10.98
+      ],
+      [
+        0.0,
+        11.46
+      ]
+    ],
+    "heel": [
+      [
+        0.0,
+        11.46
+      ],
+      [
+        5.5,
+        11.25
+      ],
+      [
+        9.6,
+        10.3
+      ],
+      [
+        12.9,
+        8.45
+      ],
+      [
+        14.16,
+        3.2
+      ],
+      [
+        13.9,
+        -3.7
+      ],
+      [
+        11.8,
+        -7.25
+      ],
+      [
+        6.0,
+        -9.3
+      ],
+      [
+        -1.0,
+        -9.45
+      ],
+      [
+        -8.0,
+        -9.1
+      ],
+      [
+        -17.5,
+        -8.85
+      ],
+      [
+        -20.05,
+        -7.45
+      ],
+      [
+        -21.15,
+        -2.65
+      ]
+    ],
+    "window": [
+      -16.6,
+      -15.35,
+      -3.7,
+      1.92
+    ],
+    "holes": [
+      [
+        -7.25,
+        5.05,
+        2.05
+      ],
+      [
+        7.55,
+        2.0,
+        1.97
+      ]
+    ],
+    "clock_deg": 251.5
+  },
+  "parts": [
+    {
+      "id": 1,
+      "name": "Frame",
+      "filaments": [
+        "black",
+        "blue"
+      ],
+      "support": true,
+      "shared_geometry": true,
+      "print_set": "sized",
+      "spare": false
+    },
+    {
+      "id": 2,
+      "name": "Trigger face",
+      "filaments": [
+        "black"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    },
+    {
+      "id": 3,
+      "name": "Trigger back",
+      "filaments": [
+        "black"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    },
+    {
+      "id": 4,
+      "name": "Axle sleeve",
+      "filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    },
+    {
+      "id": 5,
+      "name": "Nut cap",
+      "filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    },
+    {
+      "id": 6,
+      "name": "Front spring",
+      "filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    },
+    {
+      "id": 7,
+      "name": "Rear spring",
+      "filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    },
+    {
+      "id": 8,
+      "name": "Front inner lobe",
+      "filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": false,
+      "print_set": "sized",
+      "spare": false
+    },
+    {
+      "id": 9,
+      "name": "Front outer lobe",
+      "filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": false,
+      "print_set": "sized",
+      "spare": false
+    },
+    {
+      "id": 10,
+      "name": "Rear inner lobe",
+      "filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": false,
+      "print_set": "sized",
+      "spare": false
+    },
+    {
+      "id": 11,
+      "name": "Rear outer lobe",
+      "filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": false,
+      "print_set": "sized",
+      "spare": false
+    },
+    {
+      "id": 12,
+      "name": "Spare front spring",
+      "filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": true
+    },
+    {
+      "id": 13,
+      "name": "Spare rear spring",
+      "filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": true
+    },
+    {
+      "id": 14,
+      "name": "Front pivot pin",
+      "filaments": [
+        "black"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    },
+    {
+      "id": 15,
+      "name": "Rear pivot pin",
+      "filaments": [
+        "black"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    },
+    {
+      "id": 16,
+      "name": "Trigger logo cover",
+      "filaments": [
+        "black",
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    },
+    {
+      "id": 17,
+      "name": "Trigger nut cover",
+      "filaments": [
+        "black"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    }
+  ],
+  "span_mm": {
+    "open": 42.3,
+    "pulled": 27.26508559503375
+  },
+  "travel_mm": 18.0,
+  "tilt_deg": 11.5,
+  "preload_deg": 26.0,
+  "wire_diameter_mm": 0.61,
+  "crimp_centers_mm": {
+    "inner": 65.88692638223336,
+    "outer": 67.14151163306927
+  },
+  "hardware": {
+    "axle_screw": "#6-32 x 2 in",
+    "trigger_screws": "2 x #6-32 x 3/8 in",
+    "nuts": 3,
+    "crimp_tubes": 8
+  }
+}

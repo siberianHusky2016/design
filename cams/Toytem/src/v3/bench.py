@@ -7,15 +7,23 @@ from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.figure import Figure
 from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
 
+from design.products.toytem.parts.lines import crimp_spacing
+
 from . import model as m
 from . import spring as sp
-from .lines import route
 
 OUT = Path(__file__).resolve().parents[2] / "docs/v3/bench.pdf"
 INK, GRAY, LIGHT, RED, TEAL = "#1c292e", "#526773", "#dce4e6", "#bb2436", "#146d75"
 
 
-def build():
+def build(cam=None, destination=OUT):
+    """Draw the selected size at 1:1, or regenerate the original Red cards."""
+    label_text = (
+        "RED V3.10" if cam is None else cam.title.removeprefix("Toytem ").upper()
+    )
+    model = m if cam is None else cam
+    phase = cam.spec.clock_deg if cam is not None else 0.0
+
     fig = Figure(figsize=(210 / 25.4, 297 / 25.4))
     ax = fig.add_axes((0, 0, 1, 1))
     ax.set(xlim=(0, 210), ylim=(297, 0))
@@ -43,7 +51,7 @@ def build():
     label(
         13,
         13,
-        "TOYTEM    /    RED V3.10                                      CABLE SETUP    /    1 OF 4",
+        f"TOYTEM    /    {label_text}                                      CABLE SETUP    /    1 OF 4",
         8,
         RED,
         True,
@@ -134,13 +142,13 @@ def build():
         9,
     )
     for cx, t, text in [
-        (47, 0, "OPEN   /   52.2 mm"),
-        (114, 1, "PULLED   /   32.0 mm"),
+        (47, 0, f"OPEN   /   {model.pair_span(0, 0, 1):.1f} mm"),
+        (114, 1, f"PULLED   /   {model.pair_span(1, 0, 1):.1f} mm"),
     ]:
         cy = 195
         for j, (sign, c) in enumerate([(-1, TEAL), (1, RED)]):
-            theta = m.angles(t, 0, 1)[j]
-            p = np.array(m.lobe_profile().exterior.coords) @ m.rot(theta).T
+            theta = model.angles(t, 0, 1)[j]
+            p = np.array(model.lobe_profile().exterior.coords) @ m.rot(theta).T
             half = -np.min(p[:, 0])
             ax.fill(cx + sign * p[:, 0], cy - p[:, 1], c, alpha=0.075, linewidth=0)
             ax.plot(
@@ -168,9 +176,9 @@ def build():
     title("04", 245, "Mark the MildCountry cable")
     label(197, 245, "CRIMP CENTERS   /   ACTUAL SIZE", 8, GRAY, True, "right")
     for j, name in enumerate(("08 + 10   INNER", "09 + 11   OUTER")):
-        p = route(0, j)["wire"]
-        spacing = np.linalg.norm(np.diff(p[18:22], axis=0), axis=1).sum() + 2 * 1.45
-        assert np.isclose(spacing, [65.887, 67.142][j], atol=0.005)
+        spacing = crimp_spacing(j)
+        if cam is None:
+            assert np.isclose(spacing, [65.887, 67.142][j], atol=0.005)
         y = 255 + j * 12
         line(15, y, 15 + spacing, y, INK, 1)
         for x in (15, 15 + spacing):
@@ -189,9 +197,9 @@ def build():
         True,
     )
     with PdfPages(
-        OUT,
+        destination,
         metadata={
-            "Title": "Toytem Red V3.10 • Cable and spring setup",
+            "Title": f"Toytem {label_text} • Cable and spring setup",
             "CreationDate": None,
         },
     ) as pdf:
@@ -202,7 +210,7 @@ def build():
         label(
             13,
             13,
-            "TOYTEM    /    RED V3.10                       SPRING ASSEMBLY     /     2 OF 4",
+            f"TOYTEM    /    {label_text}                       SPRING ASSEMBLY     /     2 OF 4",
             8,
             RED,
             True,
@@ -251,16 +259,26 @@ def build():
         label(
             13,
             114,
-            "Look from the axle screw toward the nut. Both pairs have the same orientation from this end.",
+            (
+                "Look from the axle screw toward the nut. Match the key positions below. Only the lobe seats change."
+                if phase
+                else "Look from the axle screw toward the nut. Both pairs have the same orientation from this end."
+            ),
             9,
         )
         for i, deg in enumerate([0, sp.PRELOAD]):
             xx, yy, scale = 58 + 94 * i, 153, 2.25
-            spring = sp.spring(deg)
+            spring = sp.spring(deg) if cam is None else cam.spring(deg)
             draw(xx, yy, spring.slice(1.65), scale, INK)
-            draw(xx, yy, m.cut(sp.hub_key(), 0, 1).slice(0.5), scale, TEAL)
+            draw(
+                xx,
+                yy,
+                m.cut(sp.hub_key(), 0, 1).rotate((0, 0, phase)).slice(0.5),
+                scale,
+                TEAL,
+            )
             draw(xx, yy, spring.slice(-1), scale, RED)
-            center = np.radians(86 + sp.PRELOAD - deg)
+            center = np.radians(86 + phase + sp.PRELOAD - deg)
             line(
                 xx + 4 * np.cos(center),
                 yy - 4 * np.sin(center),
@@ -330,7 +348,7 @@ def build():
         label(
             13,
             13,
-            "TOYTEM    /    RED V3.10                         ROCKING TRIGGER    /    3 OF 4",
+            f"TOYTEM    /    {label_text}                         ROCKING TRIGGER    /    3 OF 4",
             8,
             RED,
             True,
@@ -474,7 +492,7 @@ def build():
             for x, value in zip(
                 (84, 114, 144, 174),
                 [m.pin_travel(t, q, side) for side in (1, -1)]
-                + [m.pair_span(t, q, side) for side in (1, -1)],
+                + [model.pair_span(t, q, side) for side in (1, -1)],
             ):
                 label(x, y, f"{value:.2f}", 8.5, INK, True)
         label(
@@ -500,7 +518,7 @@ def build():
         label(
             13,
             13,
-            "TOYTEM    /    RED V3.10                      TRIGGER COVERS    /    4 OF 4",
+            f"TOYTEM    /    {label_text}                      TRIGGER COVERS    /    4 OF 4",
             8,
             RED,
             True,
@@ -567,7 +585,7 @@ def build():
         # direction and leave the opposite screw outside the cropped view.
         from shapely import box as clip_box
 
-        shapes = {name: obj for name, _, obj, _ in m.rigid(0)}
+        shapes = {name: obj for name, _, obj, _ in model.rigid(0)}
         for name, offset, color in [
             ("Trigger back", 0, "#b9c4c8"),
             ("Trigger face", 0, "#d3dadd"),
@@ -619,7 +637,11 @@ def build():
                 "Insert a thin plastic pick. Lift each end a little at a time. Do not pry against the cables.",
                 "Check all four fastener faces. Replace loose or cracked covers. You can leave them off.",
                 "The white pivot rims 04 and 05 stay on the axle. They support the lobes.",
-                "From V3.9, replace only 16. Keep the trigger, nuts, screws and cable settings in place.",
+                (
+                    "From V3.9, replace only 16. Keep the trigger, nuts, screws and cable settings in place."
+                    if cam is None
+                    else f"Use four {cam.spec.name} {cam.spec.size} lobes. The two covers and both spring prints are common to all sizes."
+                ),
             )
         ):
             label(13, 233 + 8 * i, text, 9)

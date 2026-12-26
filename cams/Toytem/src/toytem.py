@@ -4,38 +4,15 @@ from math import cos, pi, sin
 
 import numpy as np
 from shapely import affinity as af
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union as union
 
+from design.components.markings.toytem import icon  # noqa: F401
 from shared.cams.contours import bezier, legend, rounded, symmetric
 
 FINGER_X = 29.0
 THUMB_Y = -147.0
 PEG_X = (24.35, 32.6)
-
-
-def icon():
-    # Hand-drawn vector interpretation of the Totem icon. Each arc
-    # tapers near the ends. The dot occupies its own paint recess.
-    def sweep(a, b, c, d):
-        curve = np.vstack([a, bezier(a, b, c, d)])
-        return union(
-            [
-                Point(*xy).buffer(0.235 + 0.135 * sin(pi * t) ** 0.85, quad_segs=8)
-                for t, xy in zip(np.linspace(0, 1, len(curve)), curve)
-            ]
-        )
-
-    mark = union(
-        [
-            sweep((-1.50, -107.42), (0.30, -107.35), (2.0, -108.14), (1.93, -110.56)),
-            sweep((-2.29, -110.94), (-2.64, -113.72), (-0.66, -115.04), (2.34, -114.89)),
-            Point(0.04, -110.65).buffer(0.54, quad_segs=24),
-        ]
-    ).simplify(0.018)
-
-    scaled = af.scale(mark, xfact=0.87, yfact=0.83, origin=(0, -111.0))
-    return af.translate(af.translate(scaled, yoff=0.73), yoff=110.4)
 
 
 def outer_window():
@@ -95,7 +72,9 @@ def arc_y(x):
 def bridge():
     # Roof of thumb recess. Printed centre block locates the end eyes.
     xs = np.linspace(-19.1, 19.1, 97)
-    shape = Polygon([(x, arc_y(x)) for x in xs] + [(x, arc_y(x) + 8.3) for x in xs[::-1]])
+    shape = Polygon(
+        [(x, arc_y(x)) for x in xs] + [(x, arc_y(x) + 8.3) for x in xs[::-1]]
+    )
     tabs = [
         rounded(18.3, -134.4, 21.6, -129.75, 0.62),
         rounded(-21.6, -134.4, -18.3, -129.75, 0.62),
@@ -129,7 +108,11 @@ def marking():
         glyph = legend(ch, step, w, h, sw, False)
         theta = -np.sign(offset) * 16 * (abs(offset) / 16) ** 0.82
         glyph = af.rotate(af.translate(glyph, yoff=111.45), theta, origin=(0, 0))
-        group.append(af.translate(glyph, xoff=offset, yoff=y - 4.4 * (abs(offset) / 19.1) ** 1.82))
+        group.append(
+            af.translate(
+                glyph, xoff=offset, yoff=y - 4.4 * (abs(offset) / 19.1) ** 1.82
+            )
+        )
     return union(group)
 
 

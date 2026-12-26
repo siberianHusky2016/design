@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Toytem {{VERSION}} · Compare sizes</title>
+<script>if (new URLSearchParams(location.search).has('poster')) document.documentElement.className='poster';</script>
+<style>
+:root{--ink:#192b2d;--soft:#546768;--line:#d7dfdc;--sheet:#f1f4f1;--accent:#1854cc;--gutter:clamp(16px,3.5vw,64px)}
+*{box-sizing:border-box}
+body{margin:0;background:white;color:var(--ink);font:14px/1.4 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+[hidden],.poster .tool,.print{display:none!important}
+button, input{color:inherit;cursor:pointer;font:inherit;accent-color:var(--accent);margin:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-align:center;border-radius:7px;font-weight:600;border:none;background:transparent;padding:8px 14px;min-height:36px;line-height:1.2;white-space:nowrap;transition:background .14s,color .14s;touch-action:manipulation}
+button:hover{background:#e5ebe8}
+button:focus-visible,input:focus-visible,#stage:focus-visible{outline:3px solid #327d9d;outline-offset:3px}
+button svg{flex:none;width:17px;height:17px;vertical-align:middle}
+main{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:590px;max-width:2050px;margin:auto}
+header,footer,nav,.row,.views,.actions,.inspect,.tools,.brand{display:flex;align-items:center}
+header{justify-content:space-between;padding:17px var(--gutter);gap:16px}
+.brand{gap:13px;line-height:1}
+h1{font-size:32px;margin:0;font-weight:700;letter-spacing:-1.7px}
+.word{border-left:1px solid #b1c1bd;padding:4px 0 4px 16px;margin-left:5px;color:var(--soft);font-size:15px}
+.mark{display:flex;gap:3px;transform:skew(-22deg);margin:0 4px 0 6px}
+.mark i{height:25px;width:8px;background:var(--tone);border-radius:2px}
+.safe{gap:8px;color:var(--soft);font-size:13px}
+.safe svg{width:18px;height:18px}
+nav{padding:7px var(--gutter) 11px;gap:10px;justify-content:space-between}
+.views,.actions,.inspect,.tools{gap:4px}
+nav .views{background:var(--sheet);padding:4px;border-radius:10px}
+.views [aria-pressed=true],.inspect [aria-pressed=true]{color:white;background:var(--ink)}
+.actions button{color:var(--soft);font-weight:500}
+.actions [aria-pressed=true]{background:#ebefec;color:var(--ink);font-weight:bold}
+.seam{border-left:1px solid var(--line);height:24px;margin:0 7px}
+#reset,#zoomIn,#zoomOut{padding:8px}
+#grid{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));position:relative;padding-inline:var(--gutter);background:#f2f5f2;border-block:1px solid var(--line)}
+.slot{position:relative;padding:14px max(10px,1.75vw);display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+.slot:not(:first-child){border-left:1px solid var(--line)}
+.slot .id{display:flex;gap:10px;align-items:baseline;min-width:0}
+.slot .id::before,.key::before{content:"";height:14px;aspect-ratio:1;border-radius:50%;background:var(--tone);align-self:center;display:inline-block}
+.id strong{font-size:25px;letter-spacing:-.8px;line-height:1.2}
+.id span{font-size:16px;color:var(--soft)}
+.reading{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.reading small,.reading b{font-size:14px}
+.reading small{font-weight:400;color:var(--soft)}
+#stage{position:relative;flex:1;min-height:235px;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#f7f9f6 0%,#f3f6f2 53%,#e7ede9 100%);isolation:isolate;cursor:grab;touch-action:none;user-select:none}
+#stage:active{cursor:grabbing}
+#field{position:absolute;inset:0 var(--gutter);display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));background-image:radial-gradient(circle,#c5cfca70 .7px,transparent .9px);background-size:19px 19px;background-position:center}
+.strip{position:relative}
+.guide{position:absolute;border-top:1.5px solid currentColor;line-height:0;text-align:center;font-size:14px;font-weight:bold;color:var(--ink);white-space:nowrap;display:flex;justify-content:center;}
+.guide::before,.guide::after{content:"";position:absolute;top:-5px;bottom:0;width:1px;border-left:1px dashed currentColor;opacity:.75}
+.guide::before{left:0}.guide::after{right:-1px}
+.guide span{display:block;position:absolute;top:-19px;font-size:14px}
+
+.strip:not(:first-child){border-left:1px solid #d9e1de}
+.strip::after{content:"";position:absolute;left:50%;bottom:var(--floor);transform:translateX(-50%);width:var(--shadow);height:18px;filter:blur(5px);background:radial-gradient(ellipse,#30474140 0%,#374a4a0d 50%,transparent 77%)}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hint,#ruler{position:absolute;bottom:15px;line-height:1;color:var(--soft);font-size:12px;pointer-events:none}
+#ruler{left:var(--gutter);text-align:center;min-width:30px}
+#ruler:before{content:"";display:block;height:6px;border:solid currentColor;border-width:0 1px 1px;margin-bottom:5px}
+#hint{right:var(--gutter)}
+#loading{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;z-index:3;text-align:center;background:var(--sheet);padding:20px}
+#frameNote{padding:17px var(--gutter);font-size:14px;text-align:center;border-top:1px solid var(--line)}
+#partsPanel{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px var(--gutter);gap:13px;min-height:60px}
+.inspect{flex-wrap:wrap}
+.inspect button{padding-inline:12px;background:var(--sheet);min-height:34px}
+.inspect button:hover{background:#dce6e3}
+.inspect button[aria-pressed=true]{background:var(--ink)}
+.key::before{height:10px;box-shadow:0 0 0 1px #ffffff99}
+#explain{font-size:13px;color:var(--soft);max-width:575px;margin:0}
+#readout{position:absolute;left:8px;top:8px;background:var(--ink);color:white;font-size:13px;font-weight:600;line-height:1.35;pointer-events:none;padding:8px 12px;border-radius:6px;max-width:230px}
+footer{border-top:1px solid var(--line);padding:20px var(--gutter);gap:clamp(18px,3vw,62px)}
+#cycle{background:var(--ink);color:white;min-width:106px;height:44px;border-radius:9px}
+#cycle:hover{background:#294c50}
+#cycle[aria-pressed=true] .run,#cycle[aria-pressed=false] .pause{display:none}
+.slider{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;flex:1;font-size:14px;min-width:0}
+.slider label{font-weight:600}
+.slider output{font-weight:500;color:var(--soft)}
+input[type=range]{height:20px;grid-column:1/-1;width:100%;min-width:0;appearance:none;background:linear-gradient(to right,#d7dfdc 0 var(--from,0%),var(--accent) var(--from,0%) var(--to,0%),#d7dfdc var(--to,0%) 100%) center / 100% 4px no-repeat}
+input[type=range]::-webkit-slider-thumb{width:17px;height:17px;border-radius:100%;border:2px solid white;background:var(--accent);box-shadow:0 0 0 1px var(--accent);appearance:none;margin-left:1px}
+.tools button{background:var(--sheet);padding:11px 14px;min-height:42px}
+.tools button:hover{background:#e1eae6}
+.footnote{display:flex;padding:0 var(--gutter) 14px;justify-content:space-between;font-size:12px;color:var(--soft);gap:16px}
+.footnote span:last-child{text-align:right}
+.poster .print{display:flex!important}
+.poster .slot{padding-block:18px}
+.poster .id strong{font-size:31px}
+.poster .id span{font-size:19px}
+.poster .reading b,.poster .reading small{font-size:17px}
+.poster .reading small{font-size:15px}
+.poster main{min-height:0}
+.poster header{padding-block:22px}
+.poster .footnote{padding-block:14px;border-top:1px solid var(--line);font-size:15px}
+.poster .word{font-size:17px}
+.poster .safe{font-size:15px}
+@media(max-width:1050px){
+ .slot{flex-direction:column;align-items:center;justify-content:center;padding-block:10px}
+ .id strong{font-size:22px}.id span{font-size:14px}.slot .id{gap:7px}
+ .reading small,.reading b{font-size:13px}
+ #partsPanel{flex-direction:column;gap:6px;text-align:center}
+ #explain{max-width:none}
+ #hint{display:none}
+}
+@media(max-width:750px){
+ :root{--gutter:14px}
+ header{padding-block:15px;gap:12px}
+ .word{display:none}h1{font-size:25px}.mark{gap:2px;margin-inline:4px}.mark i{width:6px;height:20px}.brand{gap:8px}
+ .safe{max-width:200px;font-size:11.5px;line-height:1.3}.safe svg{display:none}
+ nav{gap:4px;padding-block:0 11px;flex-wrap:wrap}
+ button{font-size:13px;padding-inline:9px}
+ .actions,.views{gap:1px}
+ .actions .seam,#zoomIn,#zoomOut,.views svg{display:none}
+ .actions button{padding-inline:7px}
+ footer{display:grid;grid-template-columns:1fr 1fr;padding-block:14px;gap:10px 22px}
+ .slider{grid-row:1;font-size:13px}
+ #cycle{min-width:0;width:100%;height:36px}.tools{justify-content:end}
+ .tools button{flex:1;min-height:36px;padding:8px 6px}
+ .footnote{font-size:11.5px;gap:10px}
+ .footnote:has(#colorNote:not([hidden])){flex-wrap:wrap}
+ #colorNote{order:3;flex-basis:100%;text-align:center;padding-top:6px;border-top:1px solid var(--line)}
+ #help,#caption{flex:1}
+ .slot .id::before{height:10px}.slot .id{gap:5px}.id strong{font-size:20px}
+ #partsPanel{padding:8px var(--gutter)}
+ .inspect{gap:3px;justify-content:center}.inspect button{padding-inline:9px;font-size:12px}.key::before{height:8px}
+ #explain,#frameNote{font-size:12px}#ruler{display:none}
+}
+@media(max-width:500px){
+ nav{justify-content:center}
+ .views,.actions{flex:1 0 100%;justify-content:center}
+ .views button,.actions button{flex:1;min-height:33px}
+ .views button{padding-inline:5px}
+ #reset{flex:0 0 40px}
+ .slot .id{flex-wrap:wrap;justify-content:center;row-gap:0}
+ .id span{font-size:12px}.id strong{font-size:18px}.slot .id::before{height:8px}
+ .slot{padding-inline:2px}.reading{gap:3px}.reading small,.reading b{font-size:11px}
+ .reading.dual{flex-direction:column;align-items:center;gap:0}
+ .inspect button{padding-inline:6px;gap:4px}
+}
+@media(max-height:660px) and (min-width:751px){
+ header{padding-block:10px}nav{padding-block:0 8px}.slot{padding-block:7px}footer{padding-block:11px}
+ main{min-height:540px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><div aria-hidden="true" class="mark"></div><h1>Toytem</h1><span class="word">{{VERSION}} &nbsp; / &nbsp; Size comparison</span></div>
+ <div class="row safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 2v2"/></svg>Tabletop toys only. Never use for climbing or load support.</div>
+</header>
+<nav class="tool" aria-label="Comparison controls">
+ <div class="views" role="group" aria-label="Mode">
+  <button data-mode="lineup"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="5" width="3" height="13" rx=".7"/><rect x="8.5" y="3" width="3" height="15" rx=".7"/><rect x="15" y="1.8" width="3" height="16.2" rx=".7"/></svg>Lineup</button>
+  <button data-mode="heads">Heads</button>
+  <button data-mode="frames">Frames</button>
+  <button data-mode="parts">Shared parts</button>
+ </div>
+ <div class="actions" role="group" aria-label="Camera">
+  <button data-angle="angle">Oblique</button>
+  <button data-angle="grip">Grip</button>
+  <button data-angle="side">Side</button>
+  <span class="seam"></span>
+  <button id="zoomOut" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10h14"/></svg></button>
+  <button id="zoomIn" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10h14M10 3v14"/></svg></button>
+  <button id="reset" aria-label="Reset view and motion" title="Reset view and motion"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path d="M2.7 8A7 7 0 1 1 4 14M2.5 3v5.2h5.2"/></svg></button>
+ </div>
+</nav>
+<div id="grid"></div>
+<div id="stage" tabindex="0" aria-label="Linked 3D models. Drag or use the arrow keys to rotate. Use the wheel or plus and minus keys to zoom.">
+ <div id="field"></div>
+ <div id="ruler"></div>
+ <div id="hint" class="tool">Drag to rotate &nbsp;·&nbsp; Scroll to zoom</div>
+ <div id="loading" role="status">Loading local CAD models…</div>
+ <div id="readout" hidden></div>
+</div>
+<section id="partsPanel" class="tool" aria-label="Parts by group" hidden>
+ <div class="inspect">
+  <button data-show="all">All</button>
+  <button class="key" data-show="shared" style="--tone:#278780">Shared</button>
+  <button class="key" data-show="sized" style="--tone:#e58b26">Size-specific</button>
+  <button class="key" data-show="metal" style="--tone:#969ba1">Hardware</button>
+ </div>
+ <p id="explain"></p>
+</section>
+<div id="frameNote" class="tool" hidden>All three frames use the same part 01. Only the filament for the two stripes on each face changes.</div>
+<footer class="tool">
+ <button id="cycle" aria-pressed="false">
+  <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path class="run" d="M4 2l13 8-13 8z"/><path class="pause" d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg>
+  <span>Cycle</span>
+ </button>
+ <div class="slider"><label for="pull">Center pull</label><output id="mm" for="pull"></output><input type="range" id="pull" min="0" step=".1" value="0"></div>
+ <div class="slider"><label for="tilt">Tilt</label><output id="degrees" for="tilt"></output><input type="range" id="tilt" step=".1" value="0"></div>
+ <div class="tools">
+  <button id="level">Level</button>
+  <button id="uneven">Off-axis</button>
+ </div>
+</footer>
+<div class="footnote">
+ <span class="tool" id="help">All sizes move together at the same scale.</span>
+ <span class="print" id="stamp"></span>
+ <span class="tool" id="colorNote" hidden>Blue is a custom accent. The commercial Totem 1.25 is green.</span>
+ <span id="caption">Span is the modeled width across one lobe pair.</span>
+</div>
+</main>
+<!-- THREE -->
+<script id="assets" type="application/octet-stream"><!-- CAD --></script>
+<script>/* APP */</script>
+</body>
+</html>

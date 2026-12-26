@@ -1,0 +1,10 @@
+{
+  "version": "4.1",
+  "inputs": "c9bb558e88b57bc6b087b2b598374bb2e302f103a3478ebb21aa801fed2de660",
+  "sizes": [
+    "1.25",
+    "1.50",
+    "1.80"
+  ],
+  "validation": "Full CAD checks. Slicing and physical fit are separate."
+}
