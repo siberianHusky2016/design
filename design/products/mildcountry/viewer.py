@@ -11,7 +11,7 @@ from design.components.hardware import wire
 from design.core import viewer as v
 from design.core.geometry import mesh as triangulate
 from design.core.geometry import post
-from design.products.mildcountry import printing
+from design.products.mildcountry import finger_fit, printing
 from design.products.mildcountry.parts import stem, wires
 from design.products.mildcountry.specs import HALF
 
@@ -26,19 +26,19 @@ INFO = {
     ),
     "Bridge": (
         (0, 0, 0),
-        "Seat the keyed pilot in the black bridge. The two circular pockets support the inner lobe bosses.",
+        "The same bridge fits all three sizes. Point both axle flats toward the thumb loop and seat each collar in its pocket.",
     ),
     "Trigger": (
         (-44, -29, 0),
-        "Print both trigger colors together. Align the rear rib with the groove on the size side.",
+        "Both cable pairs moved 1.5 mm toward the stem. The extended wings leave 16 mm between the outside flare and each tip.",
     ),
     "Axle A": (
         (0, 0, -147),
-        "With the WC logo facing you and the head up, insert A from the left through the front hole. Its ring grooves are near the center.",
+        "With the WC logo facing you, insert A from the left into the front bore. Grooves near center. Flat toward loop.",
     ),
     "Axle B": (
         (0, 0, 147),
-        "Insert B from the right through the rear hole, on the size side. Its ring grooves are near the ends.",
+        "Insert B from the right through the rear bore. Grooves near the ends. Flat toward loop.",
     ),
     "#6-32 hex nut": (
         (26, -29, 0),
@@ -57,7 +57,7 @@ STACK = {
     ),
     "cap": (
         62,
-        "Seat the outer lobe boss in the round pocket on axle A. Check that both split tips spring open inside the rims.",
+        "Press over the two round ends. Seat the outer lobe boss in the pocket on A. Check both split tips inside the rims.",
     ),
 }
 
@@ -114,7 +114,7 @@ def dataset(cam):
             "number": n,
             "plate": zone,
             "byColor": printing.PLATE_ORDER.index(zone - 1) + 1 if zone else None,
-            "upgrade": n in printing.UPGRADE_PARTS if cam.spec.size == 2 else None,
+            "shared": n in printing.SHARED_PARTS,
             "trim": None,
             "color": part.color,
             "metal": not zone,
@@ -166,7 +166,17 @@ def dataset(cam):
                     "poses": v.movement(np.array([row[name][end] for row in tubes])),
                 }
             )
+    gauges = finger_fit.seats(cam.rail)
+    clearances = [
+        finger_fit.clearance(gauges, -cam.spec.pull(t), dict(cam.paths(t)), frames)
+        for t, frames in zip(steps, tubes, strict=True)
+    ]
     kit = {
+        "fingers": {
+            "offset": finger_fit.CENTER,
+            "gauges": [[g.diameter, g.height] for g in gauges],
+            "clearance": np.round(clearances, 3).tolist(),
+        },
         "parts": parts,
         "axles": [-HALF, HALF],
         "routes": v.routing([cam.lines(t) for t in steps]),
@@ -180,7 +190,7 @@ def dataset(cam):
 def export(cam, output, guide="index.html"):
     """Link only to print projects available in this specific build."""
     projects = printing.projects(cam, output.parent)
-    labels = {"by_color": "By color", "single": "One plate", "upgrade": "Upgrade"}
+    labels = {"by_color": "By color", "single": "One plate", "sized": "5 parts"}
     links = [f'<a href="{quote(guide)}">Build guide</a>']
     for key, caption in labels.items():
         if key in projects:
@@ -189,7 +199,7 @@ def export(cam, output, guide="index.html"):
             )
     spec = cam.spec
     tokens = {
-        "{{model}}": "MildCountry V2.3" if spec.size == 2 else "MildCountry prototype",
+        "{{model}}": "MildCountry V2.5",
         "{{label}}": f"{spec.accent} #{spec.size}",
         "{{size}}": str(spec.size),
         "{{joint_y}}": f"{-cam.joint.head_seat - 25:g}",

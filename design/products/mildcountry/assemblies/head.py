@@ -36,7 +36,7 @@ def head_parts(spec, colors, gaps):
         yield Item(
             f"{label} cap",
             head.plate(),
-            pose(z=side * (head.FACE + head.PLATE), side=-side),
+            pose(z=side * (head.FACE + head.PLATE + head.cap_lift(gaps)), side=-side),
             white,
             "fixed",
         )

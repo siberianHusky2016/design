@@ -1,16 +1,49 @@
-"""Compatibility entry point for the original Gold V2.3 scripts.
+"""Compatibility entry point for the archived Gold V2.3 scripts.
 
-The implementation lives in the MildCountry family. This module only binds
-the Gold configuration and the original paths for the archived study.
+Restore the original CAD package from the local release commit only for
+these historical commands. The active V2.4 builder never loads this module.
 """
 
+import io
+import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+REVISION = "78c32d9fb2a8217d02c05e9b93e99b31d59ddc7a"
+
+
+def _reference_source():
+    # The original package resolves its artwork, renderer and hashes relative
+    # to the checkout. Use an isolated copy, leaving the user's tree untouched.
+    if "design" in sys.modules:
+        raise RuntimeError("Run the V2.3 study scripts in a separate Python process.")
+    archive = subprocess.check_output(
+        [
+            "git",
+            "archive",
+            "--format=zip",
+            REVISION,
+            "design",
+            "shared/artwork.scad",
+            "cams/MildcountryV2/src/model.py",
+            "shared/cams/contours.py",
+            "shared/cams/docs/assembly.html",
+            "releases/mildcountry/v2.3/SHA256SUMS",
+        ],
+        cwd=ROOT,
+    )
+    reference = TemporaryDirectory(prefix="mildcountry-v23-")
+    with ZipFile(io.BytesIO(archive)) as source:
+        source.extractall(reference.name)
+    sys.path[:0] = [reference.name, str(ROOT)]
+    return reference
+
+
+_reference = _reference_source()
 
 from design.core.geometry import mesh  # noqa: F401
 from design.products.mildcountry import printing

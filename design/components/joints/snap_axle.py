@@ -5,6 +5,7 @@ All dimensions are in millimeters. These parts are for tabletop models only.
 """
 
 from dataclasses import dataclass
+from math import sqrt
 
 import manifold3d as md
 from shapely import Polygon
@@ -32,16 +33,88 @@ class SnapAxleFit:
     well_depth: float = 2.4
     groove_depth: float = 0.2
     groove_offset: float = 3.0
+    bridge_clearance: float = 0.20  # radial, including the bed-facing flat
+    bed_cut: float = 0.40
+    entry: float = 0.25
+    # Snap dimensions relative to the cap. Axle B also uses the outward
+    # travel to locate its ring grooves at the far limit of cap movement.
+    catch_clearance: float = 0.25  # axial travel past the cap's ledge
+    hook_overlap: float = 0.33  # radial engagement after springback
+    hook_land: float = 0.46
+    tip_recess: float = 0.15
+    split_width: float = 1.40
+    squeeze_clearance: float = 0.10
+
+    @property
+    def shoulder(self):
+        return self.face + self.plate - self.well_depth + self.catch_clearance
+
+    @property
+    def tip_end(self):
+        return self.face + self.plate - self.tip_recess
+
+    @property
+    def squeeze(self):
+        """Inward travel per hook to pass through the bore with clearance."""
+        return self.hook_overlap + self.squeeze_clearance
+
+    def split_root(self, h):
+        stop = self.face + (self.seat if h == -1 else 0)
+        return stop + self.split_width / 2 + 0.10
+
+    @property
+    def bed_radius(self):
+        """Local -Y rests on the bed and points toward the thumb loop in use."""
+        return self.shaft / 2 - self.bed_cut
+
+    @property
+    def bridge_bore(self):
+        return self.shaft + 2 * self.bridge_clearance
+
+    def _flat(self, body, allowance=0.0):
+        return body.trim_by_plane((0, 1, 0), -self.bed_radius - allowance)
+
+    def bridge_tool(self, h):
+        """D-shaped shaft guide with a keyed, chamfered collar pocket.
+
+        In these coordinates the lip of the collar recess is at Z=0 and
+        +Z goes into the bridge. Match the entry slope on the flat too.
+        """
+        r = self.bridge_bore / 2
+        t = self.collar / 2 + self.bridge_clearance
+        e = self.entry
+        d = self.collar_depth
+        length = 2 * self.bridge_half + 1
+        core = turn(
+            [
+                (0, -1),
+                (t + e, -1),
+                (t + e, 0),
+                (t, e),
+                (t, d),
+                (r + e, d),
+                (r, d + e),
+                (r, length),
+                (0, length),
+            ]
+        )
+        tool = self._flat(core, self.bridge_clearance)
+        # The outer chamfer catches a small misalignment at insertion.
+        ramp = core.trim_by_plane((0, 0, -1), -e)
+        ramp = ramp.trim_by_plane(
+            (0, 1, -1), -(self.bed_radius + self.bridge_clearance + e) / sqrt(2)
+        )
+        return (tool + ramp).transform(pose(side=-h)[:3])
 
     def groove(self, h):
         """A (-1) returns the inner lobe. B (+1) returns the outer lobe."""
         if h not in (-1, 1):
             raise ValueError("Axle must be A (-1) or B (+1)")
-        return (
-            self.bridge_half + self.groove_offset
-            if h == -1
-            else self.face - self.groove_offset
-        )
+        if h == -1:
+            return self.bridge_half + self.groove_offset
+        # The outer lobe can follow the cap out to the snap shoulder.
+        # Mirror the inner stud's working range at that extreme.
+        return self.face + self.catch_clearance - self.groove_offset
 
     @property
     def lobe_bore(self):
@@ -89,31 +162,63 @@ class SnapAxleFit:
             )
         rod = turn([*profile, (radius, stop), (0, stop)])
         floor = self.bridge_half - (self.seat if h == 1 else 0)
-        collar = post(self.collar, self.collar_depth - 0.1, floor - self.collar_depth)
+        # Ease both shaft-to-collar transitions and bevel the leading rim.
+        # The square portion on the leading face still seats in the bridge.
+        z = floor - self.collar_depth
+        outer = self.collar / 2
+        collar = turn(
+            [
+                (0, z - 0.20),
+                (radius - 0.03, z - 0.20),
+                (radius + 0.035, z - 0.09),
+                (radius + 0.10, z - 0.03),
+                (radius + 0.18, z),
+                (outer - 0.20, z),
+                (outer, z + 0.20),
+                (outer, floor - 0.10),
+                (radius + 0.15, floor - 0.10),
+                (radius + 0.04, floor - 0.06),
+                (radius - 0.03, floor + 0.04),
+                (0, floor + 0.04),
+            ]
+        )
         rod += collar.transform(pose(side=h)[:3])
+        # A single continuous land runs through *both* grooves and collar.
+        # The collar key keeps the flat clear of the wrap on each return.
+        rod = self._flat(rod)
 
-        lip = self.face + self.plate - self.well_depth + 0.1
-        end = self.face + self.plate - 0.3
+        lip = self.shoulder
+        end = self.tip_end
         stem_radius = self.cap_hole / 2 - 0.2
-        lip_radius = self.cap_hole / 2 + 0.25
+        lip_radius = self.cap_hole / 2 + self.hook_overlap
+        # Square trailing face for retention, short cylindrical land for
+        # printing, then a 23.2 degree ramp toward the recess opening.
         tip = turn(
             [
                 (0, stop - 0.04),
                 (stem_radius, stop - 0.04),
                 (stem_radius, lip),
                 (lip_radius, lip),
-                (lip_radius, lip + 0.38),
-                (1.96, end),
+                (lip_radius, lip + self.hook_land),
+                (self.cap_hole / 2 - 0.33, end),
                 (0, end),
             ]
         )
-        relief = post(4.30, 10, stop - 0.1)
-        tip ^= relief.translate((0.35, 0, 0)) + relief.translate((-0.35, 0, 0))
-        split = md.Manifold.cube((1.25, 7, 11), True).translate((0, 0, stop + 6.25))
-        root = post(1.25, 7, -3.5).rotate((90, 0, 0))
-        split += root.translate((0, 0, stop + 0.75))
+        # Each relaxed hook is an offset circular segment. When squeezed,
+        # both centers line up with the bore, including the transverse edges.
+        relief = post(self.cap_hole - 2 * self.squeeze_clearance, 10, stop - 0.1)
+        tip ^= relief.translate((self.squeeze, 0, 0)) + relief.translate(
+            (-self.squeeze, 0, 0)
+        )
+        root_z = self.split_root(h)
+        split = md.Manifold.cube((self.split_width, 7, 11), True).translate(
+            (0, 0, root_z + 5.5)
+        )
+        root = post(self.split_width, 7, -3.5).rotate((90, 0, 0))
+        split += root.translate((0, 0, root_z))
+        half = self.split_width / 2
         flare = Polygon(
-            [(-0.625, lip), (0.625, lip), (1.02, end + 0.10), (-1.02, end + 0.10)]
+            [(-half, lip), (half, lip), (1.10, end + 0.10), (-1.10, end + 0.10)]
         )
         split += prism(flare, 8, -4).rotate((90, 0, 0))
         for side in (-1, 1):

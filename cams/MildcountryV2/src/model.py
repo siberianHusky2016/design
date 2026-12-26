@@ -39,9 +39,11 @@ from design.products.mildcountry.profiles import (  # noqa: F401
 from design.products.mildcountry.specs import (  # noqa: F401
     EYE_X,
     HALF,
-    SIZES,
     Design,
     polar,
+)
+from design.products.mildcountry.specs import (
+    REFERENCE_SIZES as SIZES,
 )
 from shared.cams.contours import bezier, rounded_plate, symmetric
 

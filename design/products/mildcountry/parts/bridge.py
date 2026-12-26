@@ -7,7 +7,7 @@ import manifold3d as md
 import numpy as np
 
 from design.components.joints.keyed import StemJoint
-from design.core.geometry import pose, post, rounded_plate, turn
+from design.core.geometry import pose, rounded_plate, turn
 
 from . import head
 
@@ -67,9 +67,9 @@ def _neck(stop):
 
 
 @lru_cache(None)
-def bridge(spec):
-    """Prepare a size-specific bridge. The cylindrical bosses turn in the seats."""
-    joint = StemJoint.for_spec(spec, center=SIDE)
+def bridge():
+    """Use one bridge for all three sizes. The cylindrical bosses turn in the seats."""
+    joint = StemJoint.universal(center=SIDE)
     bar = head.backing(5.95)
     neck = _neck(joint.stop)
     # Blend additional wall thickness around the long screwdriver passage.
@@ -82,14 +82,8 @@ def bridge(spec):
         face = SIDE * (1 + side)
         pocket = head.bearing_pocket()
         body -= pocket.transform(pose(head.HALF, 0, face, side=-side)[:3])
-        body -= post(head.FIT.shaft + 0.25, 2 * SIDE + 3.6, -1).translate(
-            (side * head.HALF, 0, 0)
-        )
         floor = 0 if side < 0 else 2 * SIDE - head.SEAT
-        body -= post(
-            round(head.FIT.collar + 2 * head.FIT.radial_clearance, 8),
-            head.FIT.collar_depth,
-        ).transform(pose(side * head.HALF, 0, floor, side=-side)[:3])
+        body -= head.FIT.bridge_tool(side).translate((side * head.HALF, 0, floor))
     body -= joint.bore(joint.tunnel, -8, joint.head_seat)
     body -= joint.bore(joint.passage, joint.head_seat - 0.2, joint.stop + 1)
     return body - joint.socket()

@@ -1,0 +1,174 @@
+{
+  "title": "MildCountry V2.4 Gold 2",
+  "spec": {
+    "size": 2,
+    "accent": "Gold",
+    "radius": 39.05,
+    "grooves": 19,
+    "eye": 25,
+    "angle": 24,
+    "sweep": 56,
+    "rest": 62
+  },
+  "travel_mm": 23.637,
+  "upper_stop_mm": 56.4,
+  "lower_stop_mm": 92.637,
+  "pilot_mm": 5.1,
+  "printed": [
+    {
+      "id": 1,
+      "name": "Stem",
+      "shared": false,
+      "filaments": [
+        "Black"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Bridge",
+      "shared": true,
+      "filaments": [
+        "Black"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Trigger",
+      "shared": true,
+      "filaments": [
+        "Black",
+        "White"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Left inner lobe",
+      "shared": false,
+      "filaments": [
+        "Gold"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Left spacer",
+      "shared": true,
+      "filaments": [
+        "White"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Left outer lobe",
+      "shared": false,
+      "filaments": [
+        "Gold"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Left cap",
+      "shared": true,
+      "filaments": [
+        "White"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Right inner lobe",
+      "shared": false,
+      "filaments": [
+        "Gold"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Right spacer",
+      "shared": true,
+      "filaments": [
+        "White"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Right outer lobe",
+      "shared": false,
+      "filaments": [
+        "Gold"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Right cap",
+      "shared": true,
+      "filaments": [
+        "White"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Axle A",
+      "shared": true,
+      "filaments": [
+        "White"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Axle B",
+      "shared": true,
+      "filaments": [
+        "White"
+      ]
+    }
+  ],
+  "screw_seat_mm": 49.0,
+  "nut_seat_mm": 96.1,
+  "nut_to_stop_mm": 3.463,
+  "hardware": [
+    "#6-32 \u00d7 2 in screw",
+    "#6-32 hex nut"
+  ],
+  "wire_diameter_mm": 0.61,
+  "wire_blank_mm": 180.0,
+  "wires": {
+    "Left inner": {
+      "marks_mm": [
+        28.503,
+        63.519,
+        114.466,
+        151.497
+      ],
+      "routed_mm": 126.993
+    },
+    "Left outer": {
+      "marks_mm": [
+        28.306,
+        63.716,
+        114.663,
+        151.694
+      ],
+      "routed_mm": 127.387
+    },
+    "Right inner": {
+      "marks_mm": [
+        28.503,
+        63.519,
+        114.466,
+        151.497
+      ],
+      "routed_mm": 126.993
+    },
+    "Right outer": {
+      "marks_mm": [
+        28.306,
+        63.716,
+        114.663,
+        151.694
+      ],
+      "routed_mm": 127.387
+    }
+  },
+  "crimp_tubes": 8,
+  "return_rings": 4,
+  "ring_section_mm": 1.0
+}

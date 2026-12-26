@@ -5,12 +5,18 @@ from dataclasses import replace
 import numpy as np
 
 from design.core.geometry import mesh
+from design.products.mildcountry import printing, profiles
 from design.products.mildcountry.assemblies.cam import MildCountry
-from design.products.mildcountry.specs import SIZES
+from design.products.mildcountry.specs import (
+    LOWER_REACH,
+    REFERENCE_SIZES,
+    SIZES,
+    UPPER_REACH,
+)
 
-# V2.4 can move the bridge (02) to this set after the interchangeability tests.
-SHARED = frozenset((3, 5, 7, 9, 11, 12, 13))
-SIZED = frozenset((1, 2, 4, 6, 8, 10))
+# One physical set of these eight pieces must fit all three stem/lobe kits.
+SHARED = frozenset((2, 3, 5, 7, 9, 11, 12, 13))
+SIZED = frozenset((1, 4, 6, 8, 10))
 
 
 def parts(cam):
@@ -25,7 +31,7 @@ def parts(cam):
         materials = cam.materials(number)
         if number == 3:
             (_, base, body), (word, ink, letters) = materials
-            assert (base, ink, word) == ("White", "Black", "MILDCOUNTRY")
+            assert (base, ink, word) == ("Black", "White", "MILDCOUNTRY")
             assert mesh(letters).body_count == len(word)
             assert (body ^ letters).volume() < 1e-6
             assert abs((body + letters).volume() - part.solid.volume()) < 1e-5
@@ -34,13 +40,44 @@ def parts(cam):
             assert volume[2] is part.solid and cam.colors[volume[1]] == part.color
         if part.name.endswith("lobe"):
             assert part.color == cam.colors[cam.spec.accent]
-    assert np.isclose(cam.spec.lower_stop - cam.spec.upper_stop, cam.spec.travel + 14.6)
+    assert np.isclose(
+        cam.spec.lower_stop - cam.spec.upper_stop,
+        cam.spec.travel + UPPER_REACH + LOWER_REACH,
+    )
     assert np.all(np.diff([cam.spec.pull(t) for t in np.linspace(0, 1, 125)]) > 0)
 
 
 def check():
     """Compare actual mesh data. A shared placement can have different poses."""
     cams = [MildCountry(spec) for spec in SIZES.values()]
+    assert SHARED == printing.SHARED_PARTS and SIZED == printing.SIZED_PARTS
+    assert printing.UPGRADE_PARTS == {3, 7, 11, 12, 13}
+    assert printing.FIT_PARTS.isdisjoint(printing.FINISH_PARTS)
+    assert printing.FIT_PARTS | printing.FINISH_PARTS == SHARED
+    assert len(SHARED) == 8 and len(SIZED) == 5
+    assert SHARED | SIZED == set(range(1, 14))
+    for cam in cams:
+        assert cam.joint == cams[0].joint
+        assert cam.spec.upper_stop == cam.joint.stop
+        assert cam.joint.nut_seat - cam.spec.lower_stop >= 0.6
+        ref = REFERENCE_SIZES[cam.spec.size]
+        assert np.isclose(cam.spec.travel, ref.travel, atol=1e-8, rtol=0)
+        assert (cam.spec.radius, cam.spec.sweep, cam.spec.grooves) == (
+            ref.radius,
+            ref.sweep,
+            ref.grooves,
+        )
+        assert abs(cam.spec.eye - ref.eye) < 0.05
+        # Verify the actual lobe envelope, not just its input radius. All
+        # through holes and wire details must stay inside the original tread.
+        points = profiles.lobe(ref).to_mesh().vert_properties[:, :2]
+        mesh_points = cam.build()[3].solid.to_mesh().vert_properties[:, :2]
+        for t in np.linspace(0.0, 1.0, 125):
+            angle = np.deg2rad(t * ref.sweep)
+            direction = [np.cos(angle), np.sin(angle)]
+            reference = np.max(points @ direction)
+            measured = np.max(mesh_points @ direction)
+            assert abs(reference - measured) < 1e-4, (ref.size, t, measured, reference)
     for n in SHARED | SIZED:
         bodies = [cam.build()[n - 1].solid for cam in cams]
         volumes = {round(body.volume(), 5) for body in bodies}
@@ -63,6 +100,6 @@ def check():
     }
     assert changed == {4, 6, 8, 10}, changed
     print(
-        "Seven shared print IDs match. Changing Red's radius affects only its lobes.",
+        "Eight shared print IDs match. Changing Red's radius affects only its lobes.",
         flush=True,
     )

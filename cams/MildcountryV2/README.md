@@ -4,11 +4,15 @@
 
 [Compare V2 with the Wild Country Friend #2](../../shared/cams/docs/comparison.html#friend-2) · [Compare the V2 cord kit](../../shared/cams/docs/comparison.html#friend-2-cord) · [Single-axle Legacy kits](../MildcountryLegacy/README.md)
 
-## Current silver-wire family
+## Silver-wire family · V2.5
 
-[Build all three sizes](../../design/README.md) · [Shared assembly](../../design/products/mildcountry/assemblies/cam.py) · [Size parameters](../../design/products/mildcountry/specs.py) · [Illustrated parts](docs/MildCountry%20parts%20guide.pdf) · [V2.4 TODO](../../design/products/mildcountry/TODO.md)
+[All three sizes](../../releases/mildcountry/v2.5/index.html) · [Finger fit in 3D](../../releases/mildcountry/v2.5/2-gold/assembly.html#fingers) · [A4 bench guide](docs/MildCountry%20V2.5%20bench%20guide.pdf) · [End plates](../../releases/mildcountry/v2.5/end-plate.png) · [Snap detail](../../releases/mildcountry/v2.5/snap-fit.svg)
 
-Run `python -m design build mildcountry --all` from the repository root. Open `build/mildcountry/index.html` for the print files, viewer and wire marks for each size. Red and Blue are prototypes. The three kits share seven printed pieces. The bridge still varies by size.
+**If you have [V2.4](../../releases/mildcountry/v2.4/index.html)**, print the [five-piece A1 upgrade](../../releases/mildcountry/v2.5/MildCountry%20V2.5%20Upgrade%20from%20V2.4%20A1.3mf). Replace the trigger, both axles and both end plates. Keep the stem, bridge, spacers, lobes and fastener. Use fresh wires and crimp tubes. Page 4 of the guide gives the new wire marks for each size.
+
+**For earlier versions or a new build**, select a full kit. To check the fit first, print the [bridge and both axles](../../releases/mildcountry/v2.5/MildCountry%20V2.5%20Axle%20fit%20A1.3mf). Then print the [remaining shared parts](../../releases/mildcountry/v2.5/MildCountry%20V2.5%20Complete%20fit%20set%20A1.3mf) and one size kit.
+
+[Family builder](../../design/README.md) · [Shared assembly](../../design/products/mildcountry/assemblies/cam.py) · [Size parameters](../../design/products/mildcountry/specs.py) · [V2.5 checks](../../design/products/mildcountry/TODO.md) · [Earlier parts guide](docs/MildCountry%20parts%20guide.pdf) · [V2.4 bench guide](docs/MildCountry%20V2.4%20bench%20guide.pdf)
 
 ## Silver-wire prototype
 

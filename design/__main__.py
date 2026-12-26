@@ -14,9 +14,10 @@ from design.products.mildcountry.assemblies.cam import MildCountry
 from design.products.mildcountry.specs import SIZES
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / "build/mildcountry"
+BUILD = ROOT / "build/mildcountry/v2.5"
 RELEASES = ROOT / "releases/mildcountry"
 BASELINE = RELEASES / "v2.3/SHA256SUMS"
+ARCHIVED_GOLD = ROOT / "cams/MildcountryV2/docs/metal-study"
 
 
 def digest(path):
@@ -39,8 +40,18 @@ def test_key(spec):
         ROOT / "shared/cams/contours.py",
         ROOT / "shared/cams/requirements.txt",
     ]
+    # Other product families can change during a long motion sweep. Include
+    # the whole shared library, but only this family's private parts and assets.
+    products = ROOT / "design/products"
     files += [
-        p for p in (ROOT / "design").rglob("*") if p.suffix in {".py", ".in", ".json"}
+        p
+        for p in (ROOT / "design").rglob("*")
+        if p.suffix in {".py", ".in", ".json", ".svg", ".png"}
+        and (
+            products not in p.parents
+            or p.parent == products
+            or (products / "mildcountry") in p.parents
+        )
     ]
     stamp = hashlib.sha256(repr((sys.version, spec)).encode())
     for path in sorted(files):
@@ -67,10 +78,16 @@ def test_sizes(specs, *, affected=False, quick=False):
 
 
 def build_sizes(specs, destination):
+    destination.mkdir(parents=True, exist_ok=True)
+    printing.export_common(MildCountry(SIZES[2]), destination)
     for spec in specs:
         build.build(spec, destination / build.folder(spec))
-    if len(specs) == len(SIZES):
-        build.index(specs, destination)
+    build.index(specs, destination)
+    if destination == BUILD:
+        (destination.parent / "index.html").write_text(
+            '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=v2.5/index.html">'
+            '<title>MildCountry</title><a href="v2.5/index.html">MildCountry V2.5</a>'
+        )
 
 
 def release(specs, version):
@@ -82,7 +99,8 @@ def release(specs, version):
     if target.exists():
         raise FileExistsError(f"Release already exists: {target}")
     inputs = {s.accent: test_key(s) for s in specs}
-    test_sizes(specs)
+    # Reuse only full-suite results for identical sources, assets and specs.
+    test_sizes(specs, affected=True)
     RELEASES.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=RELEASES) as temp:
         staging = Path(temp) / tag
@@ -138,7 +156,7 @@ def main(argv=None):
                 sub.add_argument(
                     "--verify-gold",
                     action="store_true",
-                    help="Compare Gold with its V2.3 print files",
+                    help="Check the archived V2.3 print files against their original hashes",
                 )
         elif name == "release":
             sub.add_argument("--version", required=True)
@@ -153,24 +171,20 @@ def main(argv=None):
         parser.error("CAD validation requires assertions. Run Python without -O.")
     specs = [SIZES[args.size]] if getattr(args, "size", None) else list(SIZES.values())
     if args.command == "build":
-        if args.verify_gold and SIZES[2] not in specs:
-            parser.error("--verify-gold requires size 2 or --all")
         build_sizes(specs, args.output)
         if args.verify_gold:
-            verify_gold(args.output / build.folder(SIZES[2]))
+            verify_gold(ARCHIVED_GOLD)
     elif args.command == "test":
         test_sizes(specs, affected=args.affected, quick=args.quick)
     elif args.command == "check-plate":
         from design.products.mildcountry import check_plate
 
         cam = MildCountry(specs[0])
-        count = len(
-            json.loads((args.slice_dir / "result.json").read_text())["sliced_plates"]
+        kind, _ = check_plate.read_job(args.slice_dir)
+        projects = printing.common_projects(BUILD) | printing.projects(
+            cam, BUILD / build.folder(cam.spec)
         )
-        kind, _ = check_plate.JOBS[count]
-        project = (
-            args.project or printing.projects(cam, BUILD / build.folder(cam.spec))[kind]
-        )
+        project = args.project or projects[kind]
         check_plate.check(cam, args.slice_dir, project)
     else:
         if (RELEASES / ("v" + args.version.removeprefix("v"))).exists():

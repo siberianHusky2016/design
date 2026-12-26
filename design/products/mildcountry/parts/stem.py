@@ -29,9 +29,9 @@ def _marks(spec, height):
 
 @lru_cache(None)
 def _blank(spec, rail):
-    """Cache the unengraved solid separately to preserve V2.3 triangulation."""
-    joint = StemJoint.for_spec(spec, center=SIDE)
-    body = along_y(rail.stem_outline(), -joint.stop, -joint.shoulder - 0.5, SIDE)
+    """The bridge interface is fixed. Only the lower stop follows the size."""
+    joint = StemJoint.universal(center=SIDE)
+    body = along_y(rail.stem_outline(), -joint.stop, -spec.lower_stop - 0.5, SIDE)
     body += joint.tongue()
     body += thumb_loop.loop(spec)
     body -= joint.rail_bore() + joint.nut_trap()

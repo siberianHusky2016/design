@@ -7,11 +7,17 @@ import numpy as np
 from design.components.hardware import wire
 from design.core.geometry import post
 from design.core.validation import assembled, interference, overlaps_box, sweep_wire
+from design.products.mildcountry import finger_fit
 from design.products.mildcountry.parts import head
 from design.products.mildcountry.parts import wires as routing
 from design.products.mildcountry.profiles import SIDES
 
-STACKS = (head.NOMINAL,) + tuple(tuple(row) for row in sum(head.NOMINAL) * np.eye(4))
+# Include the extra travel to the hooks, with all slack at each boundary.
+STACKS = (head.NOMINAL,) + tuple(
+    tuple(row)
+    for lift in (0, head.FIT.catch_clearance)
+    for row in (sum(head.NOMINAL) + lift) * np.eye(4)
+)
 
 
 def _sweep(path):
@@ -72,7 +78,7 @@ def _clear(first, second, context, limit=0.05):
 
 
 def sweep(cam, gaps, positions):
-    """Return the smallest upper crimp gap and largest wire length variation."""
+    """Measure the upper crimp gaps, wire length variation and finger fit."""
     assert positions >= 2
     assert wire.WIRE <= wire.STRANDS and wire.STRANDS + wire.WIRE < wire.TUBE[1]
     parts = cam.build(gaps) + cam.hardware()
@@ -82,6 +88,15 @@ def sweep(cam, gaps, positions):
     blank = post(diameter, length, -length / 2)
     closest = np.inf
     lengths = []
+    seats = finger_fit.seats(cam.rail)
+    finger_gaps = np.full(len(seats), np.inf)
+    # Clip the fixed stem at the lowest point of either gauge over the
+    # stroke. The thumb loop extends wider below this plane.
+    grip = (
+        parts[0]
+        .solid.transform(parts[0].matrix[:3])
+        .trim_by_plane((0, 1, 0), -cam.spec.pull(1))
+    )
     for t in np.linspace(0, 1, positions):
         frames = cam.transforms(t, gaps)
         placed = assembled(parts, frames)
@@ -94,6 +109,24 @@ def sweep(cam, gaps, positions):
         routes = dict(cam.paths(t, gaps=gaps))
         assert set(routes) == set(tubes) and len(routes) == 4
         lengths.append([routing.marks(path)[1] for path in routes.values()])
+        y = matrices["Trigger"][1, 3]
+        finger_gaps = np.minimum(
+            finger_gaps, finger_fit.clearance(seats, y, routes, tubes)
+        )
+        # Whole-depth gauge cylinders also need to clear the bridge, lobes,
+        # axles, elastic returns and stem at the ends and throughout travel.
+        inner = finger_fit.CENTER - max(g.diameter for g in seats) / 2
+        top = y + max(g.height + g.diameter / 2 for g in seats)
+        for name, body in bodies.items():
+            if name == "Trigger":
+                continue
+            check_body = grip if name == "Stem" else body
+            _, ymin, zmin, _, ymax, zmax = check_body.bounding_box()
+            assert ymin > top or ymax < y or max(abs(zmin), abs(zmax)) < inner, name
+        for name, _, dia, points in cam.lines(t):
+            if name.endswith(" return"):
+                assert min(p[1] for p in points) - dia / 2 > top
+
         wires = {}
         barrels = {}
         for side, label in SIDES:
@@ -140,11 +173,23 @@ def sweep(cam, gaps, positions):
                     _clear(cable, barrel, (gaps, t, name, other, end))
 
     assert np.allclose(np.array(lengths)[:, :2], np.array(lengths)[:, 2:])
-    return closest, np.ptp(lengths, axis=0).max()
+    assert closest > 0.35, (cam.spec.size, gaps, closest)
+    assert min(finger_gaps) > 0.8, (cam.spec.size, gaps, finger_gaps)
+    return closest, np.ptp(lengths, axis=0).max(), finger_gaps
 
 
 def check(cam, positions=125):
     distances = [sweep(cam, gaps, positions) for gaps in STACKS]
+    print(
+        "Wire/crimp clearance for both finger gauges:",
+        dict(
+            zip(
+                finger_fit.DIAMETERS,
+                np.min([row[2] for row in distances], axis=0).round(3).tolist(),
+                strict=True,
+            )
+        ),
+    )
     print(
         f"{cam.title}: {positions * len(STACKS)} poses, "
         f"minimum upper crimp gap {min(d[0] for d in distances):.3f} mm, "

@@ -1,0 +1,184 @@
+{
+  "title": "MildCountry V2.5 Blue 3",
+  "spec": {
+    "size": 3,
+    "accent": "Blue",
+    "radius": 48.55,
+    "grooves": 23,
+    "eye": 27.984418458209266,
+    "angle": 26,
+    "sweep": 56,
+    "rest": 62.0
+  },
+  "trigger_span_mm": 68.4,
+  "wire_port_offset_mm": 14.5,
+  "outer_flare_to_tip_mm": 15.97,
+  "axle_length_mm": 74.9,
+  "hook_overlap_mm": 0.33,
+  "cap_takeup_mm": 0.25,
+  "plate_waist_mm": [
+    5.8,
+    3.2
+  ],
+  "travel_mm": 26.413,
+  "upper_stop_mm": 56.4,
+  "lower_stop_mm": 95.413,
+  "pilot_mm": 5.1,
+  "printed": [
+    {
+      "id": 1,
+      "name": "Stem",
+      "shared": false,
+      "filaments": [
+        "Black"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Bridge",
+      "shared": true,
+      "filaments": [
+        "Black"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Trigger",
+      "shared": true,
+      "filaments": [
+        "Black",
+        "White"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Left inner lobe",
+      "shared": false,
+      "filaments": [
+        "Blue"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Left spacer",
+      "shared": true,
+      "filaments": [
+        "White"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Left outer lobe",
+      "shared": false,
+      "filaments": [
+        "Blue"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Left cap",
+      "shared": true,
+      "filaments": [
+        "White"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Right inner lobe",
+      "shared": false,
+      "filaments": [
+        "Blue"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Right spacer",
+      "shared": true,
+      "filaments": [
+        "White"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Right outer lobe",
+      "shared": false,
+      "filaments": [
+        "Blue"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Right cap",
+      "shared": true,
+      "filaments": [
+        "White"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Axle A",
+      "shared": true,
+      "filaments": [
+        "White"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Axle B",
+      "shared": true,
+      "filaments": [
+        "White"
+      ]
+    }
+  ],
+  "screw_seat_mm": 49.0,
+  "nut_seat_mm": 96.1,
+  "nut_to_stop_mm": 0.687,
+  "hardware": [
+    "#6-32 \u00d7 2 in screw",
+    "#6-32 hex nut"
+  ],
+  "wire_diameter_mm": 0.61,
+  "wire_blank_mm": 180.0,
+  "wires": {
+    "Left inner": {
+      "marks_mm": [
+        27.06,
+        62.458,
+        115.911,
+        152.94
+      ],
+      "routed_mm": 129.881
+    },
+    "Left outer": {
+      "marks_mm": [
+        27.268,
+        62.25,
+        115.703,
+        152.732
+      ],
+      "routed_mm": 129.464
+    },
+    "Right inner": {
+      "marks_mm": [
+        27.06,
+        62.458,
+        115.911,
+        152.94
+      ],
+      "routed_mm": 129.881
+    },
+    "Right outer": {
+      "marks_mm": [
+        27.268,
+        62.25,
+        115.703,
+        152.732
+      ],
+      "routed_mm": 129.464
+    }
+  },
+  "crimp_tubes": 8,
+  "return_rings": 4,
+  "ring_section_mm": 1.0
+}

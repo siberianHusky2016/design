@@ -1,9 +1,10 @@
 """MildCountry bearing stack, common end caps and size-dependent lobes."""
 
 from functools import lru_cache
-from math import isclose
+from math import sqrt
 
-from shapely import box
+import numpy as np
+from shapely import Polygon, box
 from shapely.affinity import scale, translate
 
 from design.components.joints.snap_axle import SnapAxleFit
@@ -15,9 +16,11 @@ from . import lobe as rotor
 HALF = m.HALF
 SPACER = 4.0
 PLATE = 8.0
+BOSS_RADIUS = 6.2
+WEB_WIDTH = 5.8
+WEB_THICKNESS = 3.2
 NOMINAL = (0.1, 0.1, 0.1, 0.1)
-# Four free gaps lie between the bridge and each cap. Keep the face fixed
-# while moving the gaps during a clearance sweep.
+# Four free gaps between each bridge face and its fully seated cap.
 FACE = round(m.WIDTH / 2 + 2 * (m.BOSS + m.LAYER) + SPACER + sum(NOMINAL), 8)
 FIT = SnapAxleFit(bridge_half=m.WIDTH / 2, face=FACE, plate=PLATE)
 SEAT = FIT.seat
@@ -34,14 +37,21 @@ def axle(h):
     return FIT.axle(h)
 
 
-def stack(gaps=NOMINAL):
-    """Inner wire face, spacer start and outer wire face from the midplane."""
+def cap_lift(gaps):
+    """Extra axial travel, up to the hooks resting on the cap ledge."""
+    extra = sum(gaps) - sum(NOMINAL)
     if (
         len(gaps) != 4
         or min(gaps) < 0
-        or not isclose(sum(gaps), sum(NOMINAL), abs_tol=1e-8)
+        or not -1e-8 <= extra <= FIT.catch_clearance + 1e-8
     ):
-        raise ValueError("Distribute 0.40 mm of play across four nonnegative gaps")
+        raise ValueError("Four nonnegative gaps must fit within the retained stack")
+    return max(extra, 0.0)
+
+
+def stack(gaps=NOMINAL):
+    """Inner wire face, spacer start and outer wire face from the midplane."""
+    cap_lift(gaps)
     inside = FIT.bridge_half + m.BOSS + m.LAYER + gaps[0]
     spacer_start = inside + gaps[1]
     outside = spacer_start + SPACER + gaps[2]
@@ -72,16 +82,47 @@ def spacer():
     return prism(profile - circle(bore, -HALF) - circle(bore, HALF), SPACER)
 
 
+def _boss():
+    """Flare from the bed at 45 degrees and roll into the full-height bearing."""
+    r, foot, corner = BOSS_RADIUS, 4.5, 0.65
+    bottom = r - foot + corner * (sqrt(2) - 1)
+    return turn(
+        [(0, 0), (foot, 0)]
+        + [
+            (r - corner + corner * np.cos(t), bottom + corner * np.sin(t))
+            for t in np.linspace(-np.pi / 4, 0, 9)
+        ]
+        + [
+            (r - corner + corner * np.cos(t), PLATE - corner + corner * np.sin(t))
+            for t in np.linspace(0, np.pi / 2, 13)
+        ]
+        + [(0, PLATE)]
+    )
+
+
+def _web():
+    """Blend the waist into the circular ends with tangent arcs in plan."""
+    w = WEB_WIDTH / 2
+    r = BOSS_RADIUS
+    # The fillet center lies above the waist. Its distance to either
+    # axle center must equal the sum of the two radii for tangency.
+    fillet = (HALF**2 + w**2 - r**2) / (2 * (r - w))
+    t = np.linspace(-np.arctan2(HALF, w + fillet), np.arctan2(HALF, w + fillet), 51)
+    curve = np.c_[fillet * np.sin(t), w + fillet * (1 - np.cos(t))]
+    # Continue the neck inside each boss before joining the two solids.
+    edge = np.vstack(([-4.0, curve[0, 1]], curve, [4.0, curve[-1, 1]]))
+    profile = Polygon(np.vstack((edge, edge[::-1] * [1, -1])))
+    return rounded_plate(profile, WEB_THICKNESS, 0.8, 0.8).translate(
+        (0, 0, (PLATE - WEB_THICKNESS) / 2)
+    )
+
+
 @lru_cache(None)
 def plate():
-    """Identical left and right caps, with the axle A bearing seat inside."""
-    recess = 1.2
-    body = rounded_plate(backing(6.2), PLATE - recess, 0.55, 0.65)
-    body = body.translate((0, 0, recess))
-    rim = turn(
-        [(0, 0), (4.5, 0), (5.7, recess), (5.7, recess + 0.1), (0, recess + 0.1)]
-    )
+    """One narrow link between two full-depth seats. Both caps are identical."""
+    boss = _boss()
+    body = _web()
     for x in (-HALF, HALF):
-        body += rim.translate((x, 0, 0))
+        body += boss.translate((x, 0, 0))
         body = FIT.cut_cap(body, x)
     return body - bearing_pocket().transform(pose(-HALF, 0, PLATE, side=-1)[:3])

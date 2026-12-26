@@ -1,6 +1,6 @@
 # MildCountry V2 · Silver trigger wires
 
-For active work, use the [MildCountry family builder](../../../../design/README.md). The [V2.4 TODO](../../../../design/products/mildcountry/TODO.md) covers the shared bridge. The files below document the earlier prints.
+For active work, use the [MildCountry family builder](../../../../design/README.md). See the [V2.5 fit checks](../../../../design/products/mildcountry/TODO.md) for the shared bridge. The files below document the earlier prints.
 
 ## V2.3 Gold #2
 
@@ -25,6 +25,8 @@ The [black stem](gold-2-v23.html#unpainted) has two 0.60 mm cuts below the trian
 Both caps and the bridge retain their bearing seats. V2.3 removes the eight side pads and restores three larger windows per lobe. The pivot bosses, return studs, joint, trigger travel and wire paths stay the same. The 625 rigid positions cover five distributions of the 0.40 mm lateral clearance. Physical tests must establish sideways play and return behavior. Compare both revisions without a load.
 
 ### Rebuild V2.3
+
+These historical scripts read the original CAD package from local Git commit `78c32d9`. Each script uses a temporary source directory. The active family builder uses the working tree directly.
 
 Install the [shared dependencies](../../../../shared/cams/requirements.txt). In this directory, run the following commands.
 

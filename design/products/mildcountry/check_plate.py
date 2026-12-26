@@ -1,6 +1,6 @@
 """Check the output of an A1 --slice 0 run. Does not contact the printer.
 
-Recognizes a full single bed, the three upgrade plates or the four color plates.
+Inspect full kits, shared batches, dry fits, completion, upgrades and size-specific jobs.
 Check extrusion envelopes, including brim and supports, and the programmed
 cutter lifts. Neither part deformation nor internal firmware travel is modeled.
 """
@@ -19,27 +19,52 @@ from shapely import contains_xy
 
 from design.components.printing.bambu import PITCH, SETTINGS
 
-from .parts import stem
-from .printing import projects
+from . import printing
+from .parts import head, stem
 
 FIELDS = re.compile(r"([XYZEIJ])([-+0-9.]+)")
 
 # Expected physical parts and material assignments, in 1-based Bambu slots.
 LOBES = {4: 3, 6: 3, 8: 3, 10: 3}
-CAPS = {7: 2, 11: 2}
-WHITE = {**CAPS, 5: 2, 9: 2, 12: 2, 13: 2}
+WHITE = {i: 2 for i in (5, 9, 7, 11, 12, 13)}
+AXLES = {12: 2, 13: 2}
+UPGRADE = {7: 2, 11: 2, **AXLES}
+CAPS_SPACERS = {i: 2 for i in (5, 9, 7, 11)}
 BLACK = {1: 1, 2: 1}
-TRIGGER = {3: 2}  # additional black volume for the eleven letters
+STEM = {1: 1}
+BRIDGE = {2: 1}
+TRIGGER = {3: 1}  # Plus one white volume for the eleven letters.
 JOBS = {
-    1: ("single", [[LOBES, WHITE, TRIGGER, BLACK]]),
-    3: ("upgrade", [[LOBES], [CAPS], [BLACK]]),
-    4: ("by_color", [[LOBES], [WHITE], [BLACK], [TRIGGER]]),
+    "single": [[LOBES, TRIGGER, WHITE, BLACK]],
+    "by_color": [[LOBES], [WHITE], [BLACK], [TRIGGER]],
+    "shared": [[WHITE], [BRIDGE], [TRIGGER]],
+    "fit": [[AXLES], [BRIDGE]],
+    "upgrade": [[UPGRADE], [TRIGGER]],
+    "finish": [[CAPS_SPACERS], [TRIGGER]],
+    "sized": [[{i: 2 for i in LOBES}], [STEM]],
 }
-HEIGHTS = ((LOBES, 11.2), (WHITE, 8.0), (CAPS, 8.0), (TRIGGER, 17.2), (BLACK, 48.0))
+
+
+def read_job(folder):
+    """The two-plate projects have distinct first groups."""
+    report = json.loads((Path(folder) / "result.json").read_text())
+    assert report["return_code"] == 0, report["error_string"]
+    plates = report["sliced_plates"]
+    if len(plates) == 2:
+        name = plates[0]["objects"][0]["name"]
+        kind = {
+            "White axles A and B": "fit",
+            "White caps and spacers": "finish",
+            "White upgrade hardware": "upgrade",
+            **{f"{color} lobes": "sized" for color in ("Red", "Gold", "Blue")},
+        }[name.split(" - ", 1)[-1]]
+    else:
+        kind = {1: "single", 3: "shared", 4: "by_color"}[len(plates)]
+    return kind, JOBS[kind]
 
 
 def materials(group):
-    return sorted(list(group.items()) + ([(3, 1)] if group == TRIGGER else []))
+    return sorted(list(group.items()) + ([(3, 2)] if group == TRIGGER else []))
 
 
 def config(node):
@@ -63,12 +88,12 @@ def extrema(cmd, x, y, xx, yy, fields):
             yield cx + dx, cy + dy
 
 
-def check_project(cam, path, plan):
+def check_project(cam, path, kind, plan):
     """Match each 3MF component to the correct plate, group and slot."""
     with ZipFile(path) as z:
         cfg = ET.fromstring(z.read("Metadata/model_settings.config"))
         settings = json.loads(z.read(SETTINGS))
-    assert settings["filament_colour"] == list(cam.colors.values())
+    assert settings["filament_colour"] == list(printing.palette(cam, kind).values())
     objects = {item.get("id"): item for item in cfg.findall("object")}
     seen = set()
     for plate, expected in zip(cfg.findall("plate"), plan, strict=True):
@@ -79,6 +104,17 @@ def check_project(cam, path, plan):
             assert key not in seen
             seen.add(key)
             parts = [config(p) for p in objects[key].findall("part")]
+            for part in parts:
+                number = int(part["name"][:2])
+                assert printing.part_settings(number).items() <= part.items()
+            if group in (AXLES, WHITE, UPGRADE, CAPS_SPACERS):
+                obj = config(objects[key])
+                assert (
+                    obj["wall_generator"] == "classic" and obj["layer_height"] == "0.12"
+                )
+                assert obj["elefant_foot_compensation"] == "0.05"
+            if group == TRIGGER:
+                assert config(objects[key])["wall_loops"] == "6"
             actual = sorted((int(p["name"][:2]), int(p["extruder"])) for p in parts)
             assert actual == materials(group), actual
     assert seen == set(objects)
@@ -126,7 +162,162 @@ def check_paint_paths(cam, walls, bbox, plate_id):
         print(f"{name} outer wall follows the engraving, median depth {depth:.2f} mm.")
 
 
-def check_plate(cam, file, report, expected):
+def local_origins(cam, report, expected, kind):
+    """Match each part to bed XY via the slicer's physical group bounds."""
+    row, col = divmod(report["id"] - 1, 2)
+    layout = {
+        n: xyz
+        for _, _, positions in printing.zones(cam, common=kind in printing.COMMON_JOBS)
+        for n, xyz in positions.items()
+    }
+    origins = {}
+    for group, obj in zip(expected, report["objects"], strict=True):
+        bbox = obj["bbox"]
+        corner = np.array([bbox["x"] - col * PITCH, bbox["y"] + row * PITCH])
+        parts = {n: printing.placed(cam, n, *layout[n])[1] for n in group}
+        shift = corner - np.min([p.bounds[0, :2] for p in parts.values()], axis=0)
+        for n, part in parts.items():
+            # For bridge 02 the reference plane is at the center of the axle bores.
+            origins[n] = part.bounds.mean(axis=0)[:2] + shift
+            if n == 2:
+                origins[n] -= (
+                    np.array(cam.build()[1].solid.bounding_box())
+                    .reshape(2, 3)
+                    .mean(axis=0)[:2]
+                )
+        assert abs(max(p.bounds[1, 2] for p in parts.values()) - bbox["height"]) < 0.001
+    return origins
+
+
+def check_axle_paths(segments, centers):
+    """Check longitudinal walls, tip-only supports and the commanded feed volume."""
+    for axis, h in ((12, -1), (13, 1)):
+        cx, cy = centers[axis]
+        stop = head.FACE + (head.SEAT if h < 0 else 0)
+        prev = None
+        continuous = set()
+        support_ends = set()
+        plastic = 0.0
+        # An extrusion must reach the full hook radius on both sides of
+        # the open slot at both ends, even on the shortest A fingers.
+        hooks = defaultdict(set)
+        probe = head.FIT.shoulder + head.FIT.hook_land / 2
+        hook_radius = head.FIT.cap_hole / 2 + head.FIT.hook_overlap
+        for z, role, width, speed, x, y, xx, yy, extrusion in segments:
+            if abs((y + yy) / 2 - cy) > 4.4:
+                continue
+            lo, hi = sorted([x - cx, xx - cx])
+            if role.startswith("Support"):
+                # Include the bead width to catch any hidden support under a groove.
+                assert (
+                    lo >= stop + width / 2 - 0.01 or hi <= -stop - width / 2 + 0.01
+                ), (axis, z, lo, hi)
+                support_ends.add(lo > 0)
+                continue
+            assert role != "Sparse infill", axis
+            sign = 1 if lo + hi > 0 else -1
+            if lo <= sign * probe < hi:
+                v = y - cy + (cx + sign * probe - x) * (yy - y) / (xx - x)
+                # Include bead radius in both the relief and hook checks.
+                assert abs(v) - width / 2 > head.FIT.split_width / 2 - 0.04, (
+                    axis,
+                    z,
+                    v,
+                )
+                if abs(v) + width / 2 >= hook_radius - 0.08:
+                    hooks[round(z, 3)].add((sign, v > 0))
+
+            if role == "Outer wall":
+                assert speed <= 35.01, (axis, z, speed)
+            if role == "Inner wall":
+                assert speed <= 65.01, (axis, z, speed)
+            fraction = (
+                float(abs(lo) <= stop)
+                if lo == hi
+                else max(0, min(hi, stop) - max(lo, -stop)) / (hi - lo)
+            )
+            plastic += extrusion * fraction
+            if prev != (x, y, z) or role not in ("Outer wall", "Inner wall"):
+                low, high = lo, hi
+            else:
+                low, high = min(low, lo), max(high, hi)
+            prev = (xx, yy, z)
+            if low <= -stop + 0.65 and high >= stop - 0.65:
+                continuous.add(round(z, 3))
+        assert support_ends == {True, False}, axis
+        # A continuous extrusion crosses both grooves in every layer from
+        # the build plate to 5.12 mm. Above that the groove crown splits it.
+        required = {round(0.2 + i * 0.12, 3) for i in range(42)}
+        assert required <= continuous, (axis, required - continuous)
+        active_hooks = sum(len(sides) == 4 for sides in hooks.values())
+        assert active_hooks >= 8, (axis, hooks)
+        volume = plastic * math.pi * (1.75 / 2) ** 2
+        print(
+            f"Axle {axis}: {len(continuous)} continuous wall layers. Four hooks resolve on {active_hooks} layers. Tips only on support. Barrel feed {volume:.1f} mm³."
+        )
+
+
+def check_cap_paths(segments, centers):
+    """Check the thin web, both retaining ledges and the local supports."""
+    for number in (7, 11):
+        cx, cy = centers[number]
+        crossings = defaultdict(list)
+        supports = set()
+        for z, role, width, speed, x, y, xx, yy, _ in segments:
+            u = (x + xx) / 2 - cx
+            if (
+                abs(u) > head.HALF + head.BOSS_RADIUS
+                or abs((y + yy) / 2 - cy) > head.BOSS_RADIUS
+            ):
+                continue
+            if role.startswith("Support"):
+                # The central contact and both plugs clear from the outside.
+                if role == "Support interface":
+                    supports.add(round(u / head.HALF))
+                continue
+            assert role != "Sparse infill", (number, z)
+            if role == "Outer wall":
+                assert speed <= 35.01, (number, z, speed)
+            if min(x, xx) <= cx < max(x, xx):
+                v = y - cy + (cx - x) * (yy - y) / (xx - x)
+                crossings[round(z, 3)].append(abs(v) + width / 2)
+        assert supports == {-1, 0, 1}, (number, supports)
+        # Only a short, solid connector lies between the round ends.
+        bottom = (head.PLATE - head.WEB_THICKNESS) / 2
+        top = bottom + head.WEB_THICKNESS
+        assert bottom <= min(crossings) <= bottom + 0.12
+        assert top - 0.12 <= max(crossings) <= top + 0.12
+        for z in np.arange(min(crossings), max(crossings) + 0.01, 0.12):
+            paths = crossings[round(z, 3)]
+            assert len(paths) >= 8, (number, z, paths)
+            if abs(z - head.PLATE / 2) < 0.5:
+                assert abs(max(paths) * 2 - head.WEB_WIDTH) < 0.08, (number, z, paths)
+        print(
+            f"Cap {number:02}: {len(crossings)} solid web layers, waist {head.WEB_WIDTH:g} mm."
+        )
+
+
+def check_bridge_paths(segments, origin):
+    """Probe the narrow web on each side of the screw tunnel at the axle line."""
+    cx, cy = origin
+    webs = defaultdict(set)
+    for z, role, width, speed, x, y, xx, yy, _ in segments:
+        if (
+            not 4.6 <= z <= 6.8
+            or role != "Outer wall"
+            or not min(y, yy) <= cy < max(y, yy)
+        ):
+            continue
+        u = x + (cy - y) / (yy - y) * (xx - x) - cx
+        if 3.8 < abs(u) < 4.1:
+            assert width >= 0.42 and speed <= 45.01, (z, u, width, speed)
+            webs[round(z, 2)].add(u > 0)
+    for i in range(23, 35):
+        assert webs[i / 5] == {True, False}, (i / 5, webs)
+    print("Bridge: wall path on both sides of the tunnel in all 12 narrowest layers.")
+
+
+def check_plate(cam, file, report, expected, kind):
     """Verify object order and assigned filament using actual extrusion moves."""
     assert not report["warning_message"], report["warning_message"]
     assert len(report["objects"]) == len(expected)
@@ -138,7 +329,9 @@ def check_plate(cam, file, report, expected):
     letters = defaultdict(set)
     walls = defaultdict(list)
     layer_height = 0.2
-    x = y = z = 0.0
+    x = y = z = feed = 0.0
+    locations = local_origins(cam, report, expected, kind)
+    hardware, bridge = [], []
     width, role, zone, slot = 0.42, "", None, None
     for line in file.open():
         if line.startswith("; MACHINE_END_GCODE_START"):
@@ -169,9 +362,23 @@ def check_plate(cam, file, report, expected):
             fields = {k: float(v) for k, v in FIELDS.findall(line.split(";")[0])}
             xx, yy = fields.get("X", x), fields.get("Y", y)
             z = fields.get("Z", z)
+            feed = fields.get("F", feed)
             if order and fields.get("X") == 267:
                 lifts.append(z - max(heights))
             if zone is not None and fields.get("E", 0) > 0 and (xx, yy) != (x, y):
+                group = expected[zone]
+                if group in (WHITE, AXLES, UPGRADE, CAPS_SPACERS):
+                    hardware.append(
+                        (z, role, width, feed / 60, x, y, xx, yy, fields["E"])
+                    )
+                if (
+                    group in (BLACK, BRIDGE)
+                    and role == "Outer wall"
+                    and 4.6 <= z <= 6.8
+                ):
+                    bridge.append(
+                        (z, role, width, feed / 60, x, y, xx, yy, fields["E"])
+                    )
                 colors[zone].add(slot)
                 features[zone].add(role)
                 heights[zone] = max(heights[zone], z)
@@ -186,13 +393,13 @@ def check_plate(cam, file, report, expected):
                         max(box[3], v + width / 2),
                     )
                 if (
-                    expected[zone] == BLACK
+                    group in (BLACK, STEM)
                     and role in ("Outer wall", "Overhang wall")
                     and 18 < z < 30
                 ):
                     walls[z - layer_height / 2].append((x, y, xx, yy))
-                if expected[zone] == TRIGGER and slot == 1:
-                    # Each 2.44 mm column should contain black toolpaths on
+                if group == TRIGGER and slot == 2:
+                    # Each 2.44 mm column should contain white toolpaths on
                     # each of the last three layers of the original inlay.
                     bbox = report["objects"][zone]["bbox"]
                     # Studio records project-wide X coordinates, while G-code
@@ -205,29 +412,44 @@ def check_plate(cam, file, report, expected):
 
     assert cfg["printer_model"] == "Bambu Lab A1" and cfg["nozzle_diameter"] == "0.4"
     assert cfg["layer_height"] == "0.2" and cfg["wall_loops"] == "4"
-    assert cfg["filament_colour"].split(";") == list(cam.colors.values())
-    assert cfg["filament_type"] == "PETG;PETG;PETG"
+    palette = printing.palette(cam, kind)
+    assert cfg["filament_colour"].split(";") == list(palette.values())
+    assert cfg["filament_type"].split(";") == ["PETG"] * len(palette)
+    assert cfg["use_relative_e_distances"] == "1"
+    if 12 in locations:
+        check_axle_paths(hardware, locations)
+    if 7 in locations:
+        check_cap_paths(hardware, locations)
+    if 2 in locations:
+        check_bridge_paths(bridge, locations[2])
     assert cfg["print_sequence"] == "by object" and cfg["enable_prime_tower"] == "0"
     assert cfg["printable_area"] == "0x0,256x0,256x256,0x256"
     assert len(order) == len(expected)
     assert {f["id"] for f in report["filaments"]} == set.union(*colors)
-    target = [2] if len(expected) > 1 else []
+    target = (
+        [1, 2, 1, 2, 1]
+        if kind == "single"
+        else [2, 1, 2]
+        if TRIGGER in expected
+        else []
+    )
     if TRIGGER in expected:
-        target += [1, 2, 1]
         assert letters == {h: set(range(-5, 6)) for h in (16.8, 17.0, 17.2)}, letters
     assert (
         tools == target and len(lifts) == len(tools) == report["filament_change_times"]
     )
     assert min(lifts, default=3) >= 2.999, lifts
     for i, (group, obj) in enumerate(zip(expected, report["objects"], strict=True)):
-        if group == BLACK:
+        if group in (BLACK, STEM):
             check_paint_paths(cam, walls, obj["bbox"], report["id"])
         assert colors[i] == {s for _, s in materials(group)}, colors
-        assert heights[i] == next(h for candidate, h in HEIGHTS if candidate == group)
-        assert abs(obj["bbox"]["height"] - heights[i]) < 0.01
+        assert abs(obj["bbox"]["height"] - heights[i]) <= 0.101, (group, heights[i])
         assert min(boxes[i][:2]) >= 0 and max(boxes[i][2:]) <= 256, boxes[i]
-        assert ("Brim" in features[i]) == (group in (TRIGGER, BLACK))
-        assert ("Support" in features[i]) == (group in (WHITE, CAPS, BLACK))
+        assert ("Brim" in features[i]) == (group in (TRIGGER, BLACK, BRIDGE, STEM))
+        supported = any(r.startswith("Support") for r in features[i])
+        assert supported == (
+            group in (WHITE, AXLES, UPGRADE, CAPS_SPACERS, BLACK, BRIDGE, STEM)
+        ), (group, features[i])
     if len(expected) > 1:
         radius = float(cfg["extruder_clearance_max_radius"])
         rod = float(cfg["extruder_clearance_height_to_rod"])
@@ -248,10 +470,11 @@ def check(cam, folder, project=None):
     report = json.loads((folder / "result.json").read_text())
     assert report["return_code"] == 0
     plates = report["sliced_plates"]
-    kind, plan = JOBS[len(plates)]
+    kind, plan = read_job(folder)
     if project is None:
-        project = projects(cam, folder)[kind]
-    check_project(cam, project, plan)
+        paths = {**printing.projects(cam, folder), **printing.common_projects(folder)}
+        project = paths[kind]
+    check_project(cam, project, kind, plan)
     for n, (plate, groups) in enumerate(zip(plates, plan, strict=True), 1):
         assert plate["id"] == n
-        check_plate(cam, folder / f"plate_{n}.gcode", plate, groups)
+        check_plate(cam, folder / f"plate_{n}.gcode", plate, groups, kind)

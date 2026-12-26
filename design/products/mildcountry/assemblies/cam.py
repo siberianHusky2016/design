@@ -27,13 +27,11 @@ class MildCountry:
 
     @cached_property
     def joint(self):
-        return StemJoint.for_spec(self.spec, center=WIDTH / 2)
+        return StemJoint.universal(center=WIDTH / 2)
 
     @property
     def title(self):
-        # Preserve the existing project metadata of the Gold reference.
-        version = " V2.3" if self.spec.size == 2 else ""
-        return f"MildCountry{version} {self.spec.accent} {self.spec.size}"
+        return f"MildCountry V2.5 {self.spec.accent} {self.spec.size}"
 
     @property
     def colors(self):

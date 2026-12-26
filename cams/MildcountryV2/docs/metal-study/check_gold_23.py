@@ -3,10 +3,12 @@
 import numpy as np
 from shapely import affinity
 
+import gold_23 as kit  # Load the pinned CAD before the older comparison helpers.
+
+# isort: split
 import check_gold_2 as original
 import check_gold_23_support as support
 import gold_2 as baseline
-import gold_23 as kit
 import gold_23_stem as g
 
 # isort: split

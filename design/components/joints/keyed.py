@@ -35,10 +35,9 @@ def _blend(radius):
 
 @dataclass(frozen=True)
 class StemJoint:
-    """Locate both mating solids and the fastener from the two trigger stops."""
+    """Common pilot and socket. Only the stem sets the lower travel limit."""
 
     stop: float
-    shoulder: float
     head_seat: float
     length: float
     center: float
@@ -56,18 +55,12 @@ class StemJoint:
     tip_relief = 2.6
 
     @classmethod
-    def for_spec(cls, spec, center=5.2):
-        # Start with the full 5.1 mm pilot and a 1.9 mm seat web. Longer
-        # travel may put the nut in the slider's path. Move both seats by
-        # the same amount, shortening only the end of the pilot and socket.
-        seat = spec.upper_stop - 7.4
-        shift = max(0.0, spec.lower_stop + 0.6 - (seat + cls.seat_span))
-        length = 5.1 - shift
-        if length <= 0.5 + 0.4:
-            raise ValueError(
-                "The pilot needs a straight section between root and bevel"
-            )
-        return cls(spec.upper_stop, spec.lower_stop, seat + shift, length, center)
+    def universal(cls, center=5.2):
+        """One 5.1 mm pilot, 0.4 mm end gap and 1.9 mm seat web for every size."""
+        stop = 56.4
+        length = 5.1
+        seat = stop - length - cls.tip_gap - 1.9
+        return cls(stop, seat, length, center)
 
     @property
     def nut_seat(self):

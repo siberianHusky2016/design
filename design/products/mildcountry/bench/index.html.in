@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MildCountry V2.5 · Shared parts and fit check</title>
+<style>
+:root{--dark:#152f37;--teal:#006960;--ink:#324c55;--line:#c4d6d8;--wash:#ecf3f4;--gold:#e5a521}
+*{box-sizing:border-box;print-color-adjust:exact}
+html{font:16px/1.46 "Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#e5ecee}
+body{margin:0}main,nav{width:min(950px,100%);margin:auto}
+nav,header,footer,.pair{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+nav{padding:18px 4%;font-size:14px;font-weight:bold}
+article{background:white;padding:36px 5%;margin-bottom:18px}
+header,footer{font:bold 12px/1.4 "Liberation Mono",monospace;text-transform:uppercase;letter-spacing:.065em;color:var(--teal)}
+header{border-top:4px solid var(--dark);padding-top:.8em}
+header b{display:inline-block;width:.83em;height:.83em;background:var(--gold);border-radius:50%;margin-right:.5em}
+footer{border-top:1px solid var(--line);padding-top:1em;margin-top:2em;font-size:11px}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3,strong{color:var(--dark)}
+h1,h2{font-size:2.15em;letter-spacing:-.03em;line-height:1.1;margin:.62em 0 .36em}
+h3{font-size:1.25em;letter-spacing:-.02em;margin:.94em 0 .25em}
+a{color:var(--teal);text-underline-offset:.16em}a:hover{color:#904702}
+.action{display:inline-block;text-decoration:none;background:#005f57;color:white;padding:.54em 1em;font-weight:bold}
+.action:hover{color:white;background:#12453e}
+.pair{margin:1em 0}.note,figcaption{font-size:.91em}
+.test{background:#fff6df;border-left:4px solid var(--gold);padding:.75em 1em;margin-top:1em}
+figure{margin:1.1em 0}img{width:100%;display:block}figcaption{margin:.6em 0}
+table{border-collapse:collapse;width:100%;font-size:.94em;margin:.75em 0;font-variant-numeric:tabular-nums}
+th,td{padding:.6em .38em;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--dark)}thead{font-size:.92em;background:var(--wash)}
+i{display:inline-block;width:.78em;height:.78em;border-radius:50%;margin-right:.45em}
+ol{padding-left:1.25em;margin:.5em 0}li+li{margin-top:.36em}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:1.6em}
+@media(max-width:620px){html{font-size:15px}article{padding:22px 5%}.cols{grid-template-columns:1fr;gap:.4em}h1,h2{font-size:1.85em}header,footer{font-size:10px}thead{display:none}tbody tr{display:flex;gap:9px 14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:12px 0}tbody th,tbody td{border:0;padding:0}tbody th{width:54%}img{max-width:100%}}
+@media(max-width:620px){.clearance thead{display:table-header-group}.clearance tr{display:table-row}.clearance th,.clearance td{width:auto;padding:.45em .3em;font-size:.88em}}
+.print-only{display:none}
+@page{size:A4;margin:12mm 14mm}
+@media print{html{background:white;font-size:10pt;line-height:1.28}#fit img{width:87%;margin:auto}#fit figure{margin:.45em 0}article{padding:0;margin:0;min-height:270mm;display:flex;flex-direction:column}article+article{break-before:page}a{text-decoration:none;color:inherit}nav,.pair,.screen{display:none}.print-only{display:block}.print-only table{font-size:9pt}footer{margin-top:auto;padding-top:8px}#catch figure{width:86%;margin:.75em auto}#grip figure{width:92%;margin:.65em auto}h1,h2{font-size:2em}figure{margin:.85em 0}header{padding-top:8px}h3{margin:.72em 0 .24em}td,th{padding:.48em .4em}}
+</style>
+</head>
+<body>
+<nav><a href="#grip">Finger fit</a><a href="#catch">End plates</a><a href="#fit">Axle fit</a><a href="#kits">Choose a size</a><a href="{{kit}}/assembly.html#axles">Inspect axles in 3D ↗</a></nav>
+<main>
+<article id="grip">
+<header><span><b></b>MildCountry &nbsp; / &nbsp; V2.5</span><span>01 &nbsp; Grip</span></header>
+<h1>More room beside the wires</h1>
+<p>The new trigger extends 3.6 mm on each side. The wire holes move 1.5 mm toward the center. Each finger gets 5.1 mm more space between the outer flare and the rounded tip.</p>
+<div class="pair"><a class="action" href="{{upgrade}}">V2.4 upgrade · 5 pieces ↓</a><a href="{{kit}}/assembly.html#fingers">Try the finger gauges in 3D ↗</a></div>
+<figure><img src="trigger.png" alt="Two 20 mm gauges sit on the old and new wings at the same positions. The new wings extend farther under each gauge."><figcaption>The circles represent finger cross sections, with their centers 28.5 mm from the stem axis. A round finger can extend past the lip.</figcaption></figure>
+<h3>Clearance to the nearest wire or crimp</h3>
+<p class="note">Minimum projected gap across the three sizes during a pull. The CAD check uses the same finger positions and a 2.4 × 2.6 mm envelope around each crimp.</p>
+<table class="clearance"><thead><tr><th>Gauge diameter</th><th>V2.4</th><th>V2.5</th></tr></thead>
+<tbody><tr><th>18 mm</th><td>1.73 mm</td><td>2.85 mm</td></tr>
+<tr><th>20 mm</th><td>0.72 mm</td><td>1.82 mm</td></tr>
+<tr><th>22 mm</th><td>0.21 mm overlap</td><td>0.87 mm</td></tr></tbody></table>
+<p>A larger hand or a glove can change where the finger rests. Check that the wire ends clear both fingers during a slow pull and release.</p>
+<div class="test"><strong>Upgrading from V2.4?</strong> Print the trigger, two axles and two end plates. Keep the bridge, stem, spacers and four lobes. Use the new wire marks on page 4 and fresh crimp tubes. For V2.2 or V2.3, start with a complete kit.</div>
+<footer><span>Tabletop toy only</span><span>Never use for climbing or load support</span></footer>
+</article>
+<article id="catch">
+<header><span><b></b>MildCountry &nbsp; / &nbsp; V2.5</span><span>02 &nbsp; End plates</span></header>
+<h2>A narrower link and deeper catches</h2>
+<figure><img src="end-plate.png" alt="Full-depth circular ends with a curved connecting waist, 5.8 mm wide and 3.2 mm thick."></figure>
+<p>Both axle seats retain their 8 mm depth. The central link is 53% thinner. Clear the two support plugs and the small support under the link. Press on both round ends, away from the narrow center.</p>
+<figure><img src="snap-fit.svg" alt="The new axle extends 0.15 mm on each side. Each hook overlaps its ledge by 0.33 mm."></figure>
+<p>Each cap can move 0.25 mm along the axle before the hooks catch, up from 0.10 mm. Check both halves of each tip. They must open behind the ledge. A click alone cannot prove engagement.</p>
+<footer><span>Section views in mm</span><span>Check each hook after assembly</span></footer>
+</article>
+<article id="fit">
+<header><span><b></b>MildCountry &nbsp; / &nbsp; V2.5</span><span>03 &nbsp; Axle fit</span></header>
+<h1>Try the bridge and both axles first</h1>
+<p>Test both white axles in the black bridge. Keep all three pieces for the final cam. Estimated print time is 1 h 07 min with 10.69 g of PETG.</p>
+<div class="pair"><a class="action" href="{{fit}}">Axle fit project ↓</a><a href="{{kit}}/assembly.html#axles">See the keyed flats in 3D</a></div>
+<figure><img src="axle-fit.svg" alt="Axle A has grooves near the middle. Axle B has grooves near the tips. Both flat lands face the thumb loop."></figure>
+<h3>Fit check without rings</h3>
+<ol>
+<li>Use the A1 project with a 0.4 mm nozzle and textured PEI. Map black to slot 1 and white to slot 2. Print both plates at 100%.</li>
+<li>Let the parts cool. Remove the local supports at the split tips. Clear loose strands from the slots and bridge pockets. Leave the retaining lips intact.</li>
+<li>Hold the bridge with the long neck down. Align the flat on each white shaft with the flat in the bore. The flats point toward the thumb loop.</li>
+<li>On the bare bridge, find the two large round lobe seats. They surround bore B. Slide A into the other bore from its recessed end. Insert B from the opposite side. The wide collars enter their pockets last.</li>
+<li>Use light finger pressure. Both collars must seat fully and the tips must project equally on each side. Leave the caps off for this check.</li>
+</ol>
+<div class="test"><strong>If it binds, stop.</strong> Check the flat orientation, debris and first-layer flare. Do not sand the bearing surfaces to force a fit. If a clean part still binds, record where it stops and measure the shaft and bore before changing clearance.</div>
+<h3>Why the underside changed</h3>
+<p>The old collar held the shaft above the bed. A continuous flat now supports the barrel directly. The print uses eight walls and solid fill where space remains, with 0.12 mm layers above the 0.20 mm first layer. The outer wall target is 35 mm/s. During assembly, keep the driver straight. The wall beside each bore is 0.45 mm thick.</p>
+<footer><span>Unloaded tabletop toy only</span><span>Never use for climbing or load support</span></footer>
+</article>
+<article id="kits">
+<header><span><b></b>MildCountry &nbsp; / &nbsp; V2.5</span><span>04 &nbsp; Print routes</span></header>
+<h2>Eight shared pieces, five by size</h2>
+<p>Each cam needs one bridge, one trigger, two axles, two caps and two spacers. Add the matching stem and four lobes from one size. Use V2.5 parts together.</p>
+<div class="cols"><section><h3>After the fit check</h3><p>Keep the bridge and both axles. Print the <a href="{{finish}}"><strong>five remaining shared pieces</strong></a> and one five-piece size kit below.</p></section>
+<section><h3>Starting from scratch</h3><p>Print <a href="{{shared}}"><strong>all eight shared pieces</strong></a> and one size kit. For a complete 13-piece project, open the full kit for your size.</p></section></div>
+<table class="screen"><thead><tr><th>Size</th><th>Trigger travel</th><th>Stem + lobes</th><th>All 13 parts</th><th>Assembly</th></tr></thead><tbody>{{rows}}</tbody></table>
+<div class="print-only"><table><thead><tr><th>Size</th><th>Travel</th><th>Inner wire ×2</th><th>Outer wire ×2</th></tr></thead><tbody>{{gauges}}</tbody></table>
+<p class="note">Mark each 180 mm wire from its lobe end. The first pair of marks meets at the lobe tube. The second pair meets at the trigger tube.</p></div>
+<p class="note">For shared jobs, use black and white PETG. For the five-piece size kits, use black and the size color. Use the supplied 3MF for the two-color trigger. <a class="screen" href="{{shared_stls}}">Shared STLs ↓</a></p>
+<h3>Set the wire lengths</h3>
+<p>Use four 180 mm blanks of 0.61 mm wire and eight new #2 crimp tubes. Wear eye protection. Start at the lobe end. The inner wire goes to the front hole pair and the outer wire goes to the rear pair on the same wing.</p>
+<ol><li>Crimp the lobe loop with the first two marks in one tube. Center that tube between the two lobe faces. Keep the wire tails away from your fingers.</li>
+<li>Hold the trigger against the bridge with all lobes open. Bring the last two marks into the lower tube. Remove slack without starting to close the lobe. Crimp and check for slip.</li>
+<li>Check both return rings on each side at the limits of axial play. Watch the outer ring near the base of its stud. If it rubs or climbs the lip, stop.</li></ol>
+<h3>Print settings</h3><p>Keep the orientation and groups in the 3MF. The black trigger prints flat with six walls and 40% gyroid infill. The white lettering occupies its top three layers. Each white end plate uses six walls and solid fill. Paint the WC circle and the rear size numeral white.</p>
+<div class="test"><strong>Bench test still required.</strong> Wear eye protection. Start with four light rings. Check the return after partial and full pulls and from each wing. Stop for binding, a raised cap, cracks, whitening or a ring leaving its groove. Check again after 100 unloaded cycles and an overnight rest. Compare lateral play on all three sizes.</div>
+<footer><span>CAD dimensions in mm</span><span>No strength rating</span></footer>
+</article>
+</main>
+</body>
+</html>

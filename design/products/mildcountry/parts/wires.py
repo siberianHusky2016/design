@@ -14,9 +14,13 @@ from design.products.mildcountry import profiles as m
 
 from . import head, lobe
 
-LEVEL = 16.0  # Trigger port pair center, measured along the axles.
+FLARE_RADIUS = 1.55
+LEVEL = 14.5  # Trigger port pair center, measured along the axles.
 INNER_FACE, _, OUTER_FACE = (round(z, 8) for z in head.stack())
-EYE_LEVEL = (INNER_FACE + OUTER_FACE) / 2
+# The inward pull otherwise places the 2.4 mm crimp envelope too close to
+# the inner lobe. Position the upper loop toward the outside of the gap.
+EYE_OFFSET = 0.60
+EYE_LEVEL = (INNER_FACE + OUTER_FACE) / 2 + EYE_OFFSET
 UPPER = 10.0
 LOWER = 12.0
 marks = wire.marks
@@ -40,7 +44,9 @@ def wing_tool(side, h):
 def trigger_ports():
     """Extend the two flared entrances through the sloping wing root."""
     cutter = wire.ports(wire.WING_TURN)
-    lead = md.Manifold.cylinder(9, 1.55, 1.55, 56).translate((0, 0, -9.31))
+    lead = md.Manifold.cylinder(9, FLARE_RADIUS, FLARE_RADIUS, 56).translate(
+        (0, 0, -9.31)
+    )
     for sign in (-1, 1):
         cutter += lead.translate((sign * wire.PAIR, 0, 0))
     return cutter

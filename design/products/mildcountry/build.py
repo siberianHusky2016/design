@@ -4,12 +4,13 @@ import json
 from dataclasses import asdict
 from html import escape
 from pathlib import Path
+from shutil import copyfile
 from urllib.parse import quote
 
 from design.components.hardware import wire
-from design.products.mildcountry import printing, viewer
+from design.products.mildcountry import finger_fit, printing, viewer
 from design.products.mildcountry.assemblies.cam import MildCountry
-from design.products.mildcountry.parts import head
+from design.products.mildcountry.parts import head, trigger, wires
 
 
 def folder(spec):
@@ -22,6 +23,7 @@ def kit_data(cam):
         {
             "id": n,
             "name": item.name,
+            "shared": n in printing.SHARED_PARTS,
             "filaments": [color for _, color, _ in cam.materials(n)],
         }
         for n, item in enumerate(cam.build(), 1)
@@ -36,11 +38,21 @@ def kit_data(cam):
     return {
         "title": cam.title,
         "spec": asdict(cam.spec),
+        "trigger_span_mm": 2 * (trigger.PAD_END + trigger.TIP_RADIUS),
+        "wire_port_offset_mm": wires.LEVEL,
+        "outer_flare_to_tip_mm": round(finger_fit.shelf(), 3),
+        "axle_length_mm": 2 * head.FIT.tip_end,
+        "hook_overlap_mm": head.FIT.hook_overlap,
+        "cap_takeup_mm": head.FIT.catch_clearance,
+        "plate_waist_mm": [head.WEB_WIDTH, head.WEB_THICKNESS],
         "travel_mm": round(cam.spec.travel, 3),
         "upper_stop_mm": cam.joint.stop,
-        "lower_stop_mm": round(cam.joint.shoulder, 3),
+        "lower_stop_mm": round(cam.spec.lower_stop, 3),
         "pilot_mm": round(cam.joint.length, 3),
         "printed": parts,
+        "screw_seat_mm": cam.joint.head_seat,
+        "nut_seat_mm": round(cam.joint.nut_seat, 3),
+        "nut_to_stop_mm": round(cam.joint.nut_seat - cam.spec.lower_stop, 3),
         "hardware": [p.name for p in cam.hardware()],
         "wire_diameter_mm": wire.WIRE,
         "wire_blank_mm": wire.BLANK,
@@ -57,7 +69,7 @@ def guide(cam, data, projects):
         "by_color": "By color",
         "single": "One plate",
         "stls": "13 STLs",
-        "upgrade": "V2.2 upgrade",
+        "sized": "5 size-specific parts",
     }
     downloads = " · ".join(
         f'<a href="{quote(path.name)}">{links[k]}</a>' for k, path in projects.items()
@@ -69,14 +81,10 @@ def guide(cam, data, projects):
         for name, row in data["wires"].items()
     )
     parts = "".join(
-        f"<tr><td>{p['id']:02}</td><th>{p['name']}</th><td>{', '.join(p['filaments'])}</td></tr>"
+        f"<tr><td>{p['id']:02}</td><th>{p['name']}</th><td>{'Shared' if p['shared'] else cam.spec.accent}</td><td>{', '.join(p['filaments'])}</td></tr>"
         for p in data["printed"]
     )
-    label = (
-        "Gold V2.3 reference geometry"
-        if cam.spec.size == 2
-        else "Prototype · Physical fit untested"
-    )
+    label = "V2.5 · Physical fit untested"
     return f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(cam.title)} · Bench guide</title>
@@ -89,32 +97,35 @@ section{{break-inside:avoid}}@media print{{nav{{display:none}} body{{margin:0;fo
 </style>
 <body><b>{label}</b><h1>{escape(cam.title)}</h1>
 <p>Tabletop toy only. Never use it for climbing or load support.</p>
-<nav><a href="assembly.html">3D assembly</a> · {downloads} · <a href="kit.json">Parts data</a></nav>
-<p>Use the {cam.spec.accent} stem, bridge and four lobes together. The trigger travels {cam.spec.travel:.2f} mm.
-The keyed stem tip measures {cam.joint.length:.2f} mm. Keep the bridge with this size.</p>
+<nav><a href="../index.html">Shared parts and fit test</a> · <a href="assembly.html">3D assembly</a> · {downloads} · <a href="kit.json">Parts data</a></nav>
+<p>Use the stem marked {cam.spec.size} and all four {cam.spec.accent.lower()} lobes with the eight shared V2.5 pieces. The trigger travels {cam.spec.travel:.2f} mm.
+The keyed stem tip measures {cam.joint.length:.2f} mm. Use the same bridge and screw for every size. If you have a V2.4 kit, keep its bridge, stem, lobes and spacers. Replace both axles, both caps and the trigger together. For earlier versions, print the full kit.</p>
+<p><a href="assembly.html#fingers">Try the 18, 20 or 22 mm finger gauges</a> with the trigger open or pulled. The gauges sit 28.5 mm from the rail center. These rigid cylinders model the clearance to wires and crimps. Check comfort on the print.</p>
 <h2>Print and finish</h2>
-<p>Use an A1 with a 0.4 mm nozzle and textured PEI. Assign black, white and {cam.spec.accent.lower()} PETG to slots 1–3.
-Keep the saved orientations and groups. For the single plate, keep By object and print the black group last.
-The separate plates use one color each except for the two-color trigger on plate 4.</p>
+<p>Use an A1 with a 0.4 mm nozzle and textured PEI. Choose one print route.</p>
+<ul><li><strong>With a shared set</strong> — Print only the five size-specific pieces. Use slot 1 for black and slot 2 for {cam.spec.accent.lower()} PETG.</li>
+<li><strong>Complete kit</strong> — Use the single-bed or by-color project. Assign black, white and {cam.spec.accent.lower()} PETG to slots 1–3.</li></ul><p>
+Keep the saved orientations and groups. For the single plate, keep By object. Print the lobes, trigger, white hardware, then the black stem and bridge.
+In the full by-color kit, only the trigger on plate 4 uses two filaments. Use the 3MF for the flush white letters.</p>
 <p>Paint the <a href="assembly.html#logo">WC circle</a> and <a href="assembly.html#loop">size {cam.spec.size}</a> white.
 The logo faces the trigger lettering. Hold the loop up to read the number on the nut side.</p>
 <section><h2>Wire marks in millimeters</h2>
-<p>Wear eye protection. Measure each {wire.BLANK:g} mm blank from the lobe end. Use {wire.WIRE:g} mm wire and eight fresh #2 crimp tubes.
-Match the first two marks at the lobe tube. Match the last two at the trigger tube.</p>
+<p>Wear eye protection. The new ports are 1.5 mm closer to the rail on each side. Rewire with these marks for your size. Measure each {wire.BLANK:g} mm blank from the lobe end. Use {wire.WIRE:g} mm wire and eight fresh #2 crimp tubes.
+Keep the upper tube centered between the lobes. Check that it clears the inner face. Match the first two marks at the lobe tube. Match the last two at the trigger tube.</p>
 <table><tr><th>Wire</th><th colspan="2">Lobe</th><th colspan="2">Trigger</th></tr>{marks}</table></section>
 <h2>Assembly</h2>
 <ol>
 <li>Slide the trigger onto the rail. Fit the nut from the number side. Seat the stem in the bridge.
-Insert the #6-32 × 2 in screw from the head. <a href="assembly.html#joint">Check the joint</a>.</li>
-<li>Face the logo toward you with the head up. Insert A from the left through the front hole. Insert B from the right through the rear hole.</li>
+Use the #6-32 × 2 in screw. Insert it from the head. Keep the #1 square driver straight to protect the thin walls beside the axle bores. <a href="assembly.html#joint">Check the joint</a>.</li>
+<li>Face the logo toward you with the head up. Point both <a href="assembly.html#axles">axle flats</a> toward the loop. Insert A from the left into the front bore. Its grooves sit near the center. Insert B from the right into the rear bore. Its grooves sit near the ends. Check that both collars seat fully without force.</li>
 <li>Loop a wire through each lobe saddle and crimp its tube.
-Fit the inner lobe on B with its ring around A. Add the spacer. Fit the outer lobe on A with its ring around B.
-Seat the cap. Check both split tips. Repeat on the other side. <a href="assembly.html#split">See the stack</a>.</li>
+Fit the inner lobe on B, stud toward the bridge. Loop its ring around A. Add the spacer. Fit the outer lobe on A, stud toward the cap. Loop its ring around B. Keep both wires between the lobes.
+Remove both support plugs and the narrow support under the cap waist. Press on both round ends together. Check that each hook opens behind its ledge. Repeat on the other side. <a href="assembly.html#split">See the stack</a>.</li>
 <li>Route each inner wire to the front pair of holes on its wing. Use the rear pair for each outer wire.
 Hold the trigger at the upper stop. Remove slack with the lobes open before crimping.</li>
 </ol>
-<p>Check that all four lobes return freely without a load. Stop for binding, a raised cap or damage.</p>
-<section><h2>Printed pieces</h2><table><tr><th>ID</th><th>Part</th><th>Filament</th></tr>{parts}</table></section>
+<p>Check that all four lobes return freely without a load. Stop for binding, a raised cap or damage. Check again after 100 cycles and an overnight rest.</p>
+<section><h2>Printed pieces</h2><table><tr><th>ID</th><th>Part</th><th>Set</th><th>Filament</th></tr>{parts}</table></section>
 <p>Also use one #6-32 × 2 in round-head screw, one matching hex nut and four light rings (11 mm ID, 1 mm section).</p>
 </body></html>"""
 
@@ -133,25 +144,36 @@ def build(spec, directory: Path):
 
 
 def index(specs, destination):
+    """Keep the routes disjoint. The three fit pieces can go into the final cam."""
+    common = printing.common_projects(destination)
     rows = []
+    gauges = []
     for spec in specs:
         directory = folder(spec)
-        status = "V2.3 reference" if spec.size == 2 else "Prototype"
-        rows.append(f"""<tr><th><i style="background:{MildCountry(spec).colors[spec.accent]}"></i>
-        {spec.accent} #{spec.size}</th><td>{status}</td><td>{spec.travel:.2f} mm</td>
-        <td><a href="{directory}/assembly.html">Inspect in 3D</a></td>
-        <td><a href="{directory}/index.html">Print files and guide</a></td></tr>""")
-    (destination / "index.html").write_text(f"""<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MildCountry · Silver-wire family</title>
-<style>
-body{{font:16px/1.5 system-ui,sans-serif;color:#16343d;max-width:900px;margin:7vh auto;padding:0 16px}}
-a{{color:#006860}}h1{{letter-spacing:-.04em}}th,td{{padding:14px 4px;text-align:left;border-bottom:1px solid #c6d5d8}}
-i{{display:inline-block;width:12px;height:12px;border-radius:50%}}
-table{{margin:30px 0;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}}
-@media(max-width:600px){{tr{{display:grid;grid-template-columns:1fr 1fr;padding:16px 0;border-bottom:1px solid #c6d5d8}}th,td{{padding:4px;border:0}}thead{{display:none}}td:nth-child(3)::before{{content:"Travel "}}}}
-</style>
-<h1>MildCountry · Silver-wire cams</h1>
-<p>The three sizes share the trigger, both axles, two spacers and two caps. Keep each bridge with its matching stem and four lobes.</p>
-<table><thead><tr><th>Size</th><th>Design</th><th>Travel</th><th>Assembly</th><th>Build</th></tr></thead><tbody>{"".join(rows)}</tbody></table>
-<p>Tabletop toys only. Never use them for climbing or load support. Physical fit across sizes still needs testing.</p></html>""")
+        cam = MildCountry(spec)
+        projects = printing.projects(cam, destination / directory)
+        routes = kit_data(cam)["wires"]
+        values = [
+            " · ".join(f"{m:.1f}" for m in routes["Left " + lane]["marks_mm"])
+            for lane in ("inner", "outer")
+        ]
+        gauges.append(
+            f"<tr><th>#{spec.size}</th><td>{spec.travel:.2f} mm</td>"
+            f"<td>{values[0]}</td><td>{values[1]}</td></tr>"
+        )
+        rows.append(f"""<tr><th><i style="background:{cam.colors[spec.accent]}"></i>{spec.accent} #{spec.size}</th>
+        <td>{spec.travel:.2f} mm</td>
+        <td><a href="{directory}/{quote(projects["sized"].name)}">5 parts ↓</a></td>
+        <td><a href="{directory}/index.html">Full kit &amp; guide</a></td>
+        <td><a href="{directory}/assembly.html">3D view</a></td></tr>""")
+    assets = Path(__file__).with_name("bench")
+    page = (assets / "index.html.in").read_text()
+    for name in ("trigger.png", "axle-fit.svg", "end-plate.png", "snap-fit.svg"):
+        copyfile(assets / name, destination / name)
+    for key, path in common.items():
+        page = page.replace("{{" + key + "}}", quote(path.name))
+    page = page.replace("{{rows}}", "".join(rows)).replace("{{kit}}", folder(specs[0]))
+    page = page.replace("{{gauges}}", "".join(gauges))
+    if "{{" in page:
+        raise ValueError("Unresolved bench guide field")
+    (destination / "index.html").write_text(page)

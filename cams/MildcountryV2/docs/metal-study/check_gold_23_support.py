@@ -6,9 +6,11 @@ This checks rigid geometry only. Compare sideways play on the printed toys.
 import numpy as np
 from shapely import LineString
 
+import gold_23_head as head  # Load the pinned CAD before the older comparison helpers.
+
+# isort: split
 import gold_2_head as previous
 import gold_2_stem as previous_stem
-import gold_23_head as head
 import gold_23_stem as stem
 import mechanism as a
 

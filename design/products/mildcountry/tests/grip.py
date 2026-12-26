@@ -35,7 +35,7 @@ def _hardware(cam, rail, bridge, parked):
     x0, y0, z0, x1, y1, z1 = nut.bounding_box()
     assert np.isclose(-y1, joint.nut_seat)
     assert np.isclose(tip + y0, 0.8)
-    assert -y1 - joint.shoulder >= 0.6 - 1e-6
+    assert -y1 - cam.spec.lower_stop >= 0.6 - 1e-6
     # The screw seat must retain a web between it and the keyed socket.
     web = joint.stop - joint.length - joint.tip_gap - joint.head_seat
     assert np.isclose(web, 1.9)
