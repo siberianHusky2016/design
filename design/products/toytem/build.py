@@ -13,6 +13,7 @@ from shared.cams.paths import ROOT
 
 from . import printing, viewer
 from .assemblies.cam import Toytem
+from .interfaces import FACE, GAP
 from .parts import spring
 from .specs import SIZES, VERSION
 
@@ -27,18 +28,20 @@ def folder(cam):
 def kit_data(cam):
     """Report actual print memberships separately from geometry identity."""
 
+    plan = printing.plate_spec(cam)
     parts = []
     for n, (name, color, _, support) in enumerate(cam.print_parts(), 1):
-        materials = [color]
+        materials = [plan.accent if n in plan.accent_ids else color]
         if n == 1:
             materials.append(cam.spec.name.lower())
-        if n == 16:
+        if n == cam.logo_part:
             materials.append("white")
         parts.append(
             {
                 "id": n,
                 "name": name,
                 "filaments": materials,
+                "split_filaments": [color] if n == 16 else materials,
                 "support": support,
                 "shared_geometry": n in cam.shared_ids,
                 "print_set": "shared" if n in printing.SHARED_PARTS else "sized",
@@ -56,15 +59,40 @@ def kit_data(cam):
         "travel_mm": cam.STROKE,
         "tilt_deg": cam.MAX_TILT,
         "preload_deg": spring.PRELOAD,
+        "spring": asdict(cam.spring_spec),
+        "force_model": {
+            "modulus_mpa": 1700,
+            "pull_mm": [0, cam.STROKE / 2, cam.STROKE],
+            "ideal_newtons": spring.ideal_trigger_force(
+                cam.spring_spec, [0, cam.STROKE / 2, cam.STROKE], modulus_mpa=1700
+            )
+            .round(5)
+            .tolist(),
+        },
+        "frame": asdict(cam.frame_spec),
+        "logo_depth_mm": cam.grip.LOGO_DEPTH,
+        "logo_part": cam.logo_part,
+        "cap_part": 16,
+        "cap_brim": False,
+        "order": list(plan.groups.values()),
         "wire_diameter_mm": wire.WIRE,
         "crimp_centers_mm": {
             "inner": cam.crimp_spacing(0),
             "outer": cam.crimp_spacing(1),
         },
+        "axle_mm": {
+            "bearing_span": 2 * FACE,
+            "total_endplay": 8 * GAP,
+            "outer_span": round(cam.axle_spec.span, 3),
+            "head_recess": round(cam.axle_spec.head_depth, 3),
+            "nut_recess": round(cam.axle_spec.nut_depth, 3),
+            "head_rim_diameter": 2 * cam.axle_spec.head_radius,
+            "nut_rim_diameter": 2 * cam.axle_spec.nut_radius,
+        },
         "hardware": {
             "axle_screw": "#6-32 x 2 in",
-            "trigger_screws": "2 x #6-32 x 3/8 in",
-            "nuts": 3,
+            "trigger_screws": f"{cam.trigger_screw_count} x #6-32 x 3/8 in",
+            "nuts": 1 + cam.trigger_screw_count,
             "crimp_tubes": 8,
         },
     }
@@ -80,6 +108,7 @@ def panel(out, cam, files, data):
         link(out, files[key], label)
         for key, label in [
             ("kit", "Complete A1 kit"),
+            ("fit", "Spring fit check"),
             ("sized", "Frame + 4 lobes"),
             ("stls", "STLs"),
             ("plate", "Plate map"),
@@ -114,10 +143,11 @@ def build(cams, destination=OUTPUT):
         files = printing.export(cam, size_dir)
         data = kit_data(cam)
         if "red-springs" in files:
+            alternate = printing.plate_spec(cam, "red-springs")
             data["alternate_plate"] = {
                 "project": files["red-springs"].name,
-                "red_parts": [6, 7, 12, 13],
-                "order": list(printing.plate_spec(cam, "red-springs").groups.values()),
+                "red_parts": sorted(alternate.accent_ids),
+                "order": list(alternate.groups.values()),
             }
         files["manifest"] = size_dir / "kit.json"
         files["manifest"].write_text(json.dumps(data, indent=2) + "\n")
@@ -129,9 +159,16 @@ def build(cams, destination=OUTPUT):
     # Always compare the complete family, including on a single-kit rebuild.
     family = viewer.build([Toytem(s) for s in SIZES.values()], out / "family.html")
     outputs.append(family)
+    outputs.append(viewer.compare(out / "before-after.html"))
     index = out / "index.html"
-    common = link(out, shared["shared"], "Shared A1 plate") + link(
-        out, shared["shared_stls"], "Shared STLs"
+    common = "".join(
+        link(out, shared[key], label)
+        for key, label in (
+            ("shared", "Shared A1 plate"),
+            ("shared_stls", "Shared STLs"),
+            ("trigger", "Trigger only"),
+            ("axle", "Axle only · 04 + 05"),
+        )
     )
     template = (
         (HERE / "index.html.in").read_text().replace("{{VERSION}}", f"V{VERSION}")

@@ -1,6 +1,7 @@
 """Toytem family entry points for the design CLI."""
 
 import json
+import subprocess
 import sys
 from hashlib import sha256
 from pathlib import Path
@@ -67,7 +68,23 @@ def release(cams):
     target.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=target.parent) as tmp:
         stage = Path(tmp) / target.name
-        build.build(cams, stage)
+        # A validation sweep builds extra reference and test solids. Manifold
+        # can then choose different diagonals on planar faces. Use the same
+        # fresh process as a normal build so exact mesh checks still apply.
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "design",
+                "build",
+                "toytem",
+                "--all",
+                "--output",
+                str(stage),
+            ],
+            cwd=ROOT,
+            check=True,
+        )
         if _key() != original:
             raise RuntimeError(
                 "Family inputs changed during release. Repeat the release."
@@ -112,6 +129,14 @@ def run(args, parser):
             )
         release(cams)
     elif args.command == "check-plate":
+        if args.kind == "axle":
+            from . import axle_upgrade
+
+            return axle_upgrade.check(cams[0], args.slice_dir, project=args.project)
+        if args.kind == "fit":
+            from . import fit
+
+            return fit.check(cams[0], args.slice_dir, project=args.project)
         if args.kind == "red-springs" and not printing.is_red(cams[0]):
             parser.error("The red spring plate fits Toytem Red 1.50 only.")
         if args.project:

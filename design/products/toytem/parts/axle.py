@@ -1,5 +1,6 @@
 """Shared sleeve and end cap for the #6-32 axle."""
 
+from dataclasses import dataclass
 from functools import lru_cache
 
 import manifold3d as md
@@ -28,6 +29,55 @@ from design.products.toytem.parts.geometry import (
 )
 
 
+@dataclass(frozen=True)
+class AxleSpec:
+    """Positive distances from the axle midpoint, in mm. Both lands stay at FACE."""
+
+    head_seat: float
+    nut_seat: float
+    head_end: float
+    nut_end: float
+    head_radius: float
+    nut_radius: float
+
+    @property
+    def span(self):
+        return self.head_end + self.nut_end
+
+    @property
+    def head_depth(self):
+        return self.head_end - self.head_seat
+
+    @property
+    def nut_depth(self):
+        return self.nut_end - self.nut_seat
+
+
+ORIGINAL = AxleSpec(SEAT, SEAT, HEAD_END, NUT_END, HEAD_RIM, NUT_RIM)
+
+
+def flush_axle():
+    """Use the nut's last thread and the top of the dome as the two outer planes."""
+    # Seat of the head to end of the screw = shank length, excluding the dome.
+    half = (screw_spec.SCREW_LENGTH - screw_spec.NUT_H) / 2
+    # Offset the seats for the 0.20 mm layer grid.
+    # At equal seats both floors round up and lose 0.10 mm of engagement.
+    # This offset preserves the total spacing and both flush outside faces.
+    shift = 0.075
+    head, nut = half + shift, half - shift
+    return AxleSpec(
+        head_seat=head,
+        nut_seat=nut,
+        head_end=head + screw_spec.HEAD_HEIGHT,
+        nut_end=nut + screw_spec.NUT_H,
+        head_radius=HEAD_POCKET_R + 0.90,
+        nut_radius=5.70,
+    )
+
+
+FLUSH = flush_axle()
+
+
 def _rim(end, tip):
     # Preserve the broad bearing land next to each lobe. Roll and taper the
     # outer wall toward the face so only a narrow white rim outlines the metal.
@@ -46,39 +96,41 @@ def _rim(end, tip):
 
 
 @lru_cache(None)
-def sleeve():
+def sleeve(spec=ORIGINAL):
     # Keep the integral Ø7 sleeve, shoulder and seat. Flange on the bed.
-    flange = _rim(HEAD_END, HEAD_RIM)
+    flange = _rim(spec.head_end, spec.head_radius)
     # Two crossing 0.20 mm bridges form a seat around the clear screw
-    # passage. The broad bearing land at FACE and seat depth stay fixed.
-    ledges = post(HEAD_POCKET_R, SEAT - 0.20, SEAT + 0.05) ^ cut(
-        box(-4, -SCREW_BORE_R, 4, SCREW_BORE_R), SEAT - 0.3, SEAT + 0.2
+    # passage. The bearing land at FACE stays fixed as the recess depth changes.
+    ledges = post(HEAD_POCKET_R, spec.head_seat - 0.20, spec.head_seat + 0.05) ^ cut(
+        box(-4, -SCREW_BORE_R, 4, SCREW_BORE_R),
+        spec.head_seat - 0.3,
+        spec.head_seat + 0.2,
     )
     square = cut(
         box(-SCREW_BORE_R, -SCREW_BORE_R, SCREW_BORE_R, SCREW_BORE_R),
-        SEAT - 0.40,
-        SEAT + 0.05,
+        spec.head_seat - 0.40,
+        spec.head_seat + 0.05,
     )
     return (
         (flange + post(SLEEVE_R, -FACE, FACE + 0.2))
         - post(SCREW_BORE_R, -23, 28)
-        - post(HEAD_POCKET_R, SEAT, 28)
+        - post(HEAD_POCKET_R, spec.head_seat, 28)
         - ledges
         - square
     )
 
 
 @lru_cache(None)
-def nut_cap():
+def nut_cap(spec=ORIGINAL):
     return (
-        _rim(NUT_END, NUT_RIM).mirror((0, 0, 1))
+        _rim(spec.nut_end, spec.nut_radius).mirror((0, 0, 1))
         - post(SCREW_BORE_R, -29, -21)
-        - hex_post(NUT_POCKET_AF, -29, -SEAT)
+        - hex_post(NUT_POCKET_AF, -29, -spec.nut_seat)
     )
 
 
 @lru_cache(None)
-def fastener(length, seat):
+def fastener(length, seat, nut_seat=None):
     # Shaft and nut bore are thread envelopes. Square driver faces +Z.
     r = screw_spec.HEAD_DIAMETER / 2
     h = screw_spec.HEAD_HEIGHT
@@ -106,7 +158,8 @@ def fastener(length, seat):
     screw = (head + post(round(screw_spec.THREAD, 2) / 2, -length, 0.12)).translate(
         (0, 0, seat)
     )
-    nut = hex_post(round(screw_spec.NUT_AF, 2), -seat - screw_spec.NUT_H, -seat) - post(
-        1.78, -seat - 3, -seat + 1
+    n = seat if nut_seat is None else nut_seat
+    nut = hex_post(round(screw_spec.NUT_AF, 2), -n - screw_spec.NUT_H, -n) - post(
+        1.78, -n - 3, -n + 1
     )
     return screw, nut

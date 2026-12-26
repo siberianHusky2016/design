@@ -23,6 +23,9 @@ def build(cam=None, destination=OUT):
     )
     model = m if cam is None else cam
     phase = cam.spec.clock_deg if cam is not None else 0.0
+    grip = m if cam is None else cam.grip
+    keyed = cam is not None and cam.trigger_screw_count == 1
+    screw_label = "Trigger screw" if keyed else "Trigger screws"
 
     fig = Figure(figsize=(210 / 25.4, 297 / 25.4))
     ax = fig.add_axes((0, 0, 1, 1))
@@ -65,7 +68,7 @@ def build(cam=None, destination=OUT):
     line(13, 41, 197, 41)
 
     title("01", 49, "Stack the head")
-    label(197, 49, "TRIGGER SCREWS FACING YOU", 8, GRAY, True, "right")
+    label(197, 49, f"{screw_label.upper()} FACING YOU", 8, GRAY, True, "right")
     label(
         13,
         57,
@@ -104,6 +107,16 @@ def build(cam=None, destination=OUT):
         x += w + 1.7
     label(13, 87, "SCREW HEAD   /   FRONT", 8, RED, True)
     label(197, 87, "REAR   /   HEX NUT", 8, RED, True, "right")
+    if keyed:
+        label(
+            105,
+            87,
+            f"04 + 05    /    {cam.axle_spec.span:.2f} mm across rims",
+            8.2,
+            INK,
+            True,
+            "center",
+        )
     line(13, 93, 197, 93)
 
     title("02", 101, "Match each guide hole")
@@ -124,7 +137,7 @@ def build(cam=None, destination=OUT):
             ax.add_patch(Circle((x, y), 3.1, facecolor=RED, edgecolor="none"))
             label(x, y, "P", 8, "white", True, "center")
     ax.add_patch(Rectangle((62, 115.7), 12, 12.8, fc=INK, ec="none"))
-    label(68, 148, "Trigger screws on this side", 8, GRAY, True, "center")
+    label(68, 148, f"{screw_label} on this side", 8, GRAY, True, "center")
     label(129, 116, "P   Pull line", 10, RED, True)
     label(129, 123, "One cable per hole.", 8.5)
     label(129, 129, "08 and 10 go to trigger 02.", 8.5)
@@ -219,7 +232,11 @@ def build(cam=None, destination=OUT):
         label(
             13,
             34,
-            "The center turns with the outer lobe. The raised tip engages the inner lobe.",
+            (
+                f"Use the matching {cam.spring_spec.width:.2f} × {cam.spring_spec.depth:.2f} mm springs and V{cam.version} lobes. Replace any cracked lobe."
+                if keyed
+                else "The center turns with the outer lobe. The raised tip engages the inner lobe."
+            ),
             9,
             GRAY,
         )
@@ -234,7 +251,11 @@ def build(cam=None, destination=OUT):
                 )
 
         for sign, xx, num, spare in ((1, 29, "06", "12"), (-1, 122, "07", "13")):
-            part = sp.printable(sign)
+            part = (
+                sp.printable(sign)
+                if cam is None
+                else sp.printable(sign, cam.spring_spec)
+            )
             draw(xx, 70, part.slice(1.5), 1, INK)
             draw(xx, 70, part.slice(4.5), 1, RED)
             label(
@@ -250,7 +271,11 @@ def build(cam=None, destination=OUT):
         label(
             13,
             91,
-            "Keep the tab toward the frame. Fit the gap in the C-shaped hub around the outer lobe key.",
+            (
+                "Fit the hub around the outer lobe key. Face the tab toward the frame. Seat the tab by hand only."
+                if keyed
+                else "Keep the tab toward the frame. Fit the gap in the C-shaped hub around the outer lobe key."
+            ),
             9,
         )
         line(13, 98, 197, 98)
@@ -278,7 +303,7 @@ def build(cam=None, destination=OUT):
                 TEAL,
             )
             draw(xx, yy, spring.slice(-1), scale, RED)
-            center = np.radians(86 + phase + sp.PRELOAD - deg)
+            center = np.radians(sp.TIP + 14 + phase + sp.PRELOAD - deg)
             line(
                 xx + 4 * np.cos(center),
                 yy - 4 * np.sin(center),
@@ -323,11 +348,19 @@ def build(cam=None, destination=OUT):
         title("03", 231, "Check the return before you crimp")
         for row, text in enumerate(
             (
-                "Seat the axle cap against the sleeve. Check that both pairs turn without scraping.",
+                (
+                    "Use the 2 in screw. Seat 05 against 04. Check full nut engagement and a flush screw tip."
+                    if keyed
+                    else "Seat the axle cap against the sleeve. Check that both pairs turn without scraping."
+                ),
                 "Hold one lobe still. Rotate its mate a few degrees farther closed. Release it slowly.",
                 "The spring must push the pair apart. If it slips or sticks, check both keys and the gaps.",
                 "Repeat with the other pair. Align the lobes with page 1 before fixing the lower crimps.",
-                "Stop if a turn splits, rubs or stays bent. Never fit two springs in one gap.",
+                (
+                    "If a tab binds, stop. Check the pocket and tip for excess plastic. Never hammer the tab."
+                    if keyed
+                    else "Stop if a turn splits, rubs or stays bent. Never fit two springs in one gap."
+                ),
             )
         ):
             label(13, 240 + 7 * row, text, 9)
@@ -357,7 +390,11 @@ def build(cam=None, destination=OUT):
         label(
             13,
             34,
-            "Face the two circular screw recesses. The axle screw is on your left.",
+            (
+                "Face the center screw recess on 02. The axle screw is on your left."
+                if keyed
+                else "Face the two circular screw recesses. The axle screw is on your left."
+            ),
             9,
             GRAY,
         )
@@ -367,9 +404,9 @@ def build(cam=None, destination=OUT):
         # Transverse section through one pin at the upper stop. Resolve the
         # annular walls into their actual sliced polygons, then pull apart.
         for name, obj, x_offset, color in [
-            ("Back 03", m.wing(False), -5, INK),
-            ("Rail 01", m.frame(), 0, TEAL),
-            ("Face 02", m.wing(True), 5, INK),
+            ("Back 03", grip.wing(False), -5, INK),
+            ("Rail 01", model.frame(), 0, TEAL),
+            ("Face 02", grip.wing(True), 5, INK),
         ]:
             for loop in obj.slice(m.RADIUS).to_polygons():
                 pts = np.array(loop)
@@ -405,7 +442,12 @@ def build(cam=None, destination=OUT):
         label(128, 70, "Each pin runs through one slot.", 8.5)
         label(128, 77, "Its ends sit in the two sockets.", 8.5)
         label(128, 87, "Point the short neck toward 03.", 8.5)
-        label(128, 94, "Install the two short screws.", 8.5)
+        label(
+            128,
+            94,
+            "Fit one screw as on page 4." if keyed else "Install the two short screws.",
+            8.5,
+        )
         label(
             13,
             110,
@@ -447,7 +489,10 @@ def build(cam=None, destination=OUT):
                     )
                 )
             # Use the projected outline to include the rounded, tapered ends.
-            s = m.rocker(m.wing(True), t, q).rotate((0, -90, 0)).project()
+            s = m.rocker(grip.wing(True), t, q).rotate((0, -90, 0)).project()
+            if keyed:
+                # The full-width tips belong to the back body on this grip.
+                s += m.rocker(grip.wing(False), t, q).rotate((0, -90, 0)).project()
             contour = max(s.to_polygons(), key=len)
             u, v = np.asarray(contour).T
             ax.fill(xx + u, 152 - (v - m.PIVOT_Y), fc=INK, alpha=0.74, lw=0)
@@ -512,6 +557,12 @@ def build(cam=None, destination=OUT):
             True,
         )
         pdf.savefig(fig)
+        if keyed:
+            from design.products.toytem.bench import keeper_page
+
+            keeper_page(cam, fig, ax)
+            pdf.savefig(fig)
+            return
         ax.clear()
         ax.set(xlim=(0, 210), ylim=(297, 0))
         ax.axis("off")

@@ -171,7 +171,15 @@ def main(argv=None):
             sub.add_argument("--size", required=True)
             sub.add_argument(
                 "--kind",
-                choices=("kit", "shared", "sized", "red-springs"),
+                choices=(
+                    "kit",
+                    "shared",
+                    "sized",
+                    "red-springs",
+                    "fit",
+                    "trigger",
+                    "axle",
+                ),
                 default="kit",
                 help="Toytem plate to check",
             )

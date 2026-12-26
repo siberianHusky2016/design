@@ -10,6 +10,8 @@ from cams.Toytem.src.v3 import model as red
 from design.products.toytem.parts import spring
 from design.products.toytem.parts.lobe import TURN_RADIUS
 
+from .springs import screen
+
 
 def _web(solid, z, tool):
     """Measure the web to the rim and to every other aperture on this face."""
@@ -21,9 +23,10 @@ def _web(solid, z, tool):
 
 def keys(cam):
     """Use the installed spring phase, while all sizes use the same free print."""
+    screen(cam.spring_spec)
     red_check.spring_fit(cam)
     seat = affinity.rotate(
-        spring.tip_key().buffer(0.22), cam.spec.clock_deg, origin=(0, 0)
+        spring.tip_socket(cam.spring_spec), cam.spec.clock_deg, origin=(0, 0)
     )
     rim = _web(cam.lobe(-1), red.THICK - 0.05, seat)
     eyes = []
@@ -33,7 +36,8 @@ def keys(cam):
         pocket = LineString(wire[[2, 16], :2]).buffer(TURN_RADIUS)
         eyes.append(_web(cam.lobe(hand), 0.05, pocket))
     # Regression floors below the three measured face webs, in millimeters.
-    assert rim > 0.90 and min(eyes) > 1.0, (cam.title, rim, eyes)
+    wall = 1.15 if cam.spring_spec.reinforced else 0.90
+    assert rim > wall and min(eyes) > 1.0, (cam.title, rim, eyes)
     print(
         f"{cam.title} · nearest web at the spring pocket {rim:.3f} mm, at a cable U-turn {min(eyes):.3f} mm.",
         flush=True,
@@ -69,7 +73,7 @@ def motion(cam, quick):
                 min_arm = min(min_arm, arm)
         assert np.all(np.diff(spans) < 0), (cam.title, tilt, spans)
     assert max_error < 1e-6 and min_arm > 0, (cam.title, max_error, min_arm)
-    assert max_twist <= red_check.SCREEN_TWIST, (cam.title, max_twist)
+    assert max_twist <= spring.SCREEN_TWIST, (cam.title, max_twist)
     print(
         f"{cam.title} · {n_angles * n_travel} motions, {cam.pair_span(0, 0, 1):.2f}–{cam.pair_span(1, 0, 1):.2f} mm open–closed. "
         f"Crimp spacing {rest[0, 1]:.2f}/{rest[1, 1]:.2f} mm, maximum cable segment variation {max_error:.2g} mm, "
@@ -91,9 +95,9 @@ def _poses(quick):
     return poses
 
 
-def _batch(cls, spec, poses):
+def _batch(cls, spec, legacy, axle_spec, poses):
     # Rebuild from the small immutable spec, never pickle kernel handles.
-    cam = cls(spec)
+    cam = cls(spec, legacy=legacy, axle_spec=axle_spec)
     guide_gap = spring_margin = np.inf
     for t, tilt, gaps in poses:
         parts = cam.rigid(t, gaps, tilt)
@@ -122,7 +126,12 @@ def _batch(cls, spec, poses):
 def solids(cam, quick):
     poses = _poses(quick)
     with ProcessPoolExecutor(6) as pool:
-        jobs = [pool.submit(_batch, type(cam), cam.spec, poses[i::6]) for i in range(6)]
+        jobs = [
+            pool.submit(
+                _batch, type(cam), cam.spec, cam.legacy, cam.axle_spec, poses[i::6]
+            )
+            for i in range(6)
+        ]
         guide, coil = np.min([job.result() for job in jobs], axis=0)
     assert guide > 1.0 and coil > 0.5, (cam.title, guide, coil)
     print(

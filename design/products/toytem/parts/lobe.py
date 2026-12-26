@@ -19,33 +19,41 @@ from design.products.toytem.parts.geometry import (
 )
 
 from ..specs import Size
+from .spring import BASE, SpringSpec, lobe_driver
 
 TURN_RADIUS = 1.48
 
 
 @lru_cache(None)
-def lobe_profile(spec: Size):
+def lobe_profile(spec: Size, spring_spec: SpringSpec = BASE):
     # A smooth toy cam with broad ribs along the photographed nose. No sharp teeth.
-    arc = smooth(spec.arc, 105)
+    control = list(spec.arc)
+    if spring_spec.reinforced:
+        # Keep the reference outline available on the same size catalog.
+        # Raise only the specified nose stations. Keep the heel joined.
+        for i, rise in spec.nose_rise:
+            x, y = control[i]
+            control[i] = (x, y + rise)
+    arc = smooth(control, 105)
     v = np.gradient(arc, axis=0)[:, ::-1] * (1, -1)
     v /= np.linalg.norm(v, axis=1)[:, None]
     # Leave a continuous rim over the two-strand turn. Where the smaller
-    # tread approaches its pocket, progressively fade the 0.32 mm grooves.
+    # tread approaches its pocket, progressively fade the grooves.
     x, y = np.abs(arc[2::4] - PULL).T
     web = np.hypot(np.maximum(x - PITCH / 2, 0), y) - TURN_RADIUS
-    depth = np.clip(web - 1.10, 0, 0.32)
+    depth = np.clip(web - 1.10, 0, 0.5 if spring_spec.reinforced else 0.32)
+    if spring_spec.reinforced:
+        depth[-3:] = np.minimum(depth[-3:], (0.40, 0.30, 0.15))
     arc[2::4] += depth[:, None] * v[2::4]
-    tail = smooth(spec.heel)
+    tail = smooth((control[-1], *spec.heel[1:]))
     return Polygon(np.vstack((arc, tail[1:-1])))
 
 
 @lru_cache(None)
-def lobe(spec: Size, hand):
-    from .spring import lobe_driver
-
+def lobe(spec: Size, hand, spring_spec: SpringSpec = BASE):
     # Outboard face at +THICK. The cable turns in a recessed U.
     # Print the inboard face up. The lobe can be pre-threaded on the bench.
-    shape = lobe_profile(spec)
+    shape = lobe_profile(spec, spring_spec)
     blank = cut(shape, 0, THICK)
     for aperture in windows(spec):
         blank -= cut(aperture, -1, THICK + 1)
@@ -64,7 +72,7 @@ def lobe(spec: Size, hand):
         blank -= post(0.92, -1, THICK + 1, x, y, 36)
     blank -= cut(LineString(ends).buffer(TURN_RADIUS), -1, 2.55)
     blank = mirrored(blank, x=hand)
-    driver = lobe_driver(hand == -1)
+    driver = lobe_driver(hand == -1, spring_spec)
     if spec.clock_deg:
         driver = driver.rotate((0, 0, spec.clock_deg))
     return blank - driver if hand == -1 else blank + driver

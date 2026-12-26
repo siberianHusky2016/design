@@ -6,7 +6,7 @@ stack and spring blanks are invariant. Span values are visual references.
 
 from dataclasses import dataclass
 
-VERSION = "4.1"
+VERSION = "5.2"
 Point2 = tuple[float, float]
 
 
@@ -21,6 +21,8 @@ class Size:
     window: tuple[float, float, float, float]
     holes: tuple[tuple[float, float, float], ...]
     clock_deg: float = 0.0
+    # (arc control index, Y increase in mm) for the wider V5 return spring.
+    nose_rise: tuple[tuple[int, float], ...] = ()
 
     def __post_init__(self):
         if self.arc[-1] != self.heel[0] or self.heel[-1] != self.arc[0]:
@@ -66,6 +68,8 @@ RED = Size(
     ),
     (-16.6, -13.5, -4.0, 3.05),
     ((-7.7, 6.65, 3.22), (9.7, 4.1, 2.54)),
+    # Add material over the spring pocket beside the final groove.
+    nose_rise=((-2, 0.40), (-1, 0.40)),
 )
 
 # The 1.25 uses a custom blue accent in place of the commercial green.
@@ -107,6 +111,8 @@ BLUE = Size(
     (-16.6, -15.35, -3.7, 1.92),
     ((-7.25, 5.05, 2.05), (7.55, 2.0, 1.97)),
     251.5,
+    # Keep the expanded spiral inside the working nose at maximum tilt.
+    nose_rise=((-4, 0.48), (-3, 0.48)),
 )
 
 # Round the Orange nose away from the common guide at the end of the stroke.

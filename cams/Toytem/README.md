@@ -2,15 +2,25 @@
 
 **Tabletop souvenirs only. Never climb on them, load them, clip them to a climbing rack or judge a placement with them.** Store them separately from climbing gear. Keep small parts away from children. Wear eye protection during the first return tests.
 
+## Shared family V5.2
+
+[Compare Red V4.1 and V5.2 in 3D](../../releases/toytem/v5.2/before-after.html) · [All three sizes](../../releases/toytem/v5.2/family.html) · [Fit checks and print files](../../releases/toytem/v5.2/index.html) · [Assembly and source](../../design/products/toytem/README.md)
+
+V5.2 reduces the axle width by 1.15 mm. [Inspect the axle ends](../../releases/toytem/v5.2/before-after.html#heads) or [print only 04 and 05](../../releases/toytem/v5.2/Toytem%20V5.2%20Axle%20upgrade%20A1.3mf) for a V5.1 cam.
+
+The [first Red print](docs/v4/red-first-print.html) returned fully. The inner lobe cracked during hammering. V5.2 adds a tapered tab, thicker rim, stronger spiral and one-screw grip. Start with the spring fit samples. Never force either tab into its seat.
+
+The [rear logo](../../releases/toytem/v5.2/before-after.html#trigger/rear) is standard on solid body 03. The plain screw cap prints without a brim. [Trigger only](../../releases/toytem/v5.2/Toytem%20V5.2%20Trigger%20A1.3mf) · [Original V5.0 kits](../../releases/toytem/v5.0/index.html)
+
 ## Shared family V4.1
 
-[Blue 1.25, Red 1.50 and Orange 1.80](../../design/products/toytem/README.md) use one cable mechanism. Only lobes 08–11 change shape. Frame 01 changes color. Blue replaces the commercial green on the 1.25. Use the common batch with any one color set, or print a full kit.
+[Blue 1.25, Red 1.50 and Orange 1.80](../../design/products/toytem/V4.1.md) use one cable mechanism. Only lobes 08–11 change shape. Frame 01 changes color. Blue replaces the commercial green on the 1.25. Use the common batch with any one color set, or print a full kit.
 
 [Workshop and print files](../../releases/toytem/v4.1/index.html) · [Compare heads](../../releases/toytem/v4.1/family.html#heads) · [Shared parts](../../releases/toytem/v4.1/family.html#parts) · [Size inputs](../../design/products/toytem/specs.py)
 
 [![Three Toytem sizes at the same scale](docs/v4/lineup.png)](../../releases/toytem/v4.1/family.html)
 
-[Lobe travel](docs/v4/heads.png) · [Shared shapes](docs/v4/sharing.png) · [Orange spring comparison](../../design/products/toytem/README.md#orange-spring)
+[Lobe travel](docs/v4/heads.png) · [Shared shapes](docs/v4/sharing.png) · [Orange spring comparison](../../design/products/toytem/V4.1.md#orange-spring)
 
 ## Red V3.10
 

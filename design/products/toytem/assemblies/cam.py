@@ -18,7 +18,6 @@ from design.products.toytem.interfaces import (
     RAIL_X,
     RING,
     ROWS,
-    SEAT,
     SHORT_SEAT,
     SIDE,
     STEEL,
@@ -33,6 +32,9 @@ from design.products.toytem.motion import (
     tilt_limit,
 )
 from design.products.toytem.parts.axle import (
+    FLUSH,
+    ORIGINAL,
+    AxleSpec,
     fastener,
     nut_cap,
     sleeve,
@@ -44,10 +46,7 @@ from design.products.toytem.parts.geometry import (
     yz,
 )
 from design.products.toytem.parts.trigger import (
-    cover,
-    cover_print,
     pivot_pin,
-    wing,
 )
 
 from ..parts import frame as chassis
@@ -60,12 +59,56 @@ from ..specs import VERSION, Size
 @dataclass(frozen=True)
 class Toytem:
     spec: Size
+    legacy: bool = False
+    axle_spec: AxleSpec = FLUSH
     sized_ids = frozenset(range(8, 12))
-    shared_ids = frozenset(range(1, 18)) - sized_ids
+
+    @classmethod
+    def reference(cls, spec):
+        """The as-printed V4.1 (also the V3.10 Red baseline)."""
+        return cls(spec, legacy=True, axle_spec=ORIGINAL)
+
+    @property
+    def spring_spec(self):
+        return springs.BASE if self.legacy else springs.STRONG
+
+    @property
+    def grip(self):
+        if self.legacy:
+            return trigger
+        from ..parts import keyed_trigger
+
+        return keyed_trigger
+
+    @property
+    def shared_ids(self):
+        return frozenset(range(1, len(self._print_parts) + 1)) - self.sized_ids
+
+    @property
+    def covers(self):
+        if self.legacy:
+            return ((True, "Trigger logo cover"), (False, "Trigger nut cover"))
+        return ((True, "Plain screw cover"),)
+
+    @property
+    def cap_color(self):
+        return BLACK if self.legacy else self.spec.color
+
+    @property
+    def logo_part(self):
+        return 16 if self.legacy else 3
+
+    @property
+    def trigger_screw_count(self):
+        return 2 if self.legacy else 1
+
+    @property
+    def version(self):
+        return "4.1" if self.legacy else VERSION
 
     @property
     def title(self):
-        return f"Toytem {self.spec.name} {self.spec.size} V{VERSION}"
+        return f"Toytem {self.spec.name} {self.spec.size} V{self.version}"
 
     @property
     def clock_deg(self):
@@ -73,13 +116,13 @@ class Toytem:
         return self.spec.clock_deg
 
     def lobe(self, hand):
-        return rotor.lobe(self.spec, hand)
+        return rotor.lobe(self.spec, hand, self.spring_spec)
 
     def lobe_profile(self):
-        return rotor.lobe_profile(self.spec)
+        return rotor.lobe_profile(self.spec, self.spring_spec)
 
     def spring(self, deg):
-        shape = springs.spring(deg)
+        shape = springs.spring(deg, self.spring_spec)
         return shape.rotate((0, 0, self.clock_deg)) if self.clock_deg else shape
 
     def crimp_spacing(self, lane):
@@ -89,11 +132,32 @@ class Toytem:
         pts = np.asarray(self.lobe_profile().exterior.coords)
         return sum(-np.min((pts @ rot(a).T)[:, 0]) for a in angles(t, tilt, side))
 
-    frame = staticmethod(chassis.frame)
-    stem_trim = staticmethod(chassis.stem_trim)
+    @property
+    def frame_spec(self):
+        return chassis.ORIGINAL if self.legacy else chassis.REINFORCED
+
+    def frame(self):
+        return chassis.frame(self.frame_spec)
+
+    def stem_trim(self, layers=chassis.TRIM_LAYERS):
+        return chassis.stem_trim(layers, profile=self.frame_spec)
+
+    def logo_base(self):
+        if self.legacy:
+            return self.grip.cover_base()
+        return self.grip.wing(False) - self.logo_inlay()
+
+    def logo_inlay(self):
+        if self.legacy:
+            return self.grip.logo_inlay()
+        return self.grip.rear_inlay()
+
+    def printed_wing(self, front):
+        if self.legacy:
+            return trigger.wing(front).rotate((0, -90 if front else 90, 0))
+        return self.grip.printable(front)
+
     stem_masks = staticmethod(chassis.stem_masks)
-    cover_base = staticmethod(trigger.cover_base)
-    logo_inlay = staticmethod(trigger.logo_inlay)
     route = staticmethod(lines.route)
     angles = staticmethod(angles)
     STROKE = STROKE
@@ -111,17 +175,21 @@ class Toytem:
 
         jobs = [
             ("Frame", self.frame().rotate((0, -90, 0))),
-            ("Trigger face", wing(True).rotate((0, -90, 0))),
-            ("Trigger back", wing(False).rotate((0, 90, 0))),
-            ("Axle sleeve", sleeve().rotate((180, 0, 0))),
-            ("Nut cap", nut_cap().rotate((180, 0, 0))),
+            ("Trigger face", self.printed_wing(True)),
+            (
+                "Trigger back" if self.legacy else "Trigger back with logo",
+                self.printed_wing(False),
+            ),
+            ("Axle sleeve", sleeve(self.axle_spec).rotate((180, 0, 0))),
+            ("Nut cap", nut_cap(self.axle_spec).rotate((180, 0, 0))),
         ]
         out = [
             (name, "black" if i < 3 else "white", level(solid), i == 0)
             for i, (name, solid) in enumerate(jobs)
         ]
         out.extend(
-            (f"{label} spring", "white", printable(side), False) for side, label in SIDE
+            (f"{label} spring", "white", printable(side, self.spring_spec), False)
+            for side, label in SIDE
         )
         for side, label in SIDE:
             for hand, row in ROWS:
@@ -130,7 +198,12 @@ class Toytem:
                     blank = blank.rotate((180, 0, 0))
                 out.append((f"{label} {row} lobe", "white", level(blank), False))
         out.extend(
-            (f"Spare {label.lower()} spring", "white", printable(side), False)
+            (
+                f"Spare {label.lower()} spring",
+                "white",
+                printable(side, self.spring_spec),
+                False,
+            )
             for side, label in SIDE
         )
         out.extend(
@@ -138,11 +211,8 @@ class Toytem:
             for _, label in SIDE
         )
         out.extend(
-            (name, "black", cover_print(cover(front), front), False)
-            for front, name in [
-                (True, "Trigger logo cover"),
-                (False, "Trigger nut cover"),
-            ]
+            (name, "black", self.grip.cover_print(self.grip.cover(front), front), False)
+            for front, name in self.covers
         )
         return tuple(out)
 
@@ -156,10 +226,15 @@ class Toytem:
         assert 0 <= t <= 1 and abs(tilt) <= tilt_limit(t) + 1e-6
         parts = [
             ("Frame", BLACK, self.frame(), (0, 0, 0)),
-            ("Trigger face", BLACK, rocker(wing(True), t, tilt), (27, 0, 0)),
-            ("Trigger back", BLACK, rocker(wing(False), t, tilt), (-27, 0, 0)),
-            ("Axle sleeve", WHITE, sleeve().translate(shift), (0, 0, 88)),
-            ("Nut cap", WHITE, nut_cap().translate(shift), (0, 0, -53)),
+            ("Trigger face", BLACK, rocker(self.grip.wing(True), t, tilt), (27, 0, 0)),
+            (
+                "Trigger back",
+                BLACK,
+                rocker(self.grip.wing(False), t, tilt),
+                (-27, 0, 0),
+            ),
+            ("Axle sleeve", WHITE, sleeve(self.axle_spec).translate(shift), (0, 0, 88)),
+            ("Nut cap", WHITE, nut_cap(self.axle_spec).translate(shift), (0, 0, -53)),
         ]
         for idx, (side, label) in enumerate(SIDE):
             a, b, c, _ = gaps[4 * idx : 4 * idx + 4]
@@ -185,36 +260,45 @@ class Toytem:
                         (0, 0, (12 + 26 * j) * side),
                     )
                 )
-        bolt, nut = fastener(SCREW_LENGTH, SEAT)
+        bolt, nut = fastener(
+            SCREW_LENGTH, self.axle_spec.head_seat, self.axle_spec.nut_seat
+        )
         parts += [
             ("Axle screw", STEEL, bolt.translate(shift), (0, 0, 145)),
             ("Axle nut", STEEL, nut.translate(shift), (0, 0, -65)),
         ]
-        for side, label in SIDE:
-            bolt, nut = fastener(TRIGGER_SCREW, SHORT_SEAT)
-            for name, solid, s in (("screw", bolt, 1), ("nut", nut, -1)):
+        if self.legacy:
+            pair = fastener(TRIGGER_SCREW, SHORT_SEAT)
+            screws = [
+                (
+                    label + " ",
+                    [yz(s).translate((RAIL_X, BOLT_Y, side * BOLT_Z)) for s in pair],
+                )
+                for side, label in SIDE
+            ]
+        else:
+            screws = [("", self.grip.hardware())]
+        for prefix, (bolt, nut) in screws:
+            for name, solid, sign in (("screw", bolt, 1), ("nut", nut, -1)):
                 parts.append(
                     (
-                        f"{label} trigger {name}",
+                        prefix + "trigger " + name,
                         STEEL,
-                        rocker(
-                            yz(solid).translate((RAIL_X, BOLT_Y, side * BOLT_Z)),
-                            t,
-                            tilt,
-                        ),
-                        (s * 46, 0, 0),
+                        rocker(solid, t, tilt),
+                        (sign * 46, 0, 0),
                     )
                 )
+        for side, label in SIDE:
             pin = yz(pivot_pin()).translate((RAIL_X, PIVOT_Y, side * RADIUS))
             parts.append(
                 (label + " pivot pin", BLACK, rocker(pin, t, tilt), (16 * side, 0, 0))
             )
-        for front, name in [(True, "Trigger logo cover"), (False, "Trigger nut cover")]:
+        for front, name in self.covers:
             parts.append(
                 (
                     name,
-                    BLACK,
-                    rocker(cover(front), t, tilt),
+                    self.cap_color,
+                    rocker(self.grip.cover(front), t, tilt),
                     (58 if front else -58, 0, 0),
                 )
             )

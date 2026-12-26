@@ -34,11 +34,12 @@ def check_assembly(args, parts, leads=l):
     """Check solids and routed lines in the same pose, including axial float."""
     t, tilt, gaps = args
     bodies = {n: p for n, _, p, _ in parts}
-    assert len(bodies) == 21
+    original = getattr(leads, "legacy", True)
+    assert len(bodies) == len(parts) == (21 if original else 18)
     for (a, sa), (b, sb) in combinations(bodies.items(), 2):
         # The six narrow friction ribs are the only deliberate press fit.
         # Check their envelope here and test the pilots separately below.
-        if (a, b) in (
+        if original and (a, b) in (
             ("Trigger face", "Trigger logo cover"),
             ("Trigger back", "Trigger nut cover"),
         ):
@@ -264,12 +265,14 @@ def grip_clearance(cam=None):
         return union_all([Polygon(r) for r in rings])
 
     leads = l if cam is None else cam
-    body = profile(m.frame())
-    cover = profile(m.cover(True))
-    pad = profile(m.wing(True)).union(cover)
+    grip = m if cam is None else cam.grip
+    body = profile(m.frame() if cam is None else cam.frame())
+    pad = union_all(
+        [profile(grip.wing(f)) for f in (True, False)] + [profile(grip.cover(True))]
+    )
     # Measure the continuous pad from the point where the outer edge
     # of the through-slot meets the top of the curved wing.
-    tip = m.wing(True).bounding_box()[5]
+    tip = max(grip.wing(f).bounding_box()[5] for f in (True, False))
     crossing = m.wing_profile().exterior.intersection(m.rail_relief(m.RADIUS).boundary)
     mouth = max((p for p in crossing.geoms if p.x > m.RADIUS), key=lambda p: p.y)
     assert mouth.x > m.RETURN_Z + 1.2 and tip - mouth.x > 14

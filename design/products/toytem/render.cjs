@@ -1,5 +1,5 @@
 // Render the README figures from a built, offline family viewer.
-// node render.cjs path/to/family.html path/to/docs/v4
+// node render.cjs path/to/family.html path/to/docs/v5
 // Requires playwright-core and a Chromium executable set in CHROMIUM.
 const {chromium} = require('playwright-core');
 const {readFileSync,mkdirSync} = require('node:fs');
@@ -15,8 +15,17 @@ const packed = html.match(/<script id="assets"[^>]*>([^<]+)<\/script>/)[1];
 const data = JSON.parse(gunzipSync(Buffer.from(packed,'base64')));
 const {kits}=data;
 assert.equal(kits.length,3,'Build the full family before rendering.');
-assert.equal(data.shared.length,13);
+assert.equal(data.shared.length,12);
 assert.deepEqual(data.sized,[8,9,10,11]);
+for (const kit of kits) {
+  assert.equal(kit.logoPart,3,'The solid rear body must carry the logo.');
+  const carrier=kit.parts.filter(p=>p.number===3), cap=kit.parts.filter(p=>p.number===16);
+  assert.equal(carrier.length,2);
+  assert.equal(cap.length,1);
+  assert.equal(cap[0].name,'Plain screw cover');
+  assert.equal(cap[0].color,kit.color);
+  assert.notEqual(carrier[0].color,carrier[1].color);
+}
 const version = html.match(/<title>Toytem (V[\d.]+)/)[1];
 const width=1080;
 const density=Number(process.env.DPR||2);
@@ -39,16 +48,17 @@ mkdirSync(output,{recursive:true});
       #field{inset:0!important}.strip{border:0!important}
       .guide span{font-size:20px;top:-19px}
     `});
-    async function capture(mode,w,h,{pull=0,show='all',clip}={}) {
+    async function capture(mode,w,h,{pull=0,show='all',clip,angle}={}) {
       await page.setViewportSize({width:w,height:h});
-      await page.evaluate(({mode,pull,show})=>{
+      await page.evaluate(({mode,pull,show,angle})=>{
         document.querySelector('[data-mode="'+mode+'"]').click();
         if (mode==='parts') document.querySelector('[data-show="'+show+'"]').click();
+        if (angle) document.querySelector('[data-angle="'+angle+'"]').click();
         const slider=document.querySelector('#pull');
         slider.value=pull;
         slider.dispatchEvent(new Event('input'));
         return new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
-      },{mode,pull,show});
+      },{mode,pull,show,angle});
       assert.deepEqual(errors,[]);
       const bounds=await page.locator('#stage').boundingBox();
       assert.equal(bounds.height,h);
@@ -87,7 +97,7 @@ mkdirSync(output,{recursive:true});
     }
 
     // Use the assembled CAD, actual size colors and dimensions from this build.
-    const family=await capture('lineup',width,637);
+    const family=await capture('lineup',width,637,{angle:'rear'});
     const labels=kits.map(kit=>`<div>${name(kit)}<div class="range">${kit.span.map(n=>n.toFixed(2)).join('–')} mm</div></div>`).join('');
     await save('lineup','Size comparison',`
       <section class="plate"><div class="cols">${labels}</div><img src="${family}" width="1080"></section>`,
@@ -102,14 +112,14 @@ mkdirSync(output,{recursive:true});
     const lobes=await capture('parts',900,280,{show:'sized',clip:{x:0,y:55,width:900,height:170}});
     const rows=kits.map((kit,i)=>`<div class="row">${name(kit)}<div class="crop"><img src="${lobes}" width="900" style="left:${-i*300}px"></div></div>`).join('');
     await save('sharing','Shared geometry',`
-      <div class="split"><section><h2><em></em>11 shared parts</h2><div class="base">
+      <div class="split"><section><h2><em></em>10 shared parts</h2><div class="base">
         <img src="${shared}" width="360">
         <div class="note" style="top:48px"><b>4 head parts</b>Sleeve, nut cap and<br>two springs</div>
-        <div class="note" style="top:164px"><b>1 frame</b>Only the stripe<br>color changes.</div>
-        <div class="note" style="top:265px"><b>6 trigger parts</b>Two halves, two pins<br>and two covers</div>
+        <div class="note" style="top:164px"><b>1 frame</b>Matching stripes<br>on both faces.</div>
+        <div class="note" style="top:265px"><b>5 trigger parts</b>Body, keeper, two pins<br>and a plain cover</div>
       </div></section>
       <section><h2><em></em>4 matching lobes per size</h2>${rows}</section></div>`,
-      '<span><b>Print sets</b> &nbsp;·&nbsp; 12 common pieces including two spare springs</span><b>+</b><span>1 striped frame and 4 lobes</span>',
+      '<span><b>Print sets</b> &nbsp;·&nbsp; 11 common pieces including two spare springs</span><b>+</b><span>1 striped frame and 4 lobes</span>',
       `.split{display:grid;grid-template-columns:530px 550px}
        section:first-child{background:#eff6f5}section+section{background:#faf7ef;border-left:1px solid var(--line)}
        h2{height:70px;margin:0;padding-left:32px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px;font-size:27px;letter-spacing:-.7px}

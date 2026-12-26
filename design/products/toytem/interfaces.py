@@ -1,4 +1,4 @@
-"""Dimensions shared by the three Toytem sizes. +Y up, +Z toward the axle screw, +X toward the logo."""
+"""Dimensions shared by the three Toytem sizes. +Y up, +Z toward the axle screw, +X toward the trigger screw."""
 
 import numpy as np
 

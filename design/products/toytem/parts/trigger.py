@@ -108,8 +108,8 @@ def rail_relief(z):
 
 
 @lru_cache(None)
-def wing_blank():
-    """Full depth around the bores, rolled edges and oval, tapered tips."""
+def wing_blank(*, flat_back=False):
+    """Rounded cheeks with optional full-depth, bed-facing rear lands."""
     outline = wing_profile()
     end = outline.bounds[2] - 0.004
     depth = PchipInterpolator(
@@ -124,12 +124,24 @@ def wing_blank():
     sections = []
     for z in np.r_[-stations[:0:-1], stations]:
         lo, hi = outline.intersection(LineString([(z, -105), (z, -70)])).bounds[1::2]
-        d = depth(abs(z))
+        d = FACE_DEPTH if flat_back else depth(abs(z))
         r = min(0.48 * (hi - lo), d * 0.82, 0.38 + 1.25 * _ease((abs(z) - 15) / 6))
         theta = np.linspace(0, np.pi / 2, 10)
         # Coordinates below are depth, Y. The last step puts the seam
         # on the print bed in the same orientation as the sockets.
         arc = np.column_stack((d - r + r * np.sin(theta), lo + r - r * np.cos(theta)))
+        if flat_back:
+            # The new back prints face-down. Replace the last 45 degrees
+            # of the round with its tangent so the perimeter has a landing.
+            theta = np.linspace(0, np.pi / 4, 9)
+            arc = np.vstack(
+                [
+                    np.column_stack(
+                        (d - r + r * np.sin(theta), lo + r - r * np.cos(theta))
+                    ),
+                    [d, lo + r * (2 - sqrt(2))],
+                ]
+            )
         # Sink the crown through its center. The lip next to each cover stays
         # full height and the printed slope grows gradually from the seam.
         run = np.linspace(d - r, 0, 22)[1:]
@@ -146,46 +158,35 @@ def wing_blank():
     return loft(sections).rotate((0, -90, 0))
 
 
-@lru_cache(None)
-def wing(front):
-    outline = wing_profile()
-    half = wing_blank()
-    # Rebate the cover into the cheek. A pick can reach its thumb-side
-    # notch from the lower edge without crossing either cable pair.
-    half -= cut(badge_profile().buffer(0.21, quad_segs=12), COVER_SEAT, 10)
-    half -= cut(box(-1.96, -95, 1.96, -90.40), COVER_SEAT, 10)
-    for sign, _ in SIDE:
-        z = RADIUS * sign
-        relief = rail_relief(RADIUS)
-        if sign < 0:
-            relief = affinity.scale(relief, xfact=-1, origin=(0, 0))
-        half -= cut(relief, -1, 2.6)
-        # Bridge the pin sockets in two successive perpendicular layers.
-        half -= cut(
-            box(z - 5.10, PIVOT_Y - PIN_SOCKET_R, z + 5.10, PIVOT_Y + PIN_SOCKET_R),
-            -1,
-            2.8,
-        )
-        half -= cut(
-            box(
-                z - PIN_SOCKET_R,
-                PIVOT_Y - PIN_SOCKET_R,
-                z + PIN_SOCKET_R,
-                PIVOT_Y + PIN_SOCKET_R,
-            ),
-            -1,
-            3.0,
-        )
-        half -= post(PIN_SOCKET_R, -1, 4.5, z, PIVOT_Y)
-        half -= post(SCREW_BORE_R, -1, 11, BOLT_Z * sign, BOLT_Y)
-        if front:
-            half -= post(HEAD_POCKET_R, SHORT_SEAT, 11, BOLT_Z * sign, BOLT_Y)
-        else:
-            half -= hex_post(NUT_POCKET_AF, SHORT_SEAT, 11).translate(
-                (BOLT_Z * sign, BOLT_Y, 0)
-            )
-    # The removable cover carries the logo. Leave the material between the two
-    # screw counterbores intact, including under the central logo.
+def rail_and_pin_relief(half, sign):
+    """Cut one rail sweep and its stepped socket in the local half, seam at Z=0."""
+    z = RADIUS * sign
+    relief = rail_relief(RADIUS)
+    if sign < 0:
+        relief = affinity.scale(relief, xfact=-1, origin=(0, 0))
+    half -= cut(relief, -1, 2.6)
+    # Bridge the pin sockets in two successive perpendicular layers.
+    half -= cut(
+        box(z - 5.10, PIVOT_Y - PIN_SOCKET_R, z + 5.10, PIVOT_Y + PIN_SOCKET_R),
+        -1,
+        2.8,
+    )
+    half -= cut(
+        box(
+            z - PIN_SOCKET_R,
+            PIVOT_Y - PIN_SOCKET_R,
+            z + PIN_SOCKET_R,
+            PIVOT_Y + PIN_SOCKET_R,
+        ),
+        -1,
+        3.0,
+    )
+    half -= post(PIN_SOCKET_R, -1, 4.5, z, PIVOT_Y)
+    return half
+
+
+def wire_and_pad_features(half, outline):
+    """Drill both cable loops and texture the pads. Return the positive-X cheek."""
     bar = yz(half)
     for sign, _ in SIDE:
         for z, y in ((LEAD_Z, PULL_Y), (RETURN_Z, RETURN_Y)):
@@ -215,6 +216,29 @@ def wing(front):
                     .rotate((-90, 0, 0))
                     .translate((x, y - 0.47, sign * z))
                 )
+    return bar
+
+
+@lru_cache(None)
+def wing(front):
+    outline = wing_profile()
+    half = wing_blank()
+    # Rebate the cover into the cheek. A pick can reach its thumb-side
+    # notch from the lower edge without crossing either cable pair.
+    half -= cut(badge_profile().buffer(0.21, quad_segs=12), COVER_SEAT, 10)
+    half -= cut(box(-1.96, -95, 1.96, -90.40), COVER_SEAT, 10)
+    for sign, _ in SIDE:
+        half = rail_and_pin_relief(half, sign)
+        half -= post(SCREW_BORE_R, -1, 11, BOLT_Z * sign, BOLT_Y)
+        if front:
+            half -= post(HEAD_POCKET_R, SHORT_SEAT, 11, BOLT_Z * sign, BOLT_Y)
+        else:
+            half -= hex_post(NUT_POCKET_AF, SHORT_SEAT, 11).translate(
+                (BOLT_Z * sign, BOLT_Y, 0)
+            )
+    # The removable cover carries the logo. Leave the material between the two
+    # screw counterbores intact, including under the central logo.
+    bar = wire_and_pad_features(half, outline)
     return (bar if front else bar.mirror((1, 0, 0))).translate((RAIL_X, 0, 0))
 
 

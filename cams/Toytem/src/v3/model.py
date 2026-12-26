@@ -136,7 +136,7 @@ from design.products.toytem.parts.trigger import (
 from design.products.toytem.specs import RED as RED_SPEC
 
 RED = RED_SPEC.color
-_cam = Toytem(RED_SPEC)
+_cam = Toytem.reference(RED_SPEC)
 lobe_profile = _cam.lobe_profile
 lobe = _cam.lobe
 pair_span = _cam.pair_span

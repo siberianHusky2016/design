@@ -10,6 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from io import BytesIO
 from itertools import combinations
+from types import ModuleType
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
@@ -24,6 +25,10 @@ from shapely.geometry import box
 from design.components.printing import bambu as bp
 from design.components.printing.bambu import archive, translation
 from design.components.printing.profiles import a1_petg, add_third_slot
+from design.products.toytem.parts.axle import ORIGINAL as ORIGINAL_AXLE
+from design.products.toytem.parts.axle import AxleSpec
+from design.products.toytem.parts.spring import BASE as ORIGINAL_SPRING
+from design.products.toytem.parts.spring import SpringSpec
 from shared.cams.model import mesh_of
 from shared.cams.paths import TOYTEM
 
@@ -58,14 +63,51 @@ class PlateSpec:
     mixed_name: str = NAMES[2]
     description: str = "Keep both groups in place. Print the white sleeve group last."
     separate_springs: bool = False
+    # Keep the artwork, supports and fit checks on the same physical parts.
+    grip: ModuleType = m
+    spring_spec: SpringSpec = ORIGINAL_SPRING
+    axle_spec: AxleSpec = ORIGINAL_AXLE
+    keyed_grip: bool = False
+    logo_part: int = 16
+    black_brim: str = "outer_only"
+    black_brim_width: float = BRIM
+    print_overrides: tuple[tuple[str, str], ...] = ()
+
+    @property
+    def spring_turn(self):
+        """Orient the strip on the same print face in both three-group kits."""
+        return 90 if self.accent_ids else 0
+
+    @property
+    def logo_depth(self):
+        return self.grip.LOGO_DEPTH
+
+    @property
+    def accent_cap(self):
+        # Full-size plates have a third spool. Two-spool batches keep 16 black.
+        return self.logo_part == 3 and {1, 16} <= self.numbers
+
+    @property
+    def accent_ids(self):
+        ids = {6, 7, 12, 13} if self.separate_springs else set()
+        if self.accent_cap:
+            ids.add(16)
+        return ids
 
     @property
     def groups(self):
         """Sequential objects in print order, keyed by their primary filament."""
-        if self.separate_springs:
+        if self.numbers == {2, 3, 16}:
+            return {"black": self.mixed_name}
+        if self.accent_ids:
+            label = (
+                "springs and cap"
+                if self.separate_springs and self.accent_cap
+                else ("springs" if self.separate_springs else "cap")
+            )
             return {
-                self.accent: f"1 - {self.accent.title()} springs",
-                "black": "2 - Frame and covers",
+                self.accent: f"1 - {self.accent.title()} {label}",
+                "black": "2 - " + self.mixed_name.removeprefix("1 - "),
                 "white": "3 - White parts",
             }
         return {"black": self.mixed_name, "white": NAMES[1]}
@@ -103,7 +145,7 @@ class Part:
 
 
 def layout(parts, *, spec=RED):
-    """Keep the 48.8 mm white axle last. Both covers face down."""
+    """Keep the tall white axle sleeve last. Seat each cover face down."""
     zones = {color: [] for color in spec.groups}
     centers = {
         1: (218, 128),
@@ -125,17 +167,17 @@ def layout(parts, *, spec=RED):
         17: (166, 43.5),
     }
     centers.update({n: (x, y) for n, x, y in spec.positions})
-    assert len(parts) == len(centers)
+    assert spec.numbers <= set(range(1, len(parts) + 1)) <= centers.keys()
     for n, (name, color, solid, support) in enumerate(parts, 1):
         if n not in spec.numbers:
             continue
         assert color == ("white" if 4 <= n <= 13 else "black"), name
         if n in (2, 3, 16, 17):
             solid = solid.rotate((0, 0, 90))
-        if spec.separate_springs and n in (6, 7, 12, 13):
+        if spec.spring_turn and n in (6, 7, 12, 13):
+            solid = solid.rotate((0, 0, spec.spring_turn))
+        if n in spec.accent_ids:
             color = spec.accent
-            # Turn in the bed plane. Keep the same spring face down.
-            solid = solid.rotate((0, 0, 90))
         body = mesh_of(solid)
         body.apply_translation(
             np.r_[centers[n] - body.bounds.mean(0)[:2], -body.bounds[0, 2]]
@@ -148,7 +190,9 @@ def layout(parts, *, spec=RED):
         assert hi[2] < (256 if color == "white" else 25)
         zones[color].append(Part(f"{n:02} {name}", color, body, support))
     springs = [
-        p for p in zones[spec.accent if spec.separate_springs else "white"] if p.spring
+        p
+        for p in zones.get(spec.accent if spec.separate_springs else "white", ())
+        if p.spring
     ]
     assert [p.label[:2] for p in springs] in ([], ["06", "07", "12", "13"])
     for working, spare in zip(springs[:2], springs[2:], strict=True):
@@ -169,10 +213,10 @@ def layout(parts, *, spec=RED):
         gap = min(p.body.bounds[0, 0] for p in zones["black"]) - max(
             p.body.bounds[1, 0] for p in group
         )
-        assert gap - BRIM > 73, gap
-    if spec.separate_springs:
-        assert len(springs) == 4
-        gap = min(p.body.bounds[0, 1] for p in springs) - max(
+        assert gap - spec.black_brim_width > 73, gap
+    if spec.accent_ids:
+        assert {int(p.label[:2]) for p in zones[spec.accent]} == spec.accent_ids
+        gap = min(p.body.bounds[0, 1] for p in zones[spec.accent]) - max(
             p.body.bounds[1, 1] for p in zones["white"]
         )
         assert gap > 73, gap
@@ -236,6 +280,8 @@ def profile(is_upgrade=False, *, low_purge=False, spec=RED):
         "brim_width": str(BRIM),
         "brim_object_gap": "0.1",
     }
+    for key, value in spec.print_overrides:
+        changes[key] = [value] if isinstance(cfg.get(key), list) else value
     mods = cfg["different_settings_to_system"]
     mods[0] = ";".join(sorted(set(mods[0].split(";")).union(changes)))
     cfg.update(changes, curr_bed_type="Textured PEI Plate")
@@ -283,23 +329,35 @@ def frame_volumes(base, layers, *, spec=RED):
     return [*black, *accents]
 
 
-def cover_volumes(base, depth):
-    """Use a common origin for the face-down base and all three logo islands."""
+def logo_geometry(grip, number, depth):
+    """Return carrier and inlay in the same print coordinates, before XY placement."""
+    if number == 3:
+        carrier, ink = grip.wing(False), grip.rear_inlay(depth)
 
-    def placed(solid):
-        return m.cover_print(solid, True).rotate((0, 0, 90))
+        def orient(solid):
+            return solid.rotate((0, -90, 0)).rotate((0, 0, 90))
+    elif number == 16:
+        carrier, ink = grip.cover(True), grip.logo_inlay(depth)
 
-    solid = m.cover(True)
+        def orient(solid):
+            return grip.cover_print(solid, True).rotate((0, 0, 90))
+    else:
+        raise ValueError("Logo requires the back body or the screw cover.")
+    return carrier, ink, orient
+
+
+def cover_volumes(base, depth, grip=m, number=16):
+    """Apply the carrier's transform to the base and every white region."""
+    solid, inlay, placed = logo_geometry(grip, number, depth)
     origin = base.body.bounds[0] - np.asarray(placed(solid).bounding_box()[:3])
-    inlay = m.logo_inlay(depth)
-    core = m.cover_base(depth)
+    core = solid - inlay if number == 3 else grip.cover_base(depth)
     regions = sorted(inlay.decompose(), key=lambda a: a.bounding_box()[1])
     assert len(regions) == 3
     assert (inlay - solid).volume() < 1e-5 and (inlay ^ core).volume() < 1e-5
     assert (solid - (core + inlay)).volume() < 1e-5
     parts = [
         Part(
-            "16 Logo cover base",
+            "16 Logo cover base" if number == 16 else "03 Trigger back",
             "black",
             mesh_of(placed(core)).apply_translation(origin),
             False,
@@ -308,20 +366,27 @@ def cover_volumes(base, depth):
     for i, region in enumerate(regions, 1):
         body = mesh_of(placed(region)).apply_translation(origin)
         assert np.allclose(body.bounds[:, 2], [0, depth], atol=1e-5)
-        parts.append(Part(f"16 White inlay {i}", "white", body, False))
+        parts.append(Part(f"{number:02} White inlay {i}", "white", body, False))
     assert all(p.body.is_volume and p.body.body_count == 1 for p in parts)
     assert abs(sum(p.body.volume for p in parts) - base.body.volume) < 0.001
     return parts
 
 
-def color_zones(zones, layers=m.TRIM_LAYERS, *, depth=m.LOGO_DEPTH, spec=RED):
+def color_zones(zones, layers=m.TRIM_LAYERS, *, depth=None, spec=RED):
     """Keep the frame and cap in the first object with their registered volumes."""
     assembled = []
     for p in zones["black"]:
         if p.label.startswith("01 "):
             assembled.extend(frame_volumes(p, layers, spec=spec))
-        elif p.label.startswith("16 "):
-            assembled.extend(cover_volumes(p, depth))
+        elif int(p.label[:2]) == spec.logo_part:
+            assembled.extend(
+                cover_volumes(
+                    p,
+                    depth if depth is not None else spec.logo_depth,
+                    spec.grip,
+                    spec.logo_part,
+                )
+            )
         else:
             assembled.append(p)
     return {**zones, "black": assembled}
@@ -347,17 +412,18 @@ def support_mask(part, origin):
     )
 
 
-def package(zones, layers=m.TRIM_LAYERS, *, depth=m.LOGO_DEPTH, spec=RED):
+def package(zones, layers=m.TRIM_LAYERS, *, depth=None, spec=RED):
     """The white sleeve prints last in the kit. The upgrade uses one group."""
     is_upgrade = len(zones) == 1
-    assert depth in CAP_OPTIONS.values()
+    depth = spec.logo_depth if depth is None else depth
+    assert depth == spec.logo_depth or (is_upgrade and depth in CAP_OPTIONS.values())
     low_purge = depth == 0.2
     assert is_upgrade or not low_purge
     zones = color_zones(zones, layers, depth=depth, spec=spec)
     if not is_upgrade and 1 in spec.numbers:
         frame_origin = spec.frame_origin(zones["black"][0])
     title = spec.title
-    if is_upgrade:
+    if is_upgrade and spec.logo_part == 16:
         title += " - Low purge cap" if low_purge else " - Upgrade"
     items = [(p.label, p.body) for group in zones.values() for p in group]
     cfg = profile(is_upgrade, low_purge=low_purge, spec=spec)
@@ -370,7 +436,7 @@ def package(zones, layers=m.TRIM_LAYERS, *, depth=m.LOGO_DEPTH, spec=RED):
     )
     description = (
         f"Print cover 16 with its {depth:.2f} mm white mark against the bed. Use white in slot 1 and black in slot 2."
-        if is_upgrade
+        if is_upgrade and spec.logo_part == 16
         else spec.description
     )
     root.find(f"{CORE}metadata[@name='Description']").text = (
@@ -398,7 +464,7 @@ def package(zones, layers=m.TRIM_LAYERS, *, depth=m.LOGO_DEPTH, spec=RED):
         slot = list(spec.spools).index(color) + 1
         key = str(100 + slot)
         label = spec.groups[color]
-        if is_upgrade:
+        if is_upgrade and spec.logo_part == 16:
             label = LOW_LABEL if low_purge else UPGRADE_LABEL
         origin = np.mean([p.body.bounds.mean(0) for p in group], axis=0)
         parent = ET.SubElement(res, CORE + "object", id=key, name=label, type="model")
@@ -413,8 +479,12 @@ def package(zones, layers=m.TRIM_LAYERS, *, depth=m.LOGO_DEPTH, spec=RED):
         )
         # Auto brim singles out the upright sleeve on the white group.
         # An outer brim on that whole assembly would join the spring turns.
-        brim = {"black": "outer_only", "white": "auto_brim"}.get(color, "no_brim")
-        bp.metadata(meta, brim_type="no_brim" if is_upgrade else brim, brim_width=BRIM)
+        brim = {"black": spec.black_brim, "white": "auto_brim"}.get(color, "no_brim")
+        bp.metadata(
+            meta,
+            brim_type="no_brim" if is_upgrade else brim,
+            brim_width=spec.black_brim_width if color == "black" else BRIM,
+        )
         for p in group:
             leaf = leaves.pop(p.label)
             extruder = list(spec.spools).index(p.color) + 1
@@ -441,8 +511,11 @@ def package(zones, layers=m.TRIM_LAYERS, *, depth=m.LOGO_DEPTH, spec=RED):
             )
             # A fourth perimeter turns back before landing on the ledge
             # over the flared slot. Keep the other parts at four walls.
-            if p.label.startswith(("02 ", "03 ")):
+            if p.label.startswith(("02 ", "03 ")) and p.color == "black":
                 bp.metadata(volume, wall_loops=3)
+                # Two solid backing layers under the fused rear emblem.
+                if spec.logo_part == 3 and p.label.startswith("03 "):
+                    bp.metadata(volume, bottom_shell_layers=round(depth / 0.2) + 2)
         bp.metadata(
             ET.SubElement(plate, "model_instance"),
             object_id=key,
@@ -461,10 +534,11 @@ def registered_stls(printed, *, spec=RED):
     """Load each pair of files as one multipart object, sharing its original origin."""
     group = printed["black"]
     pairs = {}
-    if 16 in spec.numbers:
-        logo = [p.body for p in group if p.label.startswith("16 ")]
-        pairs["Logo/16 Base - black"] = logo[0]
-        pairs["Logo/16 Emblem - white"] = trimesh.util.concatenate(logo[1:])
+    if spec.logo_part in spec.numbers:
+        key = f"{spec.logo_part:02}"
+        logo = [p.body for p in group if p.label.startswith(key + " ")]
+        pairs[f"Logo/{key} Base - black"] = logo[0]
+        pairs[f"Logo/{key} Emblem - white"] = trimesh.util.concatenate(logo[1:])
     if 1 in spec.numbers:
         pairs["Frame/01 Base - black"] = group[0].body
         pairs[f"Frame/01 Rail accents - {spec.accent}"] = trimesh.util.concatenate(
@@ -473,7 +547,7 @@ def registered_stls(printed, *, spec=RED):
     return pairs
 
 
-def verify_project(project, printed, *, depth=m.LOGO_DEPTH, spec=RED):
+def verify_project(project, printed, *, depth=None, spec=RED):
     """Read the kit or upgrade back, including every placed colored volume."""
     with ZipFile(project) as z:
         assert z.testzip() is None
@@ -515,7 +589,7 @@ def verify_project(project, printed, *, depth=m.LOGO_DEPTH, spec=RED):
         ):
             leaf = leaves[ref.get("objectid")]
             wall_setting = part.find("metadata[@key='wall_loops']")
-            if p.label.startswith(("02 ", "03 ")):
+            if p.label.startswith(("02 ", "03 ")) and p.color == "black":
                 assert wall_setting is not None and wall_setting.get("value") == "3"
             else:
                 assert wall_setting is None
@@ -682,10 +756,26 @@ def bed_map(zones, path, *, spec=RED):
             )
             x, y = body.bounds.mean(0)[:2]
             n = int(p.label[:2])
-            if p.spring and spec.positions:
+            # Keep the leaders outside the tightly packed pair of columns.
+            small_label = False
+            if spec.accent_cap and not spec.separate_springs and n in (8, 9, 10, 11):
+                x = 4.0
+                small_label = True
+                ax.plot([x, body.bounds[0, 0] - 0.4], [y, y], color=highlight, lw=0.8)
+            elif (
+                spec.accent_cap
+                and not spec.separate_springs
+                and n in (4, 5, 6, 7, 12, 13)
+            ):
+                x = 104
+                ax.plot([body.bounds[1, 0] + 1.0, x], [y, y], color=highlight, lw=0.9)
+            elif spec.separate_springs and spec.accent_cap and n == 16:
+                y -= 28
+                ax.plot([x, x], [body.bounds[0, 1] - 1, y], color=highlight, lw=0.9)
+            elif p.spring and spec.positions:
                 direction = -1 if n in (6, 12) else 1
                 edge = body.bounds[int(direction > 0), 0] + direction
-                x += direction * 17
+                x += direction * (13 if direction < 0 and spec.accent_cap else 17)
                 ax.plot([edge, x], [y, y], color=highlight, lw=0.9)
             elif spec.separate_springs and n in (4, 5):
                 y -= 21
@@ -696,7 +786,11 @@ def bed_map(zones, path, *, spec=RED):
                 y = {1: 235, 4: 10, 5: 10, 6: 248, 7: 248, 12: 44, 13: 44}[n]
                 ax.plot([x, x], [edge, y], color=highlight, lw=0.9)
             else:
-                d = 1 if p.color == "white" or n == 15 else -1
+                d = (
+                    1
+                    if p.color == "white" or (n == 15 and spec.separate_springs)
+                    else -1
+                )
                 x += d * (37 if p.color == "white" else 16 if n in (14, 15) else 26)
                 ax.plot(
                     [body.bounds[(d + 1) // 2, 0] + 1.5 * d, x],
@@ -704,13 +798,21 @@ def bed_map(zones, path, *, spec=RED):
                     color=highlight,
                     lw=0.9,
                 )
-            ax.add_patch(Circle((x, y), 6.2, color=highlight, lw=0, zorder=3))
+            ax.add_patch(
+                Circle(
+                    (x, y),
+                    3.75 if small_label else 6.2,
+                    color=highlight,
+                    lw=0,
+                    zorder=3,
+                )
+            )
             ax.text(
                 x,
                 y,
                 p.label[:2],
                 color="white",
-                size=9,
+                size=7.2 if small_label else 9,
                 ha="center",
                 va="center",
                 weight="bold",
@@ -766,7 +868,7 @@ def bed_map(zones, path, *, spec=RED):
         )
         note(0.95, y, "HEIGHT", 8.5, gray, True, "right")
         for p in group:
-            y -= 0.025 if spec.separate_springs else 0.029
+            y -= 0.025 if spec.accent_ids else 0.029
             note(0.6, y, p.label[:2], 10, gray, True)
             note(
                 0.643,
@@ -774,7 +876,7 @@ def bed_map(zones, path, *, spec=RED):
                 f"Frame, {spec.accent} on both faces"
                 if p.label.startswith("01 ")
                 else "Cover, white logo down"
-                if p.label.startswith("16 ")
+                if p.label.startswith("16 ") and spec.logo_part == 16
                 else p.label[3:],
                 11.5,
             )

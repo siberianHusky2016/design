@@ -12,9 +12,21 @@ Choose a product for its print files, assembly steps and editable source.
 
 On GitHub, download the [viewer HTML file](cams/MildcountryV2/docs/family/assembly.html) and open it in a browser. It works offline. Choose **Red #1**, **Gold #2**, **Blue #3** or **All three**. Drag to rotate the cams together. Move **Squeeze** to compare trigger travel.
 
-## Toytem V4.1
+## Toytem V5.2
 
-[**Compare all three sizes in 3D**](releases/toytem/v4.1/family.html) · [Print and assembly guide](design/products/toytem/README.md) · [Shared parts](cams/Toytem/docs/v4/sharing.png)
+[**Compare the axle ends in 3D**](releases/toytem/v5.2/before-after.html#heads) · [Inspect the rear logo](releases/toytem/v5.2/before-after.html#trigger/rear) · [Before and after](releases/toytem/v5.2/before-after.html) · [Three sizes](releases/toytem/v5.2/family.html) · [Workshop](releases/toytem/v5.2/index.html) · [Build and assembly guide](design/products/toytem/README.md)
+
+[![Red 1.50 V4.1 and V5.2 spring seats and exploded triggers](cams/Toytem/docs/v5/before-after.png)](releases/toytem/v5.2/before-after.html)
+
+For an existing V5.1 cam, [replace 04 and 05 together](releases/toytem/v5.2/Toytem%20V5.2%20Axle%20upgrade%20A1.3mf). The [slimmer axle rims](cams/Toytem/docs/v5/axle.png) sit flush with the nominal screw head and nut. Keep the original 2 in screw.
+
+The white logo is on the solid rear body. The plain front cover prints without a brim. It matches the stripe in full kits. The [trigger-only kit](releases/toytem/v5.2/Toytem%20V5.2%20Trigger%20A1.3mf) uses a black cover.
+
+Start with the [21-minute Red spring fit check](releases/toytem/v5.2/1.50-red/Toytem%20Red%201.50%20V5.2%20Spring%20fit%20A1.3mf). Seat both tabs by hand. Use fresh V5 lobes and springs together. The [complete Red kit with red springs](releases/toytem/v5.2/1.50-red/Toytem%20Red%201.50%20V5.2%20Red%20springs%20A1.3mf) uses one trigger screw and one axle screw.
+
+## Toytem V4.1 · Archive
+
+[**Compare all three sizes in 3D**](releases/toytem/v4.1/family.html) · [Print and assembly guide](design/products/toytem/V4.1.md) · [Shared parts](cams/Toytem/docs/v4/sharing.png)
 
 [![Blue 1.25, Red 1.50 and Orange 1.80 at the same scale with matching stripes on both faces of each stem](cams/Toytem/docs/v4/lineup.png)](releases/toytem/v4.1/family.html)
 
@@ -31,7 +43,7 @@ For an offline comparison, download [family.html](releases/toytem/v4.1/family.ht
 
 ![Open and fully pulled heads at the same scale](cams/Toytem/docs/v4/heads.png)
 
-Orange has the heaviest lobes. It keeps the shared 0.90 mm spiral and 26° preload. [Check the last 2 mm of return](design/products/toytem/README.md#orange-spring) with the head upright.
+Orange has the heaviest lobes. It keeps the shared 0.90 mm spiral and 26° preload. [Check the last 2 mm of return](design/products/toytem/V4.1.md#orange-spring) with the head upright.
 
 ![Orange spring and estimated return force for several spring and cable options](cams/Toytem/docs/v4/orange-spring.png)
 
@@ -48,7 +60,10 @@ Orange has the heaviest lobes. It keeps the shared 0.90 mm spiral and 26° prelo
 | [MildCountry V2.1 Blue #3](cams/MildcountryV2/docs/metal-study/blue-3-iteration.md) | Printed snap axles and a flat-printed replacement stem. [Assembly guide](cams/MildcountryV2/docs/metal-study/bench-guide.html) · [A4 PDF](cams/MildcountryV2/docs/metal-study/bench-guide.pdf) | [A1 stem fit check](cams/MildcountryV2/docs/metal-study/V2.1%20Blue%203%20-%20Stem%20fit%20check%20A1.3mf) · [Replacement stem](cams/MildcountryV2/docs/metal-study/V2.1%20Blue%203%20-%20Replacement%20stem%20A1.3mf) |
 | [MildCountry V2](cams/MildcountryV2/README.md) | Twin axles and a thumb loop. Choose the [silver-wire prototype](cams/MildcountryV2/docs/metal-study/README.md) or the [original cord kits](cams/MildcountryV2/README.md#original-cord-kits). | [Gold #2 screw kit](cams/MildcountryV2/docs/metal-study/Gold%202%20prototype%20A1.3mf) · [Cord kits #1–3](cams/MildcountryV2/prints/complete/) |
 | [MildCountry Legacy](cams/MildcountryLegacy/README.md) | Original single-axle cam with rigid trigger links and a stem eye | [Kits](cams/MildcountryLegacy/prints/complete/) · [Alpine set](cams/MildcountryLegacy/prints/alpine/) |
-| [Toytem V4.1 · Three sizes](design/products/toytem/README.md) | [Compare the heads](cams/Toytem/docs/v4/heads.png) · [Shared parts](cams/Toytem/docs/v4/sharing.png) · [Orange spring](design/products/toytem/README.md#orange-spring) | [Full kits and split plates](releases/toytem/v4.1/) · [Workshop](releases/toytem/v4.1/index.html) |
+| [Toytem V5.2 · Three sizes](design/products/toytem/README.md) | Stronger spiral, tapered key and one-screw trigger. [Red guide](releases/toytem/v5.2/1.50-red/bench.pdf) | [Fit checks, kits and split plates](releases/toytem/v5.2/index.html) |
+| [Toytem V5.1 archive](releases/toytem/v5.1/index.html) | Rear logo and matching screw cover, original axle ends. | [Original kits](releases/toytem/v5.1/) |
+| [Toytem V5.0 archive](releases/toytem/v5.0/index.html) | One-screw trigger with the logo on its cover. | [Original kits](releases/toytem/v5.0/) |
+| [Toytem V4.1 · Three sizes](design/products/toytem/V4.1.md) | [Compare the heads](cams/Toytem/docs/v4/heads.png) · [Shared parts](cams/Toytem/docs/v4/sharing.png) · [Orange spring](design/products/toytem/V4.1.md#orange-spring) | [Full kits and split plates](releases/toytem/v4.1/) · [Workshop](releases/toytem/v4.1/index.html) |
 | [Toytem Red V3.10](cams/Toytem/docs/v3/README.md) | [White PETG logo](cams/Toytem/docs/v3/index.html#logo), [round thumb rest](cams/Toytem/docs/v3/index.html#thumb) and [longer red rails](cams/Toytem/docs/v3/index.html#rails). [Compare with Totem 1.50 in 3D](cams/Toytem/docs/v3/index.html) · [A4 setup sheet](cams/Toytem/docs/v3/bench.pdf) | [One-plate A1 project](cams/Toytem/prints/Red-V3/Toytem%20Red%20V3.10%20A1.3mf) · [STLs](cams/Toytem/prints/Red-V3/Toytem%20Red%20V3.10%20STLs.zip) · [Cap only](cams/Toytem/prints/Red-V3/Toytem%20Red%20V3.10%20Upgrade%20A1.3mf) |
 | [Needle](cams/Needle/README.md) | Three lobes, one trigger and an oval thumb loop | [3MF](cams/Needle/prints/Needle.3mf) · [STL](cams/Needle/prints/Needle.stl) |
 | [BlockDiamond](carabiners/BlockDiamond/README.md) | Standard D, Rotation Stop and Tactical Strap clips | [Frames and gate](carabiners/BlockDiamond/prints/) |
@@ -80,7 +95,7 @@ Product folders contain the CAD source in `src/` and the print files in `prints/
 - [MildCountry V2.2](cams/MildcountryV2/docs/metal-study/gold_2.py) uses Python. See the [Gold #2 build commands](cams/MildcountryV2/docs/metal-study/README.md#gold-2-with-a-recessed-stem-screw).
 - MildCountry V2 uses Python for both the [silver-wire prototype](cams/MildcountryV2/docs/metal-study/mechanism.py) and the [original cord kits](cams/MildcountryV2/src/model.py).
 - [MildCountry Legacy](cams/MildcountryLegacy/src/), [BlockDiamond](carabiners/BlockDiamond/src/) and [Cam D](carabiners/CamD/src/) use OpenSCAD. MildCountry Legacy and Cam D share the [mark artwork](shared/artwork.scad).
-- [Toytem V4.1](design/products/toytem/assemblies/cam.py) uses [one size catalog](design/products/toytem/specs.py). Run `python -m design build toytem --all`.
+- [Toytem V5.2](design/products/toytem/assemblies/cam.py) uses [one size catalog](design/products/toytem/specs.py). Run `python -m design build toytem --all`.
 - [Toytem Red V3.10](cams/Toytem/src/v3/model.py) uses Python. See the [build and verification steps](cams/Toytem/docs/v3/README.md#rebuild).
 - [Earlier Toytem kits](cams/Toytem/src/) and [Needle](cams/Needle/src/) use Python. Their [workshop guide](shared/cams/README.md) covers the shared model, fit gauge, viewer and verification commands.
 

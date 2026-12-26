@@ -19,7 +19,7 @@ from shared.cams.paths import ROOT, TOYTEM
 NAMES = (
     "Frame",
     "Trigger face",
-    "Trigger back",
+    "Trigger back with logo",
     "Axle sleeve",
     "Nut cap",
     "Front spring",
@@ -32,8 +32,7 @@ NAMES = (
     "Spare rear spring",
     "Front pivot pin",
     "Rear pivot pin",
-    "Trigger logo cover",
-    "Trigger nut cover",
+    "Plain screw cover",
 )
 IDS = frozenset(range(1, len(NAMES) + 1))
 LOBES = frozenset(range(8, 12))
@@ -49,7 +48,7 @@ def verify_red():
     entries = [row.split(maxsplit=1) for row in manifest.read_text().splitlines()]
     expected = {name: digest for digest, name in entries}
     assert len(expected) == 4, manifest
-    cam = Toytem(RED)
+    cam = Toytem.reference(RED)
     spec = printing.plate_spec(cam)
     zones = export.layout(cam.print_parts(), spec=spec)
     # Never write into the checked-in Red kit. Compare the compressed files,
@@ -96,6 +95,23 @@ def _plates(cam):
     common = printing.plate_spec(cam, "shared")
     assert cam.sized_ids == LOBES and cam.shared_ids == IDS - LOBES
     assert common.numbers == cam.shared_ids - {1}
+    assert len(cam.covers) == cam.trigger_screw_count == 1
+    assert full.accent_ids == {16}
+    assert not common.accent_ids and common.black_brim == "auto_brim"
+    assert (
+        next(
+            p.color
+            for p in export.layout(cam.print_parts(), spec=full)[full.accent]
+            if p.label.startswith("16 ")
+        )
+        == full.accent
+    )
+    assert printing.plate_spec(cam, "trigger").numbers == {2, 3, 16}
+    for plan in (full, sized, common):
+        assert plan.keyed_grip and plan.grip is cam.grip
+        assert plan.spring_spec == cam.spring_spec
+        assert plan.axle_spec == cam.axle_spec
+        assert plan.logo_part == cam.logo_part == 3
     assert sized.numbers == cam.sized_ids | {1}
     assert full.numbers == sized.numbers | common.numbers == IDS
     for spec in (full, sized):
@@ -108,17 +124,15 @@ def _red_spring_plate(cam):
     normal = export.layout(parts, spec=printing.plate_spec(cam))
     alternate = export.layout(parts, spec=printing.plate_spec(cam, "red-springs"))
     assert list(alternate) == ["red", "black", "white"]
-    assert {int(p.label[:2]) for p in alternate["red"]} == {6, 7, 12, 13}
+    assert {int(p.label[:2]) for p in alternate["red"]} == {6, 7, 12, 13, 16}
     expected = {p.label: p for group in normal.values() for p in group}
     for color, group in alternate.items():
         for part in group:
             original = expected.pop(part.label)
             assert part.color == color == ("red" if part.spring else original.color)
             assert part.support == original.support
-            # Undo the bed translation and quarter turn without resampling.
+            # Both full kits keep the same orientation. Only placement and color differ.
             actual = part.body.triangles - part.body.bounds.mean(0)
-            if part.spring:
-                actual = actual[:, :, [1, 0, 2]] * [1, -1, 1]
             target = original.body.triangles - original.body.bounds.mean(0)
             assert np.allclose(actual, target, atol=1e-5, rtol=0), part.label
     assert not expected
@@ -172,6 +186,6 @@ def check(cams):
     for size, cam in members.items():
         assert _meshes(Toytem(cam.spec)) == fingerprints[size], size
     print(
-        "17 stable print IDs. 13 shared meshes. Only Blue lobes 08–11 changed in the window test.",
+        "16 stable print IDs. 12 shared meshes. Only Blue lobes 08–11 changed in the window test.",
         flush=True,
     )

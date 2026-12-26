@@ -18,9 +18,13 @@ import numpy as np
 import shapely as sh
 from scipy.optimize import brentq
 
+from design.components.hardware import screw
+from design.products.toytem.interfaces import SLEEVE_R
+from design.products.toytem.parts.axle import ORIGINAL as ORIGINAL_AXLE
+
 from . import model
 from .check_finish import check_pilots
-from .export import LOW_LABEL, RED, UPGRADE_LABEL, layout, upgrade
+from .export import LOW_LABEL, RED, UPGRADE_LABEL, layout, logo_geometry, upgrade
 from .lines import WIRE
 
 FIELDS = re.compile(r"([XYZEIJ])([-+.\d]+)")
@@ -290,9 +294,16 @@ def check_bores(group, lo, hi, paths, spec=RED):
             # Both trigger halves are turned 90 degrees in the plate layout.
             trigger = group[1 + i].body
             a, b = trigger.bounds
-            edge = a[0] + model.wing(i == 0).bounding_box()[4]
+            wing = spec.grip.wing(i == 0)
+            edge = a[0] + wing.bounding_box()[4]
+            reverse = i == 1 and not spec.keyed_grip
+            height_at_wire = (
+                model.LEAD_X
+                if i == 0 or reverse
+                else -model.LEAD_X - wing.bounding_box()[0]
+            )
             center = (a[1] + b[1]) / 2
-            sign = side * (-1 if i == 0 else 1)
+            sign = side * (1 if reverse else -1)
             for at, entry in (
                 (model.LEAD_Z, model.PULL_Y),
                 (model.RETURN_Z, model.RETURN_Y),
@@ -303,7 +314,7 @@ def check_bores(group, lo, hi, paths, spec=RED):
                         edge - entry,
                         edge - model.TROUGH_Y,
                         center + sign * at,
-                        model.LEAD_X,
+                        height_at_wire,
                     )
                 )
             # Test the complete semicircular wire centerline inside the
@@ -332,12 +343,12 @@ def check_bores(group, lo, hi, paths, spec=RED):
                 & (lo[:, 0] < b[0] + 0.1)
                 & (hi[:, 1] > a[1])
                 & (lo[:, 1] < b[1])
-                & (abs(z - model.LEAD_X) < 2.5)
+                & (abs(z - height_at_wire) < 2.5)
             )
             local = paths[nearby]
             beams = sh.linestrings(local[:, :4].reshape(-1, 2, 2))
             horizontal = np.maximum(0, sh.distance(beams, turn) - local[:, 5] / 2)
-            vertical = np.maximum(0, abs(local[:, 4] - 0.1 - model.LEAD_X) - 0.1)
+            vertical = np.maximum(0, abs(local[:, 4] - 0.1 - height_at_wire) - 0.1)
             turns.append(np.hypot(horizontal, vertical).min() - WIRE / 2)
     print(
         f"Estimated openings in mm: axle {axle:.2f}, four pull guides {np.round(pull, 2)}"
@@ -482,19 +493,24 @@ def check_pivots(group, paths, spec=RED):
             radius = model.PIN_R
         clearance, floors = [], []
         for i, (part, beads) in enumerate(zip(wings, halves, strict=True)):
-            # Both trigger halves face the bed at the seam. Bed X goes
-            # toward the thumb, and the second half reverses bed Y.
+            # Normalize both orientations to height from the mating seam.
+            # The one-screw rear body prints on the closed outside face.
+            back_down = i == 1 and spec.keyed_grip
+            sign = side if i == 1 and not back_down else -side
+            if back_down:
+                beads = beads.copy()
+                beads[:, 4] = np.round(
+                    -spec.grip.wing(False).bounding_box()[0] + 0.2 - beads[:, 4], 4
+                )
             u = (
                 part.body.bounds[0, 0]
-                + model.wing(i == 0).bounding_box()[4]
+                + spec.grip.wing(i == 0).bounding_box()[4]
                 - model.PIVOT_Y
             )
-            v = (
-                part.body.bounds.mean(0)[1]
-                + (-1 if i == 0 else 1) * side * model.RADIUS
-            )
-            check_steps(beads, u, v)
-            floors.append(check_floor(beads, u, v, side * (-1 if i == 0 else 1)))
+            v = part.body.bounds.mean(0)[1] + sign * model.RADIUS
+            if not back_down:
+                check_steps(beads, u, v)
+            floors.append(check_floor(beads, u, v, sign))
             lines, widths = nearby(beads[beads[:, 4] <= 4.4], u, v)
             clearance.append(
                 (sh.distance(lines, sh.Point(u, v)) - widths - radius).min()
@@ -523,15 +539,17 @@ def check_pivots(group, paths, spec=RED):
         )
 
 
-def check_spring(part, paths):
+def check_spring(part, paths, spring_spec=None):
     """Trace the strip and the middle of the gap through every strip layer.
 
     Use the CAD free shape, not the preloaded assembly. Sample at most every
     0.10 mm. Allow half that spacing when testing nominal bead clearance.
     """
-    from .spring import DEPTH, WIDTH, centerline
+    from design.products.toytem.parts import spring
 
-    xy = np.array(centerline(0), dtype=float)
+    profile = spring_spec or spring.BASE
+    depth, width = profile.depth, profile.width
+    xy = np.array(spring.centerline(0, profile), dtype=float)
     if part.label.startswith(("06 ", "12 ")):
         xy[:, 1] *= -1
     angle = np.unwrap(np.arctan2(xy[:, 1], xy[:, 0]))
@@ -552,7 +570,7 @@ def check_spring(part, paths):
     strip = sample(positions(angles))
     probes = sh.points(np.vstack([strip, sample(gap)]))
     clearance = np.inf
-    for z in np.arange(0.2, DEPTH + 0.01, 0.2):
+    for z in np.arange(0.2, depth + 0.01, 0.2):
         layer = paths[np.isclose(paths[:, 4], z)]
         assert len(layer), (part.label, z)
         lines = sh.linestrings(layer[:, :4].reshape(-1, 2, 2))
@@ -562,7 +580,7 @@ def check_spring(part, paths):
         distance = sh.distance(probes[i], lines[j])
         nearest = np.full(len(probes), np.inf)
         np.minimum.at(nearest, i, distance - widths[j] / 2)
-        assert nearest[: len(strip)].max() + 0.05 < WIDTH / 2, (
+        assert nearest[: len(strip)].max() + 0.05 < width / 2, (
             part.label,
             z,
             "missing strip",
@@ -570,13 +588,13 @@ def check_spring(part, paths):
         clearance = min(clearance, nearest[len(strip) :].min() - 0.05)
         assert clearance > 0, (part.label, z, "closed turn gap")
     print(
-        f"{part.label} · {round(DEPTH / 0.2)} strip layers, gap center about {clearance:.2f} mm from nominal beads"
+        f"{part.label} · {round(depth / 0.2)} strip layers, gap center about {clearance:.2f} mm from nominal beads"
     )
 
 
-def check_lobe(number, rows, clock_deg):
+def check_lobe(number, rows, clock_deg, spring_spec=None):
     """Probe both cable ports, the axle bore and the closed rims on the two faces."""
-    from .spring import tip_key
+    from design.products.toytem.parts import spring
 
     segments = sh.linestrings(rows[:, :4].reshape(-1, 2, 2))
 
@@ -611,7 +629,10 @@ def check_lobe(number, rows, clock_deg):
     check_rim(model.THICK, sh.LineString(ends).buffer(1.48))
     if hand < 0:
         check_rim(
-            0.2, sh.affinity.rotate(tip_key().buffer(0.22), clock_deg, origin=(0, 0))
+            0.2,
+            sh.affinity.rotate(
+                spring.tip_socket(spring_spec or spring.BASE), clock_deg, origin=(0, 0)
+            ),
         )
     print(
         f"Lobe {number:02} · axle bore {bore:.2f} mm, smallest cable hole {min(ports):.2f} mm"
@@ -656,24 +677,40 @@ def check_keys(white, clock_deg=0):
     print(f"Projected key clearance in mm: hub {min(hubs):.3f}, tip {min(tips):.3f}")
 
 
-def check_logo(cover, ink, black, depth):
+def check_clean_edge(rows):
+    """How much of layer two's outer bead has plastic directly under it?"""
+
+    def area(z):
+        layer = rows[np.isclose(rows[:, 4], z)]
+        assert len(layer) and not layer[:, 6].any()
+        lines = sh.linestrings(layer[:, :4].reshape(-1, 2, 2))
+        return sh.union_all(sh.buffer(lines, layer[:, 5] / 2))
+
+    first, second = area(0.2), area(0.4)
+    outline = sh.Polygon(max(sh.get_parts(second), key=lambda a: a.area).exterior)
+    rim = outline - outline.buffer(-0.42)
+    coverage = (first & rim).area / rim.area
+    assert coverage > 0.60, ("Unsupported cap edge", coverage)
+    print(f"Cap · {coverage:.1%} of the outer 0.42 mm of layer two lands on layer one.")
+
+
+def check_logo(cover, ink, black, depth, grip=model, number=16):
     """Check the actual white paths, the dot center and the next black layer."""
 
-    def orient(solid):
-        return model.cover_print(solid, True).rotate((0, 0, 90))
+    carrier, emblem, orient = logo_geometry(grip, number, depth)
 
     def material(rows):
         segments = sh.linestrings(rows[:, :4].reshape(-1, 2, 2))
         return sh.union_all(sh.buffer(segments, rows[:, 5] / 2, quad_segs=10))
 
-    offset = cover.body.bounds[0] - orient(model.cover(True)).bounding_box()[:3]
-    placed = orient(model.logo_inlay(depth)).translate(offset)
+    offset = cover.body.bounds[0] - orient(carrier).bounding_box()[:3]
+    placed = orient(emblem).translate(offset)
     glyphs = sorted(
         (sh.Polygon(r) for r in placed.slice(0.1).to_polygons()), key=lambda p: p.area
     )
     assert len(glyphs) == 3, "Expected the dot and two arcs"
     levels = np.arange(0.2, depth + 0.01, 0.2)
-    assert len(ink) and np.array_equal(np.unique(ink[:, 4]), levels)
+    assert len(ink) and np.array_equal(np.unique(ink[:, 4]), np.round(levels, 2))
     # Studio charges the A1 startup test lines to the first spool. Separate
     # them from the small amount of white actually placed inside the cover.
     grams = ink[:, 8].sum() * np.pi * (1.75 / 2) ** 2 * 1.25 / 1000
@@ -696,29 +733,34 @@ def check_logo(cover, ink, black, depth):
             f"White at Z{z:g} · dot {fill[0]:.1%}, arcs {fill[1]:.1%} and {fill[2]:.1%}"
         )
 
-    z = depth + 0.2
-    backing = material(black[np.isclose(black[:, 4], z)])
-    fill = [glyph.intersection(backing).area / glyph.area for glyph in glyphs]
-    assert min(fill) > 0.98, ("missing black backing", z, fill)
-    print(f"Black backing at Z{z:g} · minimum coverage {min(fill):.1%}")
+    for z in [depth + 0.2, depth + 0.4] if number == 3 else [depth + 0.2]:
+        backing = material(black[np.isclose(black[:, 4], z)])
+        fill = [glyph.intersection(backing).area / glyph.area for glyph in glyphs]
+        assert min(fill) > 0.98, ("missing black backing", z, fill)
+        print(f"Black backing at Z{z:g} · minimum coverage {min(fill):.1%}")
 
 
-def check_axle(part, paths):
+def check_axle(part, paths, spec=ORIGINAL_AXLE):
     """Inspect the sleeve screw clearance and cap nut seats at nominal sizes."""
     center = part.body.bounds.mean(0)[:2]
     lines = sh.linestrings(paths[:, :4].reshape(-1, 2, 2) - center)
     radii = paths[:, 5] / 2
     free = sh.distance(lines, sh.Point(0, 0)) - radii
-    assert free.min() > 1.755, ("blocked screw passage", part.label)
+    assert free.min() > screw.THREAD / 2, ("blocked screw passage", part.label)
     if part.label.startswith("04 "):
-        bore = free[paths[:, 4] <= model.HEAD_END - model.SEAT + 0.001].min()
-        assert bore > 3.50, ("blocked head recess", bore)
+        # The print starts at the outer face on 04. Read the last open
+        # layer from the toolpaths before checking both bridge directions.
+        z = paths[:, 4]
+        depth = z[free < screw.HEAD_DIAMETER / 2].min() - 0.2
+        assert abs(depth - spec.head_depth) <= 0.1001, ("head seat", depth)
+        bore = free[z <= depth + 0.001].min()
+        assert bore > screw.HEAD_DIAMETER / 2, ("blocked head recess", bore)
         # The first two ledges bridge the head pocket in perpendicular
         # directions. A free circular wall on the first ledge would sag.
         angles = np.arange(8) * np.pi / 4
         probes = sh.points(np.c_[2.28 * np.cos(angles), 2.28 * np.sin(angles)])
         for step, count in enumerate((0, 2, 4, 8)):
-            height = model.HEAD_END - model.SEAT + 0.2 * step
+            height = depth + 0.2 * step
             layer = np.isclose(paths[:, 4], height)
             occupied = (
                 sh.distance(probes[:, None], lines[layer]) < radii[layer] + 0.04
@@ -729,15 +771,50 @@ def check_axle(part, paths):
                 occupied,
             )
         print(
-            f"Sleeve · minimum bore {2 * free.min():.2f} mm, head counterbore {2 * bore:.2f} mm"
+            f"Sleeve · minimum bore {2 * free.min():.2f} mm, head counterbore {2 * bore:.2f} mm, depth {depth:.2f} mm"
         )
+        edge = (
+            np.linalg.norm(paths[:, :4].reshape(-1, 2, 2) - center, axis=2).max(axis=1)
+            + radii
+        )
+        flange = z[edge > SLEEVE_R + 0.5].max()
+        assert np.isclose(z.max() - flange, 2 * model.FACE), ("bearing span", flange)
+        return z.max(), depth
     else:
         angles = np.deg2rad(30 + 60 * np.arange(6))
-        nut = sh.Polygon(np.c_[np.cos(angles), np.sin(angles)] * (7.94 / np.sqrt(3)))
-        wall = paths[:, 4] > model.SEAT - model.FACE + 0.001
+        nut = sh.Polygon(
+            np.c_[np.cos(angles), np.sin(angles)]
+            * (round(screw.NUT_AF, 2) / np.sqrt(3))
+        )
+        # Part 05 starts on its bearing face. Find the solid floor,
+        # then test the hex clearance on every layer above it.
+        z = paths[:, 4]
+        floor = z[free < screw.NUT_AF / 2].max()
+        assert abs(floor - (spec.nut_seat - model.FACE)) <= 0.1001, ("nut seat", floor)
+        wall = z > floor + 0.001
         clearance = (sh.distance(lines[wall], nut) - radii[wall]).min()
         assert clearance > 0, ("blocked hex pocket", clearance)
-        print(f"Nut cap · nominal hex clearance {clearance:.3f} mm")
+        print(
+            f"Nut cap · nominal hex clearance {clearance:.3f} mm, floor {floor:.2f} mm, depth {z.max() - floor:.2f} mm"
+        )
+        return z.max(), z.max() - floor
+
+
+def check_axle_stack(readings, spec):
+    """Check screw reach and rim levels after layer rounding at both ends."""
+    length, head_depth = readings[4]
+    cap, nut_depth = readings[5]
+    tip = screw.SCREW_LENGTH - (length - head_depth) - cap
+    beyond_nut = tip + nut_depth - screw.NUT_H
+    assert beyond_nut >= -1e-5, ("short of last nut thread", beyond_nut)
+    assert tip <= 1e-5, ("screw past outer rim", tip)
+    if spec != ORIGINAL_AXLE:
+        assert abs(screw.HEAD_HEIGHT - head_depth) <= 0.1001
+        assert abs(screw.NUT_H - nut_depth) <= 0.1001
+        assert abs(tip) <= 0.1001
+    print(
+        f"Axle · {length + cap:.2f} mm printed span, {beyond_nut:.2f} mm past nut, {abs(tip):.2f} mm inside rim."
+    )
 
 
 def check_accents(zones, accents, spec=RED):
@@ -850,16 +927,19 @@ def check(folder, parts, *, spec=RED):
     (plate,) = report["sliced_plates"]
     assert not plate["warning_message"], plate["warning_message"]
     small = len(plate["objects"]) == 1
+    cap_only = small and spec.logo_part == 16
     groups = (
         [2] if small else [list(spec.spools).index(color) + 1 for color in spec.groups]
     )
     low = small and plate["objects"][0]["name"] == LOW_LABEL
-    depth = 0.2 if low else model.LOGO_DEPTH
+    depth = 0.2 if low else spec.logo_depth
     frame = not small and 1 in spec.numbers
-    swaps = [1] if low else [0, 1] if 16 in spec.numbers else []
-    if spec.separate_springs:
+    swaps = [1] if low else [0, 1] if spec.logo_part in spec.numbers else []
+    if spec.logo_part in spec.numbers and depth > 0.4:
+        swaps.extend([0, 1])
+    if spec.accent_ids:
         assert not small
-        swaps.insert(0, 1)  # Red springs finish before the first black layer.
+        swaps.insert(0, 1)  # Plain cap and optional springs print before black.
     if frame:
         swaps.extend([2, 1, 2, 1])
     if not small:
@@ -869,7 +949,9 @@ def check(folder, parts, *, spec=RED):
         plate["filament_change_times"],
     )
     expected = (
-        [LOW_LABEL if low else UPGRADE_LABEL] if small else list(spec.groups.values())
+        [LOW_LABEL if low else UPGRADE_LABEL]
+        if cap_only
+        else list(spec.groups.values())
     )
     assert [o["name"] for o in plate["objects"]] == expected
     assert bool(plate["feature_type_times"].get("Support")) == (
@@ -888,7 +970,7 @@ def check(folder, parts, *, spec=RED):
         assert all("timelapse" in msg for msg in warnings)
 
     zones = layout(parts, spec=spec)
-    if small:
+    if cap_only:
         zones = upgrade(zones)
     cfg, order, tools, lifts = {}, [], [], []
     paths = defaultdict(list)
@@ -979,7 +1061,7 @@ def check(folder, parts, *, spec=RED):
         check_accents(zones, accents, spec)
         if model.RAIL_BED > 0:
             check_support(zones["black"][0], np.asarray(supports), spec)
-    bounds, white = [], {}
+    bounds, white, axle = [], {}, {}
     for i, group in zip(groups, zones.values(), strict=True):
         data = np.array(paths[i])
         z, w, brim, tool = data[:, 4:8].T
@@ -998,8 +1080,20 @@ def check(folder, parts, *, spec=RED):
                 check_thumb(group[0], data, np.asarray(supports), spec)
                 check_bores(group, lo, hi, data, spec)
                 check_pivots(group, data, spec)
-            if not small and 16 in spec.numbers:
-                check_pilots(data, group)
+            if not cap_only and 16 in spec.numbers:
+                if not spec.keyed_grip:
+                    check_pilots(data, group)
+                else:
+                    from design.products.toytem.tests.keeper_plate import check_keeper
+
+                    # A plain cap may share the separate brimless spring group.
+                    if spec.accent_cap:
+                        cap = next(
+                            p for p in zones[spec.accent] if p.label.startswith("16 ")
+                        )
+                        check_keeper(np.vstack((data, paths[3])), [*group, cap], spec)
+                    else:
+                        check_keeper(data, group, spec)
         else:
             assert z.max() < float(cfg["extruder_clearance_height_to_lid"])
         mids = (lo + hi) / 2
@@ -1009,15 +1103,26 @@ def check(folder, parts, *, spec=RED):
             layers = np.unique(z[inside & (brim == 0)])
             assert np.array_equal(layers[:2], [0.2, 0.4]), p.label
             assert abs(layers[-1] - b[2]) <= 0.21, (p.label, layers[-1], b[2])
-            if p.label.startswith("16 "):
+            if p.label.startswith("16 ") and (
+                spec.logo_part == 3 or (cap_only and depth > 0.4)
+            ):
+                check_clean_edge(data[inside])
+            if int(p.label[:2]) == spec.logo_part:
                 assert np.array_equal(
                     layers, np.round(np.arange(0.2, b[2] + 0.01, 0.2), 1)
                 )
-                assert inside[tool == 0].all(), "white leaked outside cover 16"
+                assert inside[tool == 0].all(), (
+                    "white leaked outside the emblem carrier"
+                )
                 black = data[inside & (brim == 0) & (tool == 1)]
-                check_logo(p, data[tool == 0], black, depth)
+                check_logo(p, data[tool == 0], black, depth, spec.grip, spec.logo_part)
+            elif p.label.startswith("16 "):
+                assert not np.any(inside & (brim > 0)), "Brim touching plain cap"
+                assert np.all(tool[inside] == i - 1)
             elif p.label.startswith(("04 ", "05 ")):
-                check_axle(p, data[inside & (brim == 0)])
+                axle[int(p.label[:2])] = check_axle(
+                    p, data[inside & (brim == 0)], spec.axle_spec
+                )
             elif i in (1, 3):
                 assert not np.any(inside & (brim > 0)), (
                     p.label,
@@ -1028,20 +1133,20 @@ def check(folder, parts, *, spec=RED):
                 n = int(p.label[:2])
                 blank = parts[n - 1][2]
                 section = data[inside]
-                turn = 90 if i == 3 else 0
+                turn = spec.spring_turn if p.spring else 0
                 origin = a[:2] - blank.rotate((0, 0, turn)).bounding_box()[:2]
                 section[:, :4] -= np.tile(origin, 2)
                 if turn:
-                    assert p.spring and np.all(section[:, 7] == 2)
+                    assert np.all(section[:, 7] == i - 1)
                     section[:, :4] = (
                         section[:, :4].reshape(-1, 2) @ model.rot(turn)
                     ).reshape(-1, 4)
                 if p.spring:
-                    check_spring(p, section)
+                    check_spring(p, section, spec.spring_spec)
                 if n in (6, 8, 9, 12):
                     section[:, [1, 3]] *= -1
                 if n in (8, 9, 10, 11):
-                    check_lobe(n, section, spec.clock_deg)
+                    check_lobe(n, section, spec.clock_deg, spec.spring_spec)
                 white[n] = section
             if p.label.startswith(("04 ", "14 ", "15 ")):
                 radius = p.body.extents[0] / 2
@@ -1052,8 +1157,10 @@ def check(folder, parts, *, spec=RED):
                     (distances > radius + 2.5) & (distances < radius + 4.5)
                 ).any(), (p.label, "Missing brim")
     if small:
-        print(f"Cover 16 only. Full height verified. Color changes {len(swaps)}.")
+        print(f"Single group. Full height verified. Color changes {len(swaps)}.")
         return
+    if axle:
+        check_axle_stack(axle, spec.axle_spec)
     if 6 in white and 8 in white:
         check_keys(white, spec.clock_deg)
     # Include brims. The spring and white groups share X and are separated

@@ -26,7 +26,7 @@ h1{font-size:32px;margin:0;font-weight:700;letter-spacing:-1.7px}
 .mark i{height:25px;width:8px;background:var(--tone);border-radius:2px}
 .safe{gap:8px;color:var(--soft);font-size:13px}
 .safe svg{width:18px;height:18px}
-nav{padding:7px var(--gutter) 11px;gap:10px;justify-content:space-between}
+nav{padding:7px var(--gutter) 11px;gap:10px;justify-content:space-between;flex-wrap:wrap}
 .views,.actions,.inspect,.tools{gap:4px}
 nav .views{background:var(--sheet);padding:4px;border-radius:10px}
 .views [aria-pressed=true],.inspect [aria-pressed=true]{color:white;background:var(--ink)}
@@ -141,12 +141,32 @@ input[type=range]::-webkit-slider-thumb{width:17px;height:17px;border-radius:100
  header{padding-block:10px}nav{padding-block:0 8px}.slot{padding-block:7px}footer{padding-block:11px}
  main{min-height:540px}
 }
+#changePanel{border-top:1px solid var(--line);display:flex;align-items:center;padding:15px var(--gutter);gap:24px;justify-content:space-between}
+#details{max-width:78ch;font-size:15px;line-height:1.44;color:var(--soft)}
+#details b{color:var(--ink)}
+#explodeControl{min-width:185px;max-width:320px}
+.review{--accent:#bc3028;--gutter:clamp(14px,3vw,56px)}
+.review .slot{padding-block:12px}
+.review .slot:first-child .id:before,.review .mark i:first-child{background:#637a7c}
+.review .slot:last-child .id:before{background:var(--accent)}
+.review .reading b{font-size:16px}
+.review .slot:last-child .reading b{color:#a42b23}
+.review #grid{background:#f5f5f2}
+.review .footnote{padding-top:9px;border-top:1px solid var(--line)}
+.review .views{flex-wrap:wrap}
+.review .mark{gap:4px}
+.review .mark i{width:10px}
+.review nav{flex-wrap:wrap}
+.review #stage{min-height:260px}
+@media(max-width:1000px){.review nav .views{gap:1px}.review .views button{padding-inline:9px}.review #details{font-size:13px}.review .reading b{font-size:13px}}
+@media(max-width:750px){.review nav{justify-content:center}.review .views{flex:1 0 100%;justify-content:center}.review .actions{flex:1 0 100%;justify-content:center}.review .views button{padding-inline:6px}.review #details{font-size:12px}.review .reading{flex-wrap:wrap;justify-content:center}.review .reading small{display:none}.review .reading b{font-size:12px}.review #changePanel{gap:8px;display:block;padding-block:10px}.review #explodeControl{margin:8px auto 0;gap:0;font-size:12px}.review #caption{display:none}.review #help{text-align:center}.review nav{gap:0}.review header{padding-block:10px}.review #grid .slot{padding-block:9px}.review #stage{min-height:220px}.review main{min-height:680px}}
+@media(max-width:500px){.review .views button{flex:1 0 29%;min-height:29px;padding-block:5px}.review .slot .id strong{font-size:17px}}
 </style>
 </head>
 <body>
 <main>
 <header>
- <div class="brand"><div aria-hidden="true" class="mark"></div><h1>Toytem</h1><span class="word">{{VERSION}} &nbsp; / &nbsp; Size comparison</span></div>
+ <div class="brand"><div aria-hidden="true" class="mark"></div><h1>Toytem</h1><span class="word">{{HEADING}}</span></div>
  <div class="row safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 2v2"/></svg>Tabletop toys only. Never use for climbing or load support.</div>
 </header>
 <nav class="tool" aria-label="Comparison controls">
@@ -155,10 +175,15 @@ input[type=range]::-webkit-slider-thumb{width:17px;height:17px;border-radius:100
   <button data-mode="heads">Heads</button>
   <button data-mode="frames">Frames</button>
   <button data-mode="parts">Shared parts</button>
+  <button data-mode="springs" hidden>Springs</button>
+  <button data-mode="seat" hidden>Pocket</button>
+  <button data-mode="trigger" hidden>Trigger</button>
+  <button data-mode="neck" hidden>Stem</button>
  </div>
  <div class="actions" role="group" aria-label="Camera">
   <button data-angle="angle">Oblique</button>
-  <button data-angle="grip">Grip</button>
+  <button data-angle="grip" title="Look at the trigger screw side">Grip</button>
+  <button data-angle="rear" title="Look at the white logo on the rear body">Rear</button>
   <button data-angle="side">Side</button>
   <span class="seam"></span>
   <button id="zoomOut" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10h14"/></svg></button>
@@ -174,6 +199,10 @@ input[type=range]::-webkit-slider-thumb{width:17px;height:17px;border-radius:100
  <div id="loading" role="status">Loading local CAD models…</div>
  <div id="readout" hidden></div>
 </div>
+<section id="changePanel" class="tool" hidden>
+ <div id="details"></div>
+ <div class="slider" id="explodeControl"><label for="explode">Separate parts</label><output id="separation" for="explode"></output><input type="range" id="explode" min="0" max="100" step="1" value="0"></div>
+</section>
 <section id="partsPanel" class="tool" aria-label="Parts by group" hidden>
  <div class="inspect">
   <button data-show="all">All</button>

@@ -1,5 +1,6 @@
 """One-piece frame, rail masks and integrated thumb bridge."""
 
+from dataclasses import dataclass
 from functools import lru_cache
 
 import manifold3d as md
@@ -21,6 +22,7 @@ from design.products.toytem.interfaces import (
     RAIL_BED,
     ROWS,
     SIDE,
+    SLEEVE_R,
     SLOT_HALF,
     SLOT_Z,
     STROKE,
@@ -42,6 +44,44 @@ from design.products.toytem.parts.geometry import (
     yz,
 )
 from shared.cams.contours import legend, rounded_plate, symmetric
+
+# Axial width and longitudinal stations of each fork, measured from the axle.
+FORK_WIDTH = 4.4
+FORK_START, FORK_BEND, FORK_KNEE = 109.6, 111.8, 115.4
+WINDOW_LANDING = 0.35
+
+
+@dataclass(frozen=True)
+class FrameProfile:
+    """Frame-only fit and supported rail sections, in millimeters."""
+
+    bore_radius: float = BEARING_R
+    shoulder_width: float = FORK_WIDTH
+    window_start: float = 116.3
+    stem_foot: float = 2.10
+    track_foot: float = 1.03
+    track_crown: float = 1.03
+
+    def __post_init__(self):
+        if not SLEEVE_R < self.bore_radius <= BEARING_R:
+            raise ValueError("The frame bore must clear the sleeve.")
+        if not FORK_WIDTH <= self.shoulder_width <= 2 * TRACK_R:
+            raise ValueError("Keep the shoulder between the fork and rail widths.")
+        if not FORK_KNEE + WINDOW_LANDING < self.window_start < 128:
+            raise ValueError(
+                "Keep the upper window between the shoulder and cross-tie."
+            )
+
+
+ORIGINAL = FrameProfile()
+REINFORCED = FrameProfile(
+    bore_radius=SLEEVE_R + 0.21,
+    shoulder_width=6.5,
+    window_start=119.3,
+    stem_foot=1.32,
+    track_foot=0.54,
+    track_crown=0.72,
+)
 
 
 @lru_cache(None)
@@ -130,7 +170,7 @@ def fork_center(y):
     """Center of each lower leg, measured out from the middle of the grip."""
     return np.interp(
         -np.asarray(y),
-        [109.6, 111.8, 115.4, 131.3, 151.5],
+        [FORK_START, FORK_BEND, FORK_KNEE, 131.3, 151.5],
         [SLOT_Z, 12.65, 13.02, 15.55, 20.6],
     )
 
@@ -142,7 +182,7 @@ def rail_path():
 
 
 @lru_cache(None)
-def fork():
+def fork(profile=ORIGINAL):
     """Two equal legs and a slim cross-tie under each traveling pin."""
     # Align the opening with the bottom of a fully pulled wing. The slotted
     # guides stay parallel through the complete 18 mm stroke.
@@ -160,7 +200,7 @@ def fork():
         65,
     )
     shell = symmetric(
-        [(0, -109.60), (2.2, -109.60), *outer, (6.4, -151.40), (0, -151.40)]
+        [(0, -FORK_START), (2.2, -FORK_START), *outer, (6.4, -151.40), (0, -151.40)]
     )
 
     # Broad shoulders either side of each short bridge. Radius at each
@@ -170,21 +210,43 @@ def fork():
     def aperture(y0, y1, radius):
         return box(-radius, y1, radius, y0).buffer(-0.82).buffer(0.82, quad_segs=10)
 
-    windows = aperture(-116.3, -130.1, 1.25) | aperture(-132.5, -148.0, 2.45)
-    blank = rounded_plate(shell - windows, 4.4, 0.76, 0.76).translate((0, 0, -2.2))
+    windows = aperture(-profile.window_start, -130.1, 1.25) | aperture(
+        -132.5, -148.0, 2.45
+    )
+    blank = rounded_plate(shell - windows, FORK_WIDTH, 0.76, 0.76).translate(
+        (0, 0, -FORK_WIDTH / 2)
+    )
     # Each window runs between two straight shoulders, so every bridge
     # has a landing. Turn the leg at the solid neck and at the cross-tie.
     upper, lower = blank.split_by_plane((0, 1, 0), -131.3)
-    root, top = upper.split_by_plane((0, 1, 0), -115.4)
-    tip, blend = root.split_by_plane((0, 1, 0), -111.8)
+    root, top = upper.split_by_plane((0, 1, 0), -FORK_KNEE)
+    tip, blend = root.split_by_plane((0, 1, 0), -FORK_BEND)
+
+    pieces = [tip, blend, top, lower]
+    shoulder_end = profile.window_start - WINDOW_LANDING
+    taper = profile.shoulder_width / FORK_WIDTH - 1
+    if taper:
+        # Keep the taper out of the window roofs and their side landings.
+        edge, straight = top.split_by_plane((0, 1, 0), -shoulder_end)
+        pieces = [tip, blend, edge, straight, lower]
 
     def bend(points):
+        # Broaden the fork across the slot, not through the trigger cheeks.
+        # The neck starts below the pin stop. The flare ends above the first
+        # window, preserving the two parallel landings for its bridge.
+        if taper:
+            weight = _ease((points[:, 1] + shoulder_end) / (shoulder_end - FORK_START))
+            points[:, 2] *= 1 + taper * weight
         points[:, 2] += fork_center(points[:, 1])
         return points
 
-    return M.batch_boolean(
-        [piece.warp_batch(bend) for piece in (tip, blend, top, lower)], md.OpType.Add
-    )
+    leg = M.batch_boolean([piece.warp_batch(bend) for piece in pieces], md.OpType.Add)
+    if taper:
+        # Mirror one half after the nonlinear warp so both faces have
+        # identical ramps, independent of the original triangle diagonals.
+        front, _ = leg.split_by_plane((1, 0, 0), 0)
+        leg = front + front.mirror((1, 0, 0))
+    return leg
 
 
 LETTER_LAND = 1.48
@@ -240,7 +302,7 @@ def thumb_bridge():
 
 
 @lru_cache(None)
-def frame():
+def frame(profile=ORIGINAL):
     """One supported print with the arch and ribbon eyes integral."""
     # Keep the full bearing width at the axle. The neck narrows into the guide.
     cheek = symmetric(
@@ -255,7 +317,7 @@ def frame():
             (0, -12),
         ]
     )
-    head = _body(cheek, 12.8, 0.72, 0.72) - post(BEARING_R, -8, 8)
+    head = _body(cheek, 12.8, 0.72, 0.72) - post(profile.bore_radius, -8, 8)
     neck = _capsule([(0, -8), (0, -33)], 3.2, 6.4, 2.85)
     body = head + neck + cable_guide()
     body += thumb_bridge()
@@ -263,11 +325,16 @@ def frame():
         # Two rounded stems, tucked inward under the guide, leave the entire
         # center clear. Only the short bearing section has parallel flats.
         upper = rail_path()
-        arm = _capsule(upper, 2.36, 4.4, 2.10).translate((RAIL_BED, 0, 0))
+        # A shallower bed-side round gives the first rail layer a wider
+        # landing on the painted support. The top retains the original crown.
+        stem = LineString(upper).buffer(2.36, quad_segs=16)
+        arm = _body(stem, 4.4, 2.10, profile.stem_foot).translate((RAIL_BED, 0, 0))
         rail = LineString([(SLOT_Z, -84.75), (SLOT_Z, -108.05)]).buffer(
             TRACK_R, quad_segs=24
         )
-        arm += _body(rail, 4.4, 1.03, 1.03).translate((RAIL_BED, 0, 0))
+        arm += _body(rail, 4.4, profile.track_crown, profile.track_foot).translate(
+            (RAIL_BED, 0, 0)
+        )
         top = PIVOT_Y + PIN_R
         base = PIVOT_Y - STROKE - PIN_R
         fillet = 1.52
@@ -280,7 +347,7 @@ def frame():
         arm -= yz(cut(slot, BED - 1, 7))
         # The YZ sketch used positive print X, equivalent to negative Z.
         # Join one full leg on +Z before reflecting it for the other side.
-        arm = mirrored(arm, z=-1) + fork() + lower_eye()
+        arm = mirrored(arm, z=-1) + fork(profile) + lower_eye()
         body += mirrored(arm, z=side)
     return body
 
@@ -300,5 +367,5 @@ def stem_masks(layers=TRIM_LAYERS):
 
 
 @lru_cache(None)
-def stem_trim(layers=TRIM_LAYERS):
-    return frame() ^ stem_masks(layers)
+def stem_trim(layers=TRIM_LAYERS, profile=ORIGINAL):
+    return frame(profile) ^ stem_masks(layers)
