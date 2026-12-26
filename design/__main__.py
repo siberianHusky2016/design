@@ -3,34 +3,23 @@
 import argparse
 import hashlib
 import json
-import re
 import sys
 from dataclasses import asdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from design.core.release import publish
 from design.products.mildcountry import build, printing
 from design.products.mildcountry.assemblies.cam import MildCountry
-from design.products.mildcountry.specs import SIZES
+from design.products.mildcountry.specs import SIZES, VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / "build/mildcountry/v2.5"
+BUILD = ROOT / "build/mildcountry" / f"v{VERSION}"
 RELEASES = ROOT / "releases/mildcountry"
-BASELINE = RELEASES / "v2.3/SHA256SUMS"
-ARCHIVED_GOLD = ROOT / "cams/MildcountryV2/docs/metal-study"
 
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def verify_gold(directory):
-    """Compare complete archives, including transforms and multi-material assignments."""
-    for row in BASELINE.read_text().splitlines():
-        expected, name = row.split("  ", 1)
-        if digest(directory / name) != expected:
-            raise ValueError(f"{name} differs from the frozen V2.3 reference")
-    print("Gold V2.3: all four print files match the frozen checksums.")
 
 
 def test_key(spec):
@@ -46,7 +35,7 @@ def test_key(spec):
     files += [
         p
         for p in (ROOT / "design").rglob("*")
-        if p.suffix in {".py", ".in", ".json", ".svg", ".png"}
+        if p.suffix in {".py", ".in", ".json", ".svg", ".png", ".js", ".LICENSE"}
         and (
             products not in p.parents
             or p.parent == products
@@ -85,16 +74,14 @@ def build_sizes(specs, destination):
     build.index(specs, destination)
     if destination == BUILD:
         (destination.parent / "index.html").write_text(
-            '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=v2.5/index.html">'
-            '<title>MildCountry</title><a href="v2.5/index.html">MildCountry V2.5</a>'
+            f'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url={BUILD.name}/index.html">'
+            f'<title>MildCountry</title><a href="{BUILD.name}/index.html">MildCountry V{VERSION}</a>'
         )
 
 
-def release(specs, version):
-    """Create a local, write-once snapshot. No uploads and no printer connection."""
-    if not re.fullmatch(r"v?\d+\.\d+(?:\.\d+)?", version):
-        raise ValueError("Use a numeric release version, e.g. 2.3")
-    tag = "v" + version.removeprefix("v")
+def release(specs):
+    """Replace the current kit with a newer snapshot. No uploads and no printer connection."""
+    tag = f"v{VERSION}"
     target = RELEASES / tag
     if target.exists():
         raise FileExistsError(f"Release already exists: {target}")
@@ -120,7 +107,7 @@ def release(specs, version):
             if p.is_file()
         ]
         (staging / "SHA256SUMS").write_text("".join(hashes))
-        staging.rename(target)
+        publish(staging, target)
     print(f"Saved {target}")
 
 
@@ -142,11 +129,6 @@ def main(argv=None):
             selection.add_argument(
                 "--all", action="store_true", help="All three sizes (default)"
             )
-            sub.add_argument(
-                "--verify-red",
-                action="store_true",
-                help="Compare Toytem Red to the V3.10 archive",
-            )
             if name == "test":
                 selection.add_argument(
                     "--affected",
@@ -160,11 +142,6 @@ def main(argv=None):
                 )
             else:
                 sub.add_argument("--output", type=Path)
-                sub.add_argument(
-                    "--verify-gold",
-                    action="store_true",
-                    help="Check the archived V2.3 print files against their original hashes",
-                )
         elif name == "release":
             sub.add_argument("--version", required=True)
         else:
@@ -194,8 +171,8 @@ def main(argv=None):
         from design.products.toytem import cli
 
         return cli.run(args, parser)
-    if getattr(args, "verify_red", False) or getattr(args, "kind", "kit") != "kit":
-        parser.error("--verify-red and --kind apply to Toytem.")
+    if getattr(args, "kind", "kit") != "kit":
+        parser.error("--kind applies to Toytem.")
     if getattr(args, "size", None):
         if args.size not in {str(s) for s in SIZES}:
             parser.error(f"Choose a MildCountry size from {list(SIZES)}")
@@ -203,8 +180,6 @@ def main(argv=None):
     specs = [SIZES[args.size]] if getattr(args, "size", None) else list(SIZES.values())
     if args.command == "build":
         build_sizes(specs, args.output or BUILD)
-        if args.verify_gold:
-            verify_gold(ARCHIVED_GOLD)
     elif args.command == "test":
         test_sizes(specs, affected=args.affected, quick=args.quick)
     elif args.command == "check-plate":
@@ -218,9 +193,11 @@ def main(argv=None):
         project = args.project or projects[kind]
         check_plate.check(cam, args.slice_dir, project)
     else:
-        if (RELEASES / ("v" + args.version.removeprefix("v"))).exists():
+        if args.version.removeprefix("v") != VERSION:
+            parser.error(f"MildCountry is V{VERSION}. Set VERSION in specs.py first.")
+        if (RELEASES / f"v{VERSION}").exists():
             parser.error("A release with this version already exists.")
-        release(specs, args.version)
+        release(specs)
 
 
 if __name__ == "__main__":

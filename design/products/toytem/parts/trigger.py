@@ -1,28 +1,20 @@
-"""Common rocker, pins and two-color cover."""
+"""Shared shoulder, rail, pin and cap features for the keyed trigger."""
 
 from functools import lru_cache
 from math import sqrt
 
 import numpy as np
-from manifold3d import Manifold as M
 from scipy.interpolate import PchipInterpolator
 from shapely import LineString, Polygon, affinity, box
 
-from design.components.markings.toytem import icon
 from design.products.toytem.interfaces import (
-    BOLT_Y,
-    BOLT_Z,
     BOTTOM,
     COVER_SEAT,
     COVER_SKIN,
     FACE_DEPTH,
-    HEAD_POCKET_R,
     LEAD_X,
     LEAD_Z,
-    LOGO_DEPTH,
     MAX_TILT,
-    NUT_POCKET_AF,
-    PILOT_DEPTH,
     PIN_R,
     PIN_SOCKET_R,
     PIVOT_Y,
@@ -31,9 +23,6 @@ from design.products.toytem.interfaces import (
     RAIL_X,
     RETURN_Y,
     RETURN_Z,
-    RIB_PRESS,
-    SCREW_BORE_R,
-    SHORT_SEAT,
     SIDE,
     TOP,
     TROUGH_Y,
@@ -42,14 +31,13 @@ from design.products.toytem.parts.geometry import (
     _ease,
     along_y,
     cut,
-    hex_post,
     loft,
     mirrored,
     post,
     smooth,
     yz,
 )
-from shared.cams.contours import rounded_plate, symmetric
+from shared.cams.contours import symmetric
 
 
 @lru_cache(None)
@@ -220,29 +208,6 @@ def wire_and_pad_features(half, outline):
 
 
 @lru_cache(None)
-def wing(front):
-    outline = wing_profile()
-    half = wing_blank()
-    # Rebate the cover into the cheek. A pick can reach its thumb-side
-    # notch from the lower edge without crossing either cable pair.
-    half -= cut(badge_profile().buffer(0.21, quad_segs=12), COVER_SEAT, 10)
-    half -= cut(box(-1.96, -95, 1.96, -90.40), COVER_SEAT, 10)
-    for sign, _ in SIDE:
-        half = rail_and_pin_relief(half, sign)
-        half -= post(SCREW_BORE_R, -1, 11, BOLT_Z * sign, BOLT_Y)
-        if front:
-            half -= post(HEAD_POCKET_R, SHORT_SEAT, 11, BOLT_Z * sign, BOLT_Y)
-        else:
-            half -= hex_post(NUT_POCKET_AF, SHORT_SEAT, 11).translate(
-                (BOLT_Z * sign, BOLT_Y, 0)
-            )
-    # The removable cover carries the logo. Leave the material between the two
-    # screw counterbores intact, including under the central logo.
-    bar = wire_and_pad_features(half, outline)
-    return (bar if front else bar.mirror((1, 0, 0))).translate((RAIL_X, 0, 0))
-
-
-@lru_cache(None)
 def badge_profile():
     # Outline follows the trigger's raised center. Leave a slim border at
     # the outer hex corners and clearance to both pairs of cable ports.
@@ -278,63 +243,3 @@ def cover_print(solid, front):
     return solid.translate((-RAIL_X - side * (COVER_SEAT + COVER_SKIN), 0, 0)).rotate(
         (0, side * 90, 0)
     )
-
-
-@lru_cache(None)
-def logo_inlay(depth=LOGO_DEPTH):
-    """The two white arcs and dot share the front cover’s outer plane."""
-    if depth not in (0.20, 0.40):
-        raise ValueError("Choose one or two 0.20 mm layers for the white logo.")
-    graphic = affinity.scale(icon(), 1.24, 1.24, origin=(0, 0)).buffer(
-        0.135, quad_segs=8
-    )
-    # Keep the three white regions distinct through both face layers.
-    # Enlarge only the dot, keeping at least 1 mm to either arc.
-    from shapely.ops import unary_union
-
-    graphic = unary_union([s.buffer(0.12) if s.area < 4 else s for s in graphic.geoms])
-    graphic = affinity.translate(graphic, yoff=-84.72)
-    assert len(graphic.geoms) == 3 and badge_profile().exterior.distance(graphic) > 1.0
-    return _cover_pose(cut(graphic, 0, depth), True)
-
-
-def _pilot(front, grip):
-    depth = PILOT_DEPTH[front]
-    flat = HEAD_POCKET_R if front else NUT_POCKET_AF / 2
-    factor = 1.0 if front else 2 / sqrt(3)
-    n = 64 if front else 6
-    radius = (flat - 0.24) * factor
-    base = post(radius, -0.15, depth - 0.38, sides=n)
-    lead = M.cylinder(0.38, radius, radius - 0.34 * factor, n).translate(
-        (0, 0, depth - 0.38)
-    )
-    shape = (base + lead).rotate((0, 0, 0 if front else 30))
-    if grip:
-        # Three short rounding ribs bear on the round bore or alternate
-        # hex flats. The tapered end clears the well before the ribs engage.
-        land = flat + RIB_PRESS - 0.64
-        rib = post(0.64, -0.05, depth - 0.80) + M.cylinder(
-            0.55, 0.64, 0.16, 36
-        ).translate((0, 0, depth - 0.80))
-        for a in (0, 120, 240):
-            shape += rib.translate((land, 0, 0)).rotate((0, 0, a))
-    return shape - post(2.16, -1, depth + 1)
-
-
-@lru_cache(None)
-def cover(front, grip=True):
-    body = rounded_plate(badge_profile(), COVER_SKIN, 0.10, 0.36)
-    # Pick recess on the lower edge, away from cable turns and engraving.
-    body -= cut(box(-1.9, -93, 1.9, -90.0), COVER_SKIN - 0.55, COVER_SKIN + 0.35)
-    boss = _pilot(front, grip)
-    for side, _ in SIDE:
-        body += boss.translate((side * BOLT_Z, BOLT_Y, COVER_SKIN))
-    # Motion and fitting use the whole cap. The color split only affects
-    # part 16 in the viewer, the project and the registered pair of STLs.
-    return _cover_pose(body, front)
-
-
-@lru_cache(None)
-def cover_base(depth=LOGO_DEPTH):
-    """Black shell and posts of part 16, in the same frame as the inlay."""
-    return cover(True) - logo_inlay(depth)

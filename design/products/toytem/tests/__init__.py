@@ -1,9 +1,6 @@
 """Run common fit tests once and verify each selected tabletop mechanism."""
 
-from cams.Toytem.src.v3 import check as red_check
-
-from . import axle, family, keyed_trigger, motion
-from .family import verify_red as verify_red
+from . import assembly, axle, family, keyed_trigger, motion
 from .frame import check_frame
 
 
@@ -23,5 +20,5 @@ def check(cams, quick=False):
         motion.keys(cam)
         motion.motion(cam, quick)
         if not quick:
-            red_check.grip_clearance(cam)
+            assembly.grip_clearance(cam)
         motion.solids(cam, quick)

@@ -1,5 +1,5 @@
 // Render the README figures from a built, offline family viewer.
-// node render.cjs path/to/family.html path/to/docs/v5
+// node render.cjs path/to/family.html path/to/output
 // Requires playwright-core and a Chromium executable set in CHROMIUM.
 const {chromium} = require('playwright-core');
 const {readFileSync,mkdirSync} = require('node:fs');

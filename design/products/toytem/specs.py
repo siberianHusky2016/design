@@ -33,7 +33,7 @@ class Size:
             raise ValueError("The lightening holes need positive radii.")
 
 
-# Control points from the verified Red V3.10. Preserve their order.
+# Define each working arc from its widest point to the heel.
 RED = Size(
     "1.50",
     "Red",

@@ -5,7 +5,6 @@ from itertools import combinations
 import numpy as np
 from shapely import Point, Polygon
 
-from cams.Toytem.src.v3.check import clear
 from design.components.hardware import screw
 from design.core.geometry import mesh_of
 from design.products.toytem.assemblies.cam import Toytem
@@ -24,6 +23,8 @@ from design.products.toytem.parts import frame, trigger
 from design.products.toytem.parts import keyed_trigger as grip
 from design.products.toytem.parts.geometry import post, yz
 from design.products.toytem.specs import RED
+
+from .assembly import clear
 
 
 def _key(key):
@@ -84,7 +85,7 @@ def _logo():
     (face,) = body.rotate((0, 90, 0)).slice(outside - 0.10).to_polygons()
     assert all(Polygon(face).buffer(-2).contains(p) for p in islands)
     area = ink.volume() / depth
-    assert area > 2 * trigger.logo_inlay().volume() / trigger.LOGO_DEPTH
+    assert area >= 32.0
     return area
 
 

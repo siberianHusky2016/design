@@ -3,8 +3,8 @@
 from dataclasses import replace
 from pathlib import Path
 
-from cams.Toytem.src.v3 import check_plate as qa
-from cams.Toytem.src.v3 import export as a1
+from design.products.toytem import check_plate as qa
+from design.products.toytem import export as a1
 
 from .specs import VERSION
 
@@ -76,10 +76,6 @@ KIT_POSITIONS = (
 
 def plate_spec(cam, kind="kit"):
     """Resolve the geometry and slot order for one print, independent of other kits."""
-    if cam.legacy:
-        if kind != "kit" or not is_red(cam):
-            raise ValueError("Historical export is limited to the archived Red kit.")
-        return a1.RED
     assert cam.shared_ids - {1} == SHARED_PARTS
     spec = a1.PlateSpec(
         title=cam.title,
@@ -92,7 +88,6 @@ def plate_spec(cam, kind="kit"):
         clock_deg=cam.clock_deg,
         grip=cam.grip,
         logo_part=cam.logo_part,
-        keyed_grip=not cam.legacy,
         spring_spec=cam.spring_spec,
         axle_spec=cam.axle_spec,
         print_overrides=PETG_SETTINGS,

@@ -14,7 +14,7 @@ from design.core.geometry import mesh as triangulate
 from design.core.geometry import post
 from design.products.mildcountry import finger_fit, printing
 from design.products.mildcountry.parts import stem, wires
-from design.products.mildcountry.specs import HALF
+from design.products.mildcountry.specs import HALF, VERSION
 
 INFO = {
     "#6-32 × 2 in screw": (
@@ -31,7 +31,7 @@ INFO = {
     ),
     "Trigger": (
         (-44, -29, 0),
-        "Both cable pairs moved 1.5 mm toward the stem. The extended wings leave 16 mm between the outside flare and each tip.",
+        "The wire ports sit 14.5 mm from the center. Each wing has 16 mm between the outer flare and its tip.",
     ),
     "Axle A": (
         (0, 0, -147),
@@ -217,25 +217,19 @@ def downloads(cam, directory, parent):
 
 
 def export_family(cams, directories, destination):
-    """Write a portable comparison plus local entry points with print links."""
+    """Use one offline viewer for all sizes, with a URL fragment for each view."""
     template = Path(__file__).with_name("viewer.html.in").read_text()
+    template = template.replace("{{VERSION}}", VERSION)
     template = template.replace("<!-- THREE -->", v.three_library()).replace(
         "/* KITS */", dataset(cams)
     )
 
-    def write(path, start, links):
-        page = template.replace("/* START */", json.dumps(start))
-        page = page.replace("/* LINKS */", json.dumps(links))
-        path.write_text(page)
-
-    # This file also goes in the README. It works when downloaded on its own.
-    if len(cams) > 1:
-        write(destination / "family.html", "compare", {})
-    for cam in cams:
-        parent = directories[cam.spec.size]
-        links = {
-            str(c.spec.size): downloads(c, directories[c.spec.size], parent)
-            for c in cams
-        }
-        links["compare"] = {"All print files": "../index.html"}
-        write(parent / "assembly.html", str(cam.spec.size), links)
+    links = {
+        str(cam.spec.size): downloads(cam, directories[cam.spec.size], destination)
+        for cam in cams
+    }
+    links["compare"] = {"All print files": "index.html"}
+    initial = "compare" if len(cams) > 1 else str(cams[0].spec.size)
+    page = template.replace("/* START */", json.dumps(initial))
+    page = page.replace("/* LINKS */", json.dumps(links))
+    (destination / "family.html").write_text(page)

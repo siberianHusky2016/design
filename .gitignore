@@ -4,11 +4,9 @@
 # Local Python bytecode from the cam generators.
 __pycache__/
 
-# Temporary print plates combining a cam with a Cam D frame or gate
-/cams/MildcountryLegacy/prints/alpine/single/* with Cam D *.stl
-
 # Local bucket grip plate prepared for A1 White PLA.
-/prints/bucket-grip/Bucket Grip V2 - A1 White PLA.3mf
+/bucket-grip/prints/Bucket Grip V2 - A1 White PLA.3mf
 
-# Local CAD builds and test results. Historical kit files remain tracked.
+# Only the current validated releases belong in Git.
 /build/
+.ruff_cache/

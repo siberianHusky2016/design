@@ -2,18 +2,15 @@
 
 from dataclasses import replace
 from hashlib import sha256
-from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from cams.Toytem.src.v3 import export
-from cams.Toytem.src.v3.check_finish import check_dip
 from design.core.geometry import mesh_of
-from design.products.toytem import printing
+from design.products.toytem import export, printing
 from design.products.toytem.assemblies.cam import Toytem
-from design.products.toytem.specs import RED, SIZES
-from shared.cams.paths import ROOT, TOYTEM
+from design.products.toytem.specs import SIZES
+
+from ..check_plate import check_dip
 
 # Keep the service IDs stable across the CAD, instructions and both split plates.
 NAMES = (
@@ -36,40 +33,6 @@ NAMES = (
 )
 IDS = frozenset(range(1, len(NAMES) + 1))
 LOBES = frozenset(range(8, 12))
-
-
-def verify_red():
-    """Opt-in check of the Red release. A future shared part can change independently."""
-    if not __debug__:
-        raise RuntimeError(
-            "Red verification requires assertions. Run Python without -O."
-        )
-    manifest = ROOT / "releases/toytem/v3.10/SHA256SUMS"
-    entries = [row.split(maxsplit=1) for row in manifest.read_text().splitlines()]
-    expected = {name: digest for digest, name in entries}
-    assert len(expected) == 4, manifest
-    cam = Toytem.reference(RED)
-    spec = printing.plate_spec(cam)
-    zones = export.layout(cam.print_parts(), spec=spec)
-    # Never write into the checked-in Red kit. Compare the compressed files,
-    # including the profile, support painting, full STL set and both cap options.
-    with TemporaryDirectory() as temp:
-        output = Path(temp)
-        export.write_project(
-            zones,
-            output / f"{export.TITLE} A1.3mf",
-            output / f"{export.TITLE} STLs.zip",
-            spec=spec,
-            include_caps=True,
-        )
-        assert {f.name for f in output.iterdir()} == expected.keys(), manifest
-        for name, digest in expected.items():
-            for path in (TOYTEM / "prints/Red-V3" / name, output / name):
-                assert sha256(path.read_bytes()).hexdigest() == digest, path
-    print(
-        "Red V3.10 release and fresh build match all four SHA-256 entries.",
-        flush=True,
-    )
 
 
 def _meshes(cam):
@@ -108,7 +71,7 @@ def _plates(cam):
     )
     assert printing.plate_spec(cam, "trigger").numbers == {2, 3, 16}
     for plan in (full, sized, common):
-        assert plan.keyed_grip and plan.grip is cam.grip
+        assert plan.grip is cam.grip
         assert plan.spring_spec == cam.spring_spec
         assert plan.axle_spec == cam.axle_spec
         assert plan.logo_part == cam.logo_part == 3

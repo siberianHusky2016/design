@@ -198,19 +198,7 @@ def logo_inlay(depth=LOGO_DEPTH):
 
 
 @lru_cache(None)
-def cover_base(depth=LOGO_DEPTH):
-    """Reconstruct the original V5.0 face for the finish comparison."""
-    return cover(foot=0.36) - logo_inlay(depth)
-
-
-@lru_cache(None)
 def rear_inlay(depth=LOGO_DEPTH):
     """Turn the mark to face the opposite observer without reversing the artwork."""
     mark = logo_inlay(depth).translate((-RAIL_X, 0, 0))
     return mark.rotate((0, 180, 0)).translate((RAIL_X, 0, 0))
-
-
-@lru_cache(None)
-def plain_cover():
-    """Keep the V5 catch and notch. Reduce unsupported flare at layer two."""
-    return cover()

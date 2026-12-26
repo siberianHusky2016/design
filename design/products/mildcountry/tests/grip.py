@@ -96,7 +96,7 @@ def _marks(cam):
     artwork = affinity.scale(emblem(), 0.93, 0.93, origin=(0, 0))
     assert logo.hausdorff_distance(affinity.translate(artwork, yoff=cy)) < 1e-7
     # Read the rear number with the loop up. Check its orientation and height.
-    original = profiles.marks(spec)[1]
+    original = profiles.number_mark(spec)
     x0, y0, x1, y1 = original.bounds
     factor = 6.0 / (y1 - y0)
     outline = affinity.translate(original, -(x0 + x1) / 2, -(y0 + y1) / 2)

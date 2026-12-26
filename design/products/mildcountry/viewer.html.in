@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MildCountry V2.5 · All sizes</title>
+<title>MildCountry V{{VERSION}} · All sizes</title>
 <style>
 :root{color-scheme:light;--ink:#172629;--mute:#586766;--rule:#d6dcda;--sheet:#fff;--paper:#f3f4f1;--accent:#efb535}
 *{box-sizing:border-box}
@@ -142,7 +142,7 @@ footer{font-size:13px;color:var(--mute);padding:17px 2px 19px}
    <rect x="10" y="20" width="28" height="14" rx="7" fill="#eaefed" stroke="#1e2b2e" stroke-width="2.5"/>
    <circle cx="17.5" cy="27" r="3.4" fill="#1e2b2e"/><circle cx="30.5" cy="27" r="3.4" fill="#1e2b2e"/>
   </svg>
-  <h1>MildCountry V2.5</h1><small id="subtitle">Assembly</small>
+  <h1>MildCountry V{{VERSION}}</h1><small id="subtitle">Assembly</small>
  </div>
  <nav class="size" aria-label="Choose cam sizes" id="sizes"></nav>
 </header>
@@ -692,7 +692,7 @@ function mount(number) {
   $("#subtitle").textContent = comparing() ? "Same scale" : label();
   $('[data-zone="loop"]').textContent = comparing() ? "Sizes" : "Size " + size;
   document.documentElement.style.setProperty("--accent",comparing() ? "#e7a41d" : kits[size].accent);
-  document.title = "MildCountry V2.5 · " + label();
+  document.title = "MildCountry V{{VERSION}} · " + label();
   const files = $("#downloads");
   files.replaceChildren();
   for (const [name,href] of Object.entries(downloads[size] || {})) {

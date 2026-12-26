@@ -41,13 +41,12 @@ class SpringSpec:
     depth: float
     r0: float
     r1: float
-    key_outer: float = 12.05
-    key_span: float = 22.0
-    key_clearance: float = 0.22
-    projection: float = 2.0
-    lead: float = 0.0
-    lead_height: float = 0.0
-    reinforced: bool = False
+    key_outer: float
+    key_span: float
+    key_clearance: float
+    projection: float
+    lead: float
+    lead_height: float
 
     @property
     def slope(self):
@@ -56,10 +55,9 @@ class SpringSpec:
     @property
     def key_inner(self):
         # The straight tab starts on the rigid end of the strip.
-        return self.r1 - self.width / 2 if self.reinforced else 10.55
+        return self.r1 - self.width / 2
 
 
-BASE = SpringSpec(0.90, 3.00, 6.35, 10.85)
 STRONG = SpringSpec(
     1.00,
     3.40,
@@ -71,23 +69,14 @@ STRONG = SpringSpec(
     projection=1.80,
     lead=0.24,
     lead_height=0.60,
-    reinforced=True,
 )
-# The historical V3.10 readers import these values and arrays directly.
-WIDTH, DEPTH = BASE.width, BASE.depth
-R0, R1 = BASE.r0, BASE.r1
 TIP = 72.0
 ROOT = TIP + PRELOAD - 360 * TURNS
 HUB = 5.75
 Q = np.linspace(0, 2 * np.pi * TURNS, 401)
-SLOPE = (R1 - R0) / Q[-1]
-R = R0 + Q * SLOPE
-SPEED = np.hypot(R, SLOPE)
-LENGTH = np.trapezoid(SPEED, Q)
-BASELINE = np.vstack((R * np.cos(Q), R * np.sin(Q), np.zeros((4, len(Q)))))
 
 
-def _beam(q, state, spring_spec=BASE):
+def _beam(q, state, spring_spec=STRONG):
     # Planar inextensible Euler-Bernoulli rod expressed in free polar angle q.
     # A is the change in tangent angle, K the change in curvature. F and G are
     # constant end reactions divided by EI. Arc length is the independent
@@ -101,11 +90,9 @@ def _beam(q, state, spring_spec=BASE):
 
 
 @lru_cache(maxsize=256)
-def profile(deg, spring_spec=BASE):
+def profile(deg, spring_spec=STRONG):
     """Follow the physical branch from the unloaded print in small steps."""
     if deg == 0:
-        if spring_spec == BASE:
-            return BASELINE
         r = spring_spec.r0 + Q * spring_spec.slope
         return np.vstack((r * np.cos(Q), r * np.sin(Q), np.zeros((4, len(Q)))))
     assert 0 < deg < 180
@@ -126,7 +113,7 @@ def profile(deg, spring_spec=BASE):
     return solution.sol(Q)
 
 
-def centerline(deg, spring_spec=BASE):
+def centerline(deg, spring_spec=STRONG):
     """Neutral axis at the specified total end rotation, hub held fixed."""
     return profile(deg, spring_spec)[:2].T @ rot(ROOT).T
 
@@ -185,7 +172,7 @@ def hub_key():
     return sector(4.02, 5.56, 114, 185).buffer(-0.26).buffer(0.26)
 
 
-def tip_key(spring_spec=BASE):
+def tip_key(spring_spec=STRONG):
     """Full bearing section. Preserve the original center angle on both hands."""
     half = spring_spec.key_span / 2
     center = TIP + 14
@@ -198,7 +185,7 @@ def tip_key(spring_spec=BASE):
     )
 
 
-def tip_socket(spring_spec=BASE):
+def tip_socket(spring_spec=STRONG):
     return tip_key(spring_spec).buffer(spring_spec.key_clearance)
 
 
@@ -242,7 +229,7 @@ def _tip(spring_spec):
     )
 
 
-def lobe_driver(inner, spring_spec=BASE):
+def lobe_driver(inner, spring_spec=STRONG):
     """Return feature in world-open XY, positive Z directed outboard."""
     if inner:
         return cut(tip_socket(spring_spec), THICK - POCKET_DEPTH, THICK + 0.2)
@@ -265,7 +252,7 @@ def root_rim(spring_spec):
 
 
 @lru_cache(maxsize=150)
-def spring(deg, spring_spec=BASE):
+def spring(deg, spring_spec=STRONG):
     """Return one front spring. Z=0 is the bottom of the inter-lobe gap.
 
     The outer lobe carries a 0.6 mm land. A 3.6 mm central hub carries the
@@ -292,15 +279,15 @@ def spring(deg, spring_spec=BASE):
     return blank + key
 
 
-def free_outline(spring_spec=BASE):
+def free_outline(spring_spec=STRONG):
     return spring(0, spring_spec).translate((0, 0, 11.0))
 
 
-def installed(angle, spring_spec=BASE):
+def installed(angle, spring_spec=STRONG):
     return spring(PRELOAD + 2 * angle, spring_spec).rotate((0, 0, angle))
 
 
-def printable(side, spring_spec=BASE):
+def printable(side, spring_spec=STRONG):
     a = mirrored(spring(0, spring_spec), z=side)
     if side > 0:
         a = a.rotate((180, 0, 0))

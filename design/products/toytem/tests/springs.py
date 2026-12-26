@@ -72,9 +72,7 @@ def screen(spec):
     pulls = np.linspace(0, STROKE, 121)
     force = sp.ideal_trigger_force(spec, pulls)
     assert np.all(force > 0)
-    if spec == sp.STRONG:
-        reference = sp.ideal_trigger_force(sp.BASE, pulls)
-        assert np.min(force / reference) > 1.50
+    assert np.min(force) > 0.45 and force[-1] > 2.95
     print(
         f"Spiral {spec.width:.2f} × {spec.depth:.2f} mm · {len(rotations)} positions. "
         f"Turn gap {gap:.3f} mm, tab gap {rim:.3f} mm, peak strain {strain:.4%}. "

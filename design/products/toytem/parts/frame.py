@@ -55,12 +55,12 @@ WINDOW_LANDING = 0.35
 class FrameProfile:
     """Frame-only fit and supported rail sections, in millimeters."""
 
-    bore_radius: float = BEARING_R
-    shoulder_width: float = FORK_WIDTH
-    window_start: float = 116.3
-    stem_foot: float = 2.10
-    track_foot: float = 1.03
-    track_crown: float = 1.03
+    bore_radius: float = SLEEVE_R + 0.21
+    shoulder_width: float = 6.5
+    window_start: float = 119.3
+    stem_foot: float = 1.32
+    track_foot: float = 0.54
+    track_crown: float = 0.72
 
     def __post_init__(self):
         if not SLEEVE_R < self.bore_radius <= BEARING_R:
@@ -73,15 +73,7 @@ class FrameProfile:
             )
 
 
-ORIGINAL = FrameProfile()
-REINFORCED = FrameProfile(
-    bore_radius=SLEEVE_R + 0.21,
-    shoulder_width=6.5,
-    window_start=119.3,
-    stem_foot=1.32,
-    track_foot=0.54,
-    track_crown=0.72,
-)
+REINFORCED = FrameProfile()
 
 
 @lru_cache(None)
@@ -182,7 +174,7 @@ def rail_path():
 
 
 @lru_cache(None)
-def fork(profile=ORIGINAL):
+def fork(profile=REINFORCED):
     """Two equal legs and a slim cross-tie under each traveling pin."""
     # Align the opening with the bottom of a fully pulled wing. The slotted
     # guides stay parallel through the complete 18 mm stroke.
@@ -291,18 +283,19 @@ def thumb_bridge():
     body = loft(rings)
     # Set the name into the crown facing the trigger. Leave the thumb
     # contact surface uninterrupted and let the viewer pick out the floor.
-    word = legend("TOYTEM", 3.03, 1.66, 1.80, 0.56, False)
+    center_y = -111.45
+    word = legend("TOYTEM", 3.03, 1.66, 1.80, 0.56, center_y=center_y, quad_segs=5)
 
     def engrave(points):
         u, v, h = points.T.copy()
-        return np.column_stack((-(v + 111.45), thumb_y(-u) + h, -u))
+        return np.column_stack((center_y - v, thumb_y(-u) + h, -u))
 
     # The transform preserves the winding of the text extrusion.
     return body - cut(word, LETTER_LAND, 3.2).warp_batch(engrave)
 
 
 @lru_cache(None)
-def frame(profile=ORIGINAL):
+def frame(profile=REINFORCED):
     """One supported print with the arch and ribbon eyes integral."""
     # Keep the full bearing width at the axle. The neck narrows into the guide.
     cheek = symmetric(
@@ -367,5 +360,5 @@ def stem_masks(layers=TRIM_LAYERS):
 
 
 @lru_cache(None)
-def stem_trim(layers=TRIM_LAYERS, profile=ORIGINAL):
+def stem_trim(layers=TRIM_LAYERS, profile=REINFORCED):
     return frame(profile) ^ stem_masks(layers)

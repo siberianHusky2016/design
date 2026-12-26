@@ -1,6 +1,6 @@
-"""Refresh the offline viewer and both README images after a full build. Requires Playwright and Chromium.
+"""Render the bench PDF and both README images from a full build. Requires Playwright and Chromium.
 
-python design/products/mildcountry/bench/render.py [family.html] [output-directory]
+python design/products/mildcountry/bench/render.py family.html [output-directory]
 Use CHROMIUM_BIN to select an existing Chromium installation.
 """
 
@@ -8,7 +8,6 @@ import argparse
 import os
 from html import escape
 from pathlib import Path
-from shutil import copyfile
 
 from playwright.sync_api import sync_playwright
 
@@ -88,18 +87,18 @@ def render(browser, source, output):
         )
         page.evaluate("Promise.all([...document.images].map(img => img.decode()))")
         page.screenshot(path=output / f"{name}.png", full_page=True)
-    preview = output / "assembly.html"
-    if source.resolve() != preview.resolve():
-        copyfile(source, preview)
+    page.goto(source.resolve().with_name("index.html").as_uri())
+    page.evaluate("Promise.all([...document.images].map(img => img.decode()))")
+    page.pdf(
+        path=output / "bench.pdf", print_background=True, prefer_css_page_size=True
+    )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, help="Path to the built family.html")
     parser.add_argument(
-        "source", type=Path, nargs="?", default="build/mildcountry/v2.5/family.html"
-    )
-    parser.add_argument(
-        "output", type=Path, nargs="?", default="cams/MildcountryV2/docs/family"
+        "output", type=Path, nargs="?", help="Defaults to the input folder."
     )
     args = parser.parse_args()
     with sync_playwright() as pw:
@@ -111,7 +110,7 @@ def main():
                 "--use-angle=swiftshader",
             ],
         )
-        render(browser, args.source, args.output)
+        render(browser, args.source, args.output or args.source.parent)
         browser.close()
 
 

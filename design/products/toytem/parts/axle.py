@@ -12,14 +12,9 @@ from design.components.hardware import screw as screw_spec
 from design.products.toytem.interfaces import (
     FACE,
     FLANGE_R,
-    HEAD_END,
     HEAD_POCKET_R,
-    HEAD_RIM,
-    NUT_END,
     NUT_POCKET_AF,
-    NUT_RIM,
     SCREW_BORE_R,
-    SEAT,
     SLEEVE_R,
 )
 from design.products.toytem.parts.geometry import (
@@ -51,9 +46,6 @@ class AxleSpec:
     @property
     def nut_depth(self):
         return self.nut_end - self.nut_seat
-
-
-ORIGINAL = AxleSpec(SEAT, SEAT, HEAD_END, NUT_END, HEAD_RIM, NUT_RIM)
 
 
 def flush_axle():
@@ -96,7 +88,7 @@ def _rim(end, tip):
 
 
 @lru_cache(None)
-def sleeve(spec=ORIGINAL):
+def sleeve(spec=FLUSH):
     # Keep the integral Ø7 sleeve, shoulder and seat. Flange on the bed.
     flange = _rim(spec.head_end, spec.head_radius)
     # Two crossing 0.20 mm bridges form a seat around the clear screw
@@ -121,7 +113,7 @@ def sleeve(spec=ORIGINAL):
 
 
 @lru_cache(None)
-def nut_cap(spec=ORIGINAL):
+def nut_cap(spec=FLUSH):
     return (
         _rim(spec.nut_end, spec.nut_radius).mirror((0, 0, 1))
         - post(SCREW_BORE_R, -29, -21)

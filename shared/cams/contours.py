@@ -4,18 +4,9 @@ from math import cos, pi, sin, sqrt
 
 import manifold3d as md
 import numpy as np
-from shapely.geometry import LineString, Polygon, box
+from shapely.geometry import LineString, Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
-
-THUMB_Y = -135.2
-INNER = 15.5, 20.0
-OUTER = 22.9, 27.8
-GRIP_Y = 5.4
-
-
-def rounded(x0, y0, x1, y1, r):
-    return box(x0 + r, y0 + r, x1 - r, y1 - r).buffer(r, quad_segs=10)
 
 
 def rounded_plate(shape, height, top, foot=0):
@@ -104,30 +95,15 @@ GLYPHS = {
 }
 
 
-def legend(word, step, width, height, stroke, curved=True):
-    # Arc-length placement along the middle of the elliptical lower rim.
-    rx, ry = (x + y for x, y in zip(INNER, OUTER))
-    rx /= 2
-    ry /= 2
-    arc = np.linspace(-pi / 2, pi / 2, 801)
-    length = np.r_[0, np.cumsum(np.hypot(np.diff(rx * np.sin(arc)), np.diff(ry * np.cos(arc))))]
-    length -= length[len(length) // 2]
+def legend(text, step, width, height, stroke, *, center_y=0.0, quad_segs=10):
+    """Center the stroke letters on the x axis at the supplied height."""
     paths = []
-    for i, ch in enumerate(word):
-        mid = (i - (len(word) - 1) / 2) * step
-        t = np.interp(mid, length, arc)
-        if curved:
-            center = np.array([rx * sin(t), THUMB_Y - ry * cos(t)])
-            across = np.array([rx * cos(t), ry * sin(t)])
-            across /= np.linalg.norm(across)
-        else:
-            center = np.array([mid, -111.45])
-            across = np.array([1.0, 0.0])
-        up = np.array([-across[1], across[0]])
+    for i, ch in enumerate(text):
+        offset = (i - (len(text) - 1) / 2) * step
         for run in GLYPHS[ch]:
             pts = [
-                center + (int(x) / 9 - 0.5) * width * across + (int(y) / 9 - 0.5) * height * up
+                (offset + (int(x) / 9 - 0.5) * width, center_y + (int(y) / 9 - 0.5) * height)
                 for x, y in zip(run[::2], run[1::2])
             ]
-            paths.append(LineString(pts).buffer(stroke / 2, quad_segs=5))
+            paths.append(LineString(pts).buffer(stroke / 2, quad_segs=quad_segs))
     return unary_union(paths)

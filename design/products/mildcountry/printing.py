@@ -26,6 +26,7 @@ from design.components.printing.bambu import (
 from design.components.printing.profiles import a1_petg, add_third_slot
 from design.core.geometry import mesh as triangulate
 from design.core.geometry import pose
+from design.products.mildcountry.specs import VERSION
 
 
 # The larger lobes need a taller area. Turn them a quarter turn, then put
@@ -116,22 +117,19 @@ SIZED_PARTS = frozenset((1, 4, 6, 8, 10))
 FIT_PARTS = AXLES | {2}
 FINISH_PARTS = SHARED_PARTS - FIT_PARTS
 PLATE_ORDER = (0, 2, 3, 1)
-UPGRADE_PARTS = AXLES | {3, 7, 11}
-COMMON_JOBS = frozenset(("shared", "fit", "finish", "upgrade"))
+COMMON_JOBS = frozenset(("shared", "fit", "finish"))
 PARTS = {
     "shared": SHARED_PARTS,
     "sized": SIZED_PARTS,
     "fit": FIT_PARTS,
     "finish": FINISH_PARTS,
-    "upgrade": UPGRADE_PARTS,
 }
 DESCRIPTIONS = {
-    "upgrade": "Replace both V2.4 axles, both caps and the trigger. Use the V2.5 wire marks and fresh crimp tubes. ",
     "single": "One A1 bed. Print the groups by object in order, stem last. ",
     "by_color": "Plates 1 to 3 each use one color. Plate 4 prints the trigger with its lettering. ",
-    "shared": "Eight parts for any V2.5 size. Add one sized kit to complete a cam. ",
-    "sized": "Four lobes and a matching stem. Add the eight shared V2.5 parts. ",
-    "finish": "Reuse the V2.5 fit pieces. Add these five parts to complete the shared set. ",
+    "shared": f"Eight parts for any V{VERSION} size. Add one sized kit to complete a cam. ",
+    "sized": f"Four lobes and a matching stem. Add the eight shared V{VERSION} parts. ",
+    "finish": f"Reuse the V{VERSION} fit pieces. Add these five parts to complete the shared set. ",
     "fit": "Check both snap axles in the full bridge before printing the rest of the cam. ",
 }
 
@@ -149,11 +147,10 @@ def projects(cam, output_dir: Path):
 def common_projects(output_dir: Path):
     base = Path(output_dir)
     return {
-        "shared": base / "MildCountry V2.5 Shared A1.3mf",
-        "upgrade": base / "MildCountry V2.5 Upgrade from V2.4 A1.3mf",
-        "fit": base / "MildCountry V2.5 Axle fit A1.3mf",
-        "finish": base / "MildCountry V2.5 Complete fit set A1.3mf",
-        "shared_stls": base / "MildCountry V2.5 Shared STLs.zip",
+        "shared": base / f"MildCountry V{VERSION} Shared A1.3mf",
+        "fit": base / f"MildCountry V{VERSION} Axle fit A1.3mf",
+        "finish": base / f"MildCountry V{VERSION} Complete fit set A1.3mf",
+        "shared_stls": base / f"MildCountry V{VERSION} Shared STLs.zip",
     }
 
 
@@ -370,8 +367,6 @@ def package(cam, kind, path, groups):
         titles[2] = "White axles A and B"
     if kind == "finish":
         titles[2] = "White caps and spacers"
-    if kind == "upgrade":
-        titles[2] = "White upgrade hardware"
     if kind == "sized":
         titles[3] = "Black stem"
     plates = []
@@ -526,5 +521,5 @@ def export(cam, output_dir: Path) -> tuple[Path, ...]:
 
 
 def export_common(cam, output_dir: Path) -> tuple[Path, ...]:
-    """Shared kit, axle fit pair of plates, completion and V2.4 upgrade."""
+    """Shared kit, axle fit plates and the remaining five pieces."""
     return _export(cam, common_projects(output_dir), shared=True)

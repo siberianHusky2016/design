@@ -117,7 +117,6 @@ def _check_snap(h, side):
         return tip.warp_batch(bend)
 
     # Verify the relaxed length and radial overlap on the actual hook solid.
-    # V2.4 left 0.10 mm after the shoulder and only 0.25 mm of radial bite.
     assert np.isclose(rod.bounding_box()[5] - rod.bounding_box()[2], 74.90)
     assert np.isclose(lip - ledge, 0.25)
     assert np.isclose(fit.face + fit.plate - tip.bounding_box()[5], 0.15)
@@ -156,7 +155,7 @@ def _check_snap(h, side):
         inset = moved.bounding_box()[5] - rod.bounding_box()[5]
         assert np.isclose(inset, fit.tip_recess + lift)
     # Penetrating the flat ledge by 0.02 mm measures projected engagement
-    # area on each hook separately. V2.4 gave 0.91 mm² per hook.
+    # area on each hook separately.
     depth = 0.02
 
     def catch_areas(plate, hooks, offset):

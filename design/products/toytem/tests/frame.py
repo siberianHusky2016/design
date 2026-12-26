@@ -37,7 +37,6 @@ def _landing(frame):
 
 def check_frame(quick=False, wing_factory=wing):
     """Check both slot stops, including asymmetric pulls and trigger offset."""
-    original = chassis.frame()
     body = chassis.frame(chassis.REINFORCED)
     leg = chassis.fork(chassis.REINFORCED)
     assert len(body.decompose()) == 1
@@ -46,18 +45,16 @@ def check_frame(quick=False, wing_factory=wing):
     # Keep the widened shoulder clear of the pin. Compare the continuous
     # neck and the supported landing, independently of the outer silhouette.
     stations = np.linspace(110, 116, 13 if quick else 61)
-    areas = []
-    for part in (original, body):
-        cuts = [_section(part, d) for d in stations]
-        assert all(len(s.to_polygons()) == 2 for s in cuts)
-        areas.append(min(s.area() / 2 for s in cuts))
-    assert areas[1] > areas[0] * 1.2, areas
-    assert _landing(body) > 1.3 * _landing(original)
+    cuts = [_section(body, d) for d in stations]
+    assert all(len(s.to_polygons()) == 2 for s in cuts)
+    min_area = min(s.area() / 2 for s in cuts)
+    assert min_area > 23.5, min_area
+    assert _landing(body) > 3.3
     assert len(_section(body, 117).to_polygons()) == 2
     assert len(_section(body, 125).to_polygons()) == 4
     expected = chassis.REINFORCED.bore_radius - SLEEVE_R
     actual = body.min_gap(sleeve(FLUSH), 1)
-    assert 0.15 < actual < original.min_gap(sleeve(FLUSH), 1)
+    assert 0.15 < actual < 0.25
     assert np.isclose(actual, expected, atol=0.001)
     pins = [
         yz(pivot_pin()).translate((RAIL_X, PIVOT_Y, side * RADIUS)) for side, _ in SIDE
@@ -80,7 +77,7 @@ def check_frame(quick=False, wing_factory=wing):
                     assert gap > 0.25, (t, angle, front, dz, gap)
                     min_gap = min(min_gap, gap)
     print(
-        f"Minimum neck area per leg {areas[0]:.2f} → {areas[1]:.2f} mm², "
+        f"Minimum neck area per leg {min_area:.2f} mm², "
         f"frame-to-sleeve gap {actual:.3f} mm, rocker gap {min_gap:.3f} mm.",
         flush=True,
     )

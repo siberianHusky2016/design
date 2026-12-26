@@ -161,7 +161,7 @@ def marks(spec):
     because the opposite face already reverses X.
     """
     badge = m.soften(Polygon([(0, -121.3), (12.45, -144), (-12.45, -144)]), 2.15)
-    number = m.marks(spec)[1]
+    number = m.number_mark(spec)
     x0, y0, x1, y1 = number.bounds
     scale = 6.0 / (y1 - y0)
     number = affinity.translate(number, -(x0 + x1) / 2, -(y0 + y1) / 2)

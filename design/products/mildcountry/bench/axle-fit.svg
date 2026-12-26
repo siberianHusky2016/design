@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 812" width="1200" height="812" role="img" aria-labelledby="title desc">
-<title id="title">MildCountry V2.5 axle fit</title>
+<title id="title">MildCountry axle fit</title>
 <desc id="desc">Axle A has close grooves and inserts from the left into the front bridge bore. Axle B has widely spaced grooves and inserts from the right into the rear bore. Both flats point toward the thumb loop. Print each rod on its flat. Remove support only under the snap tips.</desc>
 <defs>
 <linearGradient id="shaft" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#9bb2be"/><stop offset=".30" stop-color="#e7f1f3"/><stop offset=".64" stop-color="#c0d1d7"/><stop offset="1" stop-color="#859da7"/></linearGradient>

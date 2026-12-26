@@ -381,8 +381,7 @@
     "key_clearance": 0.26,
     "projection": 1.8,
     "lead": 0.24,
-    "lead_height": 0.6,
-    "reinforced": true
+    "lead_height": 0.6
   },
   "force_model": {
     "modulus_mpa": 1700,

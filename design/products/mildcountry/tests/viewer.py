@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 
 
 def check(page, directory):
-    info = sorted(directory.glob("*/assembly.html"))
+    info = sorted(directory.glob("*/index.html"))
     assert len(info) == 3
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -60,9 +60,10 @@ def check(page, directory):
             """[...document.querySelectorAll("#legend button, #sizes button")]
                 .every(b => b.getBoundingClientRect().right <= innerWidth)"""
         )
-    for number, view in enumerate(info, 1):
-        page.goto(view.as_uri() + "#fingers")
-        assert page.locator("#gauge").is_visible()
+    for number in range(1, len(info) + 1):
+        page.goto((directory / "family.html").as_uri() + f"#{number}/fingers")
+        page.wait_for_function("num => size === num", arg=str(number))
+        page.locator("#gauge").wait_for(state="visible")
         assert page.locator("#sizes [aria-pressed=true]").get_attribute(
             "data-size"
         ) == str(number)

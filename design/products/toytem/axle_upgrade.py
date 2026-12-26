@@ -7,10 +7,10 @@ from zipfile import ZipFile
 
 import numpy as np
 
-from cams.Toytem.src.v3 import check_plate as qa
-from cams.Toytem.src.v3 import export as a1
 from design.components.printing import bambu
 from design.core.geometry import mesh_of
+from design.products.toytem import check_plate as qa
+from design.products.toytem import export as a1
 
 from .printing import plate_spec
 

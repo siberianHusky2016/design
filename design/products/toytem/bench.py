@@ -13,11 +13,11 @@ from design.products.toytem.interfaces import (
     RAIL_X,
 )
 
+INK, GRAY, LIGHT, RED, TEAL = "#1c292e", "#526773", "#dce4e6", "#bb2436", "#146d75"
+
 
 def keeper_page(cam, fig, ax):
     """Draw a fourth A4 card from the selected grip and its hardware."""
-    from cams.Toytem.src.v3.bench import GRAY, INK, LIGHT, RED, TEAL
-
     assert ax.figure is fig
     grip = cam.grip
     body, keeper = grip.wing(False), grip.wing(True)

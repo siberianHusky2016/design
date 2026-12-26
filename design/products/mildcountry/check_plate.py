@@ -1,6 +1,6 @@
 """Check the output of an A1 --slice 0 run. Does not contact the printer.
 
-Inspect full kits, shared batches, dry fits, completion, upgrades and size-specific jobs.
+Inspect full kits, shared batches, dry fits, completion and size-specific jobs.
 Check extrusion envelopes, including brim and supports, and the programmed
 cutter lifts. Neither part deformation nor internal firmware travel is modeled.
 """
@@ -28,7 +28,6 @@ FIELDS = re.compile(r"([XYZEIJ])([-+0-9.]+)")
 LOBES = {4: 3, 6: 3, 8: 3, 10: 3}
 WHITE = {i: 2 for i in (5, 9, 7, 11, 12, 13)}
 AXLES = {12: 2, 13: 2}
-UPGRADE = {7: 2, 11: 2, **AXLES}
 CAPS_SPACERS = {i: 2 for i in (5, 9, 7, 11)}
 BLACK = {1: 1, 2: 1}
 STEM = {1: 1}
@@ -39,7 +38,6 @@ JOBS = {
     "by_color": [[LOBES], [WHITE], [BLACK], [TRIGGER]],
     "shared": [[WHITE], [BRIDGE], [TRIGGER]],
     "fit": [[AXLES], [BRIDGE]],
-    "upgrade": [[UPGRADE], [TRIGGER]],
     "finish": [[CAPS_SPACERS], [TRIGGER]],
     "sized": [[{i: 2 for i in LOBES}], [STEM]],
 }
@@ -55,7 +53,6 @@ def read_job(folder):
         kind = {
             "White axles A and B": "fit",
             "White caps and spacers": "finish",
-            "White upgrade hardware": "upgrade",
             **{f"{color} lobes": "sized" for color in ("Red", "Gold", "Blue")},
         }[name.split(" - ", 1)[-1]]
     else:
@@ -107,7 +104,7 @@ def check_project(cam, path, kind, plan):
             for part in parts:
                 number = int(part["name"][:2])
                 assert printing.part_settings(number).items() <= part.items()
-            if group in (AXLES, WHITE, UPGRADE, CAPS_SPACERS):
+            if group in (AXLES, WHITE, CAPS_SPACERS):
                 obj = config(objects[key])
                 assert (
                     obj["wall_generator"] == "classic" and obj["layer_height"] == "0.12"
@@ -367,7 +364,7 @@ def check_plate(cam, file, report, expected, kind):
                 lifts.append(z - max(heights))
             if zone is not None and fields.get("E", 0) > 0 and (xx, yy) != (x, y):
                 group = expected[zone]
-                if group in (WHITE, AXLES, UPGRADE, CAPS_SPACERS):
+                if group in (WHITE, AXLES, CAPS_SPACERS):
                     hardware.append(
                         (z, role, width, feed / 60, x, y, xx, yy, fields["E"])
                     )
@@ -448,7 +445,7 @@ def check_plate(cam, file, report, expected, kind):
         assert ("Brim" in features[i]) == (group in (TRIGGER, BLACK, BRIDGE, STEM))
         supported = any(r.startswith("Support") for r in features[i])
         assert supported == (
-            group in (WHITE, AXLES, UPGRADE, CAPS_SPACERS, BLACK, BRIDGE, STEM)
+            group in (WHITE, AXLES, CAPS_SPACERS, BLACK, BRIDGE, STEM)
         ), (group, features[i])
     if len(expected) > 1:
         radius = float(cfg["extruder_clearance_max_radius"])

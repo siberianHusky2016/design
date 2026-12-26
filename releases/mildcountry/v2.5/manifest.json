@@ -33,9 +33,9 @@
     }
   ],
   "inputs": {
-    "Red": "031edb3430345368ec27e3392b99bdb3bada22797f80d7e74b663f3f0da08e9c",
-    "Gold": "cfae7d019870fcf32dcd51b0bbd5ddf66c2f2f3a7e2cbb91e8342b08d5085ff4",
-    "Blue": "c3847c8667a99e5050a09783f5213995f3f31c03c09de232f2084b5fc1aa615f"
+    "Red": "fe77cb54e831cceb08c7987eda2a33427e8b9a2cfc77f4c499269a61b709312f",
+    "Gold": "ca5716ca732b79e7e9da126bdf1815e62fe00f6e08d8068f0d7fb8affc16e685",
+    "Blue": "1cd4c85b165c1326a1244ea0bbbce80b0b4f32fb6ac6c32230510966d1fcfd9e"
   },
   "checks": "CAD and export checks passed. Physical fit and slicing are separate."
 }

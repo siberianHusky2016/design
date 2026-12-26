@@ -7,11 +7,10 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from cams.Toytem.src.v3 import bench
 from design.components.hardware import wire
 from shared.cams.paths import ROOT
 
-from . import printing, viewer
+from . import printing, setup, viewer
 from .assemblies.cam import Toytem
 from .interfaces import FACE, GAP
 from .parts import spring
@@ -128,7 +127,7 @@ def panel(out, cam, files, data):
 
 
 def build(cams, destination=OUTPUT):
-    """Build one or more sizes without overwriting the archived V3.10 release."""
+    """Build the selected sizes from a single family definition."""
     out = Path(destination)
     out.mkdir(parents=True, exist_ok=True)
     cams = tuple(cams)
@@ -152,14 +151,13 @@ def build(cams, destination=OUTPUT):
         files["manifest"] = size_dir / "kit.json"
         files["manifest"].write_text(json.dumps(data, indent=2) + "\n")
         files["bench"] = size_dir / "bench.pdf"
-        bench.build(cam, files["bench"])
+        setup.build(cam, files["bench"])
         panels.append(panel(out, cam, files, data))
         outputs.extend(files.values())
         print(f"{cam.title} · {size_dir}", flush=True)
     # Always compare the complete family, including on a single-kit rebuild.
     family = viewer.build([Toytem(s) for s in SIZES.values()], out / "family.html")
     outputs.append(family)
-    outputs.append(viewer.compare(out / "before-after.html"))
     index = out / "index.html"
     common = "".join(
         link(out, shared[key], label)

@@ -1,16 +1,10 @@
 // Print artwork derived from the original planar faces of FriendEdited.stl.
 // Dimensions are millimetres. Complete marks use bounding-box centers as origins.
 // Individual source glyphs retain their original outlines with lower-left origins.
-// cam.scad imports these outlines for the side labels and top emblem.
-//
-// Base-local face centers (base centered; width X, length Y, thickness Z):
-// Left    [-8, -29.16672, 0.19822], design right = -Y, up = +Z.
-// Right   [8, -33.93429, 0], design right = +Y, up = +Z.
-// Top     [0, -41.64745, 5], design right = +X, up = +Y.
+// Cam D uses the wordmark and ring. MildCountry uses the complete emblem.
 //
 // Side letters normally have a 0.50 mm bounding-box gap. Use 1.05 mm at D-C
 // for the word break and 0.30 mm at R-Y (0.67 mm between the sloped edges).
-// The arrow stands 0.85 mm away from the side text.
 // Thin side glyphs expand 0.14 mm per edge. Bold MILD retains its source width.
 // Preserve the source rim and bar thicknesses. Lower the upper bar by 0.25 mm
 // and the lower one by 0.37 mm for 1.10 mm above and 0.90 mm between them.
@@ -30,24 +24,8 @@ module friend_left_wordmark() {
     translate([16.56222, -1.785]) friend_side_stroke() friend_glyph_Y();
 }
 
-// 19.605 × 3.850 mm.
-module friend_right_marking() {
-    translate([-9.66269, -1.785]) friend_side_stroke() friend_glyph_two();
-    translate([-6.5327, -1.785]) friend_side_stroke() friend_glyph_period();
-    translate([-5.19771, -1.785]) friend_side_stroke() friend_glyph_two();
-    translate([-2.06772, -1.785]) friend_side_stroke() friend_glyph_N();
-    translate([1.76729, -1.69402]) friend_print_arrow();
-}
-
 module friend_side_stroke() {
     offset(r = 0.14, $fn = 48) children();
-}
-
-// Arrow shaft is 0.800 mm wide. Origin is the compensated lower-left corner.
-module friend_print_arrow() {
-    translate([0.074, 0.074])
-        offset(r = 0.074, $fn = 48)
-            friend_glyph_arrow();
 }
 
 // 11.022 × 10.933 mm.
@@ -222,43 +200,6 @@ module friend_glyph_Y() {
             [0, 3.57], [1.38, 1.46], [1.38, 0], [1.855, 0],
             [1.855, 1.46], [3.22, 3.57], [2.68001, 3.57], [1.63501, 1.87],
             [0.565, 3.57]
-        ]
-    );
-}
-
-module friend_glyph_two() {
-    polygon(
-        points = [
-            [0, 0], [2.315, 0], [2.315, 0.375], [0.495, 0.375],
-            [0.54124, 0.53], [0.62, 0.665], [0.855, 0.905], [1.15999, 1.11],
-            [1.48999, 1.31], [1.81, 1.53], [2.08499, 1.785], [2.19249, 1.93875],
-            [2.27499, 2.11], [2.33124, 2.30375], [2.34999, 2.525], [2.3275, 2.76],
-            [2.25999, 2.965], [2.15875, 3.13875], [2.02499, 3.28], [1.86125, 3.39375],
-            [1.67, 3.475], [1.46249, 3.5275], [1.23999, 3.545], [0.97499, 3.52125],
-            [0.73999, 3.45], [0.53749, 3.33625], [0.37, 3.185], [0.24374, 3.00375],
-            [0.155, 2.79], [0.10625, 2.55], [0.09999, 2.29], [0.52499, 2.29],
-            [0.55499, 2.605], [0.60625, 2.75625], [0.67999, 2.89], [0.77625, 3.0025],
-            [0.89499, 3.09], [1.0425, 3.15], [1.215, 3.17], [1.48, 3.125],
-            [1.59625, 3.07], [1.69499, 2.995], [1.78, 2.90125], [1.845, 2.79],
-            [1.88625, 2.6675], [1.89999, 2.53], [1.88499, 2.35625], [1.84, 2.205],
-            [1.76999, 2.07], [1.67, 1.945], [1.545, 1.825], [1.39, 1.705],
-            [1.20624, 1.58375], [0.995, 1.45], [0.64, 1.215], [0.47874, 1.08],
-            [0.33499, 0.925], [0.21124, 0.745], [0.11, 0.535], [0.03999, 0.29125]
-        ]
-    );
-}
-
-module friend_glyph_period() {
-    square([0.55499, 0.555]);
-}
-
-module friend_glyph_arrow() {
-    polygon(
-        points = [
-            [0, 1.60157], [1.77843, 0], [2.08115, 0.22727], [1.57436, 1.27557],
-            [6.31305, 1.27557], [5.80626, 0.22727], [6.10898, 0], [7.88741, 1.60157],
-            [6.10898, 3.20314], [5.80626, 2.97586], [6.31305, 1.92757], [1.57436, 1.92757],
-            [2.08115, 2.97586], [1.77843, 3.20314]
         ]
     );
 }

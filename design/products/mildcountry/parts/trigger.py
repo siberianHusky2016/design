@@ -10,6 +10,7 @@ from design.components.joints.rail import DEFAULT_RAIL
 from design.core.geometry import prism
 from design.products.mildcountry import profiles as m
 from design.products.mildcountry.specs import LOWER_REACH, UPPER_REACH
+from shared.cams.contours import legend
 
 from .wires import trigger_ports, wing_tool
 
@@ -106,7 +107,7 @@ def trigger(rail=DEFAULT_RAIL):
 @lru_cache(None)
 def trigger_materials(rail=DEFAULT_RAIL):
     """Two aligned volumes in one print. The wordmark fills the top three layers."""
-    tag = affinity.translate(m.label("MILDCOUNTRY", 2.44, 1.44, 2.04, 0.56), yoff=-2.94)
+    tag = affinity.translate(legend("MILDCOUNTRY", 2.44, 1.44, 2.04, 0.56), yoff=-2.94)
     body = trigger(rail)
     ink = prism(tag, INLAY_DEPTH, body.bounding_box()[-1] - INLAY_DEPTH)
     assert (ink - body).volume() < 1e-6

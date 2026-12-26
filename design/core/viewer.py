@@ -17,13 +17,11 @@ def encode(values, dtype="<f4"):
 
 
 def three_library():
-    """Reuse the MIT-licensed offline renderer already distributed in this repository."""
-    shared = (ROOT / "shared/cams/docs/assembly.html").read_text()
-    start = shared.index("<!--\nThe MIT License")
-    end = shared.index("</script>", start) + len("</script>")
-    library = shared[start:end]
-    assert "three.js authors" in library and "THREE" in library
-    return library
+    """Embed the local renderer and its MIT license in each offline viewer."""
+    vendor = Path(__file__).with_name("vendor")
+    notice = (vendor / "three.LICENSE").read_text()
+    library = (vendor / "three.min.js").read_text()
+    return f"<!--\n{notice}-->\n<script>{library}</script>"
 
 
 def movement(matrices):

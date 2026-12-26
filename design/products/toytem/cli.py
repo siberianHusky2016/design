@@ -7,6 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from design.core.release import publish
 from shared.cams.paths import ROOT
 
 from . import build, printing, tests
@@ -25,18 +26,17 @@ def _key():
     """A full check covers all consumers of the shared solids and interfaces."""
     sources = [
         ROOT / "shared/cams" / name
-        for name in ("contours.py", "model.py", "paths.py", "requirements.txt")
+        for name in ("contours.py", "paths.py", "requirements.txt")
     ]
     for directory in (
         Path(__file__).parent,
         ROOT / "design/components",
         ROOT / "design/core",
-        ROOT / "cams/Toytem/src/v3",
     ):
         sources.extend(
             p
             for p in directory.rglob("*")
-            if p.suffix in (".py", ".js", ".in", ".json")
+            if p.suffix in (".py", ".js", ".in", ".json", ".LICENSE")
         )
     key = sha256(sys.version.encode())
     for p in sorted(sources):
@@ -59,7 +59,7 @@ def validate(cams, *, quick=False, affected=False):
 
 
 def release(cams):
-    """Create a local, immutable snapshot using the family version in specs.py."""
+    """Install a newer family release from specs.py."""
     target = ROOT / "releases" / "toytem" / f"v{VERSION}"
     if target.exists():
         raise FileExistsError(f"Release already exists: {target}")
@@ -68,7 +68,7 @@ def release(cams):
     target.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=target.parent) as tmp:
         stage = Path(tmp) / target.name
-        # A validation sweep builds extra reference and test solids. Manifold
+        # A validation sweep builds extra test solids. Manifold
         # can then choose different diagonals on planar faces. Use the same
         # fresh process as a normal build so exact mesh checks still apply.
         subprocess.run(
@@ -104,20 +104,16 @@ def release(cams):
         )
         with (stage / "SHA256SUMS").open("a") as sums:
             sums.write(f"{sha256(manifest.read_bytes()).hexdigest()}  manifest.json\n")
-        stage.rename(target)
+        publish(stage, target)
     print(f"Saved {target}")
 
 
 def run(args, parser):
-    if getattr(args, "verify_gold", False):
-        parser.error("--verify-gold applies to MildCountry only.")
     try:
         key = size_key(args.size) if getattr(args, "size", None) is not None else None
     except ValueError as error:
         parser.error(str(error))
     cams = [Toytem(SIZES[key])] if key else [Toytem(s) for s in SIZES.values()]
-    if getattr(args, "verify_red", False):
-        tests.verify_red()
     if args.command == "build":
         build.build(cams, args.output or build.OUTPUT)
     elif args.command == "test":
@@ -140,7 +136,7 @@ def run(args, parser):
         if args.kind == "red-springs" and not printing.is_red(cams[0]):
             parser.error("The red spring plate fits Toytem Red 1.50 only.")
         if args.project:
-            from cams.Toytem.src.v3 import export as a1
+            from design.products.toytem import export as a1
 
             spec = printing.plate_spec(cams[0], args.kind)
             zones = a1.layout(cams[0].print_parts(), spec=spec)

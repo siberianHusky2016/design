@@ -22,8 +22,7 @@ def check(cam):
                     [p.position[2] for p in hits], (floor, top), atol=0.01
                 )
 
-    # V2.4 had a 12.4 x 6.8 mm connecting section. Keep the new waist
-    # centered in the 8 mm thickness and blend it into both ends.
+    # Keep the waist centered in the 8 mm thickness and blend it into both ends.
     across = cap.rotate((0, -90, 0))
     (center,) = map(Polygon, across.slice(0).to_polygons())
     assert np.allclose(center.bounds, (-5.6, -2.9, -2.4, 2.9))

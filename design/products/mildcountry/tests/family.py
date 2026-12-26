@@ -51,7 +51,12 @@ def check():
     """Compare actual mesh data. A shared placement can have different poses."""
     cams = [MildCountry(spec) for spec in SIZES.values()]
     assert SHARED == printing.SHARED_PARTS and SIZED == printing.SIZED_PARTS
-    assert printing.UPGRADE_PARTS == {3, 7, 11, 12, 13}
+    assert set(printing.common_projects("plates")) == {
+        "shared",
+        "shared_stls",
+        "fit",
+        "finish",
+    }
     assert printing.FIT_PARTS.isdisjoint(printing.FINISH_PARTS)
     assert printing.FIT_PARTS | printing.FINISH_PARTS == SHARED
     assert len(SHARED) == 8 and len(SIZED) == 5

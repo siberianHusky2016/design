@@ -25,7 +25,6 @@ def check(cam):
     assert body.slice(0.1).area() > 350
 
     # Slice perpendicular to the wings through both rows of wire holes.
-    # V2.3 net material areas through these rows were 89.84 and 83.36 mm².
     cross = body.rotate((0, -90, 0))
     ports = np.array([wires.LEVEL - wire.PAIR, wires.LEVEL + wire.PAIR])
     for side in (-1, 1):

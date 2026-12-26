@@ -21,7 +21,6 @@ SLOT_Z = RADIUS = 12.50
 TRACK_R = 3.65
 MAX_TILT = 11.5
 PIVOT_Y = -89.35
-BOLT_Z = 4.95
 LEAD_X = 6.5
 # The slot and the two pin sockets move with the common pin diameter.
 PIN_R = 1.8
@@ -33,7 +32,6 @@ RING = 4.2
 # Four running gaps on each side share the space between the flanges.
 GAP = 0.10
 FACE = round(BASE + 2 * THICK + RING + 4 * GAP, 4)
-SEAT = FACE + 1.6
 SLEEVE_R = 3.5
 BEARING_R = SLEEVE_R + 0.26
 SCREW_BORE_R = 2.05
@@ -58,16 +56,6 @@ ROWS = ((-1, "inner"), (1, "outer"))
 TRIM_LAYERS = 2
 TRIM_LOW, TRIM_HIGH = -84.6, -37.8
 FACE_DEPTH = 9.0
-# The existing 02/03 recesses are the sockets. Use short, localized friction
-# ribs, with a clear pilot around the remaining circumference. The screw seats,
-# mating faces, cap stop faces and the two pivot-pin sockets do not change.
 COVER_SKIN = 1.2
 COVER_SEAT = FACE_DEPTH - COVER_SKIN
-LOGO_DEPTH = 0.40  # Two white layers, flush with the bed-facing black skin.
-PILOT_DEPTH = (1.40, 1.6)  # nut / screw side
-RIB_PRESS = 0.07
 FLANGE_R = 6.5
-HEAD_RIM = 5.2
-NUT_RIM = 5.9
-HEAD_END = 26.8
-NUT_END = 27.8

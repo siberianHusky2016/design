@@ -9,7 +9,7 @@ from design.components.joints.rail import DEFAULT_RAIL, RailFit
 from design.core.geometry import pose
 from design.products.mildcountry.parts import head, trigger, wires
 from design.products.mildcountry.profiles import SIDES, WIDTH
-from design.products.mildcountry.specs import HALF, Design
+from design.products.mildcountry.specs import HALF, VERSION, Design
 
 from .grip import grip_parts
 from .head import head_parts
@@ -31,7 +31,7 @@ class MildCountry:
 
     @property
     def title(self):
-        return f"MildCountry V2.5 {self.spec.accent} {self.spec.size}"
+        return f"MildCountry V{VERSION} {self.spec.accent} {self.spec.size}"
 
     @property
     def colors(self):

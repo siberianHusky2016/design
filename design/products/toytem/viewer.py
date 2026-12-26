@@ -14,7 +14,7 @@ from design.core import viewer
 from design.core.geometry import mesh
 from design.products.toytem.interfaces import WHITE
 
-from .specs import RED, VERSION
+from .specs import VERSION
 
 HERE = Path(__file__).parent
 # Sample equal fractions of the usable stroke at each tilt. Include all four
@@ -37,9 +37,7 @@ PART_IDS = {
     # 12 and 13 are spares, absent from the assembled cam.
     "Front pivot pin": 14,
     "Rear pivot pin": 15,
-    "Trigger logo cover": 16,
     "Plain screw cover": 16,
-    "Trigger nut cover": 17,
 }
 
 
@@ -171,14 +169,8 @@ def _springs(cam, shape):
     return springs
 
 
-def compare(output_path):
-    """Compare the photographed Red build and the current Red, with their own springs."""
-    from .assemblies.cam import Toytem
-
-    return build((Toytem.reference(RED), Toytem(RED)), output_path, comparison=True)
-
-
-def _changes(cam, kit, shape):
+def _details(cam, kit):
+    """Geometry and nominal measurements for the family detail views."""
     from shapely import Polygon
     from shapely.affinity import rotate
 
@@ -212,14 +204,10 @@ def _changes(cam, kit, shape):
         shoulder=cam.frame_spec.shoulder_width,
         screws=cam.trigger_screw_count,
         depth=cam.grip.LOGO_DEPTH,
-        springs=_springs(cam, shape),
     )
-    for part in kit["parts"]:
-        if part["number"] in (6, 7) or (part["number"] == 16 and cam.logo_part == 3):
-            part["color"] = RED.color
 
 
-def build(cams, output_path, *, comparison=False):
+def build(cams, output_path):
     """Write a portable local HTML file with no remote scripts or assets."""
     cams = sorted(cams, key=lambda cam: float(cam.spec.size))
     first = cams[0]
@@ -228,9 +216,8 @@ def build(cams, output_path, *, comparison=False):
         range(1, len(first.print_parts()) + 1)
     )
     for cam in cams:
-        if not comparison:
-            assert (set(cam.shared_ids), set(cam.sized_ids)) == (shared, sized)
-            assert cam.spring_spec == first.spring_spec
+        assert (set(cam.shared_ids), set(cam.sized_ids)) == (shared, sized)
+        assert cam.spring_spec == first.spring_spec
         # The three sizes share the cable mechanism, including its solver.
         assert cam.route == first.route and cam.angles == first.angles
         for key in ("STROKE", "MAX_TILT", "RADIUS", "PIVOT_Y"):
@@ -242,13 +229,11 @@ def build(cams, output_path, *, comparison=False):
 
     assert {6, 7}.issubset(shared)
     kits = [_kit(cam, shape) for cam in cams]
-    if comparison:
-        for cam, kit in zip(cams, kits, strict=True):
-            _changes(cam, kit, shape)
+    for cam, kit in zip(cams, kits, strict=True):
+        _details(cam, kit)
     data = {
         "kits": kits,
-        "comparison": comparison,
-        "springs": None if comparison else _springs(first, shape),
+        "springs": _springs(first, shape),
         "motion": _motion(first),
         "shapes": list(shapes),
         "shared": sorted(shared),
@@ -262,14 +247,7 @@ def build(cams, output_path, *, comparison=False):
     }
     payload = json.dumps(data, separators=(",", ":")).encode()
     html = (HERE / "viewer.html.in").read_text().replace("{{VERSION}}", f"V{VERSION}")
-    if comparison:
-        html = html.replace("Compare sizes", "Red 1.50 · Before and after").replace(
-            "{{HEADING}}", "Red 1.50 &nbsp; / &nbsp; Before and after"
-        )
-    else:
-        html = html.replace(
-            "{{HEADING}}", f"V{VERSION} &nbsp; / &nbsp; Size comparison"
-        )
+    html = html.replace("{{HEADING}}", f"V{VERSION} &nbsp; / &nbsp; Size comparison")
     html = html.replace("<!-- THREE -->", viewer.three_library())
     html = html.replace("/* APP */", (HERE / "viewer.js").read_text())
     html = html.replace(
