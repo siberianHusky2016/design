@@ -87,6 +87,9 @@ def panel(out, cam, files, data):
             ("manifest", "Parts list"),
         ]
     )
+    if "red-springs" in files:
+        links += link(out, files["red-springs"], "Red springs kit")
+        links += link(out, files["spring-map"], "Red spring map")
     return f"""<article style="--accent:{cam.spec.color}">
       <h2>{escape(cam.spec.name)} <span>{cam.spec.size}</span></h2>
       <div class="span">{state["pulled"]:.2f}–{state["open"]:.2f} <small>mm</small></div>
@@ -110,6 +113,12 @@ def build(cams, destination=OUTPUT):
         size_dir.mkdir(exist_ok=True)
         files = printing.export(cam, size_dir)
         data = kit_data(cam)
+        if "red-springs" in files:
+            data["alternate_plate"] = {
+                "project": files["red-springs"].name,
+                "red_parts": [6, 7, 12, 13],
+                "order": list(printing.plate_spec(cam, "red-springs").groups.values()),
+            }
         files["manifest"] = size_dir / "kit.json"
         files["manifest"].write_text(json.dumps(data, indent=2) + "\n")
         files["bench"] = size_dir / "bench.pdf"

@@ -5,7 +5,10 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import numpy as np
+
 from cams.Toytem.src.v3 import export
+from cams.Toytem.src.v3.check_finish import check_dip
 from design.core.geometry import mesh_of
 from design.products.toytem import printing
 from design.products.toytem.assemblies.cam import Toytem
@@ -100,6 +103,50 @@ def _plates(cam):
         assert spec.clock_deg == cam.spec.clock_deg
 
 
+def _red_spring_plate(cam):
+    parts = cam.print_parts()
+    normal = export.layout(parts, spec=printing.plate_spec(cam))
+    alternate = export.layout(parts, spec=printing.plate_spec(cam, "red-springs"))
+    assert list(alternate) == ["red", "black", "white"]
+    assert {int(p.label[:2]) for p in alternate["red"]} == {6, 7, 12, 13}
+    expected = {p.label: p for group in normal.values() for p in group}
+    for color, group in alternate.items():
+        for part in group:
+            original = expected.pop(part.label)
+            assert part.color == color == ("red" if part.spring else original.color)
+            assert part.support == original.support
+            # Undo the bed translation and quarter turn without resampling.
+            actual = part.body.triangles - part.body.bounds.mean(0)
+            if part.spring:
+                actual = actual[:, :, [1, 0, 2]] * [1, -1, 1]
+            target = original.body.triangles - original.body.bounds.mean(0)
+            assert np.allclose(actual, target, atol=1e-5, rtol=0), part.label
+    assert not expected
+
+
+def _lip_width():
+    # A thin interior fill at Z3.2 must not set the allowable perimeter step.
+    rows = np.array(
+        [
+            [-1, y, 1, y, h, 0.42]
+            for h, y in zip(
+                np.arange(0.2, 9.01, 0.2),
+                np.r_[0, np.linspace(0, 3.35, 44)],
+                strict=True,
+            )
+        ]
+    )
+    rows = np.vstack((rows, [-1, -1, 1, -1, 3.2, 0.13]))
+    check_dip(rows)
+    # Move the thin line to the outer edge. It now fails the overlap test.
+    rows[-1, [1, 3]] = rows[15, 1] + 0.15
+    try:
+        check_dip(rows)
+    except AssertionError:
+        return
+    raise AssertionError("Insufficient overlap at the lip went undetected.")
+
+
 def check(cams):
     # A single-size run still checks compatibility with its two live neighbors.
     members = {k: Toytem(s) for k, s in SIZES.items()}
@@ -111,6 +158,8 @@ def check(cams):
     for size, cam in members.items():
         _plates(cam)
         fingerprints[size] = _meshes(cam)
+    _red_spring_plate(members["1.50"])
+    _lip_width()
     for i in IDS:
         variants = {parts[i] for parts in fingerprints.values()}
         assert len(variants) == (len(members) if i in LOBES else 1), (i, NAMES[i - 1])

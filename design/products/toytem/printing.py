@@ -14,14 +14,23 @@ SHARED_PARTS = a1.RED.numbers - SIZED_PARTS
 COMMON_TITLE = f"Toytem V{VERSION} Shared"
 
 
+def is_red(cam):
+    return cam.spec.size == "1.50" and cam.spec.name == "Red"
+
+
 def projects(cam, out):
     base = Path(out)
-    return {
+    files = {
         "kit": base / f"{cam.title} A1.3mf",
         "sized": base / f"{cam.title} Sized parts A1.3mf",
         "stls": base / f"{cam.title} STLs.zip",
         "plate": base / "plate.png",
     }
+    if is_red(cam):
+        spec = plate_spec(cam, "red-springs")
+        files["red-springs"] = base / f"{spec.title} A1.3mf"
+        files["spring-map"] = base / "red-springs.png"
+    return files
 
 
 def common_projects(out):
@@ -66,6 +75,35 @@ def plate_spec(cam, kind="kit"):
         stem_trim=cam.stem_trim,
         clock_deg=cam.spec.clock_deg,
     )
+    if kind == "red-springs":
+        if not is_red(cam):
+            raise ValueError("The red spring plate fits Toytem Red 1.50 only.")
+        # Print all four spirals first to avoid swapping on each white lobe
+        # layer. The frame retains its support painting and bed coordinates.
+        return replace(
+            spec,
+            title=f"{cam.title} Red springs",
+            separate_springs=True,
+            description=(
+                "Keep all three groups in place. Print red springs first, "
+                "then the frame and covers, then the white axle and lobes."
+            ),
+            positions=(
+                (2, 172.75, 211),
+                (3, 172.75, 137),
+                (4, 22.8, 37),
+                (5, 22.8, 92),
+                (6, 24, 237.4),
+                (7, 58, 237.4),
+                *((8 + i, 60, 21.5 + 30.5 * i) for i in range(4)),
+                (12, 24, 212.25),
+                (13, 58, 212.25),
+                (14, 162.75, 17),
+                (15, 182.75, 17),
+                (16, 172.75, 81),
+                (17, 172.75, 43.5),
+            ),
+        )
     if kind == "sized":
         return replace(
             spec,
@@ -79,25 +117,29 @@ def plate_spec(cam, kind="kit"):
         raise ValueError(f"Unknown Toytem print job {kind!r}")
     # Use the original internal project title and exact plate transforms for Red.
     # The file names and map state the family version, with no mesh migration.
-    title = (
-        a1.TITLE if cam.spec.name == "Red" and cam.spec.size == "1.50" else cam.title
-    )
+    title = a1.TITLE if is_red(cam) else cam.title
     return replace(spec, title=title, positions=_positions(cam.print_parts()))
 
 
-def _write(cam, files, kind, stls=None):
+def _write(cam, files, kind, stls=None, plate=None):
     spec = plate_spec(cam, kind)
     zones = a1.layout(cam.print_parts(), spec=spec)
     a1.write_project(zones, files[kind], files[stls] if stls else None, spec=spec)
-    if kind == "kit":
-        a1.bed_map(zones, files["plate"], spec=replace(spec, title=cam.title))
+    if plate:
+        a1.bed_map(
+            zones,
+            files[plate],
+            spec=replace(spec, title=cam.title) if kind == "kit" else spec,
+        )
 
 
 def export(cam, out):
     """Export the complete one-plate kit, matching STLs, map and size set."""
     files = projects(cam, out)
-    _write(cam, files, "kit", "stls")
+    _write(cam, files, "kit", "stls", "plate")
     _write(cam, files, "sized")
+    if "red-springs" in files:
+        _write(cam, files, "red-springs", plate="spring-map")
     return files
 
 

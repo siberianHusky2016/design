@@ -112,6 +112,8 @@ def run(args, parser):
             )
         release(cams)
     elif args.command == "check-plate":
+        if args.kind == "red-springs" and not printing.is_red(cams[0]):
+            parser.error("The red spring plate fits Toytem Red 1.50 only.")
         if args.project:
             from cams.Toytem.src.v3 import export as a1
 

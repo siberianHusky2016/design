@@ -12,11 +12,20 @@ def check_dip(rows):
     z, y, zz, yy, layers, width = cross[:, :6].T
     edge = y - z * (yy - y) / (zz - z) + width / 2
     heights = np.arange(0.2, m.FACE_DEPTH + 0.01, 0.2)
-    lip = np.array([edge[np.isclose(layers, h)].max() for h in heights])
+    # Only the outermost pass at this section forms the lip. A narrow gap
+    # fill deeper in the trigger does not support the next perimeter.
+    perimeter = []
+    for h in heights:
+        layer = np.flatnonzero(np.isclose(layers, h))
+        perimeter.append(layer[edge[layer].argmax()])
+    lip = edge[perimeter]
+    lip_width = width[perimeter]
     # Use layer two to exclude the deliberately inset first perimeter.
     depth = lip.max() - lip[1]
-    advance = np.diff(lip).max()
-    assert abs(depth - 3.35) < 0.15 and advance < width.min() / 2, (depth, advance)
+    steps = np.diff(lip)
+    advance = steps.max()
+    limit = np.minimum(lip_width[:-1], lip_width[1:]) / 2
+    assert abs(depth - 3.35) < 0.15 and np.all(steps < limit), (depth, advance)
     print(f"Trigger dip · depth {depth:.2f} mm, largest outward step {advance:.3f} mm")
 
 

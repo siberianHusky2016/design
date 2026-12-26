@@ -9,6 +9,7 @@ import json
 import re
 import sys
 from collections import defaultdict
+from itertools import combinations
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
@@ -19,7 +20,7 @@ from scipy.optimize import brentq
 
 from . import model
 from .check_finish import check_pilots
-from .export import LOW_LABEL, NAMES, RED, UPGRADE_LABEL, layout, upgrade
+from .export import LOW_LABEL, RED, UPGRADE_LABEL, layout, upgrade
 from .lines import WIRE
 
 FIELDS = re.compile(r"([XYZEIJ])([-+.\d]+)")
@@ -522,7 +523,7 @@ def check_pivots(group, paths, spec=RED):
         )
 
 
-def check_spring(part, blank, paths):
+def check_spring(part, paths):
     """Trace the strip and the middle of the gap through every strip layer.
 
     Use the CAD free shape, not the preloaded assembly. Sample at most every
@@ -544,10 +545,9 @@ def check_spring(part, blank, paths):
         return np.column_stack([np.interp(q, angle, axis) for axis in xy.T])
 
     gap = (positions(common) + positions(common + 2 * np.pi)) / 2
-    offset = part.body.bounds[0, :2] - blank.bounding_box()[:2]
 
     def sample(points):
-        return sh.get_coordinates(sh.segmentize(sh.LineString(points + offset), 0.10))
+        return sh.get_coordinates(sh.segmentize(sh.LineString(points), 0.10))
 
     strip = sample(positions(angles))
     probes = sh.points(np.vstack([strip, sample(gap)]))
@@ -850,11 +850,16 @@ def check(folder, parts, *, spec=RED):
     (plate,) = report["sliced_plates"]
     assert not plate["warning_message"], plate["warning_message"]
     small = len(plate["objects"]) == 1
-    groups = [2] if small else [2, 1]
+    groups = (
+        [2] if small else [list(spec.spools).index(color) + 1 for color in spec.groups]
+    )
     low = small and plate["objects"][0]["name"] == LOW_LABEL
     depth = 0.2 if low else model.LOGO_DEPTH
     frame = not small and 1 in spec.numbers
     swaps = [1] if low else [0, 1] if 16 in spec.numbers else []
+    if spec.separate_springs:
+        assert not small
+        swaps.insert(0, 1)  # Red springs finish before the first black layer.
     if frame:
         swaps.extend([2, 1, 2, 1])
     if not small:
@@ -864,7 +869,7 @@ def check(folder, parts, *, spec=RED):
         plate["filament_change_times"],
     )
     expected = (
-        [LOW_LABEL if low else UPGRADE_LABEL] if small else [spec.mixed_name, NAMES[1]]
+        [LOW_LABEL if low else UPGRADE_LABEL] if small else list(spec.groups.values())
     )
     assert [o["name"] for o in plate["objects"]] == expected
     assert bool(plate["feature_type_times"].get("Support")) == (
@@ -931,8 +936,8 @@ def check(folder, parts, *, spec=RED):
             if zone and fields.get("E", 0) > 0 and (xx, yy) != (x, y):
                 peak = max(peak, z)
                 if not tools:
-                    assert slot == (0 if low else 1)
-                assert (zone == 1 and slot == 0) or (zone == 2 and slot in (0, 1, 2))
+                    assert slot == (0 if low else groups[0] - 1)
+                assert slot == zone - 1 or (zone == 2 and slot in (0, 2))
                 if role.startswith("Support"):
                     assert zone == 2 and slot == 1, (zone, slot, role)
                     # Studio uses short G2/G3 arcs on support turnarounds
@@ -944,7 +949,7 @@ def check(folder, parts, *, spec=RED):
                         supports.append((*box, z, width, fields["E"]))
                     else:
                         supports.append((x, y, xx, yy, z, width, fields["E"]))
-                elif role != "Brim" and slot == 2:
+                elif role != "Brim" and zone == 2 and slot == 2:
                     accents.append((x, y, xx, yy, z))
                 elif zone == 2 and slot == 0:
                     assert role != "Brim"
@@ -978,13 +983,16 @@ def check(folder, parts, *, spec=RED):
     for i, group in zip(groups, zones.values(), strict=True):
         data = np.array(paths[i])
         z, w, brim, tool = data[:, 4:8].T
-        assert bool(brim.any()) == (not small and (i == 2 or 4 in spec.numbers))
+        assert bool(brim.any()) == (
+            not small and (i == 2 or (i == 1 and 4 in spec.numbers))
+        )
         lo = np.minimum(data[:, :2], data[:, 2:4]) - w[:, None] / 2
         hi = np.maximum(data[:, :2], data[:, 2:4]) + w[:, None] / 2
         assert lo.min() > 0 and hi.max() < 256
         bounds.append((lo.min(axis=0), hi.max(axis=0)))
-        if i == 2:
+        if i != 1:
             assert z.max() < float(cfg["extruder_clearance_height_to_rod"])
+        if i == 2:
             assert cfg["layer_height"] == "0.2"
             if frame:
                 check_thumb(group[0], data, np.asarray(supports), spec)
@@ -1010,7 +1018,7 @@ def check(folder, parts, *, spec=RED):
                 check_logo(p, data[tool == 0], black, depth)
             elif p.label.startswith(("04 ", "05 ")):
                 check_axle(p, data[inside & (brim == 0)])
-            elif i == 1:
+            elif i in (1, 3):
                 assert not np.any(inside & (brim > 0)), (
                     p.label,
                     "brim on lobe or spring",
@@ -1020,9 +1028,16 @@ def check(folder, parts, *, spec=RED):
                 n = int(p.label[:2])
                 blank = parts[n - 1][2]
                 section = data[inside]
+                turn = 90 if i == 3 else 0
+                origin = a[:2] - blank.rotate((0, 0, turn)).bounding_box()[:2]
+                section[:, :4] -= np.tile(origin, 2)
+                if turn:
+                    assert p.spring and np.all(section[:, 7] == 2)
+                    section[:, :4] = (
+                        section[:, :4].reshape(-1, 2) @ model.rot(turn)
+                    ).reshape(-1, 4)
                 if p.spring:
-                    check_spring(p, blank, section)
-                section[:, :4] -= np.tile(a[:2] - blank.bounding_box()[:2], 2)
+                    check_spring(p, section)
                 if n in (6, 8, 9, 12):
                     section[:, [1, 3]] *= -1
                 if n in (8, 9, 10, 11):
@@ -1041,7 +1056,12 @@ def check(folder, parts, *, spec=RED):
         return
     if 6 in white and 8 in white:
         check_keys(white, spec.clock_deg)
-    gap = bounds[0][0][0] - bounds[1][1][0]
+    # Include brims. The spring and white groups share X and are separated
+    # along Y. Both remain to the left of the frame.
+    gap = min(
+        np.maximum(lo1 - hi2, lo2 - hi1).max()
+        for (lo1, hi1), (lo2, hi2) in combinations(bounds, 2)
+    )
     assert gap >= float(cfg["extruder_clearance_max_radius"])
     print(
         f"{sum(map(len, zones.values()))} parts with first and second layers. {len(swaps)} swaps. Zone gap including brim {gap:.2f} mm."

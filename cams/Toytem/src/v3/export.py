@@ -57,6 +57,18 @@ class PlateSpec:
     positions: tuple[tuple[int, float, float], ...] = ()
     mixed_name: str = NAMES[2]
     description: str = "Keep both groups in place. Print the white sleeve group last."
+    separate_springs: bool = False
+
+    @property
+    def groups(self):
+        """Sequential objects in print order, keyed by their primary filament."""
+        if self.separate_springs:
+            return {
+                self.accent: f"1 - {self.accent.title()} springs",
+                "black": "2 - Frame and covers",
+                "white": "3 - White parts",
+            }
+        return {"black": self.mixed_name, "white": NAMES[1]}
 
     @property
     def spools(self):
@@ -92,7 +104,7 @@ class Part:
 
 def layout(parts, *, spec=RED):
     """Keep the 48.8 mm white axle last. Both covers face down."""
-    zones = {"black": [], "white": []}
+    zones = {color: [] for color in spec.groups}
     centers = {
         1: (218, 128),
         2: (166, 211),
@@ -120,6 +132,10 @@ def layout(parts, *, spec=RED):
         assert color == ("white" if 4 <= n <= 13 else "black"), name
         if n in (2, 3, 16, 17):
             solid = solid.rotate((0, 0, 90))
+        if spec.separate_springs and n in (6, 7, 12, 13):
+            color = spec.accent
+            # Turn in the bed plane. Keep the same spring face down.
+            solid = solid.rotate((0, 0, 90))
         body = mesh_of(solid)
         body.apply_translation(
             np.r_[centers[n] - body.bounds.mean(0)[:2], -body.bounds[0, 2]]
@@ -129,9 +145,11 @@ def layout(parts, *, spec=RED):
             name,
             body.bounds,
         )
-        assert hi[2] < (25 if color == "black" else 256)
+        assert hi[2] < (256 if color == "white" else 25)
         zones[color].append(Part(f"{n:02} {name}", color, body, support))
-    springs = [p for p in zones["white"] if p.spring]
+    springs = [
+        p for p in zones[spec.accent if spec.separate_springs else "white"] if p.spring
+    ]
     assert [p.label[:2] for p in springs] in ([], ["06", "07", "12", "13"])
     for working, spare in zip(springs[:2], springs[2:], strict=True):
         assert np.allclose(
@@ -146,10 +164,18 @@ def layout(parts, *, spec=RED):
                 a.label,
                 b.label,
             )
-    gap = min(p.body.bounds[0, 0] for p in zones["black"]) - max(
-        p.body.bounds[1, 0] for p in zones["white"]
-    )
-    assert gap - BRIM > 73, gap
+    # The optional spring batch sits above the white group on the left.
+    for group in (v for k, v in zones.items() if k != "black"):
+        gap = min(p.body.bounds[0, 0] for p in zones["black"]) - max(
+            p.body.bounds[1, 0] for p in group
+        )
+        assert gap - BRIM > 73, gap
+    if spec.separate_springs:
+        assert len(springs) == 4
+        gap = min(p.body.bounds[0, 1] for p in springs) - max(
+            p.body.bounds[1, 1] for p in zones["white"]
+        )
+        assert gap > 73, gap
     return zones
 
 
@@ -371,7 +397,7 @@ def package(zones, layers=m.TRIM_LAYERS, *, depth=m.LOGO_DEPTH, spec=RED):
     for color, group in zones.items():
         slot = list(spec.spools).index(color) + 1
         key = str(100 + slot)
-        label = spec.mixed_name if slot == 2 else NAMES[slot]
+        label = spec.groups[color]
         if is_upgrade:
             label = LOW_LABEL if low_purge else UPGRADE_LABEL
         origin = np.mean([p.body.bounds.mean(0) for p in group], axis=0)
@@ -387,7 +413,7 @@ def package(zones, layers=m.TRIM_LAYERS, *, depth=m.LOGO_DEPTH, spec=RED):
         )
         # Auto brim singles out the upright sleeve on the white group.
         # An outer brim on that whole assembly would join the spring turns.
-        brim = "outer_only" if color == "black" else "auto_brim"
+        brim = {"black": "outer_only", "white": "auto_brim"}.get(color, "no_brim")
         bp.metadata(meta, brim_type="no_brim" if is_upgrade else brim, brim_width=BRIM)
         for p in group:
             leaf = leaves.pop(p.label)
@@ -630,6 +656,11 @@ def bed_map(zones, path, *, spec=RED):
             depth = body.triangles_center[ids, 2] / body.extents[2]
             if p.color == "white":
                 rgb = (0.64 + 0.30 * shade + 0.14 * depth)[:, None] * [1, 1, 0.985]
+            elif p.color == spec.accent:
+                pigment = (
+                    np.frombuffer(bytes.fromhex(spec.color[1:]), dtype=np.uint8) / 255
+                )
+                rgb = (0.56 + 0.5 * shade + 0.12 * depth)[:, None] * pigment
             else:
                 rgb = (0.055 + 0.13 * shade + 0.058 * depth)[:, None] * [
                     0.86,
@@ -656,6 +687,9 @@ def bed_map(zones, path, *, spec=RED):
                 edge = body.bounds[int(direction > 0), 0] + direction
                 x += direction * 17
                 ax.plot([edge, x], [y, y], color=highlight, lw=0.9)
+            elif spec.separate_springs and n in (4, 5):
+                y -= 21
+                ax.plot([x, x], [body.bounds[0, 1] - 1, y], color=highlight, lw=0.9)
             elif n in (1, 4, 5, 6, 7, 12, 13):
                 top = n in (1, 6, 7)
                 edge = body.bounds[int(top), 1] + (1 if top else -1)
@@ -725,14 +759,14 @@ def bed_map(zones, path, *, spec=RED):
         note(
             0.6,
             y,
-            NAMES[list(spec.spools).index(color) + 1].upper(),
+            spec.groups[color].upper(),
             12,
             highlight,
             True,
         )
         note(0.95, y, "HEIGHT", 8.5, gray, True, "right")
         for p in group:
-            y -= 0.029
+            y -= 0.025 if spec.separate_springs else 0.029
             note(0.6, y, p.label[:2], 10, gray, True)
             note(
                 0.643,

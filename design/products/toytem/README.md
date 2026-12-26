@@ -43,7 +43,17 @@ There are **11 common installed pieces out of 15**, or **13 matching prints out 
 - To batch parts, print one [12-piece shared project](../../../releases/toytem/v4.1/Toytem%20V4.1%20Shared%20A1.3mf) and one matching five-piece set per cam. The 12-piece job takes about 75 minutes. The size sets take about 107, 116 and 130 minutes respectively.
 - If you own a Red V3.10, its frame and shared pieces fit the new heads in CAD. Keep each set of four lobes together. A change of head can require fresh cable loops and crimp tubes. Thread the upper loops before closing the head. Face the cable recesses toward the frame.
 
-All projects use A1 PETG, 0.4 mm nozzle, 0.20 mm layers and textured PEI. Use white in slot 1, black in 2 and the accent in 3. The shared batch needs only white and black. Keep the groups in place and preserve the supports, object order and trigger wall overrides. Check both first layers in Preview. Color identifies the size but does not alter the geometry. If you use another PETG color for a fit test, label each size.
+All projects use A1 PETG, 0.4 mm nozzle, 0.20 mm layers and textured PEI. Use white in slot 1, black in 2 and the accent in 3. The shared batch needs only white and black. Keep the groups in place and preserve the supports, object order and trigger wall overrides. In Preview, check the first layer of each group. Color identifies the size but does not alter the geometry. If you use another PETG color for a fit test, label each size.
+
+### Red 1.50 with red springs
+
+The [alternate A1 project](../../../cams/Toytem/prints/Red-V4.1/Toytem%20Red%201.50%20V4.1%20Red%20springs%20A1.3mf) includes all 17 parts. It uses red PETG for springs 06 and 07 and spares 12 and 13. The spring geometry, print face and preload stay the same. The original Red kit and shared batch still use white springs.
+
+[![Plate with four red springs at the rear left, frame at right and white lobes and axle at the front left](../../../cams/Toytem/prints/Red-V4.1/red-springs.png)](../../../cams/Toytem/prints/Red-V4.1/Toytem%20Red%201.50%20V4.1%20Red%20springs%20A1.3mf)
+
+Keep **By object** and the saved positions. Use white in slot 1, black in slot 2 and red in slot 3. The springs print first without a brim. The frame and trigger start on layer 29. The white parts start on layer 93. Check that all four spirals adhere and that their turns stay separate.
+
+Bambu Studio estimates 3 h 2 min 45 s and 47.45 g of PETG. Compared with the original Red kit, this saves 2.69 g of white PETG. It adds one filament change and 0.18 g of purge. Use the [same Red assembly sheet](../../../releases/toytem/v4.1/1.50-red/bench.pdf).
 
 ## Assembly differences
 
@@ -61,7 +71,7 @@ Test the slider before cabling. Check both springs separately, then release from
 
 ### What still needs a physical test
 
-All seven A1 layouts passed an offline Bambu Studio 2.9.2.65 slice with the saved orientations. The full Blue kit uses seven filament changes and 2.78 g of purge, the same as the earlier green kit. The four stripe volumes use blue PETG in slot 3.
+All seven original A1 layouts and the red spring variant passed an offline Bambu Studio 2.9.2.65 slice with the saved orientations. The full Blue kit uses seven filament changes and 2.78 g of purge, the same as the earlier green kit. The four stripe volumes use blue PETG in slot 3.
 
 The Blue spring stays at least 0.70 mm inside the lobe edges in the sampled poses. The smallest Orange lobe-to-guide gap is 1.50 mm. These are CAD clearances.
 
@@ -122,9 +132,10 @@ python -m design test toytem --all --quick
 python -m design test toytem --all --verify-red
 python -m design test toytem --affected
 python -m design check-plate toytem --size 1.80 --kind kit /path/to/orange-slice
+python -m design check-plate toytem --size red --kind red-springs /path/to/red-spring-slice
 ```
 
-Open `build/toytem/v4.1/index.html`. Each size folder contains the complete A1 project, its five-piece project, matching STLs, bed map, setup PDF and `kit.json`. The other two plate kinds are `sized` and `shared`. Use the slicer’s output directory with `result.json` and `plate_1.gcode`. Pass `--project` with a 3MF to check its geometry and filament assignments.
+Open `build/toytem/v4.1/index.html`. Each size folder contains the complete A1 project, its five-piece project, matching STLs, bed map, setup PDF and `kit.json`. Red also includes the alternate spring project and its map. Use `sized` and `shared` for the two split jobs. Use the slicer’s output directory with `result.json` and `plate_1.gcode`. Pass `--project` with a 3MF to check its geometry and filament assignments.
 
 The [family tests](tests/family.py) compare the triangulated solids, orientations and print memberships. They change a window on Blue in memory and check that only its four lobes change. The [motion tests](tests/motion.py) check the lobe outline, spring inset, guide clearance, key fit and pull length. They also check for collisions through the full tilt range and with axial play. The full run samples 533 motion states, 241 collision poses and 357 finger positions per size.
 

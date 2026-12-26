@@ -22,6 +22,8 @@ All three sizes use the Red V3.10 grip, frame and pair of PETG springs. Only the
 
 **Complete A1 kits** &nbsp; [Blue 1.25](releases/toytem/v4.1/1.25-blue/Toytem%20Blue%201.25%20V4.1%20A1.3mf) · [Red 1.50](releases/toytem/v4.1/1.50-red/Toytem%20Red%201.50%20V4.1%20A1.3mf) · [Orange 1.80](releases/toytem/v4.1/1.80-orange/Toytem%20Orange%201.80%20V4.1%20A1.3mf)
 
+The [Red 1.50 kit with red springs](cams/Toytem/prints/Red-V4.1/Toytem%20Red%201.50%20V4.1%20Red%20springs%20A1.3mf) prints all four springs first. See the [three print groups](cams/Toytem/prints/Red-V4.1/red-springs.png).
+
 For an offline comparison, download [family.html](releases/toytem/v4.1/family.html). Open it in a browser. Select **Heads** and move **Center pull** to compare the full 18 mm stroke.
 
 <details>
