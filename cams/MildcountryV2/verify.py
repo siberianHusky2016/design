@@ -5,11 +5,9 @@ needs a dry fit, elastic selection, knot adjustment and a return test.
 """
 
 import sys
-from itertools import combinations
 from math import pi
 from pathlib import Path
 
-import manifold3d as md
 import numpy as np
 from shapely import get_coordinates
 from shapely.geometry import LineString, Point, Polygon
@@ -18,12 +16,9 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from cams.MildcountryV2.src import model as m
+from design.core.validation import assembled, interference
 
 STEPS = 125
-
-
-def assembled(parts, matrices):
-    return [p.solid.transform(matrix[:3]) for p, matrix in zip(parts, matrices, strict=True)]
 
 
 def check_parts(parts):
@@ -34,23 +29,6 @@ def check_parts(parts):
         assert abs(p.solid.bounding_box()[2]) < 1e-5, p.name
         rot = p.matrix[:3, :3]
         assert np.allclose(rot @ rot.T, np.eye(3))
-
-
-def interference(parts, solids, t):
-    # Ignore touching faces and skip pairs that share a rigid motion already
-    # checked at the open stop. All possibly overlapping boxes get a solid test.
-    boxes = [np.array(p.bounding_box()).reshape(2, 3) for p in solids]
-    for i, j in combinations(range(len(parts)), 2):
-        a, b = parts[i], parts[j]
-        if t and a.group == b.group:
-            continue
-        lo, hi = boxes[i]
-        low, high = boxes[j]
-        if np.any(np.minimum(hi, high) - np.maximum(lo, low) < 1e-6):
-            continue
-        overlap = solids[i] ^ solids[j]
-        assert overlap.status() == md.Error.NoError
-        assert overlap.volume() < 1e-6, (a.name, b.name, t, overlap.volume())
 
 
 def check_gauge():

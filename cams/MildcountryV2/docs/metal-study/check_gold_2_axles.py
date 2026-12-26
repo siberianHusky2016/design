@@ -5,9 +5,11 @@ shoulder. This checks passage and retention only. Printed force, springback,
 fatigue and the effects of support removal require a bench test.
 """
 
+import manifold3d as md
 import numpy as np
 
 import gold_2_head as head
+import mechanism as a
 
 SQUEEZE = 0.35
 LIP = head.FACE + head.PLATE - 2.4 + 0.1
@@ -25,17 +27,17 @@ def squeeze(tip, root, amount):
     return tip.warp_batch(bend)
 
 
-def check_end(h, side):
+def check_end(h, side, *, head=head):
     # Reflect either axle end into positive Z, with origin on its own axis.
     stop = head.FACE + (head.SEAT if h == -1 else 0)
     root = stop + 0.75
-    rod = head.axle(h).transform(head.a.pose(side=side)[:3])
+    rod = head.axle(h).transform(a.pose(side=side)[:3])
     tip = rod.trim_by_plane((0, 0, 1), stop - 0.03).refine_to_length(0.24)
     plate = head.plate().transform(
-        head.a.pose(-h * head.HALF, 0, head.FACE + head.PLATE, side=-1)[:3]
+        a.pose(-h * head.HALF, 0, head.FACE + head.PLATE, side=-1)[:3]
     )
     pressed = squeeze(tip, root, SQUEEZE)
-    assert pressed.status() == head.md.Error.NoError
+    assert pressed.status() == md.Error.NoError
     points = pressed.to_mesh().vert_properties[:, :3]
     nose = points[points[:, 2] >= LIP - 1e-4]
     radius = np.max(np.linalg.norm(nose[:, :2], axis=1))
@@ -58,9 +60,9 @@ def check_end(h, side):
     return 2.25 - radius
 
 
-def check():
+def check(*, head=head):
     for h, name in [(-1, "A"), (1, "B")]:
-        gaps = [check_end(h, side) for side in (-1, 1)]
+        gaps = [check_end(h, side, head=head) for side in (-1, 1)]
         print(
             f"Axle {name} both ends, minimum squeezed radial clearance {min(gaps):.3f} mm"
         )

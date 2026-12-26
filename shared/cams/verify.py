@@ -26,7 +26,7 @@ from cams.Needle.src.needle import (
     trim,
 )
 from cams.Toytem.src import toytem
-from cams.Toytem.src.bambu_project import ORIGINS, SETTINGS
+from design.components.printing.bambu import ORIGINS, SETTINGS
 from shared.cams import model as cam
 from shared.cams.contours import INNER, THUMB_Y
 from shared.cams.export_kits import OUT, color_paths, kits, pack, toytem_plates

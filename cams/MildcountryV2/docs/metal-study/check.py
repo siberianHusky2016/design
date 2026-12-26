@@ -2,13 +2,13 @@
 
 from math import pi
 
+import mechanism as a
 import numpy as np
 from shapely.geometry import LineString, Point
 
-import mechanism as a
-
 # isort: split
 from cams.MildcountryV2 import verify as v
+from design.core.validation import overlaps_box, sweep_wire
 
 m = a.m
 
@@ -107,53 +107,7 @@ def check_lock(spec, open_parts):
 
 
 def swept(path):
-    """Parallel-transported circular sections, with radial allowance for facets."""
-    n = 12
-    points = np.asarray(path)
-    segments = np.diff(points, axis=0)
-    segments /= np.linalg.norm(segments, axis=1)[:, None]
-    tangent = np.vstack([segments[0], segments[:-1] + segments[1:], segments[-1]])
-    tangent /= np.linalg.norm(tangent, axis=1)[:, None]
-    # Rodrigues transport along a non-planar wire.
-    from scipy.spatial.transform import Rotation
-
-    cross = np.cross(tangent[:-1], tangent[1:])
-    quat = np.column_stack([cross, 1 + (tangent[:-1] * tangent[1:]).sum(axis=1)])
-    steps = Rotation.from_quat(quat).as_matrix()
-    ex = np.empty_like(tangent)
-    ex[0] = (0, 0, 1)
-    for i, mat in enumerate(steps):
-        ex[i + 1] = mat @ ex[i]
-    ey = np.cross(tangent, ex)
-    alpha = 2 * pi * np.arange(n) / n
-    radius = a.WIRE / 2 / np.cos(pi / n)
-    coords = points[:, None, :] + radius * (
-        ex[:, None, :] * np.cos(alpha)[None, :, None]
-        + ey[:, None, :] * np.sin(alpha)[None, :, None]
-    )
-    base = (len(path) - 1) * n
-    i = np.arange(base)
-    j = np.where((i + 1) % n == 0, i + 1 - n, i + 1)
-    k = np.arange(1, n - 1)
-    faces = np.vstack(
-        [
-            np.column_stack([i, j, j + n]),
-            np.column_stack([i, j + n, i + n]),
-            np.column_stack([0 * k, k + 1, k]),
-            base + np.column_stack([0 * k, k, k + 1]),
-        ]
-    )
-    result = a.md.Manifold(
-        a.md.Mesh(coords.reshape(-1, 3).astype(np.float32), faces.astype(np.uint32))
-    )
-    assert result.status() == a.md.Error.NoError and result.volume() > 0
-    return result
-
-
-def overlaps_box(wire, solid):
-    lo, hi = np.array(wire.bounding_box()).reshape(2, 3)
-    a0, b0 = np.array(solid.bounding_box()).reshape(2, 3)
-    return np.all((hi >= a0) & (lo <= b0))
+    return sweep_wire(path, a.WIRE)
 
 
 def inspect_wires(size, t, kit, mats, solids):

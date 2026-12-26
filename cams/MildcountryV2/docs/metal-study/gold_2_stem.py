@@ -120,8 +120,8 @@ def _socket():
 
 
 @lru_cache(None)
-def bridge():
-    """White part with both B bearings, symmetric pad pairs and a straight socket."""
+def bridge(*, pads=True):
+    """Black bridge with two bearing seats and a keyed socket. V2.3 omits the pads."""
     x = m.HALF
     bar = head.backing(5.95)
     # The Blue neck is constant below 30 mm. Trim its straight end for Gold.
@@ -135,7 +135,8 @@ def bridge():
     body = a.rounded_plate(bar, 2 * SIDE, 0.65, 0.45) + neck
     for side in (-1, 1):
         face = SIDE * (1 + side)
-        body += head.supports(1, face, side)
+        if pads:
+            body += head.supports(1, face, side)
         pocket = a.post(8.7, head.SEAT) + md.Manifold.cylinder(0.15, 4.5, 4.35, 64)
         body -= pocket.transform(a.pose(x, 0, face, side=-side)[:3])
         body -= a.post(6.05, 14, -1).translate((side * x, 0, 0))

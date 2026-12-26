@@ -96,18 +96,19 @@ def _stud():
 
 
 @lru_cache(None)
-def lobe():
-    """Gold tread, wire saddle and return stud with a continuous outer land."""
+def lobe(*, pads=True):
+    """Keep the original Gold windows unless the V2.2 pads need wider lands."""
     # Remove only the old stud above the solid lobe face.
     body = a.lobe(GOLD) - a.post(6.6, 4, m.LAYER).translate((*m.STUD, 0))
     body += _stud()
-    # Fill the old windows with a small overlap, then cut the revised windows.
-    # Keep the fourth window, the wire holes and the slot exactly as on Gold.
-    for lo, hi in ((0, GOLD.angle - 10), (GOLD.angle + 10, 50), (57, 75)):
-        old = m.soften(m.sector(GOLD, lo, hi, 20.2, 4.35), 1.05)
-        new = m.soften(m.sector(GOLD, lo, hi, 21.6, 4.35), 1.05)
-        body += a.prism(old.buffer(0.05), m.LAYER)
-        body -= a.prism(new, m.LAYER + 0.2, -0.1)
+    if pads:
+        # Fill the old windows with a small overlap, then cut the revised windows.
+        # Keep the fourth window, the wire holes and the slot exactly as on Gold.
+        for lo, hi in ((0, GOLD.angle - 10), (GOLD.angle + 10, 50), (57, 75)):
+            old = m.soften(m.sector(GOLD, lo, hi, 20.2, 4.35), 1.05)
+            new = m.soften(m.sector(GOLD, lo, hi, 21.6, 4.35), 1.05)
+            body += a.prism(old.buffer(0.05), m.LAYER)
+            body -= a.prism(new, m.LAYER + 0.2, -0.1)
     # A 5.2 mm boss projects 4 mm after seating in the bearing pocket.
     return body + a.post(8.4, SEAT + 0.1, m.LAYER + 3.9, hole=m.BORE)
 
@@ -120,7 +121,7 @@ def spacer():
 
 
 @lru_cache(None)
-def plate():
+def plate(*, pads=True):
     """Identical left and right caps, with the A pocket on the inside."""
     recess = 1.2
     body = a.rounded_plate(backing(6.2), PLATE - recess, 0.55, 0.65)
@@ -135,7 +136,7 @@ def plate():
         body -= a.post(6.8, 3.4, -1).translate((x, 0, 0))
     pocket = a.post(8.7, SEAT) + md.Manifold.cylinder(0.15, 4.5, 4.35, 64)
     body -= pocket.transform(a.pose(-HALF, 0, PLATE, side=-1)[:3])
-    return body + supports(-1, PLATE, 1)
+    return body + supports(-1, PLATE, 1) if pads else body
 
 
 @lru_cache(None)

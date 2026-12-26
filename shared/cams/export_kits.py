@@ -8,7 +8,7 @@ import numpy as np
 import rectpack
 import trimesh
 
-from cams.Toytem.src.bambu_project import write_project
+from design.components.printing.bambu import write_project
 from shared.cams.model import (
     BLACK,
     PIN,

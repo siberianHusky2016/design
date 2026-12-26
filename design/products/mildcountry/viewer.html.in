@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{model}} · {{label}}</title>
+<style>
+:root{color-scheme:light;--ink:#172629;--mute:#586766;--rule:#d6dcda;--sheet:#fff;--paper:#f3f4f1;--accent:#efb535}
+*{box-sizing:border-box}
+body{margin:0;padding:0 clamp(14px,3vw,54px);background:var(--paper);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header,main,footer{max-width:1580px;margin:auto}
+header,footer,.bar,.group,.size,.tools,.zoom,.row,.stock,.name,.picks,.range,.options,.zoom,.hint{display:flex;align-items:center}
+header,footer,.bar,.row,.tools,.options{justify-content:space-between;gap:10px}
+header{min-height:84px}
+.name{gap:11px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(21px,2vw,30px);font-weight:730;letter-spacing:-.055em;line-height:1.15}
+.name small{font-size:15px;letter-spacing:.015em;color:var(--mute);margin-left:15px;padding-left:16px;border-left:1px solid #c3cac6}
+button,select,input{cursor:pointer;color:inherit;font:inherit;touch-action:manipulation;accent-color:var(--ink)}
+button,select{background:none;border:0;border-radius:7px;font-size:14px;font-weight:560;padding:8px 11px;white-space:nowrap}
+button:hover:not(:disabled):not([aria-pressed=true]),select:hover{background:#e5eae7}
+button[aria-pressed=true]{background:var(--ink);color:white}
+button:disabled{opacity:.43;cursor:default}
+:focus-visible{outline:3px solid #0c857c;outline-offset:2px}
+.group,.size,.zoom{gap:3px;background:#e5e9e5;padding:4px;border-radius:10px}
+.size button,.stock{display:flex;align-items:center;gap:9px}
+.size button{padding:9px 16px;font-size:15px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block;background:var(--color);box-shadow:0 0 0 1px inset #1522212b}
+[aria-pressed=true] .dot{box-shadow:0 0 0 1px inset #ffffff45}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,27%,398px);gap:16px;height:clamp(594px,calc(100svh - 155px),1030px)}
+.view,aside{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;overflow:hidden;min-width:0}
+.view{display:grid;grid-template-rows:minmax(0,1fr) auto}
+#stage{background:radial-gradient(#4260581b .75px,transparent .98px) 50% 50%/22px 22px,radial-gradient(ellipse at 38% 44%,#ffffff,#edf0ee 96%);position:relative;isolation:isolate;min-width:0;min-height:0}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.tools,.row{position:absolute;left:14px;right:14px;pointer-events:none;z-index:1;flex-wrap:wrap}
+.tools{top:14px}.row{bottom:14px}
+.group,.zoom{background:#ffffffed;border:1px solid var(--rule);pointer-events:auto}
+.zoom button{padding:5px 10px;font-size:18px}
+.zoom #fit{font-size:13px}
+.hint{font-size:12px;font-weight:480;color:var(--mute);gap:8px;max-width:200px;line-height:1.45}
+#tooltip{position:absolute;pointer-events:none;padding:6px 10px;color:white;background:var(--ink);font-size:13px;border-radius:5px;z-index:2;max-width:220px}
+#notice{position:absolute;inset:24% 15%;color:var(--mute);text-align:center;padding:24px}
+#controls{border-top:1px solid var(--rule);padding:13px 22px 14px;display:grid;gap:26px;grid-template-columns:1fr 1fr}
+#controls label{font-weight:650;letter-spacing:-.015em}
+output{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mute)}
+.range{gap:9px}
+.range button{font-size:13px;padding:7px 0;min-width:24px;color:var(--mute)}
+.range button:hover{background:none;color:var(--ink)}
+.range input{min-width:40px;flex:1;width:0;height:30px;margin:0}
+aside{display:flex;flex-direction:column}
+.pane{padding:16px 19px}
+h2{font-size:19px;letter-spacing:-.025em;font-weight:675}
+#count{font-size:12px;color:var(--mute)}
+#list{flex:1;min-height:94px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 12px}
+#list button{width:100%;border-radius:6px;text-align:left;display:grid;grid-template-columns:23px 14px auto;gap:8px;white-space:normal;font-weight:500;padding:8px 10px;align-items:center}
+#list button .dot{width:11px;height:11px}
+.code, .label, .badge{font:600 11px/1.4 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.065em;text-transform:uppercase}
+.label{border-top:1px solid var(--rule);color:var(--mute);padding:11px 7px 5px}
+.label:first-child{border-top:0;padding-top:0}
+.code{opacity:.8}
+#detail{border-top:1px solid var(--rule);background:#f5f7f5}
+#part{font-size:19px;font-weight:650;letter-spacing:-.025em;line-height:1.18;margin:7px 0}
+#detail p{font-size:14px;color:var(--mute);min-height:2.9em}
+#part-id{color:var(--mute)}
+.picks{margin-top:13px;gap:7px}
+.picks button{border:1px solid #bcc8c4;padding:7px 11px;font-size:13px}
+#clear{margin-left:auto}
+.options{flex-wrap:wrap;justify-content:flex-start;gap:7px 18px;border-top:1px solid var(--rule);padding:12px 19px}
+.options label{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.options input{margin:0;width:16px;height:16px}
+footer{font-size:13px;color:var(--mute);padding:17px 2px 19px}
+.badge{background:#f6e4d7;color:#863710;padding:5px 8px;border-radius:5px;white-space:nowrap}
+.stock{gap:12px}
+[hidden]{display:none!important}
+@media(max-width:1100px){.hint,.name small{display:none}.row{justify-content:flex-end}.tools,.row{left:10px;right:10px}.tools{top:10px}.row{bottom:10px}.group button{font-size:13px;padding:8px}.zoom button{padding:4px 8px}#controls{gap:15px;padding:12px 16px}.range{gap:7px}footer{font-size:12px}.range button{font-size:12px}}
+@media(max-width:890px){
+ main{height:auto;grid-template-columns:1fr;gap:12px}.view{grid-template-rows:minmax(390px,60svh) auto}.hint{display:flex}
+ .row{justify-content:space-between}#list{height:300px;flex:auto}
+ header{min-height:68px}.size button{padding:8px 12px}.name svg{width:32px}
+ aside{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr}
+ aside>.bar{grid-area:1/1}.options{grid-area:1/2;border-top:none}#list{grid-area:2/1/4}#detail{grid-area:2/2/4}
+ footer{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:610px){
+ header{flex-direction:column;align-items:stretch;padding:12px 0}.name{justify-content:space-between;gap:7px}.name small{display:block;font-size:13px;padding:0;margin:0 0 0 auto;border:0}
+ .size button{flex:1;justify-content:center;font-size:14px;padding:7px}.tone{display:none}
+ .view{grid-template-rows:minmax(338px,51svh) auto}
+ .hint{display:none}.row{justify-content:center}.tools{flex-wrap:nowrap;gap:3px}
+ #controls{grid-template-columns:1fr;gap:3px;padding:9px 15px}
+ .range button{font-size:13px;padding:7px 0}
+ .range input{height:33px}
+ aside{display:flex}.options{order:-2;border-bottom:1px solid var(--rule)}#detail{order:-1;border-top:0;border-bottom:1px solid var(--rule)}
+ #detail p{min-height:0}#part{font-size:18px}.pane{padding:13px 16px}#list{padding-bottom:10px}.stock{align-items:flex-start}
+}
+@media(max-width:410px){
+ .name small{font-size:12px}.name h1{font-size:19px}.size button{gap:6px;font-size:13px}
+ .group button,.zoom button{padding:8px 6px;font-size:12px}.zoom #fit{font-size:12px}
+ .zoom,.group{gap:0;padding:2px}.tools{left:6px;right:6px;top:6px}.row{bottom:6px}
+ .range input{height:30px}
+}
+.size a{font-weight:600;padding:7px 12px;color:#1c3d45;text-underline-offset:3px}
+.size a:last-child{background:#183640;border-radius:6px;color:white;text-decoration:none}
+.size{justify-content:center}.options{gap:6px 12px}.options label{font-size:13px}
+#stage{background:radial-gradient(ellipse at 44% 50%,#fff,#dce4e6)}
+@media(max-width:1250px){.hint{display:none}.row{justify-content:center}}
+@media(max-width:510px){.size a{font-size:13px;padding-inline:5px}.row .group button{padding-inline:5px;font-size:12px}.row .group{gap:0}}
+@media(max-width:370px){.row .group button{font-size:11px;padding-inline:3px}.size a{font-size:11px;padding-inline:3px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="name">
+  <svg width="43" height="38" viewBox="0 0 48 40" aria-hidden="true">
+   <path d="M2 31Q3 7 27 5L32 28Z" fill="var(--accent)"/><path d="M46 31Q45 7 21 5L16 28Z" fill="#1e2b2e"/>
+   <rect x="10" y="20" width="28" height="14" rx="7" fill="#eaefed" stroke="#1e2b2e" stroke-width="2.5"/>
+   <circle cx="17.5" cy="27" r="3.4" fill="#1e2b2e"/><circle cx="30.5" cy="27" r="3.4" fill="#1e2b2e"/>
+  </svg>
+  <h1>{{model}}</h1><small>{{label}}</small>
+ </div>
+ <div class="size"><!-- DOWNLOADS --></div>
+</header>
+<main>
+ <section class="view" aria-label="Interactive cam">
+  <div id="stage">
+   <div class="tools">
+    <div class="group" role="group" aria-label="Camera direction">
+     <button data-angle="oblique">3/4</button><button data-angle="front">Front</button>
+     <button data-angle="side">Side</button><button data-angle="back">Back</button>
+    </div>
+    <div class="zoom">
+     <button id="out" aria-label="Zoom out">−</button><button id="fit">Reset</button><button id="in" aria-label="Zoom in">+</button>
+    </div>
+   </div>
+   <div class="row">
+    <div class="hint" id="hint">Drag to rotate · Wheel to zoom<br>Click a part to identify it</div>
+    <div class="group" role="group" aria-label="Frame the view">
+     <button data-zone="all">Whole cam</button><button data-zone="head">Head</button><button data-zone="grip">Grip</button><button data-zone="logo">WC logo</button><button data-zone="loop">Size {{size}}</button><button data-zone="joint">Joint</button>
+    </div>
+   </div>
+   <div id="tooltip" hidden></div>
+   <p hidden id="notice">The 3D view needs WebGL. You can still browse the kit parts below.</p>
+  </div>
+  <div id="controls">
+   <div>
+    <div class="bar"><label for="squeeze">Squeeze</label><output for="squeeze" id="travel"></output></div>
+    <div class="range"><button data-pull="0">Open</button><input type="range" min="0" max="100" value="0" id="squeeze"><button data-pull="100">Pulled</button></div>
+   </div>
+   <div>
+    <div class="bar"><label for="explode">Separate parts</label><output for="explode" id="percent">0%</output></div>
+    <div class="range"><button data-offset="0">Assemble</button><input type="range" min="0" max="100" value="0" id="explode"><button data-offset="100">Explode</button></div>
+   </div>
+  </div>
+ </section>
+ <aside>
+  <div class="bar pane"><h2>Part finder</h2><span id="count"></span></div>
+  <div id="list" role="group" aria-label="Printed parts and supplies"></div>
+  <div id="detail" class="pane" aria-live="polite">
+   <div class="code" id="part-id"></div>
+   <h3 id="part"></h3>
+   <p id="description"></p>
+   <div class="picks"><button id="solo">Isolate</button><button id="clear">Clear selection</button></div>
+  </div>
+  <div class="options">
+   <label><input type="checkbox" checked id="cords">Wires</label>
+   <label><input type="checkbox" checked id="returns">Returns</label>
+   <label><input type="checkbox" checked id="paint">White paint</label>
+  </div>
+ </aside>
+</main>
+<footer>
+ <div class="stock"><span class="badge">Demo only</span><span>Tabletop toys only. Never use for climbing or load support.</span></div>
+ <span>Supply paths and exploded spacing are illustrative.</span>
+</footer>
+<!-- THREE -->
+<script>
+"use strict";
+const {kits, shapes} = /* KITS */;
+const $ = selector => document.querySelector(selector);
+const each = (selector, action) => document.querySelectorAll(selector).forEach(action);
+const T = THREE, V = T.Vector3, stage = $("#stage"), scene = new T.Scene();
+const camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 2200);
+const ray = new T.Raycaster(), center = new V(), pan = new V();
+const angles = {oblique:[-.77, -.105], front:[0, 0], side:[-Math.PI / 2, 0], back:[Math.PI, 0]};
+const pressed = (button, on) => button.setAttribute("aria-pressed", on);
+const pad = n => String(n).padStart(2, "0");
+const clamp = (v, a, b) => Math.max(a, Math.min(v, b));
+const geometryCache = new Map();
+let renderer, size, selected, solo = false, angle, yaw, tilt, zone, zoom, bounds, raf;
+let items = [], parts = [], supplies = [], axes = [];
+try {
+  renderer = new T.WebGLRenderer({antialias:true, alpha:true, powerPreference:"low-power"});
+  renderer.localClippingEnabled = true;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  stage.append(renderer.domElement);
+  renderer.domElement.setAttribute("aria-label", "Drag to rotate, pinch or scroll to zoom. Select any component below to identify it.");
+} catch {
+  $("#notice").hidden = false;
+}
+scene.add(camera);
+scene.add(new T.HemisphereLight(0xfffcf7, 0xc7d1df, 1.24));
+for (const [x, y, z, tint, power] of [
+  [-2, 4, 4, 0xfff8ed, 1.80], [4, 1, 2, 0xf0f8ff, .88], [1, 2, -3, 0xe5f4ff, 1.82]
+]) {
+  const lamp = new T.DirectionalLight(tint, power);
+  lamp.position.set(x, y, z);
+  camera.add(lamp, lamp.target);
+}
+
+function read(text, Type = Float32Array) {
+  const bytes = atob(text), buffer = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i++) buffer[i] = bytes.charCodeAt(i);
+  return new Type(buffer.buffer);
+}
+
+function geometry(id) {
+  if (geometryCache.has(id)) return geometryCache.get(id);
+  const [v, f, bits, paint] = shapes[id];
+  const index = read(f, bits === 16 ? Uint16Array : Uint32Array);
+  const source = new T.BufferGeometry();
+  source.setAttribute("position", new T.BufferAttribute(read(v), 3));
+  source.setIndex(new T.BufferAttribute(index, 1));
+  source.computeVertexNormals();
+  const base = source.toNonIndexed();
+  source.dispose();
+  // Blend shallow bevels, keeping the inside of each window and the tread grooves crisp.
+  const normals = base.attributes.normal;
+  for (let i = 0; i < index.length; i += 3) {
+    const a = new V().fromBufferAttribute(base.attributes.position, i);
+    const b = new V().fromBufferAttribute(base.attributes.position, i+1).sub(a);
+    const c = new V().fromBufferAttribute(base.attributes.position, i+2).sub(a);
+    const face = b.cross(c).normalize();
+    for (let j = i; j < i + 3; j++) {
+      if (Math.abs(face.z) > .99999 || a.fromBufferAttribute(normals, j).dot(face) < .955) normals.setXYZ(j, face.x, face.y, face.z);
+    }
+  }
+  base.computeBoundingBox();
+  const overlays = paint.map(([ink, indices]) => {
+    const overlay = new T.BufferGeometry();
+    overlay.setAttribute("position", base.attributes.position);
+    overlay.setAttribute("normal", normals);
+    const vertices = [];
+    for (const i of read(indices, Uint32Array)) vertices.push(i * 3, i * 3 + 1, i * 3 + 2);
+    overlay.setIndex(vertices);
+    return {ink, overlay};
+  });
+  const data = {base, overlays};
+  geometryCache.set(id, data);
+  return data;
+}
+
+function material(color, metal) {
+  return new T.MeshPhongMaterial({
+    color, specular:metal ? 0x9b9e9f : 0x393c40, shininess:metal ? 52 : 31
+  });
+}
+
+function printed(record) {
+  const {base, overlays} = geometry(record.shape);
+  const object = new T.Mesh(base, material(record.color, record.metal));
+  object.matrixAutoUpdate = false;
+  for (const [i, {ink, overlay}] of overlays.entries()) {
+    const coat = material(ink, false);
+    if (record.trim !== null && i === 0) coat.clippingPlanes = [new T.Plane(new V(0, -1, 0), record.trim)];
+    coat.polygonOffset = true;
+    coat.polygonOffsetFactor = coat.polygonOffsetUnits = -1;
+    object.add(new T.Mesh(overlay, coat));
+  }
+  if (record.paintShape != null) {
+    const light = new Float32Array(base.attributes.position.count * 3).fill(1);
+    for (const i of read(record.panel, Uint32Array)) light.fill(.68, 9*i, 9*i+9);
+    for (const i of read(record.floor, Uint32Array)) light.fill(.17, 9*i, 9*i+9);
+    base.setAttribute("color", new T.BufferAttribute(light, 3));
+    object.material.vertexColors = true;
+    object.add(new T.Mesh(geometry(record.paintShape).base, material("#fffefa", false)));
+  }
+  return {...record, object, code:record.plate ? pad(record.number) : "+", pose:read(record.poses)};
+}
+
+function supply(record) {
+  const object = new T.Mesh(new T.BufferGeometry(), material(record.color, false));
+  const kind = /wire/i.test(record.name) ? "cords" : "returns";
+  return {...record, object, code:"+", kind, points:read(record.points)};
+}
+
+// A ring at each supplied point preserves the path, including short changes of
+// direction near a hole. Share indices as the trigger moves.
+function sweep(item, step) {
+  const {offsets, points, diameter, object} = item, g = object.geometry;
+  const nodes = [], n = 10, radius = diameter / 2;
+  for (let i = offsets[step]; i < offsets[step+1]; i++) {
+    const p = new V().fromArray(points, 3*i);
+    if (!nodes.length || p.distanceToSquared(nodes[nodes.length-1]) > 1e-8) nodes.push(p);
+  }
+  if (!g.attributes.position || g.attributes.position.count !== nodes.length * n) {
+    g.dispose();
+    g.setAttribute("position", new T.Float32BufferAttribute(new Float32Array(nodes.length * n * 3), 3));
+    const faces = [];
+    for (let j = 1; j < nodes.length; j++) for (let k = 0; k < n; k++) {
+      const a = n * (j-1) + k, b = n * (j-1) + (k+1) % n;
+      faces.push(a, b, b+n, b+n, a+n, a);
+    }
+    g.setIndex(faces);
+  }
+  const closed = nodes[0].distanceToSquared(nodes[nodes.length-1]) < 1e-8;
+  let u = new V(0, 0, 1);
+  for (let j = 0; j < nodes.length; j++) {
+    const prev = nodes[j-1] || nodes[closed ? nodes.length-2 : 0];
+    const next = nodes[j+1] || nodes[closed ? 1 : nodes.length-1];
+    const tangent = next.clone().sub(prev).normalize();
+    if (Math.abs(tangent.dot(u)) > .99) u = Math.abs(tangent.y) < .9 ? new V(0, 1, 0) : new V(1, 0, 0);
+    const v = tangent.clone().cross(u).normalize();
+    u = v.clone().cross(tangent).normalize();
+    for (let k = 0; k < n; k++) {
+      const angle = k * 2 * Math.PI / n;
+      const vtx = nodes[j].clone().addScaledVector(u, radius*Math.cos(angle)).addScaledVector(v, radius*Math.sin(angle));
+      g.attributes.position.setXYZ(n*j+k, vtx.x, vtx.y, vtx.z);
+    }
+  }
+  g.attributes.position.needsUpdate = true;
+  g.computeVertexNormals();
+  g.computeBoundingBox();
+  g.computeBoundingSphere();
+}
+
+function schedule() {
+  if (raf || !renderer) return;
+  raf = requestAnimationFrame(() => {
+    raf = 0;
+    renderer.render(scene, camera);
+  });
+}
+
+function fit() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h || !parts.length || !bounds) return;
+  const target = center.set(0, 0, 0);
+  let width, height;
+  if (solo) {
+    const obj = selected.object;
+    const box = obj.geometry.boundingBox.clone().applyMatrix4(obj.matrix);
+    box.getCenter(target);
+    width = height = Math.max(12, box.getSize(new V()).length() * 1.15);
+  } else {
+    bounds.getCenter(target);
+    width = Math.max(bounds.max.x - bounds.min.x, bounds.max.z - bounds.min.z) * 1.23;
+    height = bounds.max.y - bounds.min.y + 18;
+    if (zone === "head") {
+      target.set(0, -3, 0); height = {{head_height}};
+      width *= .89;
+    } else if (zone === "joint") {
+      target.set(0,{{joint_y}},0); width = 47; height = 80;
+    } else if (zone === "loop" || zone === "logo") {
+      target.y = bounds.min.y + 38; width = 60; height = 79;
+    } else if (zone === "grip") {
+      target.y = bounds.min.y / 2 - 23; height = -bounds.min.y - 29;
+    }
+    if (Math.abs(tilt) > .15) height += Math.min(width, 94)*Math.abs(Math.sin(tilt))*.65;
+  }
+  const vertical = Math.max(height / (h - (w < 425 ? 86 : 112)), width / (w - 22)) * h / zoom;
+  const horizontal = vertical * w / h;
+  camera.left = -horizontal/2;
+  camera.right = horizontal/2;
+  camera.top = vertical/2;
+  camera.bottom = -vertical/2;
+  camera.updateProjectionMatrix();
+  target.add(pan);
+  camera.position.set(-Math.cos(tilt)*Math.cos(yaw), Math.sin(tilt), Math.cos(tilt)*Math.sin(yaw));
+  camera.position.multiplyScalar(800).add(target);
+  camera.up.set(0, zone === "loop" ? -1 : 1, 0); camera.lookAt(target);
+  camera.updateMatrixWorld();
+  $("#tooltip").hidden = true;
+  each("[data-angle]", b => pressed(b, b.dataset.angle === angle));
+  each("[data-zone]", b => pressed(b, !solo && b.dataset.zone === zone));
+  schedule();
+}
+
+function reset(direction = "oblique", region = "all") {
+  angle = direction;
+  [yaw, tilt] = angles[angle];
+  zone = region; zoom = 1; pan.set(0,0,0);
+  fit();
+}
+
+function motion() {
+  const step = +$("#squeeze").value, spread = +$("#explode").value / 100;
+  const trigger = parts.find(p => p.name === "Trigger");
+  const travel = i => Math.abs(trigger.pose[7] - trigger.pose[12*i+7]);
+  $("#travel").textContent = travel(step).toFixed(1) + " / " + travel(100).toFixed(1) + " mm";
+  $("#percent").textContent = Math.round(spread*100) + "%";
+  bounds = new T.Box3();
+  for (const p of parts) {
+    const obj = p.object, k = p.pose.length === 12 ? 0 : 12 * step;
+    obj.matrix.set(...p.pose.subarray(k, k+12), 0, 0, 0, 1);
+    for (let i = 0; i < 3; i++) obj.matrix.elements[12+i] += spread*p.shift[i];
+    if (p.trim !== null) obj.children[0].material.clippingPlanes[0].constant = p.trim + obj.matrix.elements[13];
+    obj.matrixWorldNeedsUpdate = true;
+    // Use the same camera for every trigger pose. Rotating a lobe's local box
+    // would change the scale even as the head narrows.
+    const rest = new T.Matrix4().set(...p.pose.subarray(0, 12), 0, 0, 0, 1);
+    for (let i = 0; i < 3; i++) rest.elements[12+i] += spread*p.shift[i];
+    bounds.union(obj.geometry.boundingBox.clone().applyMatrix4(rest));
+  }
+  for (const item of supplies) sweep(item, step);
+  for (const line of axes) {
+    line.visible = spread > 0 && !solo;
+    const start = bounds.min.z;
+    line.scale.z = (bounds.max.z - start) / 2;
+    line.position.z = (bounds.max.z + start) / 2;
+  }
+  visible();
+  fit();
+}
+
+function visible() {
+  const expanded = $("#explode").value !== "0";
+  for (const item of items) {
+    const {object, kind} = item;
+    const chosen = item === selected, fade = selected && !chosen;
+    object.visible = solo ? chosen : !kind || (!expanded && $("#"+kind).checked);
+    const m = object.material;
+    m.color.set(item.color);
+    m.emissive.set(chosen && !solo ? 0x075d58 : 0x000000);
+    if (m.transparent !== !!fade) {m.transparent = !!fade; m.needsUpdate = true}
+    m.opacity = fade ? .16 : 1;
+    m.depthWrite = !fade;
+    object.children.forEach(p => p.visible = !fade && (item.paintShape == null || $("#paint").checked));
+    pressed(item.button, chosen);
+  }
+  axes.forEach(line => line.visible = expanded && !solo);
+  $("#paint").disabled = zone === "joint";
+  $("#cords").disabled = $("#returns").disabled = expanded || solo;
+  $("#solo").disabled = $("#clear").disabled = !selected;
+  $("#solo").textContent = solo ? "In assembly" : "Isolate";
+  $("#hint").innerHTML = expanded && !solo ? "Assemble to see the wires<br>and return paths" : "Drag to rotate · Wheel to zoom<br>Click a part to identify it";
+  const cut = zone === "joint" && !solo;
+  for (const p of parts) {
+    if (p.section != null) {
+      p.object.geometry = geometry(cut ? p.section : p.shape).base;
+      if (cut) p.object.children.forEach(c => c.visible = false);
+    }
+    if (cut) p.object.visible = [1,2,14,15].includes(p.number);
+    if (zone === "head" && expanded && !solo && [1,3,14,15].includes(p.number)) p.object.visible = false;
+  }
+  if (cut) {
+    for (const supply of supplies) supply.object.visible = false;
+    axes.forEach(line => line.visible = false);
+    $("#hint").innerHTML = "Section through the stem<br>with the trigger hidden";
+  }
+  schedule();
+}
+
+function details(item) {
+  $("#part-id").textContent = !item ? "{{label}} · Tabletop toy" :
+    item.plate ? "Part " + item.code + " · By color plate " + pad(item.byColor) + (item.upgrade == null ? "" : item.upgrade ? " · Reprint" : " · Reuse") : "Separate hardware or supply";
+  $("#part").textContent = item?.name || "{{label}} assembly";
+  $("#description").textContent = !item ?
+    "Select WC logo or Size {{size}} to inspect the opposite faces of the black stem. Toggle White paint to see the bare recesses." :
+    item.note || (item.kind === "cords" ? "One continuous wire joins the lobe and its pair of trigger ports." :
+    "The elastic runs between the lobe stud and the opposite axle groove.");
+}
+
+function select(item, fromList = false) {
+  selected = item;
+  if (!item) solo = false;
+  if (fromList && item && !solo) {
+    zone = "all"; zoom = 1; pan.set(0,0,0);
+    if (item.kind) {
+      $("#explode").value = 0;
+      $("#" + item.kind).checked = true;
+    }
+    if (matchMedia("(max-width:890px)").matches) stage.scrollIntoView({block:"start"});
+  } else if (item) {
+    const box = item.button.getBoundingClientRect(), list = $("#list");
+    const outer = list.getBoundingClientRect();
+    if (box.top < outer.top || box.bottom > outer.bottom)
+      list.scrollTop += box.top - outer.top - (outer.height - box.height) / 2;
+  }
+  if (solo) {pan.set(0,0,0); zoom = 1}
+  details(item);
+  motion();
+}
+
+function listParts() {
+  const list = $("#list");
+  list.replaceChildren();
+  $("#count").textContent = "13 printed parts";
+  const categories = new Map();
+  for (const item of items) {
+    const category = item.kind ? (item.kind === "cords" ? "Wires and crimps" : "Elastic returns")
+      : !item.plate ? "Joint hardware" : "Zone " + pad(item.plate) + "  ·  " + item.material;
+    if (!categories.has(category)) categories.set(category, []);
+    categories.get(category).push(item);
+  }
+  for (const [category, group] of [...categories].sort((a,b) => (a[1][0].plate || 5) - (b[1][0].plate || 5))) {
+    const heading = document.createElement("div");
+    heading.className = "label"; heading.textContent = category;
+    list.append(heading);
+    for (const item of group) {
+      const b = item.button = document.createElement("button");
+      b.innerHTML = '<span class="code"></span><span class="dot"></span><span></span>';
+      b.firstChild.textContent = item.code;
+      b.style.setProperty("--color", item.color);
+      b.lastChild.textContent = item.name;
+      b.onclick = () => select(selected === item ? null : item, true);
+      list.append(b);
+    }
+  }
+  list.scrollTop = 0;
+}
+
+function mount(number) {
+  for (const item of items) {
+    scene.remove(item.object);
+    item.object.traverse(child => child.material.dispose());
+    if (item.points) item.object.geometry.dispose();
+  }
+  for (const line of axes) {scene.remove(line); line.geometry.dispose(); line.material.dispose()}
+  size = number;
+  const kit = kits[size];
+  parts = kit.parts.map(printed);
+  supplies = kit.routes.map(supply);
+  items = parts.concat(supplies);
+  selected = null; solo = false;
+  for (const item of items) {
+    scene.add(item.object);
+    item.object.userData.item = item;
+  }
+  axes = kit.axles.map(x => {
+    const path = new T.BufferGeometry().setFromPoints([new V(x, 0, -1), new V(x, 0, 1)]);
+    const guide = new T.Line(path, new T.LineBasicMaterial({color:0x718b8c, transparent:true, opacity:.6}));
+    scene.add(guide);
+    return guide;
+  });
+  each("[data-size]", b => pressed(b, b.dataset.size === String(size)));
+  const accent = parts.find(p => p.name === "Left inner lobe");
+  document.documentElement.style.setProperty("--accent", accent ? accent.color : "#96a2aa");
+  document.title = "{{model}} · {{label}} assembly";
+  listParts(); details(null);
+  pan.set(0,0,0); zoom = 1;
+  if (!angle && yaw === undefined) reset();
+  motion();
+}
+
+const views = {all:"oblique", head:"oblique", grip:"front", joint:"side", logo:"front", loop:"back"};
+function frame(region, direction = views[region]) {
+  if (["joint","logo","loop","grip"].includes(region)) $("#explode").value = 0;
+  reset(direction, region);
+  select(null);
+}
+function splitHead() {
+  frame("head");
+  angle = null; yaw = -.27; tilt = .25;
+  $("#explode").value = 100;
+  motion();
+}
+function loadHash() {
+  if (!parts.length) mount({{size}});
+  $("#explode").value = 0;
+  const id = location.hash.slice(1);
+  $("#paint").checked = id !== "unpainted";
+  if (id === "back" || id === "front") frame("all", id);
+  else if (id === "split") splitHead();
+  else if (id === "unpainted") frame("logo");
+  else frame(Object.hasOwn(views,id) ? id : "all");
+}
+window.addEventListener("hashchange", loadHash);
+each("[data-angle]", b => b.onclick = () => {
+  const next = b.dataset.angle;
+  if (zone === "loop" && next === "front") frame("logo");
+  else if (zone === "logo" && next === "back") frame("loop");
+  else reset(next, zone);
+});
+each("[data-zone]", b => b.onclick = () => frame(b.dataset.zone));
+$("#fit").onclick = () => {frame("all")};
+$("#clear").onclick = () => {select(null); zoom = 1; pan.set(0,0,0); fit()};
+$("#solo").onclick = () => {
+  solo = !solo;
+  zoom = 1; pan.set(0,0,0);
+  if (selected.kind && !solo) {
+    $("#explode").value = 0;
+    $("#"+selected.kind).checked = true;
+  }
+  motion();
+};
+each(".options input", box => box.onchange = () => {
+  if (selected && selected.kind === box.id && !box.checked) select(null);
+  visible();
+});
+$("#squeeze").oninput = motion;
+$("#explode").oninput = () => {
+  if (["joint","logo","loop","grip"].includes(zone)) reset("oblique","all");
+  if (solo || (selected?.kind && $("#explode").value !== "0")) select(null);
+  else motion();
+};
+each("[data-pull]", b => b.onclick = () => {$("#squeeze").value = b.dataset.pull; motion()});
+each("[data-offset]", b => b.onclick = () => {$("#explode").value = b.dataset.offset; $("#explode").oninput()});
+$("#in").onclick = () => {zoom = Math.min(7, zoom*1.28); fit()};
+$("#out").onclick = () => {zoom = Math.max(.6, zoom/1.28); fit()};
+function resize() {
+  if (!renderer) return;
+  renderer.setSize(stage.clientWidth, stage.clientHeight, false);
+  fit();
+}
+new ResizeObserver(resize).observe(stage);
+
+function atPointer(e) {
+  const box = stage.getBoundingClientRect();
+  const uv = new T.Vector2((e.clientX - box.left)/box.width*2 - 1, 1 - (e.clientY-box.top)/box.height*2);
+  ray.setFromCamera(uv, camera);
+  const hit = ray.intersectObjects(items.filter(item => item.object.visible).map(item => item.object), false)[0];
+  return hit?.object.userData.item;
+}
+
+if (renderer) {
+  const canvas = renderer.domElement, active = new Map(), tip = $("#tooltip");
+  const distance = () => {
+    const [a,b] = active.values();
+    return Math.hypot(b.clientX-a.clientX, b.clientY-a.clientY);
+  };
+  let moved, origin;
+  canvas.onpointerdown = e => {
+    canvas.setPointerCapture(e.pointerId);
+    active.set(e.pointerId, e);
+    moved = active.size > 1;
+    tip.hidden = true; origin = e;
+  };
+  canvas.onpointermove = e => {
+    if (active.has(e.pointerId)) {
+      const old = active.get(e.pointerId);
+      const pinch = active.size === 2 && distance();
+      active.set(e.pointerId, e);
+      if (!moved && Math.hypot(e.clientX-origin.clientX, e.clientY-origin.clientY) < 4) return;
+      moved = true;
+      const dx = e.clientX-old.clientX, dy = e.clientY-old.clientY;
+      if (pinch) zoom = clamp(zoom*distance()/pinch, .6, 7);
+      else if (e.shiftKey || e.buttons === 2) {
+        const k = (camera.top-camera.bottom)/stage.clientHeight;
+        pan.add(new V(-dx*k,dy*k,0).applyQuaternion(camera.quaternion));
+      } else {
+        angle = null;
+        yaw -= dx*.011;
+        tilt = clamp(tilt+dy*.011, -1.52, 1.52);
+      }
+      fit();
+    } else if (!active.size && e.pointerType === "mouse") {
+      const item = atPointer(e);
+      tip.hidden = !item;
+      if (!item) return;
+      tip.textContent = item.code + "  " + item.name;
+      tip.style.left = clamp(e.offsetX+13, 0, stage.clientWidth-tip.offsetWidth-6) + "px";
+      tip.style.top = clamp(e.offsetY-38, 0, stage.clientHeight-tip.offsetHeight-6) + "px";
+    }
+  };
+  canvas.onpointerup = e => {
+    active.delete(e.pointerId);
+    if (!moved && !active.size) {
+      const item = atPointer(e);
+      select(item && item !== selected ? item : null);
+    }
+  };
+  canvas.onlostpointercapture = e => active.delete(e.pointerId);
+  canvas.onpointerleave = () => tip.hidden = true;
+  canvas.oncontextmenu = e => e.preventDefault();
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    const w = stage.clientWidth, h = stage.clientHeight;
+    const prev = zoom;
+    zoom = clamp(zoom * Math.exp(-e.deltaY*(e.deltaMode ? .055 : .002)), .6, 7);
+    const k = (1 - prev/zoom) * (camera.top - camera.bottom) / h;
+    pan.add(new V((e.offsetX - w/2)*k, (h/2 - e.offsetY)*k, 0).applyQuaternion(camera.quaternion));
+    fit();
+  }, {passive:false});
+}
+loadHash();
+resize();
+</script>
+</body>
+</html>

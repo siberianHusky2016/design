@@ -48,7 +48,7 @@ def check_lengths(stem, nut):
     )
 
 
-def check_fastener(stem, bridge, parked, bolt, nut):
+def check_fastener(stem, bridge, parked, bolt, nut, *, kit=kit):
     """Check the full insertion envelopes in the released head, including both axles."""
     assert np.allclose([g.HEAD_SEAT, g.NUT_SEAT], [47.0, 94.1])
     assert np.isclose(kit.a.NUT_AF, 7.9375)
@@ -112,7 +112,7 @@ def check_fastener(stem, bridge, parked, bolt, nut):
     )
 
 
-def check_assembly():
+def check_assembly(*, kit=kit):
     stem, bridge, trigger = map(placed, kit.build()[:3])
     bolt, nut = map(placed, kit.hardware())
     pilot = stem.trim_by_plane((0, 1, 0), -g.STOP + 1e-5)
@@ -141,7 +141,7 @@ def check_assembly():
     assert (stem.translate((0, 0.05, 0)) ^ bridge).volume() > 0.1
     print(f"77 joint positions, pilot clearance {gap:.3f} mm, reversal blocked")
 
-    check_fastener(stem, bridge, parked, bolt, nut)
+    check_fastener(stem, bridge, parked, bolt, nut, kit=kit)
     for distance in np.linspace(0, kit.GOLD.travel, 125):
         position = trigger.translate((0, -distance, 0))
         for item in (stem, bridge, bolt, nut):

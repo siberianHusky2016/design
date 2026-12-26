@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MildCountry V2.3 · Gold #2 · Print and assembly guide</title>
+<style>
+:root{--ink:#152e36;--deep:#005852;--grey:#46616a;--rule:#bdcdd0;--gold:#eaae21;--paper:#fff;--wash:#eaf2f3}
+*{box-sizing:border-box}
+body{margin:0;background:#e5ecee;color:var(--ink);font:16px/1.4 "Helvetica Neue",Arial,sans-serif}
+nav,article{width:min(95%,960px);margin:0 auto}
+nav,header,footer,.spread,.scale{display:flex;justify-content:space-between;align-items:center;gap:1em}
+nav{padding:1.2em .2em;flex-wrap:wrap}
+nav a{font-size:.9em;font-weight:700}
+article{margin-bottom:1.5em;padding:3.5% min(4%,46px);background:var(--paper)}
+header,footer{font-size:.8em;font-weight:700;letter-spacing:.085em;text-transform:uppercase}
+header{border-top:4px solid var(--ink);padding:.8em 0;color:var(--deep)}
+header b{display:inline-block;width:.9em;height:.9em;background:var(--gold);border-radius:50%;margin-right:.5em;vertical-align:-.03em}
+footer{border-top:1px solid var(--rule);padding-top:1em;color:var(--grey);font-size:.72em;margin-top:1.7em}
+h1,h2,h3,p,figure,ol{margin:0}
+h1,h2{font-size:2.35em;letter-spacing:-.035em;line-height:1.07}
+h3{font-size:1.22em;line-height:1.2;letter-spacing:-.015em;margin-bottom:.45em}
+p+p{margin-top:.55em}
+a{color:var(--deep);text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{color:#9a4d04}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.lead{font-size:1.05em;color:var(--grey);margin:.65em 0 .95em}
+.hero{display:grid;grid-template-columns:1fr 38%;gap:1.75em;align-items:center;margin:.6em 0 1.45em}
+.hero img,.split img,.thumbs img{display:block;width:100%}
+.hero img{aspect-ratio:4/5}
+.hero .action{display:inline-block;background:var(--deep);padding:.62em 1em;color:white;text-decoration:none;font-weight:700;margin-bottom:1em}
+.small,figcaption{font-size:.87em;color:var(--grey)}
+.section{margin-top:1.4em;border-top:1px solid var(--rule);padding-top:1.15em}
+table{width:100%;border-collapse:collapse;font-size:.94em;font-variant-numeric:tabular-nums;margin:.7em 0}
+td,th{text-align:left;padding:.45em .5em;border-bottom:1px solid #d4dee0}
+td:nth-child(3){white-space:nowrap}td:last-child,th:last-child{text-align:right;white-space:nowrap}
+th{background:var(--wash);font-size:.84em;letter-spacing:.02em}
+td:first-child{font-weight:bold;white-space:nowrap}
+.dot{height:.76em;width:.76em;background:var(--gold);border:1px solid #0002;display:inline-block;margin:0 .45em 0 .15em;border-radius:50%}
+.white{background:white;border-color:#8da2a8}.black{background:#17191d}
+.thumbs{display:grid;grid-template-columns:1fr 1fr;gap:1.25em;margin:.85em 0}
+.thumbs figure{display:grid;grid-template-columns:36% 1fr;gap:1em;align-items:center}
+.thumbs strong{display:block;color:var(--ink);font-size:1.1em;margin-bottom:.25em}
+.safety{border-left:4px solid var(--gold);padding:.65em 1em;background:#fff7e5;font-size:.9em;margin:1em 0}
+.split img{aspect-ratio:4.5/1;object-fit:contain;background:var(--wash)}
+.split figcaption{margin-top:.35em;text-align:center}
+.steps{padding:0;list-style:none;counter-reset:step;margin-top:.65em}
+.steps li{position:relative;counter-increment:step;padding-left:2.45em}
+.steps li+li{margin-top:.7em}
+.steps li::before{content:counter(step,decimal-leading-zero);font:bold .9em/1.55 "Liberation Mono",monospace;position:absolute;left:0;top:.04em;color:var(--deep)}
+.gauges{width:100%;display:block;overflow:visible;margin-top:.85em}
+.scale{margin-top:1em;font-size:.85em;color:var(--grey)}
+.scale svg{width:27.78%;min-width:90px}
+.scale b{color:var(--ink)}
+.gauges text{font-family:Arial,sans-serif;font-size:3.15px;fill:var(--ink)}
+.gauges .num{font-size:3.5px;font-weight:bold;text-anchor:middle;fill:var(--deep)}
+.gauges .first{fill:#874800}
+.gauges .rule{stroke:var(--ink);stroke-width:.26;fill:none}
+.gauges .a{stroke:#9b4b00;stroke-width:.55}
+.gauges .b{stroke:var(--deep);stroke-width:.55}
+.gauges .role{font-weight:bold}
+.phone{display:none}
+@media screen and (max-width:700px){
+ body{font-size:15px}article{padding:5%}nav{gap:.65em}header,footer{font-size:.69em}
+ .hero{grid-template-columns:1fr;gap:1em}.hero img{max-height:325px;object-fit:contain;background:var(--wash)}
+ h1,h2{font-size:2em}.thumbs{grid-template-columns:1fr}.thumbs figure{grid-template-columns:30% 1fr}
+ .spread{align-items:flex-start;flex-direction:column;gap:.35em}
+ td,th{padding:.4em .28em}th{font-size:.82em}table{font-size:.83em}
+ .phone{display:block}.gauges{display:none}.small{font-size:.9em}.scale{display:none}.split figcaption{text-align:left}
+}
+@page{size:A4;margin:12mm 15mm 11mm}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{background:white;font-size:10.1pt;line-height:1.32}
+ nav,.screen{display:none}article{width:180mm;padding:0;margin:0;min-height:271mm;display:flex;flex-direction:column}
+ article+article{break-before:page}footer{margin-top:auto}
+ a{color:inherit;text-decoration:none}.hero .action{display:none}.hero{grid-template-columns:1fr 32%;margin:.4em 0 1em;gap:1.5em}
+ h1,h2{font-size:2.1em}.section{margin-top:1em;padding-top:.95em}.safety{margin:.85em 0}
+ .steps li+li{margin-top:.55em}.scale svg{width:50mm}.gauges{width:180mm}.thumbs{margin:.65em 0}
+ .split img{height:40mm}.small,figcaption{font-size:.9em}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Guide"><a href="#print">Print files</a><a href="#paint">Markings</a><a href="#assembly">Assembly</a><a href="#wires">Wire gauges</a><a href="gold-2-v23.html">3D viewer ↗</a><a href="gold-2-v23-guide.pdf">A4 PDF ↓</a></nav>
+<main>
+<article id="print">
+<header><span><b></b>MildCountry &nbsp; / &nbsp; V2.3</span><span>01 &nbsp; Print &amp; finish</span></header>
+<section class="hero">
+<div>
+<h1>Gold #2</h1>
+<p class="lead">The new head has larger lobe windows and no side pads. The black stem has two recesses for white paint.</p>
+<a class="action" href="MildCountry%20V2.3%20Gold%202%20Upgrade%20A1.3mf" download>Download the eight-part upgrade ↓</a>
+<h3>Upgrade a V2.2 cam</h3>
+<p>Keep the trigger, both spacers, both axles, the screw and its nut. Check the split axle tips before reuse. Replace damaged parts.</p>
+<p>Print the three upgrade plates once each. Change spools between plates. Each plate uses one color throughout.</p>
+<p class="small"><b>8 parts</b> &nbsp;·&nbsp; 47.97 g PETG &nbsp;·&nbsp; 3 h 09 min on the A1</p>
+</div>
+<a href="gold-2-v23.html" aria-label="Inspect the complete cam in 3D"><img src="gold-23-review/assembly.webp" alt="Gold lobes, white caps, original trigger and black stem with white WC paint."></a>
+</section>
+<h3>Upgrade plates</h3>
+<table>
+<thead><tr><th>Plate</th><th>Parts</th><th>PETG</th><th>Time</th></tr></thead>
+<tbody>
+<tr><td>1 &nbsp;<i class="dot"></i>Gold</td><td>04, 06, 08, 10 · Four lobes</td><td>21.76 g</td><td>1 h 22 min</td></tr>
+<tr><td>2 &nbsp;<i class="dot white"></i>White</td><td>07, 11 · Two caps</td><td>4.27 g</td><td>21 min</td></tr>
+<tr><td>3 &nbsp;<i class="dot black"></i>Black</td><td>01, 02 · Stem and bridge</td><td>21.94 g</td><td>1 h 26 min</td></tr>
+</tbody>
+</table>
+<p class="small">Open the 3MF as a project. Use the A1, a 0.4 mm nozzle, textured PEI and 100% scale. Keep the saved orientations, groups and supports. The left column of gold lobes goes on the left side.</p>
+<section class="section">
+<div class="spread"><h3>Print a complete cam</h3><a class="small screen" href="MildCountry%20V2.3%20Gold%202%20STLs.zip" download>13 single-body STLs ↓</a></div>
+<p><b><a href="MildCountry%20V2.3%20Gold%202%20By%20color%20A1.3mf" download>By color</a></b> · Plate 2 also includes the axles and spacers. Plate 4 prints the V2.2 trigger with its flush lettering. If you have that trigger, skip plate 4.</p>
+<p><b><a href="MildCountry%20V2.3%20Gold%202%20A1.3mf" download>One plate</a></b> · Keep <b>By object</b> and automatic filament switching on. Use black in slot 1, white in 2 and gold in 3. Print the black group last. Check the sequence in Preview.</p>
+<p class="small">Bambu Studio estimates 3 h 46 min and 61.75 g for the full single plate. Only the trigger uses two colors. Use a 3MF for its lettering.</p>
+</section>
+<section class="section" id="paint">
+<h3>Paint the two recesses white</h3>
+<p>Remove the brim and supports. Clean the rail, nut slot, bearing seats and screw passage. Fill only the 0.60 mm cuts. Let the paint dry before assembly.</p>
+<div class="thumbs">
+<figure><a href="gold-2-v23.html#logo"><img src="gold-23-review/logo.webp" alt="The white ring and both bars of the WC logo."></a><figcaption><strong>Front · WC circle</strong>Keep the head up. The ring and two bars face the same way as MILDCOUNTRY.</figcaption></figure>
+<figure><a href="gold-2-v23.html#loop"><img src="gold-23-review/number.webp" alt="White 2 with the loop above it."></a><figcaption><strong>Back · Size 2</strong>Turn the cam over. Hold the loop up to read the 6 mm numeral on the nut side.</figcaption></figure>
+</div>
+</section>
+<div class="safety"><b>Tabletop toy only.</b> Never use it for climbing or load support. Keep small parts away from children.</div>
+<footer><span>Gold #2 &nbsp; / &nbsp; A1</span><a href="#assembly">Assembly &amp; gauges →</a></footer>
+</article>
+<article id="assembly">
+<header><span><b></b>MildCountry &nbsp; / &nbsp; V2.3</span><span>02 &nbsp; Assembly</span></header>
+<h2>Fit the stem and head</h2>
+<p class="lead">Hold the head up with the WC circle toward you. Axle A goes through the front hole. Axle B goes through the rear hole.</p>
+<figure class="split"><a href="gold-2-v23.html#split"><img src="gold-23-review/split.webp" alt="Exploded view along the two axles with each lobe, spacer and cap in order."></a>
+<figcaption>12 A &nbsp;·&nbsp; 07 cap &nbsp;·&nbsp; 06 outer &nbsp;·&nbsp; 05 spacer &nbsp;·&nbsp; 04 inner &nbsp;·&nbsp; <b>02 bridge</b> &nbsp;·&nbsp; 08 inner &nbsp;·&nbsp; 09 spacer &nbsp;·&nbsp; 10 outer &nbsp;·&nbsp; 11 cap &nbsp;·&nbsp; 13 B</figcaption></figure>
+<div class="safety"><b>Wear eye protection.</b> Release tension in the return rings before disassembly. Use fresh tubes for any wire you cut. Never reuse a crimped tube.</div>
+<div class="small"><b>Fastener</b> &nbsp; One #6-32 × 2 in round-head screw, a matching nut and a long #1 square driver.<br>
+<b>Returns</b> &nbsp; Four light rings with an 11 mm inside diameter and 1 mm round section.<br>
+<b>Wires</b> &nbsp; Four 180 mm lengths of 0.61 mm wire, eight fresh #2 crimp tubes and a crimper.</div>
+<section id="wires" class="section">
+<h3>Mark the wires from the lobe end</h3>
+<p class="small">Print this page on A4 at 100%. Check the 50 mm line. Align each wire with the left end of its gauge. The first two marks meet in the upper tube. The last two meet in the trigger tube.</p>
+<div class="scale"><b>50 mm</b><svg viewBox="0 0 50 4" aria-label="50 millimeter scale bar"><path d="M0 0V4M0 2H50M50 0V4" class="rule" fill="none" stroke="currentColor" stroke-width=".38"/></svg><span>All dimensions in mm</span></div>
+<svg class="gauges" viewBox="0 0 180 27" role="img" aria-label="Full-size wire gauges. Inner 28.5, 63.5, 114.5, 151.5. Outer 28.3, 63.7, 114.7, 151.7 millimeters.">
+<g transform="translate(0 6)"><text class="role" y="-1.4">Inner ×2</text><path class="rule" d="M0 0V5M0 2.5H180M180 0V5"/><path class="a" d="M28.503 0V5M63.519 0V5"/><path class="b" d="M114.466 0V5M151.497 0V5"/><g class="num"><text class="num first" x="28.503" y="-1.4">28.5</text><text class="num first" x="63.519" y="-1.4">63.5</text><text class="num" x="114.466" y="-1.4">114.5</text><text class="num" x="151.497" y="-1.4">151.5</text></g></g>
+<g transform="translate(0 20)"><text class="role" y="-1.4">Outer ×2</text><path class="rule" d="M0 0V5M0 2.5H180M180 0V5"/><path class="a" d="M28.306 0V5M63.716 0V5"/><path class="b" d="M114.663 0V5M151.694 0V5"/><text class="num first" x="28.306" y="-1.4">28.3</text><text class="num first" x="63.716" y="-1.4">63.7</text><text class="num" x="114.663" y="-1.4">114.7</text><text class="num" x="151.694" y="-1.4">151.7</text></g>
+</svg>
+<p class="phone"><b>Inner ×2</b> &nbsp; 28.5 · 63.5 · 114.5 · 151.5<br><b>Outer ×2</b> &nbsp; 28.3 · 63.7 · 114.7 · 151.7</p>
+</section>
+<ol class="steps">
+<li><b><a href="gold-2-v23.html#joint">Stem.</a></b> Slide the trigger over the stem with its finger grips toward the head. Match the rib to the rear groove. Insert the nut from the size side. Seat the stem in the bridge. Insert the screw from the top. Tighten gently.</li>
+<li><b>Axles.</b> Insert A from the left and B from the right. The grooves on A sit near the center. The grooves on B sit near the ends. Seat both collars.</li>
+<li><b>Wires.</b> Start on each lobe’s flat face. Enter the hole nearest the pivot. Loop over the saddle and return through the second hole. Align the first two marks inside one tube and crimp.</li>
+<li><b><a href="gold-2-v23.html#head">Lobes.</a></b> Fit each inner lobe on B with its stud toward the bridge. Loop its ring around A. Add the spacer. Fit the outer lobe on A with its stud toward the cap. Loop its ring around B.</li>
+<li><b>Caps.</b> Keep both wires between the lobes. Seat the large cap pocket on the outer boss at A. Check that both split tips open fully. If a hook stays bent or a cap lifts, stop.</li>
+<li><b>Trigger.</b> Thread each inner wire through the front pair on its wing. Use the rear pair for the outer wire. Loop under the saddle and back through the tube. Hold the trigger at its upper stop. Remove slack without closing a lobe. Crimp each tube.</li>
+</ol>
+<div class="safety"><b>Check without a load.</b> Compare sideways play with V2.2 at rest, halfway and at full pull. Check that all four lobes return freely. Stop for binding, cracks or loose parts. Check again after 100 cycles and an overnight rest.</div>
+<footer><span>Gold #2 &nbsp; / &nbsp; 23.64 mm travel</span><a href="gold-2-v23.html">3D assembly →</a></footer>
+</article>
+</main>
+</body>
+</html>

@@ -1,4 +1,44 @@
-# MildCountry V2 · Snap-in stem and silver trigger wires
+# MildCountry V2 · Silver trigger wires
+
+For active work, use the [MildCountry family builder](../../../../design/README.md). The [V2.4 TODO](../../../../design/products/mildcountry/TODO.md) covers the shared bridge. The files below document the earlier prints.
+
+## V2.3 Gold #2
+
+**Tabletop toy only. Never use it for climbing or load support.**
+
+[Print and assembly guide](gold-2-v23-guide.html) · [A4 guide and wire gauges](gold-2-v23-guide.pdf) · [Interactive assembly](gold-2-v23.html) · [Exploded head](gold-2-v23.html#split) · [13 STLs](MildCountry%20V2.3%20Gold%202%20STLs.zip)
+
+| Bambu A1 project | Contents | PETG | Time | Changes within plates |
+| --- | --- | ---: | ---: | ---: |
+| [V2.2 upgrade](MildCountry%20V2.3%20Gold%202%20Upgrade%20A1.3mf) | 8 parts on 3 plates | 47.97 g | 3 h 09 min | 0 |
+| [Complete kit by color](MildCountry%20V2.3%20Gold%202%20By%20color%20A1.3mf) | 13 parts on 4 plates | 61.28 g | 4 h 03 min | 3 |
+| [Complete kit on one plate](MildCountry%20V2.3%20Gold%202%20A1.3mf) | 13 parts in 4 sequential groups | 61.75 g | 3 h 46 min | 4 |
+
+These estimates use Bambu Studio 2.9.2.65, an A1, a 0.4 mm nozzle, 0.20 mm layers and textured PEI. Open one 3MF as a project. Keep the groups, orientations, supports and scale. Check the plate order and spool assignments in Preview.
+
+- **Upgrade from V2.2.** Reuse trigger 03, spacers 05 and 09, axles 12 and 13, and the #6-32 screw and nut. Check each split tip for cracks or permanent bends. Print the four gold lobes, both white caps and the black stem and bridge. Each plate uses one filament.
+- **Full kit by color.** Plate 2 adds both axles and spacers. Plate 4 prints only the V2.2 trigger. If you already have the trigger, skip plate 4.
+- **One plate.** Map slots 1–3 to black, white and gold PETG. Keep **By object** and automatic filament switching on. The order is gold lobes, white hardware, two-color trigger, then black stem and bridge. The groups have at least 75.76 mm of clearance with supports and brims. The profile requires 73 mm.
+
+The [black stem](gold-2-v23.html#unpainted) has two 0.60 mm cuts below the triangular panels. Paint the [WC ring and two bars](gold-2-v23.html#logo) white on the MILDCOUNTRY side. Paint the [6 mm numeral](gold-2-v23.html#loop) white on the nut side. Hold the loop up to read the 2. Only the original trigger uses two filaments. Its STL has no color assignments. Use the 3MF for the flush lettering.
+
+Both caps and the bridge retain their bearing seats. V2.3 removes the eight side pads and restores three larger windows per lobe. The pivot bosses, return studs, joint, trigger travel and wire paths stay the same. The 625 rigid positions cover five distributions of the 0.40 mm lateral clearance. Physical tests must establish sideways play and return behavior. Compare both revisions without a load.
+
+### Rebuild V2.3
+
+Install the [shared dependencies](../../../../shared/cams/requirements.txt). In this directory, run the following commands.
+
+```sh
+python gold_23_export.py
+python gold_23_view.py
+python check_gold_23.py
+```
+
+For the guide images and PDF, run `python gold_23_view.py --shots` with Playwright and Chromium. Set `CHROMIUM_BIN` to use an existing Chromium executable.
+
+Slice each project separately with Bambu Studio. For the CLI, use `--orient 0 --arrange 0 --slice 0`. Run `python check_gold_23_plate.py OUTPUT_DIR` for each directory with `result.json` and the plate G-code. The check reads filament changes, spacing, trigger lettering and both engraving depths from the toolpaths.
+
+The [assembly](gold_23.py) uses the [head](gold_23_head.py), [stem and bridge](gold_23_stem.py) and [V2.2 trigger](gold_2_trigger.py). The V2.2 generators still include the pads by default.
 
 ## Gold #2 with a recessed stem screw
 

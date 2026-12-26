@@ -4,8 +4,11 @@
 
 Choose a product for its print files, assembly steps and editable source.
 
+**MildCountry Red #1, Gold #2 and Blue #3** share a [parametric family builder](design/README.md). Run `python -m design build mildcountry --all` to regenerate all three kits. See the [shared parts](design/README.md#where-to-make-a-change) and [V2.4 bridge TODO](design/products/mildcountry/TODO.md).
+
 | Product | Design | Print files |
 | --- | --- | --- |
+| [MildCountry V2.3 Gold #2](cams/MildcountryV2/docs/metal-study/gold-2-v23-guide.html) | Larger lobe windows, flat bearing faces and a black stem with two paint recesses. [3D assembly](cams/MildcountryV2/docs/metal-study/gold-2-v23.html) · [A4 guide](cams/MildcountryV2/docs/metal-study/gold-2-v23-guide.pdf) | [Eight-part upgrade](cams/MildcountryV2/docs/metal-study/MildCountry%20V2.3%20Gold%202%20Upgrade%20A1.3mf) · [By color](cams/MildcountryV2/docs/metal-study/MildCountry%20V2.3%20Gold%202%20By%20color%20A1.3mf) · [One plate](cams/MildcountryV2/docs/metal-study/MildCountry%20V2.3%20Gold%202%20A1.3mf) · [STLs](cams/MildcountryV2/docs/metal-study/MildCountry%20V2.3%20Gold%202%20STLs.zip) |
 | [MildCountry V2.2 Gold #2](cams/MildcountryV2/docs/metal-study/next-iteration.html) | Recessed #6-32 stem screw, eight curved pads and two-color trigger. [3D assembly](cams/MildcountryV2/docs/metal-study/gold-2-v22.html) · [Wire gauges](cams/MildcountryV2/docs/metal-study/next-iteration.html#batch) | [One-plate A1 project](cams/MildcountryV2/docs/metal-study/MildCountry%20V2.2%20Gold%202%20A1.3mf) · [13 STLs](cams/MildcountryV2/docs/metal-study/MildCountry%20V2.2%20Gold%202%20STLs.zip) |
 | [MildCountry V2.1 Blue #3](cams/MildcountryV2/docs/metal-study/blue-3-iteration.md) | Printed snap axles and a flat-printed replacement stem. [Assembly guide](cams/MildcountryV2/docs/metal-study/bench-guide.html) · [A4 PDF](cams/MildcountryV2/docs/metal-study/bench-guide.pdf) | [A1 stem fit check](cams/MildcountryV2/docs/metal-study/V2.1%20Blue%203%20-%20Stem%20fit%20check%20A1.3mf) · [Replacement stem](cams/MildcountryV2/docs/metal-study/V2.1%20Blue%203%20-%20Replacement%20stem%20A1.3mf) |
 | [MildCountry V2](cams/MildcountryV2/README.md) | Twin axles and a thumb loop. Choose the [silver-wire prototype](cams/MildcountryV2/docs/metal-study/README.md) or the [original cord kits](cams/MildcountryV2/README.md#original-cord-kits). | [Gold #2 screw kit](cams/MildcountryV2/docs/metal-study/Gold%202%20prototype%20A1.3mf) · [Cord kits #1–3](cams/MildcountryV2/prints/complete/) |
@@ -29,6 +32,7 @@ Product folders contain the CAD source in `src/` and the print files in `prints/
 
 - [MildCountry V2.2](cams/MildcountryV2/docs/metal-study/gold_2.py) uses Python. See the [Gold #2 build commands](cams/MildcountryV2/docs/metal-study/README.md#gold-2-with-a-recessed-stem-screw).
 - MildCountry V2 uses Python for both the [silver-wire prototype](cams/MildcountryV2/docs/metal-study/mechanism.py) and the [original cord kits](cams/MildcountryV2/src/model.py).
+- [MildCountry family](design/products/mildcountry/assemblies/cam.py) uses [three size specifications](design/products/mildcountry/specs.py). The [Gold V2.3 reference](cams/MildcountryV2/docs/metal-study/README.md#v23-gold-2) provides the print baseline.
 - [MildCountry Legacy](cams/MildcountryLegacy/src/), [BlockDiamond](carabiners/BlockDiamond/src/) and [Cam D](carabiners/CamD/src/) use OpenSCAD. MildCountry Legacy and Cam D share the [mark artwork](shared/artwork.scad).
 - [Toytem](cams/Toytem/src/) and [Needle](cams/Needle/src/) use Python. Their [workshop guide](shared/cams/README.md) covers the shared model, fit gauge, viewer and verification commands.
 

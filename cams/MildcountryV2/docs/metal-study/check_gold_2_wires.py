@@ -69,7 +69,7 @@ def _clear(first, second, context, limit=0.05):
         assert gap > 0.002, (*context, gap)
 
 
-def sweep(gaps, positions=125):
+def sweep(gaps, positions=125, *, gold=gold):
     """Return the smallest upper crimp gap and largest wire length variation."""
     assert positions >= 2
     assert a.WIRE <= a.STRANDS and a.STRANDS + a.WIRE < a.TUBE[1]
@@ -133,9 +133,9 @@ def sweep(gaps, positions=125):
     return closest, np.ptp(lengths, axis=0).max()
 
 
-def check(positions=125):
+def check(positions=125, *, gold=gold):
     for gaps in STACKS:
-        closest, change = sweep(gaps, positions)
+        closest, change = sweep(gaps, positions, gold=gold)
         print(
             f"{positions} poses, gaps {np.round(gaps, 2)} mm. "
             f"Upper crimp to inner lobe {closest:.3f} mm, "

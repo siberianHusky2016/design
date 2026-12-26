@@ -4,7 +4,17 @@
 
 [Compare V2 with the Wild Country Friend #2](../../shared/cams/docs/comparison.html#friend-2) · [Compare the V2 cord kit](../../shared/cams/docs/comparison.html#friend-2-cord) · [Single-axle Legacy kits](../MildcountryLegacy/README.md)
 
+## Current silver-wire family
+
+[Build all three sizes](../../design/README.md) · [Shared assembly](../../design/products/mildcountry/assemblies/cam.py) · [Size parameters](../../design/products/mildcountry/specs.py) · [Illustrated parts](docs/MildCountry%20parts%20guide.pdf) · [V2.4 TODO](../../design/products/mildcountry/TODO.md)
+
+Run `python -m design build mildcountry --all` from the repository root. Open `build/mildcountry/index.html` for the print files, viewer and wire marks for each size. Red and Blue are prototypes. The three kits share seven printed pieces. The bridge still varies by size.
+
 ## Silver-wire prototype
+
+**V2.3 Gold #2** · [Eight-part A1 upgrade](docs/metal-study/MildCountry%20V2.3%20Gold%202%20Upgrade%20A1.3mf) · [Full kit by color](docs/metal-study/MildCountry%20V2.3%20Gold%202%20By%20color%20A1.3mf) · [One plate](docs/metal-study/MildCountry%20V2.3%20Gold%202%20A1.3mf) · [13 STLs](docs/metal-study/MildCountry%20V2.3%20Gold%202%20STLs.zip) · [Assembly guide](docs/metal-study/gold-2-v23-guide.html) · [A4 PDF](docs/metal-study/gold-2-v23-guide.pdf) · [3D assembly](docs/metal-study/gold-2-v23.html)
+
+The upgrade keeps the V2.2 trigger, axles, spacers and fastener. Print one color per plate. The new caps and bridge omit all eight side pads. Three windows on each lobe return to their original size. Paint the [WC circle](docs/metal-study/gold-2-v23.html#logo) and [size 2](docs/metal-study/gold-2-v23.html#loop) white. Page 2 of the PDF has the wire gauges. [Compare the print options and rebuild the kit](docs/metal-study/README.md#v23-gold-2).
 
 **V2.2 Gold #2 with printed axles and a recessed stem screw** · [A1 project](docs/metal-study/MildCountry%20V2.2%20Gold%202%20A1.3mf) · [13 STLs](docs/metal-study/MildCountry%20V2.2%20Gold%202%20STLs.zip) · [Assembly guide and wire gauges](docs/metal-study/next-iteration.html) · [Interactive assembly](docs/metal-study/gold-2-v22.html). Use one uncut #6-32 × 2 in round-head screw and a matching hex nut. [See the longitudinal joint](docs/metal-study/gold-2-v22.html#joint). The [single plate](docs/metal-study/gold-2-review/plate-map.png) prints four groups in order. Keep the two-color grip last. Print the guide on A4 at 100% for the wire marks on page 6.
 

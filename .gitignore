@@ -9,3 +9,6 @@ __pycache__/
 
 # Local bucket grip plate prepared for A1 White PLA.
 /prints/bucket-grip/Bucket Grip V2 - A1 White PLA.3mf
+
+# Local CAD builds and test results. Historical kit files remain tracked.
+/build/

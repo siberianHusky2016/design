@@ -41,7 +41,8 @@ def stack(gaps=NOMINAL):
 
 
 @lru_cache(None)
-def build(gaps=NOMINAL):
+def build(gaps=NOMINAL, *, head=head, stem=stem):
+    """Use the same stack and part numbering for both Gold revisions."""
     inner, washer, outer = stack(gaps)
     parts = [
         a.Item("Stem", stem.stem(), m.front(a.SIDE), COLORS["Black"], "fixed"),
@@ -150,13 +151,15 @@ def hardware():
     )
 
 
-def transforms(t, gaps=NOMINAL):
+def transforms(t, gaps=NOMINAL, *, parts=None):
+    if parts is None:
+        parts = build(gaps)
     move = {"fixed": a.pose(), "slider": a.pose(y=GOLD.rest - GOLD.pull(t))}
     for h, group in ((-1, "inner"), (1, "outer")):
         move[group] = a.pose(x=-h * m.HALF, a=-h * t * GOLD.sweep) @ a.pose(
             x=h * m.HALF
         )
-    return [move[p.group] @ p.matrix for p in build(gaps) + hardware()]
+    return [move[p.group] @ p.matrix for p in parts + hardware()]
 
 
 def paths(t, frames=False, gaps=NOMINAL):

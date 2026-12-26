@@ -17,7 +17,7 @@ from shapely.geometry import LineString, Polygon
 
 from cams.MildcountryV2.src import model
 from cams.MildcountryV2.src.model import PALETTE
-from cams.Toytem.src.bambu_project import ORIGINS, SETTINGS, write_project
+from design.components.printing.bambu import ORIGINS, SETTINGS, write_project
 from shared.cams.grip_sheet import INK, RULE, SUB, line, shape, text
 from shared.cams.model import Item, circle, mesh_of, pose, post, prism, rounded
 from shared.cams.verify import check_handedness, check_spacing, load_plate

@@ -100,7 +100,7 @@ def profile():
     return json.dumps(config, sort_keys=True, ensure_ascii=False)
 
 
-def placed(number, x, y, rotation):
+def placed(number, x, y, rotation, *, g=g):
     """Use one transform for the full solid and every matching filament volume."""
     part = g.build()[number - 1]
     mat = np.eye(4)

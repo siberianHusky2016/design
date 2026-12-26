@@ -12,7 +12,7 @@ import gold_2 as kit
 from cams.MildcountryV2 import verify
 
 
-def motion():
+def motion(*, kit=kit):
     for gaps in wires.STACKS:
         pieces = kit.build(gaps) + kit.hardware()
         assert len(pieces) == 15
