@@ -5,11 +5,11 @@
 | | |
 |---|---|
 | Printed | 43 parts for the original Red #2 with two lobe sizes |
-| Version | [Original kit](../../cams/Toytem/prints/%232%20Red/Toytem%202.3mf), with the rear TOY text removed. This change landed in `420c2cb`. |
+| Version | [Original kit](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/Toytem/prints/%232%20Red/Toytem%202.3mf), with the rear TOY text removed. This change landed in `420c2cb`. |
 | Printer | Bambu Lab A1. The three Mac projects below replace the stock P1S setup. |
-| [Black PETG](plates/Toytem%202%20-%2001%20Black%20-%20A1%20PETG.3mf) | 33 parts, 43.16 g, 2 h 39 min estimated. The axle had a 2.5 mm brim. |
-| [White PLA](plates/Toytem%202%20-%2002%20White%20-%20A1%20PLA.3mf) | Four lobes and two axle caps, 10.78 g, 42 min estimated |
-| [Red PETG](plates/Toytem%202%20-%2003%20Red%20-%20A1%20PETG.3mf) | Four links, 8.55 g, 26 min 35 s estimated |
+| [Black PETG](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/print-log/2026-12-22-toytem-red-first/plates/Toytem%202%20-%2001%20Black%20-%20A1%20PETG.3mf) | 33 parts, 43.16 g, 2 h 39 min estimated. The axle had a 2.5 mm brim. |
+| [White PLA](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/print-log/2026-12-22-toytem-red-first/plates/Toytem%202%20-%2002%20White%20-%20A1%20PLA.3mf) | Four lobes and two axle caps, 10.78 g, 42 min estimated |
+| [Red PETG](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/print-log/2026-12-22-toytem-red-first/plates/Toytem%202%20-%2003%20Red%20-%20A1%20PETG.3mf) | Four links, 8.55 g, 26 min 35 s estimated |
 | Feedback | 22 Dec 2026, 11:01 and 11:37 |
 | Source chats | Mac · `01a29c9c-4664-7f80-b341-c9fac8b7a1b7` "Remove TOY text and plan printing"<br>Mac · `01a29f0b-67f1-74c0-9e22-2c7082c8b20a` "I printed a red totem. There are some improvements I think…" |
 | Next print | [Black Oxide, first plate](../2026-12-22-toytem-red-oxide/README.md) |
@@ -63,7 +63,7 @@ After the first attempt
 
 ## Findings and plan
 
-[Black Oxide](../../cams/Toytem/prints/Red-2-Oxide/README.md) reduced the kit from 43 printed parts to 15 in `01ff5c2`.
+[Black Oxide](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/Toytem/prints/Red-2-Oxide/README.md) reduced the kit from 43 printed parts to 15 in `01ff5c2`.
 The [next set of white and red parts](../2026-12-23-toytem-red-imperial/README.md) used different screws. The prototype was built. The original chats do not report how the joints performed.
 
 | # | Observation | Change | Result |

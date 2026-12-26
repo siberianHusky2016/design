@@ -5,11 +5,11 @@
 | | |
 |---|---|
 | Job | The complete V2.5 Red #1 kit |
-| Version | `41704df`, [one-plate project](../../releases/mildcountry/v2.5/1-red/MildCountry%20V2.5%20Red%201%20A1.3mf) |
+| Version | `41704df`, [one-plate project](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/releases/mildcountry/v2.5/1-red/MildCountry%20V2.5%20Red%201%20A1.3mf) |
 | Printer | Bambu Lab A1, black, white and red PETG. 13 parts, 57.66 g, 5 filament changes, 4 h 12 min 27 s estimated in the final Mac slice. |
 | Changed from the plan | The Mac verified the source project hash. Bed leveling on, timelapse off. |
 | Source chats | Dev VM · `01a2b0c9-fe2b-77c2-9300-bae96409f119` "Choose which design to print first"<br>Mac · `01a2b0db-0074-7b80-b3c2-f17244e28e86` "Prepare Toytem Red V4.1 for printing" |
-| Assembly | [Guide](../../releases/mildcountry/v2.5/1-red/assembly.html) |
+| Assembly | [Guide](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/releases/mildcountry/v2.5/1-red/assembly.html) |
 
 ## What I said
 

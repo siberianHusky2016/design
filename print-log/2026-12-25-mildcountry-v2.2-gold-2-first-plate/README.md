@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| Job | 25 Dec 2026, about 03:00. Nine parts on the [Mac PETG plate](plates/MildCountry%20V2.2%20-%20Orange%202%20-%20A1%20Ready.3mf). |
-| Version | `6324de9`, [original one-plate kit](../../cams/MildcountryV2/docs/metal-study/MildCountry%20V2.2%20Gold%202%20A1.3mf) |
+| Job | 25 Dec 2026, about 03:00. Nine parts on the [Mac PETG plate](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/print-log/2026-12-25-mildcountry-v2.2-gold-2-first-plate/plates/MildCountry%20V2.2%20-%20Orange%202%20-%20A1%20Ready.3mf). |
+| Version | `6324de9`, [original one-plate kit](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/MildcountryV2/docs/metal-study/MildCountry%20V2.2%20Gold%202%20A1.3mf) |
 | Printer | Bambu Lab A1, black and white PETG. 41.47 g, 2 h 34 min, six filament changes estimated. |
 | Changed from the plan | Orange PLA lobes on a separate plate. Solid black stem and loop. Black trigger with white lettering. |
 | Feedback | 25 Dec 2026, 11:34 |

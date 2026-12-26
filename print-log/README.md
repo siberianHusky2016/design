@@ -2,7 +2,7 @@
 
 **[Lessons from the prints](LESSONS.md)** · [Open questions](#missing-feedback) · [Add a print](#add-a-print)
 
-Each entry keeps the original feedback with the photos, plate files and follow-up results.
+Each entry keeps the original feedback, photos and results. Plate links open the exact files in Git history.
 The cams and clips are tabletop toys. Never use them for climbing.
 
 ## Prints
@@ -48,7 +48,7 @@ Mac · `01a21ee1-e8b1-7091-a17e-97cfb3ae359a` "Inspect OpenSCAD tools and design
 > I am printing the carabiner. Just the basic one (of the three). can you give me the printing files?
 > Also, I have Navy blue, red, white, black, which colors I should use?
 
-The chat identifies the [Standard D](../carabiners/BlockDiamond/prints/BlockDiamond%20-%20Standard%20D.3mf). It does not establish which file ran or how it turned out.
+The chat identifies the [Standard D](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/carabiners/BlockDiamond/prints/BlockDiamond%20-%20Standard%20D.3mf). It does not establish which file ran or how it turned out.
 This is separate from Cam D.
 
 </details>
@@ -58,14 +58,14 @@ The November pin revisions and the 12 Dec travel stops appear only in design dis
 
 ### Sources
 
-The `plates/` folders hold the recovered A1 projects from the Mac. Design links identify the starting files.
+The recovered A1 projects from the Mac are [in Git history](https://github.com/siberianHusky2016/design/tree/429abb1144e8164fc39dfe5565591af727318cd4/print-log). Design links identify the starting files.
 The projects record the layout and settings. They do not prove that a job finished.
 The Mac chats preserved JPEG copies of IMG_2796, IMG_2797 and IMG_2821. The original HEIC files were unavailable.
 Two Toytem prompts display the original chat titles in place of internal links. Later recollections have their own dates.
 
 ## Add a print
 
-1. **When the job starts,** copy [TEMPLATE.md](TEMPLATE.md) to `YYYY-MM-DD-model-version-size/README.md`. Record the commit, filament and printer changes. Link the exact 3MF. If the plate changed, save the new project under `plates/`. List what to check.
+1. **When the job starts,** copy [TEMPLATE.md](TEMPLATE.md) to `YYYY-MM-DD-model-version-size/README.md`. Record the commit, filament and printer changes. Link the exact 3MF. If the plate changed, commit the exact project and link to that commit. List what to check.
 2. **When you inspect it,** paste your feedback word for word. Add the photos with [add_photos.py](add_photos.py).
 
    ```bash
@@ -79,7 +79,7 @@ Two Toytem prompts display the original chat titles in place of internal links. 
 
 - **Never edit the quoted feedback,** typos included. Corrections go below it.
 - **Keep what was seen apart from why it happened.** Write "likely" until a test confirms the cause. Say so when an agent spotted something I did not.
-- **Record what was really printed.** A plate changed on the Mac is a different print. Save its 3MF in the repo.
+- **Record what was really printed.** A plate changed on the Mac is a different print. Use a commit link to its 3MF. Keep only current print files in the working tree.
 - **A finding stays open until a print settles it.** A CAD change or a passing check does not close it.
 - **Failed prints get an entry too.**
 

@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Printed | White gate first, then an orange frame with white inlays, on 25 Dec 2026 |
-| Version | [Orange and white A1 project](plates/MildCountry%20Cam%20D%20-%20Orange%20with%20White%20Gate%20-%20A1.3mf). The Mac used the [revised artwork](../../cams/MildcountryV2/docs/metal-study/blue-3-clip.svg) before the shared update in `9f11149`. |
+| Version | [Orange and white A1 project](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/print-log/2026-12-25-cam-d-orange-white/plates/MildCountry%20Cam%20D%20-%20Orange%20with%20White%20Gate%20-%20A1.3mf). The Mac used the [revised artwork](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/MildcountryV2/docs/metal-study/blue-3-clip.svg) before the shared update in `9f11149`. |
 | Printer | Bambu Lab A1, Jade White and Pumpkin Orange PLA. 9.56 g, 38 min 19 s, seven filament changes estimated. |
 | Changed from the plan | The Mac project reduced the rating letters from 4.20 to 3.29 mm tall and the strokes from 0.84 to 0.64 mm. |
 | Feedback | 25 Dec 2026, 17:47 |

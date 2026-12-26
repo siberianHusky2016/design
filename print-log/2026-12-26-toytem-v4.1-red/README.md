@@ -5,13 +5,13 @@
 | | |
 |---|---|
 | Printed | The good parts from the [overnight plate](../2026-12-26-toytem-v4.1-red-overnight/README.md), plus two short reprints |
-| [Reprint 1](../2026-12-26-toytem-v4.1-red-springs/README.md) | [Two springs and a Cam D frame](../../cams/Toytem/prints/Red-V4.1/Toytem%20Red%20V4.1%20-%202%20springs%20and%20Cam%20D%20-%20A1.3mf), about 50 min, 8.72 g |
-| [Reprint 2](../2026-12-26-toytem-v4.1-red-pins/README.md) | [Trigger pins 14 and 15](../../cams/Toytem/prints/Red-V4.1/Toytem%20Red%20V4.1%20-%20Trigger%20pins%2014%20and%2015%20-%20A1.3mf), 0.30 g. The first pair was lost during assembly. |
+| [Reprint 1](../2026-12-26-toytem-v4.1-red-springs/README.md) | [Two springs and a Cam D frame](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/Toytem/prints/Red-V4.1/Toytem%20Red%20V4.1%20-%202%20springs%20and%20Cam%20D%20-%20A1.3mf), about 50 min, 8.72 g |
+| [Reprint 2](../2026-12-26-toytem-v4.1-red-pins/README.md) | [Trigger pins 14 and 15](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/Toytem/prints/Red-V4.1/Toytem%20Red%20V4.1%20-%20Trigger%20pins%2014%20and%2015%20-%20A1.3mf), 0.30 g. The first pair was lost during assembly. |
 | Version | V4.1. Both reprint files were committed in `9f11149`. |
 | Printer | Bambu Lab A1, PETG |
 | Feedback | 26 Dec 2026, 13:40 and 13:56 |
 | Source chat | Dev VM · `01a2b415-bfbe-70c1-95ca-0a8207f7d8a2` "Refine totem cam trigger assembly" |
-| Full report | [First print report and next build plan](../../cams/Toytem/docs/v4/red-first-print.html) |
+| Full report | [First print report and next build plan](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/Toytem/docs/v4/red-first-print.html) |
 | Next print | Not printed yet |
 
 ## What I said
@@ -96,11 +96,11 @@
 
 ## Findings and plan
 
-None of these changes has been printed yet. The [full report](../../cams/Toytem/docs/v4/red-first-print.html) has the drawings and numbers.
+None of these changes has been printed yet. The [full report](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/Toytem/docs/v4/red-first-print.html) has the drawings and numbers.
 
 | # | Observation | Likely cause | Plan |
 |---|---|---|---|
-| 1 | Springs work and feel good. **I want them stronger. Main goal for the next version.** | 0.90 mm spring strip | The first width-only study gave +17.6%. [V5.0](../../releases/toytem/v5.0/before-after.html#springs) changes the radii and depth too. The model predicts +51.6% at full pull. |
+| 1 | Springs work and feel good. **I want them stronger. Main goal for the next version.** | 0.90 mm spring strip | The first width-only study gave +17.6%. [V5.0](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/releases/toytem/v5.0/before-after.html#springs) changes the radii and depth too. The model predicts +51.6% at full pull. |
 | 2 | Spring tabs needed sanding and a hammer, so the two sides do not line up | The last ten layers form only the tab, about 1.7 s each, so it may stay too hot | V5.0 tapers the tip. Try the two pocket samples first. Both tabs must seat by hand. |
 | 3 | Cracked inner lobe in IMG_2855 | I hammered the spring tab into the pocket. | **Replace the damaged lobe.** V5.0 increases the Red wall from 0.93 to 1.39 mm. |
 | 4 | Two trigger screws are one too many, and the tips wiggle | The screws sit near the center | One center screw, a nut pocket that does not go through, solid tips and a short keyed front plate |

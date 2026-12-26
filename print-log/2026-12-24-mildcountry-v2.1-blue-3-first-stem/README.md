@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Printed | V2.1 Blue #3 parts and a blue Cam D |
-| Version | [17-part Mac project](plates/Complete%2017%20-%20verified%20sequence%20A1.3mf) based on `58f50b2`, [one-swap stem trial](../../cams/MildcountryV2/docs/metal-study/MildCountry%20V2.1%20Blue%203%20-%20One-swap%20stem%20trial%20A1.3mf). |
+| Version | [17-part Mac project](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/print-log/2026-12-24-mildcountry-v2.1-blue-3-first-stem/plates/Complete%2017%20-%20verified%20sequence%20A1.3mf) based on `58f50b2`, [one-swap stem trial](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/MildcountryV2/docs/metal-study/MildCountry%20V2.1%20Blue%203%20-%20One-swap%20stem%20trial%20A1.3mf). |
 | Printer | Bambu Lab A1, blue, white and black PETG. 71.65 g and 6 h 21 min estimated, two filament changes. |
 | Changed from the plan | One plate in three groups. The frame and all four lobes shared the blue group. The clip had no black inlays. |
 | Feedback | 24 Dec 2026, 08:36–09:07 |
@@ -39,7 +39,7 @@ After the proposed repair
 | # | Problem | Likely cause | Change | Result |
 |---|---|---|---|---|
 | 1 | One split leg snapped off during insertion | Each leg had to bend 1.2 mm to enter the socket. The stem was printed upright, so its layers crossed the root of the leg. | Bend 1.2 → 0.7 mm, side clearance 0.15 → 0.30 mm, longer ramp, printed flat (`208b4d8`) | **Not enough.** The next stem went in, but [the socket chipped and the joint was flimsy](../2026-12-25-mildcountry-v2.1-blue-3-complete/README.md). |
-| 2 | Clip came out in one color | The Mac project groups the frame with the blue lobes. Only the stock project has a second filament for the letters. | Print the clip from its [own project](../../carabiners/CamD/prints/Cam%20D%20%233%20with%20Gate.3mf) | No blue reprint recorded. The [orange clip](../2026-12-25-cam-d-orange-white/README.md) used separate inlays. |
+| 2 | Clip came out in one color | The Mac project groups the frame with the blue lobes. Only the stock project has a second filament for the letters. | Print the clip from its [own project](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/carabiners/CamD/prints/Cam%20D%20%233%20with%20Gate.3mf) | No blue reprint recorded. The [orange clip](../2026-12-25-cam-d-orange-white/README.md) used separate inlays. |
 | 3 | A fringe on the white parts was hard to remove. | The small fittings shared the upright stem’s 6 mm brim and 0.10 mm gap. | Try a 0.20 mm gap on the small inlays. Keep the tall stem protected. | Not printed yet |
 
 **Decision:** I skipped the 20-minute fit check and printed the full replacement stem.

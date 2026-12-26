@@ -4,7 +4,7 @@
 |---|---|
 | Printed | Cam D clip in one color, red PETG |
 | Version | The markings match `3d544d2`. The [Toytem red plate](../2026-12-23-toytem-red-imperial/README.md) included a Cam D frame. |
-| Likely project | [Four links, nut tool and clip frame](../2026-12-23-toytem-red-imperial/plates/Toytem%20Red%20%2B%20Cam%20D%20Frame%20-%20A1%20PETG.3mf). The Mac started the job on 22 Dec at about 23:17. |
+| Likely project | [Four links, nut tool and clip frame](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/print-log/2026-12-23-toytem-red-imperial/plates/Toytem%20Red%20%2B%20Cam%20D%20Frame%20-%20A1%20PETG.3mf). The Mac started the job on 22 Dec at about 23:17. |
 | Feedback | 23 Dec 2026, 10:41 |
 | Source chat | Dev VM · `01a2a3fe-7348-7a63-a2e3-3b5afeea8a53` "Fix smudged carabiner text" |
 | Next print | [Blue clip with black lettering](../2026-12-23-mildcountry-v2-blue-3/README.md) |

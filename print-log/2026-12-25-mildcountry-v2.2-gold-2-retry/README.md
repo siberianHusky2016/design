@@ -6,7 +6,7 @@
 |---|---|
 | Job | 25 Dec 2026, restarted after 12:09 |
 | Printed | One black bridge, two white axles and two white end caps |
-| Project | [PETG Light Retry](plates/MildCountry%20V2.2%20-%20Orange%202%20-%20PETG%20Light%20Retry%20-%20A1.3mf), unchanged from the [canceled attempt](../2026-12-25-mildcountry-v2.2-gold-2-canceled/README.md) |
+| Project | [PETG Light Retry](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/print-log/2026-12-25-mildcountry-v2.2-gold-2-retry/plates/MildCountry%20V2.2%20-%20Orange%202%20-%20PETG%20Light%20Retry%20-%20A1.3mf), unchanged from the [canceled attempt](../2026-12-25-mildcountry-v2.2-gold-2-canceled/README.md) |
 | Printer | Bambu Lab A1, black and white PETG. 16.41 g and 1 h 14 min estimated. |
 | Changed from the first plate | Keep the four usable parts. Increase the support base density and expansion for the other five. |
 | Source chat | Mac · `01a2ac83-8faf-7d21-8a8f-d2a27a4f0935` "Prepare MildCountry cam for printing" |

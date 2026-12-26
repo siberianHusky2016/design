@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| Job | 25 Dec 2026, about 23:03. [Combined Mac plate](plates/Toytem%20Red%201.50%20V4.1%20%2B%20Cam%20D%20-%202%20red%20springs%20-%20A1.3mf) with two red springs and a red Cam D frame with black inlays. |
-| Version | [Red springs project](../../cams/Toytem/prints/Red-V4.1/Toytem%20Red%201.50%20V4.1%20Red%20springs%20A1.3mf) from `4c02fda`. The Mac omitted spare springs 12 and 13 to fit the frame. |
+| Job | 25 Dec 2026, about 23:03. [Combined Mac plate](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/print-log/2026-12-26-toytem-v4.1-red-overnight/plates/Toytem%20Red%201.50%20V4.1%20%2B%20Cam%20D%20-%202%20red%20springs%20-%20A1.3mf) with two red springs and a red Cam D frame with black inlays. |
+| Version | [Red springs project](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/Toytem/prints/Red-V4.1/Toytem%20Red%201.50%20V4.1%20Red%20springs%20A1.3mf) from `4c02fda`. The Mac omitted spare springs 12 and 13 to fit the frame. |
 | Printer | Bambu Lab A1, PETG. 16 parts, 53.89 g, 16 filament changes, 3 h 27 min estimated. |
 | Changed from the plan | The two springs were moved **inside the clip with a 1.6 mm gap**. The design calls for 4 mm. |
 | Feedback | 26 Dec 2026, about 01:58, while the job was still running |

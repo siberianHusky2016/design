@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Printed | Four parts from the [first PETG plate](../2026-12-25-mildcountry-v2.2-gold-2-first-plate/README.md), five from the [restart](../2026-12-25-mildcountry-v2.2-gold-2-retry/README.md) and four orange lobes |
-| Version | `6324de9`, [original one-plate design](../../cams/MildcountryV2/docs/metal-study/MildCountry%20V2.2%20Gold%202%20A1.3mf) |
-| Printer | Bambu Lab A1. Black and white PETG. The [orange PLA plate](plates/MildCountry%20V2.2%20-%20Orange%202%20-%20PLA%20Lobes%20-%20A1.3mf) started at about 13:40. It used an estimated 23.58 g and 1 h 18 min. |
+| Version | `6324de9`, [original one-plate design](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/MildcountryV2/docs/metal-study/MildCountry%20V2.2%20Gold%202%20A1.3mf) |
+| Printer | Bambu Lab A1. Black and white PETG. The [orange PLA plate](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/print-log/2026-12-25-mildcountry-v2.2-gold-2/plates/MildCountry%20V2.2%20-%20Orange%202%20-%20PLA%20Lobes%20-%20A1.3mf) started at about 13:40. It used an estimated 23.58 g and 1 h 18 min. |
 | Changed from the plan | The Mac split PETG and PLA into separate jobs. The solid black stem saved purges but lost the logo and number. The trigger kept its white lettering. |
 | Feedback | 25 Dec 2026, about 18:19 |
 | Source chats | Dev VM · `01a2afee-6e1c-7261-959a-45fb87df4bca` "Improve cam support pins and markings"<br>Mac · `01a2ac83-8faf-7d21-8a8f-d2a27a4f0935` "Prepare MildCountry cam for printing" |

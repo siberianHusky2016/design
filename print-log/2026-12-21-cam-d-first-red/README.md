@@ -23,4 +23,4 @@
 |---|---|---|---|---|
 | 1 | Back lettering is too slim to read | A 0.60 mm deep engraving on the textured plate, all in one color | Letters 3.32 → 4.20 mm tall, arrow 0.55 → 0.84 mm thick, engraving 0.60 → 0.80 mm deep (`3d544d2`) | **Came back.** Still unclear on [23 Dec](../2026-12-23-cam-d-22n-red/README.md), then [too thick](../2026-12-23-mildcountry-v2-blue-3/README.md) next to the front lettering. |
 
-A 0.84 g [lettering strip](../../carabiners/CamD/prints/Cam%20D%20marking%20test.stl) was made for this check. There is no record that it was printed.
+A 0.84 g [lettering strip](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/carabiners/CamD/prints/Cam%20D%20marking%20test.stl) was made for this check. There is no record that it was printed.

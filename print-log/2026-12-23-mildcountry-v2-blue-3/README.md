@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | Printed | Blue #3 with the snap-in stem, plus a blue Cam D with black lettering |
-| Version | [V2 silver-wire study](../../cams/MildcountryV2/docs/metal-study/README.md), committed that afternoon as `10741e9` |
+| Version | [V2 silver-wire study](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/MildcountryV2/docs/metal-study/README.md), committed that afternoon as `10741e9` |
 | Printer | Bambu Lab A1, three jobs on 23 Dec |
-| [Black PETG](plates/Blue%203%20Snap%20-%20Black%20and%20Cam%20D%20Gate%20-%20A1%20PETG.3mf) | Stem, bridge, trigger, two inner lobes and a clip gate, 41.04 g |
-| [White PLA](plates/Blue%203%20-%20White%20forks%20and%20spacers%20-%20A1%20PLA.3mf) | Two forks and two spacers, 6.52 g, about 40 min |
-| [Blue and black PETG](plates/Blue%203%20-%20Four%20lobes%20and%20Cam%20D%20-%20A1%20PETG.3mf) | Four lobes and the clip frame. Blue 31.91 g and black lettering 1.73 g. Nine color changes, 1 h 56 min estimated. |
+| [Black PETG](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/print-log/2026-12-23-mildcountry-v2-blue-3/plates/Blue%203%20Snap%20-%20Black%20and%20Cam%20D%20Gate%20-%20A1%20PETG.3mf) | Stem, bridge, trigger, two inner lobes and a clip gate, 41.04 g |
+| [White PLA](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/print-log/2026-12-23-mildcountry-v2-blue-3/plates/Blue%203%20-%20White%20forks%20and%20spacers%20-%20A1%20PLA.3mf) | Two forks and two spacers, 6.52 g, about 40 min |
+| [Blue and black PETG](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/print-log/2026-12-23-mildcountry-v2-blue-3/plates/Blue%203%20-%20Four%20lobes%20and%20Cam%20D%20-%20A1%20PETG.3mf) | Four lobes and the clip frame. Blue 31.91 g and black lettering 1.73 g. Nine color changes, 1 h 56 min estimated. |
 | Changed from the plan | All four lobes in blue. The two black lobes became spares. |
 | Feedback | 23 Dec 2026, 20:35–23:25. Half assembled. |
 | Source chats | Dev VM · `01a2a682-eebc-7220-b1d6-3fb58038ef59` "Plan MildCountry cam iterations"<br>Dev VM · `01a2a61e-3365-71d3-9569-eb631a78f549` "Create Mild Country V2 assembly guide"<br>Mac · `01a29f58-637b-7ce2-a50a-8c0d7bab65ee` "Improve MildCountry V2 cam design" |
@@ -110,4 +110,4 @@ After the first half of the head
 | 6 | Wires leave little room for fingers | Anchors sit too far out | Anchors 4.1 mm closer to the stem | **Not raised again** on the V2.1 print. Finger clearance came up during the V2.4 design review. |
 | 7 | Lobes flop to one side | 0.8 mm of side play and a loose axle | Axle 5.6 → 5.8 mm, side play 0.8 → 0.4 mm, 1.2 mm bearing pockets | **Better.** Still leaned slightly on V2.1. |
 | 8 | Spacers look thick, and O-rings slide | No groove on the plain screw axle | Spacer 5 → 4 mm, a groove for each ring | Not raised again |
-| 9 | A separate stop interrupted the trigger travel. | The travel ended before the loop. | The [V2.1 trigger](../../cams/MildcountryV2/docs/metal-study/blue-3-iteration.md) stops directly on the loop junction. | Not raised again |
+| 9 | A separate stop interrupted the trigger travel. | The travel ended before the loop. | The [V2.1 trigger](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/MildcountryV2/docs/metal-study/blue-3-iteration.md) stops directly on the loop junction. | Not raised again |

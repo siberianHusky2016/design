@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Printed | A new stem for V2.1 Blue #3, then the first full assembly |
-| Version | `208b4d8`, [two-color A1 project](plates/V2.1%20Blue%203%20-%20Replacement%20stem%20-%20White%20loop%20black%20shaft%20A1.3mf) based on the [single-color file](../../cams/MildcountryV2/docs/metal-study/V2.1%20Blue%203%20-%20Replacement%20stem%20A1.3mf) |
+| Version | `208b4d8`, [two-color A1 project](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/print-log/2026-12-25-mildcountry-v2.1-blue-3-complete/plates/V2.1%20Blue%203%20-%20Replacement%20stem%20-%20White%20loop%20black%20shaft%20A1.3mf) based on the [single-color file](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/MildcountryV2/docs/metal-study/V2.1%20Blue%203%20-%20Replacement%20stem%20A1.3mf) |
 | Printer | Bambu Lab A1, 24 Dec at about 09:18. White loop and black shaft, 29.98 g PETG, 34 changes, 1 h 57 min estimated. |
 | Changed from the plan | The [first plate](../2026-12-24-mildcountry-v2.1-blue-3-first-stem/README.md) supplied the bridge and trigger. The replacement was one flat stem with a white loop. The fit check was skipped. |
 | Feedback | 25 Dec 2026, 00:39–01:46 |

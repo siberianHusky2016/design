@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Printed | One stem, one thumb loop, a cross clip and two triggers |
-| Version | `2fd3f05`, [black plate](../../cams/Toytem/prints/Red-2-Oxide/01%20Black%20A1.3mf) |
+| Version | `2fd3f05`, [black plate](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/Toytem/prints/Red-2-Oxide/01%20Black%20A1.3mf) |
 | Printer | Bambu Lab A1, black PETG, 54.12 g estimated |
 | Feedback | 22 Dec 2026, 21:06 |
 | Source chat | Mac · `01a29f0b-67f1-74c0-9e22-2c7082c8b20a` "I printed a red totem. There are some improvements I think…" |

@@ -34,7 +34,7 @@
 
 ## Findings and plan
 
-The [revision](https://github.com/siberianHusky2016/design/commit/18f25a74ab1ac6439cef8600a337c06de16648b2) changed the design that evening. The [replacement links, lobes and stem](../../cams/MildcountryLegacy/README.md) have no recorded physical test.
+The [revision](https://github.com/siberianHusky2016/design/commit/18f25a74ab1ac6439cef8600a337c06de16648b2) changed the design that evening. The [replacement links, lobes and stem](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/MildcountryLegacy/README.md) have no recorded physical test.
 
 | # | Observation | Change in `18f25a7` | Result |
 |---|---|---|---|
