@@ -1,0 +1,92 @@
+"""Smoke-test the built offline viewer with Playwright and Chromium."""
+
+import os
+import sys
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from playwright.sync_api import sync_playwright
+
+
+def check(page, directory):
+    info = sorted(directory.glob("*/assembly.html"))
+    assert len(info) == 3
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.set_default_timeout(10000)
+    page.goto((directory / "family.html").as_uri())
+    page.wait_for_selector("canvas")
+    assert page.locator("#legend button").count() == 3
+    assert page.locator("#sizes [aria-pressed=true]").inner_text() == "All three"
+
+    def click(attr, value):
+        page.locator(f'[data-{attr}="{value}"]').click()
+
+    click("zone", "head")
+    click("pull", 100)
+    readings = page.locator("#legend span").all_text_contents()
+    assert len(set(readings)) == 3
+    assert all(t.split(" / ")[0] == t.split(" / ")[1].split()[0] for t in readings)
+    for number, travel in enumerate(readings, 1):
+        click("size", number)
+        assert page.locator("#travel").inner_text() == travel
+        assert (
+            page.locator('[data-zone="head"]').get_attribute("aria-pressed") == "true"
+        )
+    click("size", "compare")
+    click("zone", "fingers")
+    click("finger", 2)
+    assert all(
+        float(t.split()[0]) > 0
+        for t in page.locator("#legend span").all_text_contents()
+    )
+
+    page.locator("#list button").filter(has_text="Left inner lobe").click()
+    page.locator("#solo").click()
+    for size in ("compare", "3", "compare"):
+        click("size", size)
+        assert page.evaluate(
+            """columns.every(m => m.items.filter(i=>i.object.visible).length === 1
+                && m.items.find(i=>i.object.visible).name === "Left inner lobe")"""
+        )
+    page.locator("#clear").click()
+    click("offset", 100)
+    assert page.evaluate("columns.every(m => m.axes.every(line => line.visible))")
+    click("offset", 0)
+    for width in (320, 375, 910, 1440):
+        page.set_viewport_size({"width": width, "height": 840})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert page.evaluate(
+            """[...document.querySelectorAll("#legend button, #sizes button")]
+                .every(b => b.getBoundingClientRect().right <= innerWidth)"""
+        )
+    for number, view in enumerate(info, 1):
+        page.goto(view.as_uri() + "#fingers")
+        assert page.locator("#gauge").is_visible()
+        assert page.locator("#sizes [aria-pressed=true]").get_attribute(
+            "data-size"
+        ) == str(number)
+        for target in (1, 2, 3, "compare"):
+            click("size", target)
+            links = page.locator("#downloads a").evaluate_all("a=>a.map(e=>e.href)")
+            assert len(links) == (1 if target == "compare" else 4)
+            for link in links:
+                path = Path(unquote(urlsplit(link).path))
+                folder = directory if target == "compare" else info[target - 1].parent
+                assert path.is_file() and path.parent == folder
+    assert not errors, errors
+    print("Offline comparison, shared controls, layout and print links passed.")
+
+
+if __name__ == "__main__":
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            executable_path=os.environ.get("CHROMIUM_BIN"),
+            args=[
+                "--enable-unsafe-swiftshader",
+                "--use-gl=angle",
+                "--use-angle=swiftshader",
+            ],
+        )
+        check(browser.new_page(offline=True), Path(sys.argv[1]).resolve())
+        browser.close()

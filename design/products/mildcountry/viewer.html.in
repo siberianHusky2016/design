@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{model}} · {{label}}</title>
+<title>MildCountry V2.5 · All sizes</title>
 <style>
 :root{color-scheme:light;--ink:#172629;--mute:#586766;--rule:#d6dcda;--sheet:#fff;--paper:#f3f4f1;--accent:#efb535}
 *{box-sizing:border-box}
@@ -99,13 +99,13 @@ footer{font-size:13px;color:var(--mute);padding:17px 2px 19px}
  .zoom,.group{gap:0;padding:2px}.tools{left:6px;right:6px;top:6px}.row{bottom:6px}
  .range input{height:30px}
 }
-.size a{font-weight:600;padding:7px 12px;color:#1c3d45;text-underline-offset:3px}
-.size a:last-child{background:#183640;border-radius:6px;color:white;text-decoration:none}
+#downloads{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 20px;padding:12px 4px 0}
+#downloads a{font-weight:600;color:#14635c;text-underline-offset:3px;font-size:14px}
 .size{justify-content:center}.options{gap:6px 12px}.options label{font-size:13px}
 #stage{background:radial-gradient(ellipse at 44% 50%,#fff,#dce4e6)}
 @media(max-width:1250px){.hint{display:none}.row{justify-content:center}}
-@media(max-width:510px){.size a{font-size:13px;padding-inline:5px}.row .group button{padding-inline:5px;font-size:12px}.row .group{gap:0}}
-@media(max-width:370px){.row .group button{font-size:11px;padding-inline:3px}.size a{font-size:11px;padding-inline:3px}}
+@media(max-width:510px){.row .group button{padding-inline:5px;font-size:12px}.row .group{gap:0}}
+@media(max-width:370px){.row .group button{font-size:11px;padding-inline:3px}}
 .row .group{justify-content:center;flex-wrap:wrap}
 @media(max-width:700px){.row .group{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.row .group button{min-height:30px}.view{grid-template-rows:minmax(425px,61svh) auto}}
 @media(min-width:891px) and (max-width:1120px){.row .group button{padding-inline:5px;font-size:12px}}
@@ -113,6 +113,25 @@ footer{font-size:13px;color:var(--mute);padding:17px 2px 19px}
 #gauge output{font-size:13px;color:#145d59;font-weight:600;background:#eef8f6f2;padding:6px 9px;border-radius:5px}
 #gauge button{padding:5px 9px;font-size:13px}
 @media(max-width:650px){#gauge{top:52px;gap:3px;flex-direction:column}#gauge output{font-size:12px;padding:3px 6px}}
+#legend{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:absolute;inset:66px 0 auto;pointer-events:none;z-index:1}
+#legend button{pointer-events:auto;justify-self:center;display:grid;gap:2px;justify-items:center;line-height:1.35;background:#ffffffd9;border:1px solid #d2dcda;padding:6px 14px;border-radius:9px}
+#legend button:hover{background:#fff;border-color:var(--color)}
+#legend b{display:flex;align-items:center;gap:7px;font-size:14px}
+#legend span{font-size:12px;font-variant-numeric:tabular-nums;color:#445856}
+.compare #stage{background:linear-gradient(90deg,transparent calc(100% - 1px),#c4d0d2 0) left center / calc(100% / 3) 100%,radial-gradient(ellipse at center,#fff,#e1e9eb) left center / calc(100% / 3) 100%}
+.compare #gauge{top:128px}
+.compare #gap{display:none}
+.compare .hint{display:none}
+.compare .row{justify-content:center}
+.size button{gap:7px}
+#sizes b{display:flex;align-items:center;gap:6px;font-weight:600}
+.size button .dot{width:10px;height:10px}
+@media(max-width:360px){#sizes b{gap:3px}.size button .dot{width:8px;height:8px}}
+@media(max-width:800px){.size button{font-size:13px;padding:8px 9px}.name small{display:none}.name{gap:6px}}
+@media(max-width:700px){header{flex-direction:column;align-items:stretch;padding:11px 0}.name small{display:block}.size button{flex:1;justify-content:center;padding:8px 4px}.size .tone{display:none}
+ #legend{top:54px}#legend button{padding:5px 3px;border:0;background:#ffffffb8}#legend b{font-size:12px;gap:5px}#legend span{font-size:11px}#legend .dot{width:8px;height:8px}
+ .compare #gauge{top:106px}#downloads{justify-content:center;gap:10px}#downloads a{font-size:12px}}
+@media(max-width:390px){#legend span{font-size:10px}.size button{font-size:12px;padding:7px 3px}}
 </style>
 </head>
 <body>
@@ -123,9 +142,9 @@ footer{font-size:13px;color:var(--mute);padding:17px 2px 19px}
    <rect x="10" y="20" width="28" height="14" rx="7" fill="#eaefed" stroke="#1e2b2e" stroke-width="2.5"/>
    <circle cx="17.5" cy="27" r="3.4" fill="#1e2b2e"/><circle cx="30.5" cy="27" r="3.4" fill="#1e2b2e"/>
   </svg>
-  <h1>{{model}}</h1><small>{{label}}</small>
+  <h1>MildCountry V2.5</h1><small id="subtitle">Assembly</small>
  </div>
- <div class="size"><!-- DOWNLOADS --></div>
+ <nav class="size" aria-label="Choose cam sizes" id="sizes"></nav>
 </header>
 <main>
  <section class="view" aria-label="Interactive cam">
@@ -139,6 +158,7 @@ footer{font-size:13px;color:var(--mute);padding:17px 2px 19px}
      <button id="out" aria-label="Zoom out">−</button><button id="fit">Reset</button><button id="in" aria-label="Zoom in">+</button>
     </div>
    </div>
+   <div id="legend" hidden></div>
    <div id="gauge" hidden>
     <div class="group" role="group" aria-label="Finger gauge diameter"><button data-finger="0">18 mm</button><button data-finger="1">20 mm</button><button data-finger="2">22 mm</button></div>
     <output id="gap"></output>
@@ -146,7 +166,7 @@ footer{font-size:13px;color:var(--mute);padding:17px 2px 19px}
    <div class="row">
     <div class="hint" id="hint">Drag to rotate · Wheel to zoom<br>Click a part to identify it</div>
     <div class="group" role="group" aria-label="Frame the view">
-     <button data-zone="all">Whole cam</button><button data-zone="head">Head</button><button data-zone="trigger">Trigger</button><button data-zone="axles">Axles</button><button data-zone="fingers">Finger fit</button><button data-zone="logo">WC logo</button><button data-zone="loop">Size {{size}}</button><button data-zone="joint">Joint</button>
+     <button data-zone="all">Whole cam</button><button data-zone="head">Head</button><button data-zone="trigger">Trigger</button><button data-zone="axles">Axles</button><button data-zone="fingers">Finger fit</button><button data-zone="logo">WC logo</button><button data-zone="loop">Size</button><button data-zone="joint">Joint</button>
     </div>
    </div>
    <div id="tooltip" hidden></div>
@@ -179,6 +199,7 @@ footer{font-size:13px;color:var(--mute);padding:17px 2px 19px}
   </div>
  </aside>
 </main>
+<nav id="downloads" aria-label="Print files" hidden></nav>
 <footer>
  <div class="stock"><span class="badge">Demo only</span><span>Tabletop toys only. Never use for climbing or load support.</span></div>
  <span>Supply paths and exploded spacing are illustrative.</span>
@@ -187,6 +208,7 @@ footer{font-size:13px;color:var(--mute);padding:17px 2px 19px}
 <script>
 "use strict";
 const {kits, shapes} = /* KITS */;
+const initialSize = /* START */, downloads = /* LINKS */;
 const $ = selector => document.querySelector(selector);
 const each = (selector, action) => document.querySelectorAll(selector).forEach(action);
 const T = THREE, V = T.Vector3, stage = $("#stage"), scene = new T.Scene();
@@ -198,7 +220,10 @@ const pad = n => String(n).padStart(2, "0");
 const clamp = (v, a, b) => Math.max(a, Math.min(v, b));
 const geometryCache = new Map();
 let renderer, size, selected, solo = false, angle, yaw, tilt, zone, zoom, bounds, raf;
-let items = [], parts = [], supplies = [], axes = [];
+const models = new Map();
+let columns = [], items = [], parts = [];
+const comparing = () => columns.length > 1;
+const label = () => comparing() ? "All three sizes" : kits[size].label;
 try {
   renderer = new T.WebGLRenderer({antialias:true, alpha:true, powerPreference:"low-power"});
   renderer.localClippingEnabled = true;
@@ -334,53 +359,74 @@ function sweep(item, step) {
   g.computeBoundingSphere();
 }
 
+// Give every column an equal viewport on the same canvas. One orthographic
+// camera fixes the scale and orientation, even when a particular cam closes.
 function schedule() {
   if (raf || !renderer) return;
   raf = requestAnimationFrame(() => {
     raf = 0;
-    renderer.render(scene, camera);
+    const w = stage.clientWidth / columns.length, h = stage.clientHeight;
+    renderer.setScissorTest(true);
+    for (const [i, model] of columns.entries()) {
+      model.root.visible = true;
+      const x = Math.round(i*w), width = Math.round((i+1)*w)-x;
+      renderer.setViewport(x,0,width,h);
+      renderer.setScissor(x,0,width,h);
+      renderer.render(scene,camera);
+      model.root.visible = false;
+    }
+    renderer.setScissorTest(false);
   });
 }
 
 let gaugeIndex = 1;
-const gauges = [-1,1].map(sign => {
-  const roll = new T.Mesh(new T.CylinderGeometry(1,1,26,96),
-    new T.MeshPhongMaterial({color:0x169d93, transparent:true, opacity:.34, depthWrite:false}));
-  roll.rotation.z = Math.PI/2;
-  for(const end of [-13,13]) {
-    const rim = new T.Mesh(new T.TorusGeometry(1,.009,8,96),new T.MeshBasicMaterial({color:0x00746b}));
-    rim.position.y = end;
-    rim.rotation.x = Math.PI/2;
-    roll.add(rim);
-  }
-  roll.visible=false;
-  scene.add(roll);
-  return {sign,roll};
-});
+function makeGauges(root) {
+  return [-1,1].map(sign => {
+    const roll = new T.Mesh(new T.CylinderGeometry(1,1,26,96),
+      new T.MeshPhongMaterial({color:0x169d93, transparent:true, opacity:.34, depthWrite:false}));
+    roll.rotation.z = Math.PI/2;
+    for(const end of [-13,13]) {
+      const rim = new T.Mesh(new T.TorusGeometry(1,.009,8,96),new T.MeshBasicMaterial({color:0x00746b}));
+      rim.position.y = end;
+      rim.rotation.x = Math.PI/2;
+      roll.add(rim);
+    }
+    roll.visible=false;
+    root.add(roll);
+    return {sign,roll};
+  });
+}
 function showGauges() {
   const on = zone === "fingers" && !solo;
   $("#gauge").hidden = !on;
-  for (const {roll} of gauges) roll.visible = on;
-  if (!on) return;
-  const {offset, gauges:probes, clearance} = kits[size].fingers;
-  const [diameter, height] = probes[gaugeIndex];
-  for (const {sign,roll} of gauges) {
-    roll.scale.set(diameter/2,1,diameter/2);
-    roll.position.set(0,parts[2].object.matrix.elements[13]+height,sign*offset);
+  const step = +$("#squeeze").value;
+  for (const model of columns) {
+    const {offset, gauges:probes, clearance} = model.kit.fingers;
+    const [diameter, height] = probes[gaugeIndex];
+    for (const {sign, roll} of model.gauges) {
+      roll.visible = on;
+      roll.scale.set(diameter/2,1,diameter/2);
+      roll.position.set(0,model.parts[2].object.matrix.elements[13]+height,sign*offset);
+    }
+    const gap = clearance[step][gaugeIndex].toFixed(2) + " mm";
+    if (!comparing()) $("#gap").textContent = gap + " to wire or crimp";
+    model.metric.textContent = on ? gap + " gap" : model.travel;
   }
   each("[data-finger]", btn=>pressed(btn,+btn.dataset.finger===gaugeIndex));
-  $("#gap").textContent = clearance[+$("#squeeze").value][gaugeIndex].toFixed(2)+" mm to wire or crimp";
 }
 each("[data-finger]", btn=>btn.onclick=()=>{gaugeIndex=+btn.dataset.finger;showGauges();schedule()});
 
 function fit() {
-  const w = stage.clientWidth, h = stage.clientHeight;
+  const w = stage.clientWidth / columns.length, h = stage.clientHeight;
   if (!w || !h || !parts.length || !bounds) return;
   const target = center.set(0, 0, 0);
   let width, height;
   if (solo) {
-    const obj = selected.object;
-    const box = obj.geometry.boundingBox.clone().applyMatrix4(obj.matrix);
+    const box = new T.Box3();
+    for (const model of columns) {
+      const obj = model.items[selected.index].object;
+      box.union(obj.geometry.boundingBox.clone().applyMatrix4(obj.matrix));
+    }
     box.getCenter(target);
     width = height = Math.max(12, box.getSize(new V()).length() * 1.15);
   } else {
@@ -388,7 +434,7 @@ function fit() {
     width = Math.max(bounds.max.x - bounds.min.x, bounds.max.z - bounds.min.z) * 1.23;
     height = bounds.max.y - bounds.min.y + 18;
     if (zone === "head") {
-      target.set(0, -3, 0); height = {{head_height}};
+      target.set(0, -3, 0); height = Math.max(...columns.map(m => m.kit.headHeight));
       width *= .89;
     } else if (zone === "fingers") {
       target.set(0,parts[2].object.matrix.elements[13]+11,0);
@@ -400,7 +446,7 @@ function fit() {
       target.set(0,-19,0); height = 95;
       width = 100 + 300 * (+$("#explode").value / 100);
     } else if (zone === "joint") {
-      target.set(0,{{joint_y}},0); width = 47; height = 80;
+      target.set(0,columns[0].kit.jointY,0); width = 47; height = 80;
     } else if (zone === "loop" || zone === "logo") {
       target.y = bounds.min.y + 38; width = 60; height = 79;
     } else if (zone === "grip") {
@@ -408,20 +454,29 @@ function fit() {
     }
     if (Math.abs(tilt) > .15) height += Math.min(width, 94)*Math.abs(Math.sin(tilt))*.65;
   }
-  const vertical = Math.max(height / (h - (w < 640 ? 155 : 112) - (zone === "fingers" ? 50 : 0)), width / (w - 22)) * h / zoom;
-  const horizontal = vertical * w / h;
-  camera.left = -horizontal/2;
-  camera.right = horizontal/2;
-  camera.top = vertical/2;
-  camera.bottom = -vertical/2;
+  // Fit into the gap between the floating toolbars. The comparison header
+  // and the gauge control consume space even on a small phone.
+  const top = (!$("#gauge").hidden ? $("#gauge") : comparing() ? $("#legend") : $(".tools"));
+  const marginTop = top.offsetTop + top.offsetHeight + 8;
+  const marginBottom = h - $(".row").offsetTop + 8;
+  const vertical = Math.max(height / Math.max(40,h-marginTop-marginBottom), width / Math.max(40,w-14)) * h / zoom;
+  const horizontal = vertical*w/h;
+  camera.left = -horizontal/2; camera.right = horizontal/2;
+  camera.top = vertical/2; camera.bottom = -vertical/2;
   camera.updateProjectionMatrix();
-  if (zone === "fingers" && !solo) target.y += vertical * .036;
-  else if (w < 640) target.y -= vertical * .044;
+  const inverted = zone === "loop";
+  target.y += (inverted ? -1 : 1) * vertical * (marginTop-marginBottom) / (2*h);
   target.add(pan);
   camera.position.set(-Math.cos(tilt)*Math.cos(yaw), Math.sin(tilt), Math.cos(tilt)*Math.sin(yaw));
   camera.position.multiplyScalar(800).add(target);
   camera.up.set(0, zone === "loop" ? -1 : 1, 0); camera.lookAt(target);
   camera.updateMatrixWorld();
+  for (const model of columns) {
+    // Track each moving trigger in detail views. In the complete assemblies
+    // the same axle datum stays aligned so different strokes remain visible.
+    model.root.position.y = !solo && ["trigger","fingers"].includes(zone)
+      ? parts[2].object.matrix.elements[13] - model.parts[2].object.matrix.elements[13] : 0;
+  }
   $("#tooltip").hidden = true;
   each("[data-angle]", b => pressed(b, b.dataset.angle === angle));
   each("[data-zone]", b => pressed(b, !solo && b.dataset.zone === zone));
@@ -437,11 +492,21 @@ function reset(direction = "oblique", region = "all") {
 
 function motion() {
   const step = +$("#squeeze").value, spread = +$("#explode").value / 100;
-  const trigger = parts.find(p => p.name === "Trigger");
-  const travel = i => Math.abs(trigger.pose[7] - trigger.pose[12*i+7]);
-  $("#travel").textContent = travel(step).toFixed(1) + " / " + travel(100).toFixed(1) + " mm";
   $("#percent").textContent = Math.round(spread*100) + "%";
   bounds = new T.Box3();
+  for (const model of columns) {
+    place(model,step,spread);
+  }
+  $("#travel").textContent = comparing() ? step + "%" : columns[0].travel;
+  visible();
+  fit();
+}
+
+function place(model,step,spread) {
+  const {parts, supplies, axes} = model;
+  const trigger = parts[2];
+  const travel = i => Math.abs(trigger.pose[7] - trigger.pose[12*i+7]);
+  model.travel = travel(step).toFixed(1) + " / " + travel(100).toFixed(1) + " mm";
   for (const p of parts) {
     const obj = p.object, k = p.pose.length === 12 ? 0 : 12 * step;
     obj.matrix.set(...p.pose.subarray(k, k+12), 0, 0, 0, 1);
@@ -461,16 +526,28 @@ function motion() {
     line.scale.z = (bounds.max.z - start) / 2;
     line.position.z = (bounds.max.z + start) / 2;
   }
-  visible();
-  fit();
 }
 
 function visible() {
   showGauges();
   const expanded = $("#explode").value !== "0";
+  $("#paint").disabled = zone === "joint";
+  $("#cords").disabled = $("#returns").disabled = expanded || solo;
+  $("#solo").disabled = $("#clear").disabled = !selected;
+  $("#solo").textContent = solo ? "In assembly" : "Isolate";
+  $("#hint").innerHTML = expanded && !solo ? "Assemble to see the wires<br>and return paths" : "Drag to rotate · Wheel to zoom<br>Click a part to identify it";
+  if (!solo && zone === "trigger") $("#hint").textContent = "68.4 mm span · Printed lettering";
+  if (!solo && zone === "axles") $("#hint").textContent = "Move Separate parts to see both axles";
+  if (!solo && zone === "joint") $("#hint").innerHTML = "Section through the stem<br>with the trigger hidden";
+  for (const item of items) pressed(item.button, item === selected);
+  for (const model of columns) displayParts(model,expanded);
+  schedule();
+}
+
+function displayParts({items,parts,supplies,axes},expanded) {
   for (const item of items) {
     const {object, kind} = item;
-    const chosen = item === selected, fade = selected && !chosen;
+    const chosen = item.index === selected?.index, fade = selected && !chosen;
     object.visible = solo ? chosen : !kind || (!expanded && $("#"+kind).checked);
     const m = object.material;
     m.color.set(item.color);
@@ -479,14 +556,8 @@ function visible() {
     m.opacity = fade ? .16 : 1;
     m.depthWrite = !fade;
     object.children.forEach(p => p.visible = !fade && (item.paintShape == null || $("#paint").checked));
-    pressed(item.button, chosen);
   }
   axes.forEach(line => line.visible = expanded && !solo);
-  $("#paint").disabled = zone === "joint";
-  $("#cords").disabled = $("#returns").disabled = expanded || solo;
-  $("#solo").disabled = $("#clear").disabled = !selected;
-  $("#solo").textContent = solo ? "In assembly" : "Isolate";
-  $("#hint").innerHTML = expanded && !solo ? "Assemble to see the wires<br>and return paths" : "Drag to rotate · Wheel to zoom<br>Click a part to identify it";
   const cut = zone === "joint" && !solo;
   for (const p of parts) {
     if (p.section != null) {
@@ -500,22 +571,20 @@ function visible() {
     for (const p of parts) p.object.visible = zone === "trigger" ? p.number === 3 : [2,12,13].includes(p.number);
     for (const supply of supplies) supply.object.visible = false;
     axes.forEach(line => line.visible = false);
-    $("#hint").innerHTML = zone === "trigger" ? "68.4 mm span · Printed lettering" : "Move Separate parts to see both axles";
   }
   if (cut) {
     for (const supply of supplies) supply.object.visible = false;
     axes.forEach(line => line.visible = false);
-    $("#hint").innerHTML = "Section through the stem<br>with the trigger hidden";
   }
-  schedule();
 }
 
 function details(item) {
-  $("#part-id").textContent = !item ? "{{label}} · Tabletop toy" :
+  $("#part-id").textContent = !item ? label() + " · Tabletop toy" :
     item.plate ? "Part " + item.code + " · By color plate " + pad(item.byColor) + (item.shared ? " · Shared" : " · Size specific") : "Separate hardware or supply";
-  $("#part").textContent = item?.name || "{{label}} assembly";
+  $("#part").textContent = item?.name || (comparing() ? "Same scale · Shared controls" : label() + " assembly");
   $("#description").textContent = !item ?
     zone === "fingers" ? "Rigid cylinders represent fingers centered 28.5 mm from the stem. Adjust Squeeze to check clearance through the stroke. Comfort needs a hand test." :
+    comparing() ? "Drag any cam to rotate all three. Squeeze to compare travel, or select a part to highlight it in every size." :
     "Choose Finger fit to check grip room or Axles to inspect the new catches." :
     item.note || (item.kind === "cords" ? "One continuous wire joins the lobe and its pair of trigger ports." :
     "The elastic runs between the lobe stud and the opposite axle groove.");
@@ -545,11 +614,12 @@ function select(item, fromList = false) {
 function listParts() {
   const list = $("#list");
   list.replaceChildren();
-  $("#count").textContent = "13 printed parts";
+  $("#count").textContent = comparing() ? "13 parts per size" : "13 printed parts";
   const categories = new Map();
   for (const item of items) {
+    const material = comparing() && item.plate === 1 ? "Size-specific lobes" : item.material;
     const category = item.kind ? (item.kind === "cords" ? "Wires and crimps" : "Elastic returns")
-      : !item.plate ? "Joint hardware" : "Zone " + pad(item.plate) + "  ·  " + item.material;
+      : !item.plate ? "Joint hardware" : "Zone " + pad(item.plate) + "  ·  " + material;
     if (!categories.has(category)) categories.set(category, []);
     categories.get(category).push(item);
   }
@@ -561,7 +631,9 @@ function listParts() {
       const b = item.button = document.createElement("button");
       b.innerHTML = '<span class="code"></span><span class="dot"></span><span></span>';
       b.firstChild.textContent = item.code;
-      b.style.setProperty("--color", item.color);
+      const colors = columns.map(c => c.items[item.index].color);
+      b.style.setProperty("--color", new Set(colors).size === 1 ? item.color :
+        "linear-gradient(to right," + colors.map((c,i)=>c+" "+i*100/colors.length+"% "+(i+1)*100/colors.length+"%").join(",") + ")");
       b.lastChild.textContent = item.name;
       b.onclick = () => select(selected === item ? null : item, true);
       list.append(b);
@@ -570,41 +642,90 @@ function listParts() {
   list.scrollTop = 0;
 }
 
-function mount(number) {
-  for (const item of items) {
-    scene.remove(item.object);
-    item.object.traverse(child => child.material.dispose());
-    if (item.points) item.object.geometry.dispose();
+function modelFor(number) {
+  if (models.has(number)) return models.get(number);
+  const kit = kits[number], root = new T.Group();
+  root.visible = false;
+  scene.add(root);
+  const parts = kit.parts.map(printed), supplies = kit.routes.map(supply);
+  const items = parts.concat(supplies);
+  for (const [index,item] of items.entries()) {
+    item.index = index;
+    root.add(item.object);
+    item.object.userData.index = index;
   }
-  for (const line of axes) {scene.remove(line); line.geometry.dispose(); line.material.dispose()}
-  size = number;
-  const kit = kits[size];
-  parts = kit.parts.map(printed);
-  supplies = kit.routes.map(supply);
-  items = parts.concat(supplies);
-  selected = null; solo = false;
-  for (const item of items) {
-    scene.add(item.object);
-    item.object.userData.item = item;
-  }
-  axes = kit.axles.map(x => {
+  const axes = kit.axles.map(x => {
     const path = new T.BufferGeometry().setFromPoints([new V(x, 0, -1), new V(x, 0, 1)]);
     const guide = new T.Line(path, new T.LineBasicMaterial({color:0x718b8c, transparent:true, opacity:.6}));
-    scene.add(guide);
+    root.add(guide);
     return guide;
   });
-  each("[data-size]", b => pressed(b, b.dataset.size === String(size)));
-  const accent = parts.find(p => p.name === "Left inner lobe");
-  document.documentElement.style.setProperty("--accent", accent ? accent.color : "#96a2aa");
-  document.title = "{{model}} · {{label}} assembly";
-  listParts(); details(null);
-  pan.set(0,0,0); zoom = 1;
-  if (!angle && yaw === undefined) reset();
-  motion();
+  const chip = sizeButton(number);
+  chip.title = "View " + kit.label;
+  const metric = document.createElement("span");
+  chip.append(metric);
+  const model = {root, kit, parts, supplies, items, axes, chip, metric, gauges:makeGauges(root)};
+  models.set(number, model);
+  return model;
 }
 
+function sizeButton(id) {
+  const b = document.createElement("button");
+  const kit = kits[id];
+  if (kit) {
+    b.style.setProperty("--color",kit.accent);
+    b.innerHTML = '<b><i class="dot"></i> '+kit.label+'</b>';
+  } else b.textContent = "All three";
+  b.onclick = () => chooseSize(id);
+  return b;
+}
+
+function mount(number) {
+  size = number;
+  columns = (size === "compare" ? Object.keys(kits) : [size]).map(modelFor);
+  ({parts,items} = columns[0]);
+  selected = null; solo = false;
+  document.body.classList.toggle("compare",comparing());
+  $("#legend").hidden = !comparing();
+  $("#legend").replaceChildren(...columns.map(m => m.chip));
+  each("[data-size]", b => pressed(b,b.dataset.size === size));
+  $("#subtitle").textContent = comparing() ? "Same scale" : label();
+  $('[data-zone="loop"]').textContent = comparing() ? "Sizes" : "Size " + size;
+  document.documentElement.style.setProperty("--accent",comparing() ? "#e7a41d" : kits[size].accent);
+  document.title = "MildCountry V2.5 · " + label();
+  const files = $("#downloads");
+  files.replaceChildren();
+  for (const [name,href] of Object.entries(downloads[size] || {})) {
+    const a = document.createElement("a");
+    a.href = href;
+    a.textContent = name;
+    if (href.endsWith(".3mf")) {a.download=""; a.textContent += " ↓"}
+    files.append(a);
+  }
+  files.hidden = !files.childElementCount;
+  listParts();
+}
+
+function chooseSize(id) {
+  if (size === id) return;
+  const index = selected?.index, isolated = solo;
+  mount(id);
+  if (index != null) {selected = items[index]; solo = isolated}
+  details(selected);
+  motion();
+  remember();
+}
+const choices = Object.keys(kits);
+if (choices.length > 1) choices.unshift("compare");
+for (const id of choices) {
+  const button = sizeButton(id);
+  button.dataset.size = id;
+  $("#sizes").append(button);
+}
+$("#sizes").hidden = choices.length === 1;
+
 const views = {trigger:"front", axles:"oblique", all:"oblique", head:"oblique", fingers:"front", grip:"front", joint:"side", logo:"front", loop:"back"};
-function frame(region, direction = views[region]) {
+function frame(region, direction = comparing() && region === "head" ? "side" : views[region]) {
   if (region === "fingers") $("#cords").checked = true;
   if (["trigger","joint","logo","loop","grip","fingers"].includes(region) || zone === "axles") $("#explode").value = 0;
   if (region === "axles") $("#explode").value = 34;
@@ -619,10 +740,19 @@ function splitHead() {
   $("#explode").value = 100;
   motion();
 }
+function remember() {
+  // Keep old #head and #split URLs valid alongside #3/head and #compare.
+  const view = zone === "all" ? (["front","back"].includes(angle) ? angle : "") :
+    zone === "head" && $("#explode").value === "100" ? "split" : zone;
+  const hash = "#" + size + (view ? "/" + view : "");
+  try { history.replaceState(null, "", hash) } catch { /* Standalone file in a sandbox. */ }
+}
 function loadHash() {
-  if (!parts.length) mount({{size}});
+  const tokens = location.hash.slice(1).split("/");
+  const mode = choices.includes(tokens[0]) ? tokens.shift() : initialSize;
+  if (mode !== size) mount(mode);
   $("#explode").value = 0;
-  const id = location.hash.slice(1);
+  const id = tokens[0];
   $("#paint").checked = id !== "unpainted";
   if (id === "back" || id === "front") frame("all", id);
   else if (id === "split") splitHead();
@@ -635,9 +765,10 @@ each("[data-angle]", b => b.onclick = () => {
   if (zone === "loop" && next === "front") frame("logo");
   else if (zone === "logo" && next === "back") frame("loop");
   else reset(next, zone);
+  remember();
 });
-each("[data-zone]", b => b.onclick = () => frame(b.dataset.zone));
-$("#fit").onclick = () => {frame("all")};
+each("[data-zone]", b => b.onclick = () => {frame(b.dataset.zone);remember()});
+$("#fit").onclick = () => {frame("all");remember()};
 $("#clear").onclick = () => {select(null); zoom = 1; pan.set(0,0,0); fit()};
 $("#solo").onclick = () => {
   solo = !solo;
@@ -671,10 +802,12 @@ new ResizeObserver(resize).observe(stage);
 
 function atPointer(e) {
   const box = stage.getBoundingClientRect();
-  const uv = new T.Vector2((e.clientX - box.left)/box.width*2 - 1, 1 - (e.clientY-box.top)/box.height*2);
-  ray.setFromCamera(uv, camera);
-  const hit = ray.intersectObjects(items.filter(item => item.object.visible).map(item => item.object), false)[0];
-  return hit?.object.userData.item;
+  const x = (e.clientX-box.left) / box.width * columns.length;
+  const i = clamp(Math.floor(x),0,columns.length-1);
+  const uv = new T.Vector2((x-i)*2-1, 1-(e.clientY-box.top)/box.height*2);
+  ray.setFromCamera(uv,camera);
+  const hit = ray.intersectObjects(columns[i].items.filter(p=>p.object.visible).map(p=>p.object),false)[0];
+  return hit ? items[hit.object.userData.index] : null;
 }
 
 if (renderer) {
@@ -733,7 +866,8 @@ if (renderer) {
     const prev = zoom;
     zoom = clamp(zoom * Math.exp(-e.deltaY*(e.deltaMode ? .055 : .002)), .6, 7);
     const k = (1 - prev/zoom) * (camera.top - camera.bottom) / h;
-    pan.add(new V((e.offsetX - w/2)*k, (h/2 - e.offsetY)*k, 0).applyQuaternion(camera.quaternion));
+    const colWidth = w/columns.length;
+    pan.add(new V((e.offsetX % colWidth - colWidth/2)*k, (h/2 - e.offsetY)*k, 0).applyQuaternion(camera.quaternion));
     fit();
   }, {passive:false});
 }

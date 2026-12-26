@@ -4,6 +4,23 @@ Red #1, Gold #2 and Blue #3 use [one assembly](products/mildcountry/assemblies/c
 
 **Use these models only as tabletop toys. Never use them for climbing or load support.**
 
+## Interactive preview
+
+The [offline family viewer](../cams/MildcountryV2/docs/family/assembly.html) opens with all three sizes at one scale. Each column uses the CAD geometry and trigger travel for its size. The size buttons preserve the camera direction, selected part and trigger position. The comparison uses the same percentage of travel for each trigger.
+
+A full build writes `build/mildcountry/v2.5/family.html` and an `assembly.html` in each size folder. The family file contains the models and viewer code. It works on its own. The size pages also link to the local print projects. A single-size build includes only the requested cam.
+
+After a full build, use Playwright and Chromium to check the controls and refresh the GitHub preview. The renderer updates the [standalone HTML and both README images](../cams/MildcountryV2/docs/family/) from the same models. The versioned releases retain their original print files and viewers.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python design/products/mildcountry/tests/viewer.py build/mildcountry/v2.5
+python design/products/mildcountry/bench/render.py
+```
+
+If you already have Chromium, set `CHROMIUM_BIN` to its executable path and skip the browser installation.
+
 ## Build and test
 
 Use Python 3.12 in a virtual environment. Run these commands from the repository root.
@@ -76,7 +93,7 @@ Use four new 180 mm lengths of 0.61 mm wire and eight new #2 crimp tubes. Use th
 
 The [trigger](../releases/mildcountry/v2.5/trigger.png) spans 68.4 mm. Each wing extends 3.6 mm farther than on V2.4. Each pair of wire holes moves 1.5 mm toward the stem. The distance from the outer flare to the tip increases from 10.87 to 15.97 mm.
 
-The [finger gauges](products/mildcountry/finger_fit.py) rest on the trigger mesh at a fixed distance of 28.5 mm from the stem axis. The [3D viewer](../releases/mildcountry/v2.5/2-gold/assembly.html#fingers) shows the projected gap to the nearest wire or crimp. The 20 mm gauge clears by at least 1.82 mm across all three sizes at nominal spacing. The 22 mm gauge clears by 0.87 mm.
+The [finger gauges](products/mildcountry/finger_fit.py) rest on the trigger mesh at a fixed distance of 28.5 mm from the stem axis. The [3D viewer](../cams/MildcountryV2/docs/family/assembly.html#compare/fingers) shows the projected gap to the nearest wire or crimp. The 20 mm gauge clears by at least 1.82 mm across all three sizes at nominal spacing. The 22 mm gauge clears by 0.87 mm.
 
 Finger position matters, especially for the wider gauge. With its center 1 mm closer to the stem, the 22 mm gauge overlaps the projected wire or crimp by 0.14 mm. With its center 1 mm farther out, the gap increases to 1.88 mm. The gauge still rests on the rounded wing in both positions. Gloves and crimp shape can also change the result.
 

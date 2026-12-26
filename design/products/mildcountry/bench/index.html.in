@@ -39,7 +39,7 @@ ol{padding-left:1.25em;margin:.5em 0}li+li{margin-top:.36em}
 </style>
 </head>
 <body>
-<nav><a href="#grip">Finger fit</a><a href="#catch">End plates</a><a href="#fit">Axle fit</a><a href="#kits">Choose a size</a><a href="{{kit}}/assembly.html#axles">Inspect axles in 3D ↗</a></nav>
+<nav>{{comparison}}<a href="#grip">Finger fit</a><a href="#catch">End plates</a><a href="#fit">Axle fit</a><a href="#kits">Choose a size</a><a href="{{kit}}/assembly.html#axles">Inspect axles in 3D ↗</a></nav>
 <main>
 <article id="grip">
 <header><span><b></b>MildCountry &nbsp; / &nbsp; V2.5</span><span>01 &nbsp; Grip</span></header>

@@ -4,11 +4,19 @@
 
 Choose a product for its print files, assembly steps and editable source.
 
-**MildCountry Red #1, Gold #2 and Blue #3** share a [parametric family builder](design/README.md). Run `python -m design build mildcountry --all` to regenerate all three kits under `build/mildcountry/v2.5/`. See the [shared parts](design/README.md#where-to-make-a-change) and [V2.5 bench checks](design/products/mildcountry/TODO.md).
+## MildCountry V2.5
+
+[**Compare all three sizes in 3D**](cams/MildcountryV2/docs/family/assembly.html) · [Print files](releases/mildcountry/v2.5/index.html) · [Bench guide](cams/MildcountryV2/docs/MildCountry%20V2.5%20bench%20guide.pdf) · [Build from source](design/README.md)
+
+[![MildCountry Red #1, Gold #2 and Blue #3 viewed at the same scale with the axles aligned](cams/MildcountryV2/docs/family/lineup.png)](cams/MildcountryV2/docs/family/assembly.html)
+
+On GitHub, download the [viewer HTML file](cams/MildcountryV2/docs/family/assembly.html) and open it in a browser. It works offline. Choose **Red #1**, **Gold #2**, **Blue #3** or **All three**. Drag to rotate the cams together. Move **Squeeze** to compare trigger travel.
+
+## Designs and print files
 
 | Product | Design | Print files |
 | --- | --- | --- |
-| [MildCountry V2.5 · All sizes](releases/mildcountry/v2.5/index.html) | More finger room, longer snap axles and thinner end plates. [Bench guide](cams/MildcountryV2/docs/MildCountry%20V2.5%20bench%20guide.pdf) · [Finger fit in 3D](releases/mildcountry/v2.5/2-gold/assembly.html#fingers) | [V2.4 upgrade](releases/mildcountry/v2.5/MildCountry%20V2.5%20Upgrade%20from%20V2.4%20A1.3mf) · [Red #1](releases/mildcountry/v2.5/1-red/index.html) · [Gold #2](releases/mildcountry/v2.5/2-gold/index.html) · [Blue #3](releases/mildcountry/v2.5/3-blue/index.html) |
+| [MildCountry V2.5 · All sizes](releases/mildcountry/v2.5/index.html) | More finger room, longer snap axles and thinner end plates. [Bench guide](cams/MildcountryV2/docs/MildCountry%20V2.5%20bench%20guide.pdf) · [Finger fit in 3D](cams/MildcountryV2/docs/family/assembly.html#compare/fingers) | [V2.4 upgrade](releases/mildcountry/v2.5/MildCountry%20V2.5%20Upgrade%20from%20V2.4%20A1.3mf) · [Red #1](releases/mildcountry/v2.5/1-red/index.html) · [Gold #2](releases/mildcountry/v2.5/2-gold/index.html) · [Blue #3](releases/mildcountry/v2.5/3-blue/index.html) |
 | [MildCountry V2.4 · All sizes](releases/mildcountry/v2.4/index.html) | One bridge, eight common pieces, a curved trigger and keyed axles. [Bench guide](cams/MildcountryV2/docs/MildCountry%20V2.4%20bench%20guide.pdf) · [3D trigger](releases/mildcountry/v2.4/2-gold/assembly.html#trigger) | [Axle fit](releases/mildcountry/v2.4/MildCountry%20V2.4%20Axle%20fit%20A1.3mf) · [Red #1](releases/mildcountry/v2.4/1-red/index.html) · [Gold #2](releases/mildcountry/v2.4/2-gold/index.html) · [Blue #3](releases/mildcountry/v2.4/3-blue/index.html) |
 | [MildCountry V2.3 Gold #2](cams/MildcountryV2/docs/metal-study/gold-2-v23-guide.html) | Larger lobe windows, flat bearing faces and a black stem with two paint recesses. [3D assembly](cams/MildcountryV2/docs/metal-study/gold-2-v23.html) · [A4 guide](cams/MildcountryV2/docs/metal-study/gold-2-v23-guide.pdf) | [Eight-part upgrade](cams/MildcountryV2/docs/metal-study/MildCountry%20V2.3%20Gold%202%20Upgrade%20A1.3mf) · [By color](cams/MildcountryV2/docs/metal-study/MildCountry%20V2.3%20Gold%202%20By%20color%20A1.3mf) · [One plate](cams/MildcountryV2/docs/metal-study/MildCountry%20V2.3%20Gold%202%20A1.3mf) · [STLs](cams/MildcountryV2/docs/metal-study/MildCountry%20V2.3%20Gold%202%20STLs.zip) |
 | [MildCountry V2.2 Gold #2](cams/MildcountryV2/docs/metal-study/next-iteration.html) | Recessed #6-32 stem screw, eight curved pads and two-color trigger. [3D assembly](cams/MildcountryV2/docs/metal-study/gold-2-v22.html) · [Wire gauges](cams/MildcountryV2/docs/metal-study/next-iteration.html#batch) | [One-plate A1 project](cams/MildcountryV2/docs/metal-study/MildCountry%20V2.2%20Gold%202%20A1.3mf) · [13 STLs](cams/MildcountryV2/docs/metal-study/MildCountry%20V2.2%20Gold%202%20STLs.zip) |
@@ -25,6 +33,14 @@ Choose a product for its print files, assembly steps and editable source.
 [Earlier Toytem sizes](cams/Toytem/docs/toytem.html) · [Toytem and Needle assembly viewer](shared/cams/docs/assembly.html) · [Fit gauge](shared/cams/prints/Fit%20check.3mf) · [Sorting guide](cams/Toytem/docs/numbered.pdf) · [Tabletop test](cams/Toytem/docs/bench-check.pdf)
 
 ## Compare the cam designs
+
+### MildCountry heads
+
+[![Open and fully pulled MildCountry heads. Trigger travel is 20.8 mm for Red, 23.6 mm for Gold and 26.4 mm for Blue.](cams/MildcountryV2/docs/family/head-travel.png)](cams/MildcountryV2/docs/family/assembly.html#compare/head)
+
+All three cams share eight printed parts. The stem and four lobes change with size. In the [viewer](cams/MildcountryV2/docs/family/assembly.html#compare/head), select **Head** and **Side** to compare the lobe profiles. Select a lobe in **Part finder** to highlight it on all three cams.
+
+### Reference models
 
 Open [Toytem Red V3.10 and Totem Cam 1.50](cams/Toytem/docs/v3/index.html) to compare the new model at actual scale. Select **Logo** to inspect the two filament colors or **Ledge** to inspect the trigger. Select **Side** for the nut-side profile. Choose **Eyes** and toggle **Ribbon** to see the sling orientation. Select **Guide** to compare the cable guides. Choose **Off-axis** to compare the two lobe pairs. Select **Grip** to compare the stems. Use **Springs** to see the printed returns.
 

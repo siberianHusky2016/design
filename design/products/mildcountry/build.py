@@ -134,7 +134,6 @@ def build(spec, directory: Path):
     cam = MildCountry(spec)
     directory.mkdir(parents=True, exist_ok=True)
     printing.export(cam, directory)
-    viewer.export(cam, directory / "assembly.html")
     data = kit_data(cam)
     (directory / "kit.json").write_text(json.dumps(data, indent=2) + "\n")
     (directory / "index.html").write_text(
@@ -148,9 +147,12 @@ def index(specs, destination):
     common = printing.common_projects(destination)
     rows = []
     gauges = []
-    for spec in specs:
+    cams = [MildCountry(spec) for spec in specs]
+    directories = {s.size: destination / folder(s) for s in specs}
+    viewer.export_family(cams, directories, destination)
+    for cam in cams:
+        spec = cam.spec
         directory = folder(spec)
-        cam = MildCountry(spec)
         projects = printing.projects(cam, destination / directory)
         routes = kit_data(cam)["wires"]
         values = [
@@ -172,6 +174,10 @@ def index(specs, destination):
         copyfile(assets / name, destination / name)
     for key, path in common.items():
         page = page.replace("{{" + key + "}}", quote(path.name))
+    comparison = (
+        '<a href="family.html">Compare all three in 3D ↗</a>' if len(cams) > 1 else ""
+    )
+    page = page.replace("{{comparison}}", comparison)
     page = page.replace("{{rows}}", "".join(rows)).replace("{{kit}}", folder(specs[0]))
     page = page.replace("{{gauges}}", "".join(gauges))
     if "{{" in page:

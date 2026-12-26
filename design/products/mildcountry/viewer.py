@@ -1,6 +1,7 @@
 """Generate an offline viewer directly from a MildCountry assembly."""
 
 import json
+from os.path import relpath
 from pathlib import Path
 from urllib.parse import quote
 
@@ -87,12 +88,11 @@ def geometry(groups, colors):
     )
 
 
-def dataset(cam):
+def kit_data(cam, shapes):
     """Store print IDs and the physical joint section alongside the 101 poses."""
     layout = printing.zones(cam)
     steps = np.linspace(0, 1, v.STEPS + 1)
     poses = np.array([cam.transforms(t) for t in steps])
-    shapes = {}
     parts = []
     zones = {n: i for i, (_, _, positions) in enumerate(layout, 1) for n in positions}
     assert sorted(zones) == list(range(1, 14))
@@ -171,7 +171,11 @@ def dataset(cam):
         finger_fit.clearance(gauges, -cam.spec.pull(t), dict(cam.paths(t)), frames)
         for t, frames in zip(steps, tubes, strict=True)
     ]
-    kit = {
+    return {
+        "label": f"{cam.spec.accent} #{cam.spec.size}",
+        "accent": cam.colors[cam.spec.accent],
+        "jointY": -cam.joint.head_seat - 25,
+        "headHeight": max(78, 2 * cam.spec.radius),
         "fingers": {
             "offset": finger_fit.CENTER,
             "gauges": [[g.diameter, g.height] for g in gauges],
@@ -181,37 +185,57 @@ def dataset(cam):
         "axles": [-HALF, HALF],
         "routes": v.routing([cam.lines(t) for t in steps]),
     }
-    return json.dumps(
-        {"kits": {str(cam.spec.size): kit}, "shapes": list(shapes)},
-        separators=(",", ":"),
+
+
+def dataset(cams):
+    """Serialize each shared mesh once, retaining each size's own motion."""
+    shapes = {}
+    kits = {str(cam.spec.size): kit_data(cam, shapes) for cam in cams}
+    # The comparison selects the equivalent item in every column by index.
+    for field in ("parts", "routes"):
+        names = {tuple(row["name"] for row in kit[field]) for kit in kits.values()}
+        if len(names) != 1:
+            raise ValueError(f"Misaligned {field} in MildCountry family")
+    return json.dumps({"kits": kits, "shapes": list(shapes)}, separators=(",", ":"))
+
+
+def downloads(cam, directory, parent):
+    """Relative URLs for a complete local build, including sibling sizes."""
+    projects = printing.projects(cam, directory)
+    links = {"Build guide": directory / "index.html"}
+    for key, label in (
+        ("by_color", "By color"),
+        ("single", "One plate"),
+        ("sized", "5 parts"),
+    ):
+        if key in projects:
+            links[label] = projects[key]
+    return {
+        label: quote(Path(relpath(path, parent)).as_posix())
+        for label, path in links.items()
+    }
+
+
+def export_family(cams, directories, destination):
+    """Write a portable comparison plus local entry points with print links."""
+    template = Path(__file__).with_name("viewer.html.in").read_text()
+    template = template.replace("<!-- THREE -->", v.three_library()).replace(
+        "/* KITS */", dataset(cams)
     )
 
+    def write(path, start, links):
+        page = template.replace("/* START */", json.dumps(start))
+        page = page.replace("/* LINKS */", json.dumps(links))
+        path.write_text(page)
 
-def export(cam, output, guide="index.html"):
-    """Link only to print projects available in this specific build."""
-    projects = printing.projects(cam, output.parent)
-    labels = {"by_color": "By color", "single": "One plate", "sized": "5 parts"}
-    links = [f'<a href="{quote(guide)}">Build guide</a>']
-    for key, caption in labels.items():
-        if key in projects:
-            links.append(
-                f'<a href="{quote(projects[key].name)}" download>{caption} ↓</a>'
-            )
-    spec = cam.spec
-    tokens = {
-        "{{model}}": "MildCountry V2.5",
-        "{{label}}": f"{spec.accent} #{spec.size}",
-        "{{size}}": str(spec.size),
-        "{{joint_y}}": f"{-cam.joint.head_seat - 25:g}",
-        "{{head_height}}": f"{max(78, 2 * spec.radius):g}",
-        "<!-- DOWNLOADS -->": "".join(links),
-        "<!-- THREE -->": v.three_library(),
-        "/* KITS */": dataset(cam),
-    }
-    page = Path(__file__).with_name("viewer.html.in").read_text()
-    for token, content in tokens.items():
-        if token not in page:
-            raise ValueError(f"Missing viewer token {token}")
-        page = page.replace(token, content)
-    output.write_text(page)
-    return output
+    # This file also goes in the README. It works when downloaded on its own.
+    if len(cams) > 1:
+        write(destination / "family.html", "compare", {})
+    for cam in cams:
+        parent = directories[cam.spec.size]
+        links = {
+            str(c.spec.size): downloads(c, directories[c.spec.size], parent)
+            for c in cams
+        }
+        links["compare"] = {"All print files": "../index.html"}
+        write(parent / "assembly.html", str(cam.spec.size), links)

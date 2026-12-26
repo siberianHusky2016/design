@@ -6,7 +6,13 @@
 
 ## Silver-wire family · V2.5
 
-[All three sizes](../../releases/mildcountry/v2.5/index.html) · [Finger fit in 3D](../../releases/mildcountry/v2.5/2-gold/assembly.html#fingers) · [A4 bench guide](docs/MildCountry%20V2.5%20bench%20guide.pdf) · [End plates](../../releases/mildcountry/v2.5/end-plate.png) · [Snap detail](../../releases/mildcountry/v2.5/snap-fit.svg)
+[Compare all three sizes in 3D](docs/family/assembly.html) · [Print files](../../releases/mildcountry/v2.5/index.html) · [Finger fit](docs/family/assembly.html#compare/fingers) · [A4 bench guide](docs/MildCountry%20V2.5%20bench%20guide.pdf) · [End plates](../../releases/mildcountry/v2.5/end-plate.png) · [Snap detail](../../releases/mildcountry/v2.5/snap-fit.svg)
+
+[![MildCountry V2.5 in Red, Gold and Blue at one scale](docs/family/lineup.png)](docs/family/assembly.html)
+
+Download the [offline viewer](docs/family/assembly.html) from GitHub and open it in a browser. Select **All three** to compare the cams at the same scale. Choose **Head** and **Side**, then move **Squeeze**. The numbers below each size show the current and maximum trigger travel.
+
+[Red #1](docs/family/assembly.html#1) · [Gold #2](docs/family/assembly.html#2) · [Blue #3](docs/family/assembly.html#3) · [Compare heads](docs/family/assembly.html#compare/head) · [Exploded heads](docs/family/assembly.html#compare/split)
 
 **If you have [V2.4](../../releases/mildcountry/v2.4/index.html)**, print the [five-piece A1 upgrade](../../releases/mildcountry/v2.5/MildCountry%20V2.5%20Upgrade%20from%20V2.4%20A1.3mf). Replace the trigger, both axles and both end plates. Keep the stem, bridge, spacers, lobes and fastener. Use fresh wires and crimp tubes. Page 4 of the guide gives the new wire marks for each size.
 
