@@ -1,0 +1,42 @@
+# Lessons from the prints
+
+Read this before starting a design or preparing a plate. Each lesson links to the print that taught it.
+
+## Design
+
+- **Do not use thin printed snaps in the stem.** They broke twice, first [a leg](2026-12-24-mildcountry-v2.1-blue-3-first-stem/README.md), then [the socket](2026-12-25-mildcountry-v2.1-blue-3-complete/README.md). A solid key with a 2 in screw [worked the first time](2026-12-25-mildcountry-v2.2-gold-2/README.md). Snaps on the axle ends do work.
+- **If a part must touch, design it to touch.** Eight support pads passed every CAD check and [never reached the lobes](2026-12-25-mildcountry-v2.2-gold-2/README.md).
+- **Recess any marking that matters.** A marking made only of a second color [disappears](2026-12-25-mildcountry-v2.2-gold-2/README.md) when the part is printed in one color.
+- **Lettering on the plate side needs contrast.** On textured PEI, [red on red is unreadable](2026-12-23-cam-d-22n-red/README.md) and [black on blue is clear](2026-12-23-mildcountry-v2-blue-3/README.md). The current clip uses 0.64 mm strokes. A 0.40 mm logo on the Toytem cover was [barely visible](2026-12-26-toytem-v4.1-red/README.md).
+- **Loose covers need a real catch.** Friction posts with 0.07 mm of grip [fall out](2026-12-26-toytem-v4.1-red/README.md).
+- **Fit the spring tab by hand.** Hammering the tab into the [Red inner lobe](2026-12-26-toytem-v4.1-red/README.md) cracked the pocket wall. Replace a damaged lobe.
+- **Printed PETG springs work.** A 0.90 mm strip [returns the Toytem trigger fully](2026-12-26-toytem-v4.1-red/README.md). How long it lasts is unknown.
+
+## Slicing and printing
+
+- **Check the brim on each group.** The [small white parts](2026-12-24-mildcountry-v2.1-blue-3-first-stem/README.md) inherited a 6 mm brim from the upright stem. The fringe was hard to remove.
+- **Check both the support base and the release gap.** [Black Oxide](2026-12-22-toytem-red-oxide/README.md) supports were hard to remove. After the [Gold failure](2026-12-25-mildcountry-v2.2-gold-2-first-plate/README.md), a [retry](2026-12-25-mildcountry-v2.2-gold-2-retry/README.md) with wider, denser bases and the same 0.25 mm top gap finished.
+- **Save the exact project sent to the printer.** The combined Blue #3 plate [lost its black lettering](2026-12-24-mildcountry-v2.1-blue-3-first-stem/README.md). The Toytem plate [packed parts 1.6 mm apart and lost three of them](2026-12-26-toytem-v4.1-red-overnight/README.md).
+- **Keep delicate parts away from everything else.** Leave at least 4 mm around the springs, and print them separately from the clip. The slicer predicted six minutes saved. The [reprint](2026-12-26-toytem-v4.1-red-springs/README.md) took an estimated 50 minutes.
+- **Lay parts so the layers run along the load.** The [upright stem](2026-12-24-mildcountry-v2.1-blue-3-first-stem/README.md) had its layers across the thin legs, and one snapped.
+- **Keep supports off surfaces that slide or show.** They left the [axle](2026-12-25-mildcountry-v2.2-gold-2/README.md) and [one face of the stem](2026-12-25-mildcountry-v2.1-blue-3-complete/README.md) rough.
+- **Look at the sliced preview in color before starting.** The missing clip lettering was visible there.
+
+## Working method
+
+- **Follow a finding until a print settles it.** Clip lettering was reported [too slim](2026-12-21-cam-d-first-red/README.md), then [too thick](2026-12-23-mildcountry-v2-blue-3/README.md). The [orange clip](2026-12-25-cam-d-orange-white/README.md) used thinner strokes locally. The stock project still printed [thick letters](2026-12-26-toytem-v4.1-red-overnight/README.md) the next day.
+- **Tie the shopping list to one exact version.** Two design chats running at once led to [2 in screws for a head that needed 3 in](2026-12-23-mildcountry-v2-blue-3/README.md).
+- **If a joint fails, try a small piece first.** The V2.1 sample had a 20-minute estimate. The [two-color replacement](2026-12-25-mildcountry-v2.1-blue-3-complete/README.md) had a 1 h 57 min estimate. The socket chipped during assembly. The sample alone cannot rule out damage during assembly.
+
+## Still open
+
+Check these on the next print.
+
+| Model | Question | From |
+|---|---|---|
+| MildCountry | Do the lobes lean without the pads? | [Gold #2](2026-12-25-mildcountry-v2.2-gold-2/README.md) |
+| MildCountry | Do the new axles slide in without sanding, and click firmly? | [Gold #2](2026-12-25-mildcountry-v2.2-gold-2/README.md) |
+| MildCountry | Is the smaller trigger comfortable for two fingers? | [Gold #2](2026-12-25-mildcountry-v2.2-gold-2/README.md) |
+| Toytem | Do both V5 tabs seat by hand, without sanding? | [Red V4.1](2026-12-26-toytem-v4.1-red/README.md) |
+| Toytem | Do the V5 1.00 × 3.40 mm springs feel stronger and still return after rest? | [Red V4.1](2026-12-26-toytem-v4.1-red/README.md) |
+| Cam D | Do the 0.64 mm letters match the front? | [Orange clip](2026-12-25-cam-d-orange-white/README.md) · [Red retry](2026-12-26-toytem-v4.1-red-springs/README.md) |
