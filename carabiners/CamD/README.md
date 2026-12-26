@@ -24,7 +24,7 @@ For one color, use the [engraved STL](prints/Cam%20D%20with%20Gate.stl). Even wi
 | File | Contents |
 | --- | --- |
 | [Single-color STL](prints/Cam%20D%20with%20Gate.stl) | Frame with recesses on both faces and the matching gate side by side |
-| [Frame](prints/Cam%20D%20frame.stl) or [gate](prints/Cam%20D%20gate.stl) | Individual replacement STLs |
+| [Frame](prints/Cam%20D%20frame.stl), [inlay](prints/Cam%20D%20inlay.stl) or [gate](prints/Cam%20D%20gate.stl) | Standard replacement STLs; import frame and inlay together as one multipart object |
 | [OpenSCAD](src/Cam%20D.scad) · [STEP](prints/Cam%20D%20with%20Gate.step) | Editable model and a faceted export with two solids |
 
 To check the lettering, print the [marking test strip](prints/Cam%20D%20marking%20test.stl) at **100%** with the marks down. The strip reproduces the underside of the spine. Bambu Studio estimates 0.84 g of PETG. [Compare the original engraving, larger engraving and black inlay](renders/cam-d-markings.png).
@@ -43,7 +43,9 @@ An earlier CAD check found clearance between the stem, frame and open gate at 6,
 
 ## Edit the clip
 
-Open [Cam D.scad](src/Cam%20D.scad) in OpenSCAD. Keep the repository layout intact. The model uses the [BlockDiamond source](../BlockDiamond/src/BlockDiamond.scad), its [gate mesh](../BlockDiamond/prints/Universal%20Gate.stl) and the [Mildcountry artwork](../../shared/artwork.scad). The lettering on the back uses Liberation Sans Bold.
+Open [Cam D.scad](src/Cam%20D.scad) in OpenSCAD. Keep the repository layout intact. The model uses the [BlockDiamond source](../BlockDiamond/src/BlockDiamond.scad), its [gate mesh](../BlockDiamond/prints/Universal%20Gate.stl) and the [Mildcountry artwork](../../shared/artwork.scad). The reverse artwork uses fixed outlines in [cam-markings.scad](src/cam-markings.scad), so it needs no local font.
+
+Python builds use the shared [carabiner component](../../design/components/hardware/carabiner.py): `frame()`, `inlay()` and `gate()`. It reads the standard STLs above. All three color projects use the same lighter reverse artwork. There is no separate lighter-marking print variant.
 
 | Control | Effect |
 | --- | --- |
@@ -66,7 +68,7 @@ The [rounded edges](src/cam-roundover.scad) follow the spine and bends. A 45° b
 
 The 3.8 mm [cam emblem](../../shared/artwork.scad) sits 1.5 mm to the left of **MILDCOUNTRY**. Its two bars are 0.45 mm thick. The front recesses are 0.6 mm deep.
 
-The [back markings](src/cam-markings.scad) show **22N ↔** along the spine, **7N ↕** across it and **10N** beside an open gate. The characters are 4.2 mm tall and 0.8 mm deep. The arrows and open gate have 0.84 mm strokes. **These marks are decorative. The clip has no load rating.**
+The [back markings](src/cam-markings.scad) show **22N ↔** along the spine, **7N ↕** across it and **10N** beside an open gate. Their recesses are 0.8 mm deep. Each outline uses a 0.125 mm inset, then scales back to its original width and height. This makes the strokes thinner while preserving each mark's position and angle. [Compare the markings](renders/cam-d-light-markings.png). **These marks are decorative. The clip has no load rating.**
 
 ## Original files and attribution
 
