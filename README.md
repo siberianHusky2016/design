@@ -2,6 +2,15 @@
 
 **Use the cams as tabletop toys and the clips for light accessories only. Never use either for climbing, fall protection or supporting a person.**
 
+## Printed examples
+
+Photos of earlier printed prototypes; the current release files are listed below. Select a photo to view it full size.
+
+| Toytem Red 1.50 · V4.1 | MildCountry Blue #3 · V2.1 | MildCountry Gold #2 · V2.2 |
+| :---: | :---: | :---: |
+| [![Assembled Toytem Red prototype with white lobes, red springs and a black trigger](print-log/2026-12-26-toytem-v4.1-red/photos/IMG_2848.jpg)](print-log/2026-12-26-toytem-v4.1-red/photos/IMG_2848.jpg) | [![Assembled MildCountry Blue prototype with blue lobes and a white trigger and thumb loop](print-log/2026-12-25-mildcountry-v2.1-blue-3-complete/photos/IMG_2812.jpg)](print-log/2026-12-25-mildcountry-v2.1-blue-3-complete/photos/IMG_2812.jpg) | [![Assembled MildCountry Gold prototype with gold lobes and a black stem and trigger](print-log/2026-12-25-mildcountry-v2.2-gold-2/photos/IMG_2826.jpg)](print-log/2026-12-25-mildcountry-v2.2-gold-2/photos/IMG_2826.jpg) |
+| [Print and assembly notes](print-log/2026-12-26-toytem-v4.1-red/README.md) | [Print and assembly notes](print-log/2026-12-25-mildcountry-v2.1-blue-3-complete/README.md) | [Print and assembly notes](print-log/2026-12-25-mildcountry-v2.2-gold-2/README.md) |
+
 | Design | Print files | Source and instructions |
 | --- | --- | --- |
 | Toytem V5.2 | [Blue 1.25, Red 1.50 and Orange 1.80](releases/toytem/v5.2/) | [Build, assembly and spring checks](design/products/toytem/README.md) |
