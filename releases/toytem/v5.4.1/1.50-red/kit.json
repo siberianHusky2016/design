@@ -1,0 +1,473 @@
+{
+  "title": "Toytem Red 1.50 V5.4.1",
+  "spec": {
+    "size": "1.50",
+    "name": "Red",
+    "color": "#D92E34",
+    "reference_mm": [
+      31.6,
+      52.2
+    ],
+    "arc": [
+      [
+        -26.1,
+        -10.3
+      ],
+      [
+        -25.68,
+        -6.2
+      ],
+      [
+        -24.3,
+        -1.45
+      ],
+      [
+        -21.8,
+        3.4
+      ],
+      [
+        -18.0,
+        7.65
+      ],
+      [
+        -13.1,
+        11.52
+      ],
+      [
+        -7.45,
+        13.78
+      ],
+      [
+        -2.5,
+        14.15
+      ],
+      [
+        1.7,
+        13.28
+      ]
+    ],
+    "heel": [
+      [
+        1.7,
+        13.28
+      ],
+      [
+        7.0,
+        11.85
+      ],
+      [
+        12.3,
+        10.15
+      ],
+      [
+        14.3,
+        8.8
+      ],
+      [
+        16.7,
+        3.5
+      ],
+      [
+        17,
+        -3.6
+      ],
+      [
+        15.2,
+        -8.0
+      ],
+      [
+        10,
+        -11.15
+      ],
+      [
+        4.5,
+        -12.15
+      ],
+      [
+        -2.0,
+        -10.55
+      ],
+      [
+        -10,
+        -10.6
+      ],
+      [
+        -22.0,
+        -11.62
+      ],
+      [
+        -25.3,
+        -11.4
+      ],
+      [
+        -26.1,
+        -10.3
+      ]
+    ],
+    "window": [
+      -16.6,
+      -13.5,
+      -4.0,
+      3.05
+    ],
+    "holes": [
+      [
+        -7.7,
+        6.65,
+        3.22
+      ],
+      [
+        9.7,
+        4.1,
+        2.54
+      ]
+    ],
+    "clock_deg": 0.0,
+    "nose_rise": [
+      [
+        -2,
+        0.4
+      ],
+      [
+        -1,
+        0.4
+      ]
+    ]
+  },
+  "parts": [
+    {
+      "id": 1,
+      "name": "Frame",
+      "filaments": [
+        "black",
+        "red"
+      ],
+      "split_filaments": [
+        "black",
+        "red"
+      ],
+      "support": true,
+      "shared_geometry": true,
+      "print_set": "sized",
+      "spare": false
+    },
+    {
+      "id": 2,
+      "name": "Trigger face",
+      "filaments": [
+        "black"
+      ],
+      "split_filaments": [
+        "black"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    },
+    {
+      "id": 3,
+      "name": "Trigger back with logo",
+      "filaments": [
+        "black",
+        "white"
+      ],
+      "split_filaments": [
+        "black",
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    },
+    {
+      "id": 4,
+      "name": "Axle sleeve",
+      "filaments": [
+        "white"
+      ],
+      "split_filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    },
+    {
+      "id": 5,
+      "name": "Nut cap",
+      "filaments": [
+        "white"
+      ],
+      "split_filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    },
+    {
+      "id": 6,
+      "name": "Front spring",
+      "filaments": [
+        "white"
+      ],
+      "split_filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    },
+    {
+      "id": 7,
+      "name": "Rear spring",
+      "filaments": [
+        "white"
+      ],
+      "split_filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    },
+    {
+      "id": 8,
+      "name": "Front inner lobe",
+      "filaments": [
+        "white"
+      ],
+      "split_filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": false,
+      "print_set": "sized",
+      "spare": false
+    },
+    {
+      "id": 9,
+      "name": "Front outer lobe",
+      "filaments": [
+        "white"
+      ],
+      "split_filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": false,
+      "print_set": "sized",
+      "spare": false
+    },
+    {
+      "id": 10,
+      "name": "Rear inner lobe",
+      "filaments": [
+        "white"
+      ],
+      "split_filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": false,
+      "print_set": "sized",
+      "spare": false
+    },
+    {
+      "id": 11,
+      "name": "Rear outer lobe",
+      "filaments": [
+        "white"
+      ],
+      "split_filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": false,
+      "print_set": "sized",
+      "spare": false
+    },
+    {
+      "id": 12,
+      "name": "Spare front spring",
+      "filaments": [
+        "white"
+      ],
+      "split_filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": true
+    },
+    {
+      "id": 13,
+      "name": "Spare rear spring",
+      "filaments": [
+        "white"
+      ],
+      "split_filaments": [
+        "white"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": true
+    },
+    {
+      "id": 14,
+      "name": "Front pivot pin",
+      "filaments": [
+        "black"
+      ],
+      "split_filaments": [
+        "black"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    },
+    {
+      "id": 15,
+      "name": "Rear pivot pin",
+      "filaments": [
+        "black"
+      ],
+      "split_filaments": [
+        "black"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    },
+    {
+      "id": 16,
+      "name": "Plain screw cover",
+      "filaments": [
+        "black"
+      ],
+      "split_filaments": [
+        "black"
+      ],
+      "support": false,
+      "shared_geometry": true,
+      "print_set": "shared",
+      "spare": false
+    }
+  ],
+  "span_mm": {
+    "open": 52.199999999999996,
+    "pulled": 31.943517848005882
+  },
+  "travel_mm": 18.0,
+  "tilt_deg": 11.5,
+  "preload_deg": 26.0,
+  "spring": {
+    "width": 1.0,
+    "depth": 3.4,
+    "r0": 6.45,
+    "r1": 11.2,
+    "key_outer": 12.1,
+    "key_span": 24.5,
+    "key_clearance": 0.26,
+    "projection": 1.8,
+    "lead": 0.24,
+    "lead_height": 0.6
+  },
+  "force_model": {
+    "modulus_mpa": 1700,
+    "pull_mm": [
+      0,
+      9.0,
+      18.0
+    ],
+    "ideal_newtons": [
+      0.45349,
+      1.35126,
+      2.95475
+    ]
+  },
+  "frame": {
+    "bore_radius": 3.71,
+    "shoulder_width": 6.5,
+    "window_start": 119.3,
+    "stem_foot": 1.32,
+    "track_foot": 0.54,
+    "track_crown": 0.72
+  },
+  "logo_depth_mm": 0.6,
+  "logo_field_mm": {
+    "diameter": 13.0,
+    "recess": 0.4
+  },
+  "shoulder_key_mm": {
+    "offset": 21.35,
+    "y": -89.25,
+    "width": 3.4,
+    "outer": 1.78,
+    "length": 4.4,
+    "clearance": 0.2,
+    "bottom_gap": 0.3,
+    "root_radius": 0.5
+  },
+  "trigger_brim": false,
+  "logo_part": 3,
+  "cap_part": 16,
+  "screw_plug_mm": {
+    "radius": 5.0,
+    "face_gap": 0.2,
+    "width": 2.2,
+    "length": 4.2,
+    "leaf": 0.82,
+    "clearance": 0.16,
+    "catch": 0.13
+  },
+  "cap_brim": false,
+  "order": [
+    "1 - Frame and trigger",
+    "2 - White parts"
+  ],
+  "wire_diameter_mm": 0.61,
+  "crimp_centers_mm": {
+    "inner": 65.88692638223336,
+    "outer": 67.14151163306927
+  },
+  "axle_mm": {
+    "bearing_span": 44.0,
+    "total_endplay": 0.8,
+    "outer_span": 53.45,
+    "head_recess": 2.65,
+    "nut_recess": 2.9,
+    "head_rim_diameter": 9.4,
+    "nut_rim_diameter": 11.4
+  },
+  "hardware": {
+    "axle_screw": "#6-32 x 2 in",
+    "trigger_screws": "1 x #6-32 x 3/8 in",
+    "nuts": 2,
+    "crimp_tubes": 8
+  },
+  "alternate_plate": {
+    "project": "Toytem Red 1.50 V5.4.1 Red springs A1.3mf",
+    "red_parts": [
+      6,
+      7,
+      12,
+      13
+    ],
+    "order": [
+      "1 - Red springs",
+      "2 - Frame and trigger",
+      "3 - White parts"
+    ]
+  }
+}

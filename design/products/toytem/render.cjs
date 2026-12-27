@@ -23,7 +23,8 @@ for (const kit of kits) {
   assert.equal(carrier.length,2);
   assert.equal(cap.length,1);
   assert.equal(cap[0].name,'Plain screw cover');
-  assert.equal(cap[0].color,kit.color);
+  assert.equal(cap[0].color,kit.parts.find(p=>p.number===2).color);
+  assert.notEqual(cap[0].color,kit.color);
   assert.notEqual(carrier[0].color,carrier[1].color);
 }
 const version = html.match(/<title>Toytem (V[\d.]+)/)[1];
@@ -116,7 +117,7 @@ mkdirSync(output,{recursive:true});
         <img src="${shared}" width="360">
         <div class="note" style="top:48px"><b>4 head parts</b>Sleeve, nut cap and<br>two springs</div>
         <div class="note" style="top:164px"><b>1 frame</b>Matching stripes<br>on both faces.</div>
-        <div class="note" style="top:265px"><b>5 trigger parts</b>Body, keeper, two pins<br>and a plain cover</div>
+        <div class="note" style="top:265px"><b>5 trigger parts</b>Body, keeper, two pins<br>and a black plug</div>
       </div></section>
       <section><h2><em></em>4 matching lobes per size</h2>${rows}</section></div>`,
       '<span><b>Print sets</b> &nbsp;·&nbsp; 11 common pieces including two spare springs</span><b>+</b><span>1 striped frame and 4 lobes</span>',

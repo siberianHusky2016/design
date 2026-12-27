@@ -1,4 +1,4 @@
-"""G-code checks for the flat-back trigger, snap keys and one removable cap.
+"""G-code checks for the curved trigger, solid keys and one removable cap.
 
 Use deposited centerlines and slicer line widths. These measure commanded
 clearances, not bond strength, removal force or deflection in printed PETG.
@@ -30,7 +30,7 @@ def _sections(data, group, grip):
             continue
         center = part.body.bounds.mean(0)[:2]
         inside = (abs(mid - center) < part.body.extents[:2] / 2).all(axis=1)
-        # Include the flush ink in the solid skin, whether on 03 or 16.
+        # Include the flush logo in the skin of the rear body.
         rows = data[inside & (data[:, 6] == 0)].copy()
         solid = grip.cover() if number == 16 else grip.wing(number == 2)
         origin = np.array(solid.bounding_box()).reshape(2, 3).mean(0)
@@ -51,37 +51,82 @@ def _crossings(rows, x, y, direction):
     return np.column_stack([distance, z, w / 2])[distance > 0]
 
 
-def _keys(keeper, male, key, cap):
-    base = COVER_SKIN if cap else FACE_DEPTH
+def _shoulders(keeper, male, key):
+    """Each solid key must clear every earlier layer of its socket on insertion."""
+    gaps, pilots = [], []
+    heights = np.arange(1, round(key.length / LAYER) + 1) * LAYER
+    for side in (-1, 1):
+        center = (side * key.offset, key.y)
+        # A split peg also has the correct outside dimensions. Check for
+        # material across the former center slot throughout the key.
+        for h in heights:
+            rows = male[np.isclose(male[:, 4], FACE_DEPTH + h)]
+            lines = sh.linestrings(rows[:, :4].reshape(-1, 2, 2))
+            gap = (sh.distance(lines, sh.Point(*center)) - rows[:, 5] / 2).min()
+            assert gap < 0.35, ("Split or hollow shoulder key", side, h, gap)
+        for axis in (0, 1):
+            order = [axis, 1 - axis, axis + 2, 3 - axis, 4, 5]
+            peg, socket = male[:, order], keeper[:, order]
+            for offset in (-0.45, 0, 0.45):
+                for direction in (-1, 1):
+                    ray = center[axis] + offset, center[1 - axis], direction
+                    outside, inside = _crossings(peg, *ray), _crossings(socket, *ray)
+                    # Exclude the integral wing tips and the key on the far side.
+                    outside = outside[outside[:, 0] < key.width]
+                    opening = np.inf
+                    for h in heights:
+                        key_layer = outside[np.isclose(outside[:, 1], FACE_DEPTH + h)]
+                        wall = inside[np.isclose(inside[:, 1], h)]
+                        assert len(key_layer) and len(wall), (
+                            "Missing key or pocket",
+                            ray,
+                            h,
+                        )
+                        extent = max(key_layer[:, 0] + key_layer[:, 2])
+                        opening = min(opening, min(wall[:, 0] - wall[:, 2]))
+                        gaps.append(opening - extent)
+                    pilots.append(gaps[-1])
+    assert min(gaps) > 0.10, ("Shoulder interference", min(gaps))
+    assert min(pilots) > 0.35, ("Blocked pilot", min(pilots))
+    print(
+        f"Two solid keys · minimum insertion clearance {min(gaps):.3f} mm, "
+        f"pilot clearance {min(pilots):.3f} mm."
+    )
+
+
+def _plug(keeper, cap, key):
+    """Measure both catches at three stations across each printed tab."""
+    # The shoulder check crosses Y. Swap axes here to probe the radial slots.
+    front, plug = (rows[:, [1, 0, 3, 2, 4, 5]] for rows in (keeper, cap))
     overlaps, gaps = [], []
     for side in (-1, 1):
-        for direction in (-1, 1):
-            location = (side * key.offset, key.y, direction)
-            leaf = _crossings(male, *location)
-            hole = _crossings(keeper, *location)
-            teeth, wall = [], []
-            for step in range(1, round(key.length / LAYER) + 1):
-                d = step * LAYER
-                seat = COVER_SEAT + LAYER - d if cap else d
-                peg = leaf[np.isclose(leaf[:, 1], base + d)]
-                pocket = hole[np.isclose(hole[:, 1], seat)]
-                assert len(peg) and len(pocket), ("Missing key or pocket", location, d)
-                # Both independent fingers must remain separate to flex.
-                inner = min(peg[:, 0] - peg[:, 2])
-                outer = max(peg[:, 0] + peg[:, 2])
-                assert inner > key.catch + 0.20 and outer - inner > 0.55, (location, d)
-                teeth.append(outer)
-                wall.append(min(pocket[:, 0] - pocket[:, 2]))
+        for offset in (-0.28, 0, 0.28):
+            y = BOLT_Y + key.width * offset
+            tab = _crossings(plug, y, 0, side)
+            pocket = _crossings(front, y, 0, side)
+            teeth, wall, inner = [], [], []
+            for layer in range(1, round(key.length / LAYER) + 1):
+                d = layer * LAYER
+                leaf = tab[np.isclose(tab[:, 1], COVER_SKIN + d)]
+                hole = pocket[np.isclose(pocket[:, 1], COVER_SEAT + LAYER - d)]
+                assert len(leaf) and len(hole), ("Missing plug layer", side, d)
+                inner.append(min(leaf[:, 0] - leaf[:, 2]))
+                teeth.append(max(leaf[:, 0] + leaf[:, 2]))
+                wall.append(min(hole[:, 0] - hole[:, 2]))
             overlap = max(teeth) - min(wall)
             gap = min(np.subtract(wall, teeth))
-            assert gap > 0.04, ("Key interference at rest", location, gap)
-            assert teeth[-1] < min(wall) - 0.08, ("Blocked pilot", location)
-            assert 0.05 < overlap < key.catch + 0.10, ("Detent", location, overlap)
+            assert min(np.subtract(teeth[:-1], inner[:-1])) > 0.55
+            assert min(inner) - overlap > screw.HEAD_DIAMETER / 2 + 0.15
+            assert teeth[-1] < min(wall) - 0.08
+            assert 0.05 < overlap < key.catch + 0.10 and gap > 0.04, (
+                side,
+                gap,
+                overlap,
+            )
             overlaps.append(overlap)
             gaps.append(gap)
-    name = "Cap" if cap else "Shoulder"
     print(
-        f"{name} · four leaves, detent overlap {min(overlaps):.3f}–{max(overlaps):.3f} mm, seated clearance {min(gaps):.3f} mm."
+        f"Plug · two hooks, overlap {min(overlaps):.3f}–{max(overlaps):.3f} mm, minimum seated clearance {min(gaps):.3f} mm."
     )
 
 
@@ -134,7 +179,8 @@ def _seat(front, back, grip):
     back_seat = FACE_DEPTH - max(nut_layers)
     assert np.allclose([face_seat, back_seat], SHORT_SEAT, atol=LAYER / 2 + 1e-5)
     assert FACE_DEPTH - grip.BLIND_DEPTH >= 1.2
-    assert margin(back[np.isclose(back[:, 4], LAYER)], center) < 0.01, "Open back"
+    floor = back[np.isclose(back[:, 4], grip.LOGO_RECESS + LAYER)]
+    assert margin(floor, center) < 0.01, "Open back"
     thread = TRIGGER_SCREW - face_seat - back_seat - screw.NUT_H
     assert 0 < thread and TRIGGER_SCREW - face_seat + 0.2 < grip.BLIND_DEPTH
     print(
@@ -146,5 +192,5 @@ def check_keeper(data, group, spec):
     """Check printed parts 02, 03 and 16 in the same assembly frame."""
     front, back, cap = _sections(data, group, spec.grip)
     _seat(front, back, spec.grip)
-    _keys(front, back, spec.grip.SHOULDER, False)
-    _keys(front, cap, spec.grip.CAP, True)
+    _shoulders(front, back, spec.grip.SHOULDER)
+    _plug(front, cap, spec.grip.CAP)

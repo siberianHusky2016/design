@@ -48,11 +48,28 @@
   studio.mapping = T.EquirectangularReflectionMapping;
   studio.colorSpace = T.SRGBColorSpace;
   const blank = new T.BufferGeometry();
+  // At normal zoom the recess is less than a pixel deep. Shade its actual
+  // floor vertices so the black circle remains visible in the rear view.
+  function shadeRecess(g,kit) {
+    if (g.hasAttribute('color')) return;
+    const {position:p,normal:n}=g.attributes;
+    g.computeBoundingBox();
+    // The body and the separate white inlay share the same print ID.
+    if (g.boundingBox.max.x-g.boundingBox.min.x<=kit.depth+.01) return;
+    const floor=g.boundingBox.min.x+kit.logoRecess;
+    const rgb=new Float32Array(p.count*3).fill(1);
+    for (let i=0;i<p.count;i++) {
+      if (n.getX(i)>-.98 || Math.abs(p.getX(i)-floor)>.005) continue;
+      if (Math.hypot(p.getZ(i),p.getY(i)-kit.logoCenterY)<=kit.logoDiameter/2+.01)
+        rgb.fill(.48,3*i,3*i+3);
+    }
+    g.setAttribute('color',new T.BufferAttribute(rgb,3));
+  }
   function part(model, source, g) {
     const {number, name} = source;
     const metal = !number;
     const color = new T.Color(source.color).multiplyScalar(name.endsWith(' lobe') ? .69 : 1);
-    const mat = new T.MeshStandardMaterial({color,metalness:metal ? .59 : .01, roughness:metal ? .36 : .61});
+    const mat = new T.MeshStandardMaterial({color,metalness:metal ? .59 : .01, roughness:metal ? .36 : .61,vertexColors:g.hasAttribute('color')});
     const obj = new T.Mesh(g,mat);
     obj.userData = {name, number, color, group:metal?'metal':data.shared.includes(number)?'shared':'sized'};
     obj.castShadow = obj.receiveShadow = true;
@@ -152,7 +169,9 @@
     key.shadow.camera.updateProjectionMatrix();
     const live = [];
     for (const p of kit.parts) {
-      const obj = part(model,p,p.shape==null?blank:geometry(p.shape));
+      const g=p.shape==null?blank:geometry(p.shape);
+      if (p.number===kit.logoPart) shadeRecess(g,kit);
+      const obj = part(model,p,g);
       const back = p.name.includes('Rear')?1:0;
       if (p.mirror) obj.scale.z=-1;
       if (p.name.endsWith(' lobe')) {
@@ -237,7 +256,7 @@
           springs:[kit.section.map(v=>v.toFixed(2)).join(' × ')+' mm',kit.forces[Math.round(pull*10)].toFixed(2)+' N'],
           seat:['Wall at pocket',kit.wall.toFixed(2)+' mm'],
           neck:['Shoulder',kit.shoulder.toFixed(1)+' mm'],
-          trigger:['Trigger',kit.screws+' screw'+(kit.screws>1?'s':'')+' · '+kit.screws+' cap'+(kit.screws>1?'s':'')]
+          trigger:['Trigger',kit.screws+' screw · 1 plug']
         };
         [label.textContent,value.textContent]=readings[mode];
       } else if (mode==='frames') {
@@ -266,8 +285,8 @@
   const caption=$('#caption').textContent;
   const colors={shared:'#23827b',sized:'#e68c20',metal:'#9ca7af'};
   const describe = {
-    all:shared.length+' fitted parts share geometry. Only the '+sized.length+' lobes change shape. The plain cover matches the stripes in complete kits. Choose Rear in Lineup to see the white mark.',
-    shared:'The shared batch includes a black cover and two spare springs. Full kits match the cover to the stripes. The frame fits every size.',
+    all:shared.length+' fitted parts share geometry. Only the '+sized.length+' lobes change shape. Every kit uses black plug 16. Choose Rear in Lineup to see the white mark.',
+    shared:'The shared batch includes black plug 16 and two spare springs. The frame fits every size.',
     sized:'Only lobes 08–11 change shape. The five-piece size set also includes frame 01 with its matching stripes.',
     metal:'Two screws, two nuts and four cables with two crimps each. The printed axle sleeve and pins are in Shared.'
   };
@@ -281,6 +300,17 @@
     trigger: {center:[0,-86,0],   extent:[96,57],   angle:[-.62,.55],show:isGrip},
     neck:    {center:[0,-112,0],  extent:[54,55],   angle:[-1.04,.08],show:n=>n===1}
   };
+  const triggerViews = {rear:'rear',grip:'grip',profile:'side'};
+  function triggerDetail(direction) {
+    const {depth,logoDiameter,logoRecess}=data.kits[0];
+    const notes={
+      angle:'<b>Two solid keys.</b> Slide teal keeper 02 over the pins and tapered keys on body 03. The center screw clamps the joint. Only plug 16 snaps in.',
+      grip:'<b>Black plug 16.</b> Check each wing before fitting the plug. Point its two tabs toward the wing tips. They snap into pockets beside the screw.',
+      rear:'<b>Raised white logo.</b> The arcs and dot rise '+logoRecess.toFixed(2)+' mm above the black floor of the Ø'+logoDiameter+' mm recess. The '+depth.toFixed(2)+' mm inlay sits flush with the rim.',
+      side:'<b>Curved wings.</b> Both broad faces taper toward each tip. Set the separation to zero to compare the curves on the assembled trigger.'
+    };
+    $('#details').innerHTML=notes[direction];
+  }
   function detailStyle() {
     const axle=mode==='axle';
     const views=axle?{
@@ -289,8 +319,8 @@
       rear:['Nut','Inspect the hex nut and thread end']
     }:{
       grip:['Grip','Look at the trigger screw side'],
-      side:['Side','Look along the axle'],
-      rear:['Rear','Look at the white logo on the rear body']
+      side:mode==='trigger'?['Profile','Compare the two curved faces from above']:['Side','Look along the axle'],
+      rear:['Rear','Inspect the flush white logo and recessed black circle']
     };
     for (const [key,[text,title]] of Object.entries(views)) {
       const button=$('[data-angle="'+key+'"]');
@@ -298,15 +328,14 @@
       button.title=title;
     }
     if (!detailed(mode)) return;
-    const {axle:rim,depth}=data.kits[0];
+    const {axle:rim}=data.kits[0];
     const descriptions={
       springs:'<b>Unloaded return.</b> The display shows one spring. The reading estimates the force of both springs at a centered pull, assuming 1.7 GPa PETG. Bench-test actual rebound.',
       seat:'<b>Fit by hand.</b> Separate the spring to inspect the tapered tab and pocket. Fit each tab with the spring relaxed.',
       axle:'<b>Flush axle.</b> Teal marks the printed rims. The screw recess is '+rim.headDepth.toFixed(2)+' mm deep. The nut recess is '+rim.nutDepth.toFixed(2)+' mm deep.',
-      trigger:'<b>One-piece tips.</b> The teal keeper locks over the pins and shoulder keys. Choose Rear to see the '+depth.toFixed(2)+' mm white inlay.',
       neck:'<b>Slot stops.</b> The solid shoulder below each sliding pin blends into the open fork.'
     };
-    $('#details').innerHTML=descriptions[mode];
+    if (mode!=='trigger') $('#details').innerHTML=descriptions[mode];
     const explodable=['seat','trigger','axle'].includes(mode);
     $('#explodeControl').hidden=!explodable;
     $('footer').hidden=mode!=='springs';
@@ -351,9 +380,14 @@
       yaw = view==='rear'?Math.PI-.35:-.35;
       pitch = .18;
     }
+    if (mode==='trigger') {
+      if (direction==='side') {yaw=-Math.PI/2;pitch=Math.PI/2;}
+      triggerDetail(direction);
+    }
     zoom=1;panX=panY=0;
     press('[data-angle]','angle',view);
-    const suffix=direction==='rear'?'/rear':'';
+    const suffix=mode==='trigger' && direction==='side'?'/profile':
+      direction==='rear'?'/rear':mode==='trigger'&&direction==='grip'?'/grip':'';
     history.replaceState(null,'','#'+(mode==='lineup' && suffix?'rear':mode+suffix));
     request();
   }
@@ -364,7 +398,7 @@
       tilt=0;
       if (next!=='springs') pull=0;
       explode=({trigger:.85,seat:.9})[next]||0;
-      if (next==='trigger' && direction==='rear') explode=0;
+      if (next==='trigger' && Object.values(triggerViews).includes(direction)) explode=0;
     }
     mode=next;
     filter=group;
@@ -419,7 +453,8 @@
     scale=zoom*Math.min(col/(detail?83:78), h/(detail?76:216));
     if (detailed(mode)) {
       const faceOn=mode==='trigger' && (view==='grip' || view==='rear');
-      const [dx,dy]=faceOn?[77,26]:focus[mode].extent;
+      const profile=mode==='trigger' && view==='side';
+      const [dx,dy]=profile?[77,26+45*explode]:faceOn?[77,26]:focus[mode].extent;
       // Reserve room for the hardware only as the assembled axle separates.
       const extra=mode==='axle'?explode*54:0;
       scale=zoom*Math.min(col/(dx+extra),h/(dy+extra*.32));
@@ -447,7 +482,11 @@
         kit.guide.style.top=(h/2-(24-center)*scale)+'px';
         kit.guide.style.height=24*scale+'px';
       }
-      if (detailed(mode)) kit.model.position.fromArray(focus[mode].center).multiplyScalar(-1);
+      if (detailed(mode)) {
+        kit.model.position.fromArray(focus[mode].center).multiplyScalar(-1);
+        // The plug moves 34 mm and the body moves 11 mm in the other direction.
+        if (mode==='trigger' && view==='side') kit.model.position.x-=11.5*explode;
+      }
       else kit.model.position.set(0,-center,0);
       kit.pivot.position.set(panX,panY,0);
       kit.pivot.rotation.set(pitch,yaw,0,'XYZ');
@@ -564,7 +603,8 @@
   };
   new ResizeObserver(request).observe(stage);
   const [preset,cameraPreset]=location.hash.slice(1).split('/');
-  const direction=(preset==='rear'||cameraPreset==='rear')?'rear':null;
+  const direction=(preset==='rear'||cameraPreset==='rear')?'rear':
+    preset==='trigger'&&Object.hasOwn(triggerViews,cameraPreset)?triggerViews[cameraPreset]:null;
   choose(modes.includes(preset)?preset:'lineup','all',direction);
 })().catch(err=>{
   document.getElementById('loading').textContent='This offline viewer needs WebGL and gzip support. Open it in a current desktop browser. '+err.message;

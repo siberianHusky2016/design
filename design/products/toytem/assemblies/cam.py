@@ -69,9 +69,7 @@ class Toytem:
     trigger_screw_count = 1
     version = VERSION
 
-    @property
-    def cap_color(self):
-        return self.spec.color
+    cap_color = BLACK
 
     @property
     def title(self):

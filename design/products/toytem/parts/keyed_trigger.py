@@ -1,6 +1,6 @@
 """Single-screw Toytem rocker. The rear body carries both complete wing tips.
 
-The two guide pins are replaceable. Snap keys register the keeper at both
+The two guide pins are replaceable. Solid keys register the keeper at both
 shoulders, outboard of the rail sweeps. The screw clamps the rigid center.
 All coordinates inside the cheek sketches are (−Z, Y, X) before placement.
 """
@@ -8,7 +8,8 @@ All coordinates inside the cheek sketches are (−Z, Y, X) before placement.
 from dataclasses import dataclass
 from functools import lru_cache
 
-from shapely import Polygon, affinity, box
+import numpy as np
+from shapely import Point, Polygon, affinity, box
 
 from design.components.hardware import screw
 from design.components.markings.toytem import icon
@@ -30,9 +31,12 @@ from shared.cams.contours import rounded_plate
 
 from . import trigger
 from .axle import fastener
-from .geometry import cut, hex_post, level, post, yz
+from .geometry import cut, hex_post, level, loft, post, yz
 
 LOGO_DEPTH = 0.60
+LOGO_R = 6.5
+LOGO_CENTER_Y = -85.2
+LOGO_RECESS = 0.40  # Two exposed layers of white above the black floor.
 KEEPER_HALF = 24.6
 TIP_GAP = 0.23
 NUT_SLOT_END = SHORT_SEAT + screw.NUT_H + 0.40
@@ -40,60 +44,141 @@ BLIND_DEPTH = TRIGGER_SCREW - SHORT_SEAT + 0.65
 
 
 @dataclass(frozen=True)
-class SplitKey:
-    """Two opposed leaves and a matching pocket with a small retaining step."""
+class ShoulderKey:
+    """Solid locating key and its slip-fit socket. The screw provides retention."""
 
-    offset: float
-    y: float
-    width: float
-    length: float
-    leaf: float
-    slot: float
-    catch: float
-    clearance: float = 0.17
+    offset: float = 21.35
+    y: float = PIVOT_Y + 0.10
+    width: float = 3.40
+    outer: float = 1.78  # Half-height along Y
+    length: float = 4.40
+    clearance: float = 0.20
+    bottom_gap: float = 0.30
+    root_radius: float = 0.50
+
+    def _loft(self, side, sections, clearance=0.0):
+        # Offset the same rounded rectangle for both solids. Retain the
+        # corner centers through the root fillet, shallow draft and pilot.
+        radius = 0.64
+        x, y = self.width / 2 - radius, self.outer - radius
+        core = box(-x, -y, x, y)
+        rings = []
+        for h, offset in sections:
+            contour = core.buffer(radius + offset + clearance, quad_segs=8).exterior
+            points = np.asarray(contour.coords)[:-1]
+            if not contour.is_ccw:
+                points = points[::-1]
+            xy = points + [side * self.offset, self.y]
+            rings.append(np.column_stack((xy, np.full(len(xy), h))))
+        return loft(rings)
+
+    def peg(self, side):
+        r = self.root_radius
+        sections = [(-0.30, r)]
+        sections.extend(
+            (r * (1 - np.cos(t)), r * (1 - np.sin(t)))
+            for t in np.linspace(0, np.pi / 2, 11)
+        )
+        sections.extend([(self.length - 0.50, -0.10), (self.length, -0.55)])
+        return self._loft(side, sections)
+
+    def pocket(self, side):
+        # The flared entrance clears both the root and the first-layer lip.
+        sections = [
+            (-0.30, self.root_radius + 0.11),
+            (0, self.root_radius + 0.11),
+            (self.root_radius + 0.18, 0),
+            (self.length - 0.50, -0.10),
+            (self.length + self.bottom_gap, -0.10),
+        ]
+        return self._loft(side, sections, self.clearance)
+
+
+SHOULDER = ShoulderKey()
+
+
+@dataclass(frozen=True)
+class ScrewPlug:
+    """Flush disk and two radial hooks. Dimensions start at the head recess."""
+
+    radius: float = 5.0
+    face_gap: float = 0.20
+    width: float = 2.20
+    length: float = 4.20
+    leaf: float = 0.82
+    clearance: float = 0.16
+    catch: float = 0.13
+
+    @property
+    def inner(self):
+        return HEAD_POCKET_R + self.clearance
 
     @property
     def outer(self):
-        return self.slot / 2 + self.leaf
+        return self.inner + self.leaf
 
-    def _sweep(self, side, contour, allowance=0.0):
+    @property
+    def throat(self):
+        return self.outer + self.clearance
+
+    def _sweep(self, side, profile, allowance=0.0):
         w = self.width / 2 + allowance
-        return cut(Polygon(contour), -w, w).transform(
-            [
-                [0, 0, 1, side * self.offset],
-                [1, 0, 0, self.y],
-                [0, 1, 0, 0],
-            ]
+        return cut(Polygon(profile), -w, w).transform(
+            [[side, 0, 0, 0], [0, 0, 1, BOLT_Y], [0, 1, 0, 0]]
         )
 
     def peg(self, side, grip=True):
-        h, r, l = self.slot / 2, self.outer, self.length
-        tip = r + self.clearance + self.catch if grip else r
-        leaf = [
-            (h, -0.24),
-            (r, -0.24),
-            (r, l - 1.20),
-            (tip, l - 0.80),
-            (tip, l - 0.60),
-            (r - 0.19, l),
-            (h + 0.10, l),
-            (h, l - 0.18),
-        ]
-        return self._sweep(side, leaf) + self._sweep(side, [(-a, b) for a, b in leaf])
-
-    def pocket(self, side):
-        r, l = self.outer + self.clearance, self.length
-        cavity = r + self.catch + 0.14
-        edge = [(r, -0.3), (r, l - 1.2), (cavity, l - 0.84), (cavity, l + 0.30)]
+        # Embed the roots one layer into the face. The far chamfer pilots
+        # the plug, the shallow return ramp lets the detents release.
+        r, h, l = self.outer, self.inner, self.length
+        tip = self.throat + self.catch if grip else r
         return self._sweep(
-            side, edge + [(-a, b) for a, b in edge[::-1]], self.clearance
+            side,
+            [
+                (h, -0.24),
+                (r, -0.24),
+                (r, l - 1.20),
+                (tip, l - 0.80),
+                (tip, l - 0.60),
+                (r - 0.19, l),
+                (h + 0.10, l),
+                (h, l - 0.18),
+            ],
         )
 
+    def pocket(self, side):
+        # Open directly into the counterbore. No thin divider beside the head.
+        r, l = self.throat, self.length
+        cavity = r + self.catch + self.clearance
+        return self._sweep(
+            side,
+            [
+                (0, -0.3),
+                (r, -0.3),
+                (r, l - 1.20),
+                (cavity, l - 0.84),
+                (cavity, l + 0.30),
+                (0, l + 0.30),
+            ],
+            self.clearance,
+        )
 
-# The spring leaves flex along Y. Both mating parts print with their
-# free ends or openings vertical, without a horizontal peg over empty space.
-SHOULDER = SplitKey(21.35, PIVOT_Y + 0.10, 3.4, 5.6, 1.12, 1.32, 0.16)
-CAP = SplitKey(6.38, -85.20, 2.36, 4.20, 0.92, 1.18, 0.13)
+    def recess(self):
+        seat = post(
+            self.radius + self.face_gap, COVER_SEAT, FACE_DEPTH + 1, 0, BOLT_Y, sides=80
+        )
+        # Thin pick access under the disk at the thumb edge, clear of the head.
+        seat += cut(
+            box(-1.1, -99, 1.1, BOLT_Y - self.radius + 0.65),
+            COVER_SEAT - 0.60,
+            FACE_DEPTH + 1,
+        )
+        for side, _ in SIDE:
+            seat += self.pocket(side).mirror((0, 0, 1)).translate((0, 0, COVER_SEAT))
+        return seat
+
+
+CAP = ScrewPlug()
 
 
 def _nut_cutout():
@@ -114,11 +199,6 @@ def _nut_cutout():
 
 
 @lru_cache(None)
-def badge_profile():
-    return affinity.scale(trigger.badge_profile(), 0.91, 1.0, origin=(0, 0))
-
-
-@lru_cache(None)
 def _front_blank():
     blank = trigger.wing_blank()
     for side, _ in SIDE:
@@ -131,20 +211,17 @@ def _span(half):
 
 
 @lru_cache(None)
-def wing(front, grip=True):
-    """Keeper 02 or flat-backed body 03. Both tips are integral with 03."""
+def wing(front):
+    """Keeper 02 or logo body 03. Both tips are integral with 03."""
     if front:
-        mask = cut(badge_profile().buffer(0.20), COVER_SEAT, FACE_DEPTH + 1)
-        mask += cut(box(-1.95, -99, 1.95, -90.40), COVER_SEAT, FACE_DEPTH + 1)
+        mask = CAP.recess()
         mask += post(SCREW_BORE_R, -1, FACE_DEPTH + 1, 0, BOLT_Y)
         mask += post(HEAD_POCKET_R, SHORT_SEAT, FACE_DEPTH + 1, 0, BOLT_Y)
         for side, _ in SIDE:
             mask += SHOULDER.pocket(side)
-            # Front cover fingers point inward toward the seam.
-            mask += CAP.pocket(side).mirror((0, 0, 1)).translate((0, 0, COVER_SEAT))
         bar = (_front_blank() ^ _span(KEEPER_HALF)) - yz(mask)
     else:
-        back = trigger.wing_blank(flat_back=True) - _nut_cutout()
+        back = trigger.wing_blank(bed_face=True) - _nut_cutout()
         for side, _ in SIDE:
             back = trigger.rail_and_pin_relief(back, side)
         bar = trigger.wire_and_pad_features(back, trigger.wing_profile()).mirror(
@@ -152,7 +229,19 @@ def wing(front, grip=True):
         )
         bar += _front_blank() - _span(KEEPER_HALF + TIP_GAP)
         for side, _ in SIDE:
-            bar += yz(SHOULDER.peg(side, grip))
+            bar += yz(SHOULDER.peg(side))
+        # Cut only the black field. The white mark starts on the print bed
+        # with the outer rim and continues one layer into the recess floor.
+        field = post(
+            LOGO_R,
+            -FACE_DEPTH - 1,
+            -FACE_DEPTH + LOGO_RECESS,
+            0,
+            LOGO_CENTER_Y,
+            sides=160,
+        )
+        bar -= yz(field)
+        bar += rear_inlay().translate((-RAIL_X, 0, 0))
     return bar.translate((RAIL_X, 0, 0))
 
 
@@ -174,8 +263,8 @@ def hardware():
 def cover(front=True, grip=True, *, foot=0.08):
     if not front:
         raise ValueError("The blind back has no cover.")
-    cap = rounded_plate(badge_profile(), COVER_SKIN, 0.1, foot)
-    cap -= cut(box(-1.9, -93, 1.9, -90), COVER_SKIN - 0.55, COVER_SKIN + 0.35)
+    profile = Point(0, BOLT_Y).buffer(CAP.radius, quad_segs=20)
+    cap = rounded_plate(profile, COVER_SKIN, 0.1, foot)
     for side, _ in SIDE:
         cap += CAP.peg(side, grip).translate((0, 0, COVER_SKIN))
     return trigger._cover_pose(cap, True)
@@ -183,7 +272,7 @@ def cover(front=True, grip=True, *, foot=0.08):
 
 def cover_print(solid, front=True):
     if not front:
-        raise ValueError("Only the logo cover is removable.")
+        raise ValueError("The screw plug fits the front only.")
     return trigger.cover_print(solid, front)
 
 

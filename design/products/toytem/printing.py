@@ -55,8 +55,7 @@ def common_projects(out):
 
 
 # All sizes share one bed arrangement, sized for the largest (Orange) lobes.
-# The upper left is reserved for the separate cap. Keep the taller white
-# sleeve last and the complete frame on its own brimmed group at right.
+# The plug prints beside the pins. Keep the tall white sleeve last.
 KIT_POSITIONS = (
     (1, 221.28, 128),
     (2, 176.75, 211),
@@ -70,7 +69,7 @@ KIT_POSITIONS = (
     *((8 + i, 34.56, 25.2 + 36.9 * i) for i in range(4)),
     (14, 175, 17),
     (15, 175, 40),
-    (16, 40, 238),
+    (16, 179.5, 72),
 )
 
 
@@ -90,6 +89,7 @@ def plate_spec(cam, kind="kit"):
         logo_part=cam.logo_part,
         spring_spec=cam.spring_spec,
         axle_spec=cam.axle_spec,
+        black_brim="auto_brim",
         print_overrides=PETG_SETTINGS,
         mixed_name="1 - Frame and trigger",
     )
@@ -115,7 +115,6 @@ def plate_spec(cam, kind="kit"):
             spec,
             title=COMMON_TITLE,
             numbers=SHARED_PARTS,
-            black_brim="auto_brim",
             mixed_name="1 - Trigger, pins and cap",
             description="Keep both groups in place. Add one size set to finish the toy.",
         )
@@ -129,7 +128,7 @@ def plate_spec(cam, kind="kit"):
             title=f"{cam.title} Red springs",
             separate_springs=True,
             description=(
-                "Keep all three groups in place. Print red springs and cap first, "
+                "Keep all three groups in place. Print red springs first, "
                 "then the frame and trigger, then the white axle and lobes."
             ),
             positions=(
@@ -144,7 +143,7 @@ def plate_spec(cam, kind="kit"):
                 (13, 66, 211.60),
                 (14, 162.75, 17),
                 (15, 182.75, 17),
-                (16, 43, 224),
+                (16, 176.5, 72),
             ),
         )
     if kind == "sized":
@@ -152,6 +151,7 @@ def plate_spec(cam, kind="kit"):
             spec,
             title=f"{cam.title} Sized parts",
             numbers=SIZED_PARTS,
+            black_brim="outer_only",
             mixed_name="1 - Frame",
             description="Print the frame and all four lobes. Add one shared set to finish the toy.",
             positions=tuple((8 + i, 42.5, 194 - 44 * i) for i in range(4)),
@@ -164,8 +164,8 @@ def plate_spec(cam, kind="kit"):
         positions=KIT_POSITIONS,
         black_brim_width=3.1,
         description=(
-            "Keep all three groups in place. Print the accent cap first, "
-            "then the frame and trigger, then the white springs and head."
+            "Keep both groups in place. Print the black screw plug with "
+            "the frame and trigger, then the white springs and head."
         ),
     )
 

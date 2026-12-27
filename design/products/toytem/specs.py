@@ -6,7 +6,7 @@ stack and spring blanks are invariant. Span values are visual references.
 
 from dataclasses import dataclass
 
-VERSION = "5.2"
+VERSION = "5.4.1"
 Point2 = tuple[float, float]
 
 

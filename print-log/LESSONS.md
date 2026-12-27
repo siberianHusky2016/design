@@ -40,7 +40,7 @@ Check these on the next print.
 | MildCountry | Do the new axles slide in without sanding, and click firmly? | [Gold #2](2026-12-25-mildcountry-v2.2-gold-2/README.md) |
 | MildCountry | Is the smaller trigger comfortable for two fingers? | [Gold #2](2026-12-25-mildcountry-v2.2-gold-2/README.md) |
 | Toytem | Can both solid keys seat by hand and keep the wings closed under one-sided pulls? | [Orange V5.3](2026-12-27-toytem-v5.3-orange/BLUE-PLAN.md#1-make-the-trigger-easy-to-close) |
-| Toytem | Can the cradle hold all four lobes during crimping? Do both pairs stay aligned after removal? | [Blue alignment trial](2026-12-27-toytem-v5.3-orange/BLUE-PLAN.md#3-hold-the-lobes-while-attaching-the-wires) |
+| Toytem | Do both lobe pairs stay aligned after crimping against the open outline? | [Blue alignment trial](2026-12-27-toytem-v5.3-orange/BLUE-PLAN.md#3-hold-the-lobes-while-attaching-the-wires) |
 | Toytem | Orange fit smoothly. Do both Blue spring tabs seat by hand without sanding? | [Red V4.1](2026-12-26-toytem-v4.1-red/README.md) · [Orange V5.3](2026-12-27-toytem-v5.3-orange/README.md) |
 | Toytem | Do the V5 1.00 × 3.40 mm springs feel stronger and still return after rest with the same material? | [Red V4.1](2026-12-26-toytem-v4.1-red/README.md) · [Blue bench check](2026-12-27-toytem-v5.3-orange/BLUE-PLAN.md#4-decide-when-to-print-the-full-kit) |
 | Cam D | Do the 0.64 mm letters match the front? | [Orange clip](2026-12-25-cam-d-orange-white/README.md) · [Red retry](2026-12-26-toytem-v4.1-red-springs/README.md) |

@@ -40,7 +40,7 @@ def kit_data(cam):
                 "id": n,
                 "name": name,
                 "filaments": materials,
-                "split_filaments": [color] if n == 16 else materials,
+                "split_filaments": materials,
                 "support": support,
                 "shared_geometry": n in cam.shared_ids,
                 "print_set": "shared" if n in printing.SHARED_PARTS else "sized",
@@ -70,8 +70,15 @@ def kit_data(cam):
         },
         "frame": asdict(cam.frame_spec),
         "logo_depth_mm": cam.grip.LOGO_DEPTH,
+        "logo_field_mm": {
+            "diameter": 2 * cam.grip.LOGO_R,
+            "recess": cam.grip.LOGO_RECESS,
+        },
+        "shoulder_key_mm": asdict(cam.grip.SHOULDER),
+        "trigger_brim": False,
         "logo_part": cam.logo_part,
         "cap_part": 16,
+        "screw_plug_mm": asdict(cam.grip.CAP),
         "cap_brim": False,
         "order": list(plan.groups.values()),
         "wire_diameter_mm": wire.WIRE,
@@ -168,8 +175,13 @@ def build(cams, destination=OUTPUT):
             ("axle", "Axle only · 04 + 05"),
         )
     )
+    grip = cams[0].grip
     template = (
-        (HERE / "index.html.in").read_text().replace("{{VERSION}}", f"V{VERSION}")
+        (HERE / "index.html.in")
+        .read_text()
+        .replace("{{VERSION}}", f"V{VERSION}")
+        .replace("{{LOGO_DIAMETER}}", f"{2 * grip.LOGO_R:g}")
+        .replace("{{LOGO_RECESS}}", f"{grip.LOGO_RECESS:.2f}")
     )
     index.write_text(
         template.replace("<!-- KITS -->", "".join(panels)).replace(

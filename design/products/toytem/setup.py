@@ -183,7 +183,7 @@ def build(cam, destination):
     label(147, 221, "pull-hole centers.", 8.5)
     line(13, 237, 197, 237)
 
-    title("04", 245, "Mark the MildCountry cable")
+    title("04", 245, "Mark the crimp centers")
     label(197, 245, "CRIMP CENTERS   /   ACTUAL SIZE", 8, GRAY, True, "right")
     for j, name in enumerate(("08 + 10   INNER", "09 + 11   OUTER")):
         spacing = crimp_spacing(j)
@@ -425,13 +425,19 @@ def build(cam, destination):
         label(
             128,
             94,
-            "Fit one screw as on page 4.",
+            "Slide 02 over the keys. See page 4.",
             8.5,
         )
         label(
             13,
-            110,
-            "Remove loose strands from each socket. Leave the two shallow steps at its mouth intact.",
+            105,
+            "Remove the frame and pin brims. Keep both trigger faces and plug 16 free of brim.",
+            9,
+        )
+        label(
+            13,
+            111,
+            "Remove loose strands from the sockets and wing edges. Keep both steps at each socket mouth.",
             9,
         )
         line(13, 117, 197, 117)
@@ -439,7 +445,7 @@ def build(cam, destination):
         label(
             13,
             134,
-            "Both pins move in straight slots. The trigger can tip either way between the stops.",
+            "The trigger can tilt in either direction. The seam must stay closed at both ends.",
             9,
         )
         # True-scale grip silhouettes and pin locations at the two extremes.

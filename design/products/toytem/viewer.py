@@ -204,6 +204,9 @@ def _details(cam, kit):
         shoulder=cam.frame_spec.shoulder_width,
         screws=cam.trigger_screw_count,
         depth=cam.grip.LOGO_DEPTH,
+        logoDiameter=2 * cam.grip.LOGO_R,
+        logoRecess=cam.grip.LOGO_RECESS,
+        logoCenterY=cam.grip.LOGO_CENTER_Y,
     )
 
 

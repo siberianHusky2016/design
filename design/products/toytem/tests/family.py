@@ -4,6 +4,7 @@ from dataclasses import replace
 from hashlib import sha256
 
 import numpy as np
+from shapely import Polygon, polygons, union_all
 
 from design.core.geometry import mesh_of
 from design.products.toytem import export, printing
@@ -59,16 +60,13 @@ def _plates(cam):
     assert cam.sized_ids == LOBES and cam.shared_ids == IDS - LOBES
     assert common.numbers == cam.shared_ids - {1}
     assert len(cam.covers) == cam.trigger_screw_count == 1
-    assert full.accent_ids == {16}
+    assert not full.accent_ids and full.black_brim == "auto_brim"
     assert not common.accent_ids and common.black_brim == "auto_brim"
-    assert (
-        next(
-            p.color
-            for p in export.layout(cam.print_parts(), spec=full)[full.accent]
-            if p.label.startswith("16 ")
-        )
-        == full.accent
-    )
+    assert sized.black_brim == "outer_only"
+    for plan in (full, common, printing.plate_spec(cam, "trigger")):
+        groups = export.layout(cam.print_parts(), spec=plan)
+        (plug,) = [p for p in groups["black"] if p.label.startswith("16 ")]
+        assert plug.color == "black"
     assert printing.plate_spec(cam, "trigger").numbers == {2, 3, 16}
     for plan in (full, sized, common):
         assert plan.grip is cam.grip
@@ -87,7 +85,7 @@ def _red_spring_plate(cam):
     normal = export.layout(parts, spec=printing.plate_spec(cam))
     alternate = export.layout(parts, spec=printing.plate_spec(cam, "red-springs"))
     assert list(alternate) == ["red", "black", "white"]
-    assert {int(p.label[:2]) for p in alternate["red"]} == {6, 7, 12, 13, 16}
+    assert {int(p.label[:2]) for p in alternate["red"]} == {6, 7, 12, 13}
     expected = {p.label: p for group in normal.values() for p in group}
     for color, group in alternate.items():
         for part in group:
@@ -99,6 +97,51 @@ def _red_spring_plate(cam):
             target = original.body.triangles - original.body.bounds.mean(0)
             assert np.allclose(actual, target, atol=1e-5, rtol=0), part.label
     assert not expected
+
+
+def _frame_brims(cam):
+    """Protect the three frame contact patches without adding a brim to the grip."""
+    for kind in ("kit", "red-springs", "sized", "shared", "trigger"):
+        spec = printing.plate_spec(cam, kind)
+        parts = export.layout(cam.print_parts(), spec=spec)
+        printed = export.color_zones(parts, spec=spec)
+        brims = [p for p in printed["black"] if not p.label[:2].isdigit()]
+        if kind == "trigger":
+            assert (
+                len(spec.groups) == 1
+                and dict(spec.print_overrides)["brim_width"] == "0"
+            )
+        if kind in ("sized", "shared", "trigger"):
+            assert not brims, kind
+            continue
+        assert spec.black_brim == "auto_brim"
+        assert sorted(p.label for p in brims) == [
+            f"Discard - frame brim {n}" for n in (1, 2, 3)
+        ]
+        # The two feet and the head are separate at the first layer center.
+        # Compare the actual contours, not the bounding box of the raised rails.
+        frame = next(p for p in parts["black"] if p.label.startswith("01 "))
+        origin = spec.frame_origin(frame)
+        contours = spec.frame().rotate((0, -90, 0)).translate(origin).slice(0.10)
+        patches = [Polygon(ring) for ring in contours.to_polygons()]
+        assert len(patches) == 3
+        for brim in brims:
+            mesh = brim.body
+            assert brim.color == "black" and not brim.support
+            assert np.allclose(mesh.bounds[:, 2], [0, 0.2])
+            top = union_all(
+                polygons(mesh.triangles[mesh.face_normals[:, 2] > 0.99, :, :2])
+            )
+            (hole,) = top.interiors
+            inner = Polygon(hole)
+            (patch,) = [p for p in patches if inner.contains(p)]
+            patches.remove(patch)
+            gap = top.distance(patch)
+            assert np.isclose(gap, 0.15, atol=0.005), (kind, brim.label, gap)
+            assert inner.boundary.hausdorff_distance(patch.buffer(0.15).boundary) < 0.01
+            for part in parts["black"]:
+                if part is not frame:
+                    assert part.footprint.disjoint(top), (kind, brim.label, part.label)
 
 
 def _lip_width():
@@ -136,6 +179,7 @@ def check(cams):
         _plates(cam)
         fingerprints[size] = _meshes(cam)
     _red_spring_plate(members["1.50"])
+    _frame_brims(members["1.50"])
     _lip_width()
     for i in IDS:
         variants = {parts[i] for parts in fingerprints.values()}

@@ -95,9 +95,20 @@ def rail_relief(z):
     )
 
 
+def _rear_depth(run):
+    """Depth at a given distance from the tip on the bed-facing cheek."""
+    # The 45° slope extends each new layer by its height. Join it
+    # tangentially to the round and keep the central logo land flat.
+    radius = 5.5
+    tip = 0.40
+    if run < radius * (1 - 1 / sqrt(2)):
+        return tip + sqrt(run * (2 * radius - run))
+    return min(FACE_DEPTH, tip + run + radius * (sqrt(2) - 1))
+
+
 @lru_cache(None)
-def wing_blank(*, flat_back=False):
-    """Rounded cheeks with optional full-depth, bed-facing rear lands."""
+def wing_blank(*, bed_face=False):
+    """Taper both cheeks, with a self-supporting roll on the rear body."""
     outline = wing_profile()
     end = outline.bounds[2] - 0.004
     depth = PchipInterpolator(
@@ -112,14 +123,14 @@ def wing_blank(*, flat_back=False):
     sections = []
     for z in np.r_[-stations[:0:-1], stations]:
         lo, hi = outline.intersection(LineString([(z, -105), (z, -70)])).bounds[1::2]
-        d = FACE_DEPTH if flat_back else depth(abs(z))
+        d = _rear_depth(end - abs(z)) if bed_face else depth(abs(z))
         r = min(0.48 * (hi - lo), d * 0.82, 0.38 + 1.25 * _ease((abs(z) - 15) / 6))
         theta = np.linspace(0, np.pi / 2, 10)
         # Coordinates below are depth, Y. The last step puts the seam
         # on the print bed in the same orientation as the sockets.
         arc = np.column_stack((d - r + r * np.sin(theta), lo + r - r * np.cos(theta)))
-        if flat_back:
-            # The new back prints face-down. Replace the last 45 degrees
+        if bed_face:
+            # The rear face prints down. Replace the last 45 degrees
             # of the round with its tangent so the perimeter has a landing.
             theta = np.linspace(0, np.pi / 4, 9)
             arc = np.vstack(
@@ -205,29 +216,6 @@ def wire_and_pad_features(half, outline):
                     .translate((x, y - 0.47, sign * z))
                 )
     return bar
-
-
-@lru_cache(None)
-def badge_profile():
-    # Outline follows the trigger's raised center. Leave a slim border at
-    # the outer hex corners and clearance to both pairs of cable ports.
-    half = smooth(
-        [
-            (0, -78.64),
-            (2.8, -79.08),
-            (5.25, -79.95),
-            (7.88, -81.44),
-            (9.52, -83.45),
-            (9.96, -86.38),
-            (9.55, -89.13),
-            (7.35, -91.00),
-            (5.15, -91.57),
-            (2.70, -91.14),
-            (0, -90.94),
-        ],
-        95,
-    )
-    return symmetric(half)
 
 
 def _cover_pose(solid, front):

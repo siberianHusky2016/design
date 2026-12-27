@@ -195,7 +195,7 @@ input[type=range]::-webkit-slider-thumb{width:17px;height:17px;border-radius:100
  <div class="actions" role="group" aria-label="Camera">
   <button data-angle="angle">Oblique</button>
   <button data-angle="grip" title="Look at the trigger screw side">Grip</button>
-  <button data-angle="rear" title="Look at the white logo on the rear body">Rear</button>
+  <button data-angle="rear" title="Inspect the flush white logo and recessed black circle">Rear</button>
   <button data-angle="side">Side</button>
   <span class="seam"></span>
   <button id="zoomOut" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10h14"/></svg></button>

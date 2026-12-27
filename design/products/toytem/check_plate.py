@@ -669,6 +669,46 @@ def check_keys(white, clock_deg=0):
     print(f"Projected key clearance in mm: hub {min(hubs):.3f}, tip {min(tips):.3f}")
 
 
+def check_frame_brims(data, part, spec):
+    """Studio reports custom adhesion contours as ordinary model walls."""
+    from .export import FRAME_BRIM_GAP
+
+    pose = spec.frame().rotate((0, -90, 0)).translate(spec.frame_origin(part))
+    feet = pose.slice(0.1).to_polygons()
+    assert len(feet) == 3
+    ids = np.flatnonzero(data[:, 4] == 0.2)
+    rows = data[ids]
+    mid = (rows[:, :2] + rows[:, 2:4]) / 2
+    fills = []
+    for ring in feet:
+        foot = sh.Polygon(ring)
+        brim = foot.buffer(FRAME_BRIM_GAP + spec.black_brim_width) - foot.buffer(
+            FRAME_BRIM_GAP
+        )
+        pick = sh.contains_xy(brim, *mid.T)
+        assert pick.any() and np.all(rows[pick, 7] == 1)
+        beads = sh.linestrings(rows[pick, :4].reshape(-1, 2, 2))
+        actual = sh.union_all(sh.buffer(beads, rows[pick, 5] / 2))
+        fills.append(actual.intersection(brim).area / brim.area)
+        assert actual.distance(foot) > 0.05, "Frame brim merged with the part"
+        # The eye and clearance checks distinguish model from adhesion lines.
+        data[ids[pick], 6] = 1
+    assert min(fills) > 0.90, ("Incomplete frame brim", fills)
+    print(f"Three frame brims · minimum first-layer coverage {min(fills):.1%}.")
+
+
+def check_grip_brims(data, group):
+    """Test actual bead envelopes, including the recessed field and plug."""
+    rows = data[data[:, 6] != 0]
+    if len(rows):
+        lines = sh.linestrings(rows[:, :4].reshape(-1, 2, 2))
+        for part in group:
+            if part.label.startswith(("02 ", "03 ", "16 ")):
+                gap = (sh.distance(lines, part.footprint) - rows[:, 5] / 2).min()
+                assert gap > 1, ("Brim near the trigger", part.label, gap)
+    print("Keeper, rear grip and plug · no brim.")
+
+
 def check_clean_edge(rows):
     """How much of layer two's outer bead has plastic directly under it?"""
 
@@ -707,10 +747,34 @@ def check_logo(cover, ink, black, depth, grip):
     # them from the small amount of white actually placed inside the cover.
     grams = ink[:, 8].sum() * np.pi * (1.75 / 2) ** 2 * 1.25 / 1000
     print(f"White PETG in the logo · {grams:.6f} g")
+    center = sh.Point(offset[0] - grip.LOGO_CENTER_Y, offset[1])
+    field = center.buffer(grip.LOGO_R, quad_segs=64)
     previous = None
     for z in levels:
         white = material(ink[np.isclose(ink[:, 4], z)])
-        base = material(black[np.isclose(black[:, 4], z)])
+        layer = black[np.isclose(black[:, 4], z)]
+        base = material(layer)
+        if z <= grip.LOGO_RECESS:
+            radius = center.distance(base)
+            assert abs(radius - grip.LOGO_R) < 0.12, ("Logo recess", radius)
+            assert field.contains(white)
+            # The first perimeter is 0.50 mm wide on the bed and typically
+            # 0.42 mm on the next layer. A fixed 0.45 mm probe can land in
+            # the seam between walls. Check a continuous band inside the
+            # actual perimeter, allowing 0.05 mm at either edge.
+            paths = sh.linestrings(layer[:, :4].reshape(-1, 2, 2))
+            inner = sh.distance(center, paths) - layer[:, 5] / 2
+            widths = layer[np.abs(inner - grip.LOGO_R) < 0.10, 5]
+            assert len(widths), ("Missing logo perimeter", z)
+            width = np.median(widths)
+            assert width >= 0.40, ("Thin logo perimeter", z, width)
+            band = field.buffer(width - 0.05) - field.buffer(0.05)
+            assert base.covers(band), ("Broken circular rim", z)
+            print(f"Logo rim at Z{z:g} · continuous {width - 0.10:.2f} mm band.")
+        elif np.isclose(z, grip.LOGO_RECESS + 0.20):
+            fill_fraction = (base.union(white) & field).area / field.area
+            assert fill_fraction > 0.96, ("Logo floor", fill_fraction)
+            print(f"Recess floor at Z{z:g} · coverage {fill_fraction:.1%}.")
         assert len(sh.get_parts(white)) == 3, ("missing or split white islands", z)
         assert white.contains(glyphs[0].centroid), ("empty center dot", z)
         fill = [glyph.intersection(white).area / glyph.area for glyph in glyphs]
@@ -928,7 +992,7 @@ def check(folder, parts, *, spec):
         swaps.extend([0, 1])
     if spec.accent_ids:
         assert not small
-        swaps.insert(0, 1)  # Plain cap and optional springs print before black.
+        swaps.insert(0, 1)  # Optional colored springs print before black.
     if frame:
         swaps.extend([2, 1, 2, 1])
     if not small:
@@ -1047,6 +1111,10 @@ def check(folder, parts, *, spec):
     bounds, white, axle = [], {}, {}
     for i, group in zip(groups, zones.values(), strict=True):
         data = np.array(paths[i])
+        if i == 2 and 16 in spec.numbers:
+            if frame:
+                check_frame_brims(data, group[0], spec)
+            check_grip_brims(data, group)
         z, w, brim, tool = data[:, 4:8].T
         assert bool(brim.any()) == (
             not small and (i == 2 or (i == 1 and 4 in spec.numbers))
@@ -1066,14 +1134,7 @@ def check(folder, parts, *, spec):
             if 16 in spec.numbers:
                 from design.products.toytem.tests.keeper_plate import check_keeper
 
-                # A plain cap may share the separate brimless spring group.
-                if spec.accent_cap:
-                    cap = next(
-                        p for p in zones[spec.accent] if p.label.startswith("16 ")
-                    )
-                    check_keeper(np.vstack((data, paths[3])), [*group, cap], spec)
-                else:
-                    check_keeper(data, group, spec)
+                check_keeper(data, group, spec)
         else:
             assert z.max() < float(cfg["extruder_clearance_height_to_lid"])
         mids = (lo + hi) / 2

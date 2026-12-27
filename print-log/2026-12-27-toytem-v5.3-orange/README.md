@@ -21,9 +21,9 @@ The logo is clearer than on [Red V4.1](../2026-12-26-toytem-v4.1-red/README.md).
 | 2 | One of four internal tabs broke during assembly. | The two split keys on body 03 match the description. An off-center push or a tight pocket can bend one thin tab first. The fracture is hidden. | Try one solid locating key per shoulder. Check that the center screw holds both ends closed. | **Failed** during assembly. |
 | 3 | The white logo is clearer, but it lacks a border. | Both arcs and the dot sit flush on the textured rear face. | Try a shallow circular recess around the white mark. | **Better** than Red. |
 | 4 | With the cam flat, one trigger face curves inward. The other looks square. | Keeper 02 tapers near the wings. Body 03 has a flat back for printing. | Curve both broad faces toward the tips. Keep a flat area under the logo. | **Not enough** curvature on the logo side. |
-| 5 | Both unwired lobe pairs need manual alignment. | Each spring connects two lobes. Both lobes can rotate together relative to the frame. | Use a removable cradle during crimping. Keep the axle free. | **Came back** despite the smoother spring fit. |
+| 5 | Both unwired lobe pairs need manual alignment. | Each spring connects two lobes. Both lobes can rotate together relative to the frame. | Use the full-size outline for Blue. The proposed cradle is deferred. | **Came back** despite the smoother spring fit. |
 
-The [Blue plan](BLUE-PLAN.md) gives the proposed dimensions and pass criteria. None of those changes has a print result yet.
+The [Blue plan](BLUE-PLAN.md) gives the proposed dimensions and pass criteria. V5.4 includes the trigger changes. The next physical test is still open.
 
 ### Additional observations from the photos
 

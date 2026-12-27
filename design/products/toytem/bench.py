@@ -68,7 +68,7 @@ def keeper_page(cam, fig, ax):
     )
 
     heading(49, "01", "Seat both pins in the rear body", "03    /    LOGO DOWN")
-    # Look toward the rear from the screw side. Distinguish the split keys
+    # Look toward the rear from the screw side. Distinguish the solid keys
     # projecting above the seam from the pin ends and the two integral tips.
     rear = body.rotate((0, -90, 0))
     scale = 2.15
@@ -89,11 +89,11 @@ def keeper_page(cam, fig, ax):
     label(
         13,
         110,
-        "Lower the shorter keeper 02 over both pins. Press above the two gold keys until the seam closes.",
+        "Slide keeper 02 over both pins and the two gold keys. If the seam does not close by hand, stop.",
     )
 
     heading(126, "02", "Seat the nut and screw", "SECTIONS    /    REAR AT LEFT")
-    label(55, 134.5, "SHOULDER KEY", 8.5, GRAY, True, "center")
+    label(55, 134.5, "SOLID TAPERED KEY", 8.5, GRAY, True, "center")
     label(152, 134.5, "CENTER SCREW", 8.5, GRAY, True, "center")
     for x, z, datum in ((55, grip.SHOULDER.offset, grip.SHOULDER.y), (152, 0, BOLT_Y)):
         section(body.slice(z), x, 162, datum, 2.45, INK)
@@ -114,8 +114,8 @@ def keeper_page(cam, fig, ax):
     for x in (55, 152):
         label(x - 27, 162, "03", 8.5, INK, True, "right")
         label(x + 27, 162, "02", 8.5, TEAL, True)
-    label(55, 183, "The key on 03 engages 02.", 8.5, GRAY, False, "center")
-    label(152, 183, "The screw enters from 02.", 8.5, GRAY, False, "center")
+    label(55, 183, "The keys align 02 and 03.", 8.5, GRAY, False, "center")
+    label(152, 183, "The screw clamps both parts.", 8.5, GRAY, False, "center")
     label(
         13,
         192,
@@ -124,28 +124,48 @@ def keeper_page(cam, fig, ax):
     label(
         13,
         199,
-        "Fit the screw through 02. If the nut turns, the tips lift or a key needs force, stop.",
+        "Fit the screw through 02. Pull each wing separately. If the nut turns or the seam opens, stop.",
     )
 
-    heading(215, "03", "Check travel before fitting the cap", "16    /    PLAIN COVER")
-    # View each face from outside. Only the broad back 03 carries white PETG.
-    scale = 1.22
-    label(56, 223, "03    /    REAR LOGO", 8, GRAY, True, "center")
-    for solid, color in ((body, INK), (cam.logo_inlay(), "white")):
-        outside = solid.rotate((0, 90, 0)).slice(FACE_DEPTH - RAIL_X - 0.10)
-        section(outside, 56, 237, BOLT_Y, scale, color)
-    label(154, 223, "02 + 16    /    SCREW SIDE", 8, GRAY, True, "center")
-    section(rear.project(), 154, 237, BOLT_Y, scale, INK)
-    section(keeper.rotate((0, -90, 0)).project(), 154, 237, BOLT_Y, scale, TEAL)
-    section(grip.cover().rotate((0, -90, 0)).project(), 154, 237, BOLT_Y, scale, gold)
+    heading(
+        215, "03", "Check travel before fitting the plug", "16    /    BLACK SNAP PLUG"
+    )
+    # Project the full wings. A slice at the logo plane omits the tapered ends.
+    scale = 0.86
+    label(43, 223, "03    /    FLUSH INLAY", 8, GRAY, True, "center")
+    section(body.rotate((0, 90, 0)).project(), 43, 236, BOLT_Y, scale, INK)
+    field = (43, 236 - scale * (grip.LOGO_CENTER_Y - BOLT_Y))
+    ax.add_patch(Circle(field, grip.LOGO_R * scale, fc=GRAY, ec=LIGHT, lw=0.5))
+    ink = cam.logo_inlay().rotate((0, 90, 0)).slice(FACE_DEPTH - RAIL_X - 0.10)
+    section(ink, 43, 236, BOLT_Y, scale, "white")
+    label(105, 223, "CURVED WINGS", 8, GRAY, True, "center")
+    label(167, 223, "02 + 16    /    SCREW SIDE", 8, GRAY, True, "center")
+    # The screw plug is hidden by the keeper wall in the view from the head.
+    for solid, color in ((body, INK), (keeper, TEAL)):
+        edge = solid.rotate((0, -90, 0)).rotate((90, 0, 0)).project()
+        section(edge, 105, 236, -RAIL_X, scale, color)
+    section(rear.project(), 167, 236, BOLT_Y, scale, INK)
+    section(keeper.rotate((0, -90, 0)).project(), 167, 236, BOLT_Y, scale, TEAL)
+    # Show only the visible face, excluding the tabs behind the rim.
+    face = grip.cover().rotate((0, -90, 0)).slice(FACE_DEPTH + RAIL_X - 0.10)
+    section(face, 167, 236, BOLT_Y, scale, INK, "white")
+    label(
+        43,
+        247,
+        f"Ø{2 * grip.LOGO_R:g} × {grip.LOGO_RECESS:.2f} mm recess",
+        7.5,
+        GRAY,
+        False,
+        "center",
+    )
     for i, text in enumerate(
         (
             f"Check {cam.STROKE:g} mm of travel and both tilts. Thread the cables. Check that both lobe pairs reopen.",
-            "Point the notch of plain cap 16 toward the thumb loop. Press over both catches until flush.",
-            "Invert the toy. Leave a loose cap off. To remove the cap, lift at the notch with a plastic pick.",
+            "Point the two tabs of plug 16 toward the wing tips. Press evenly until the black face sits flush.",
+            "Invert the toy. Leave a loose plug off. To remove it, lift at the thumb-side notch with a plastic pick.",
         )
     ):
-        label(13, 253 + 7.4 * i, text)
+        label(13, 254 + 7 * i, text)
     ax.plot([13, 197], [275, 275], color=LIGHT, lw=0.8)
     label(
         13,

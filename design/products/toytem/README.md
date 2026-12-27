@@ -1,24 +1,24 @@
-# Toytem V5.2
+# Toytem V5.4.1
 
-[Print projects and guides](../../../releases/toytem/v5.2/index.html) · [3D assembly](../../../releases/toytem/v5.2/family.html) · [Lobe travel](../../../releases/toytem/v5.2/family.html#heads) · [Shared parts](../../../releases/toytem/v5.2/family.html#parts)
+[Print projects and guides](../../../releases/toytem/v5.4.1/index.html) · [3D assembly](../../../releases/toytem/v5.4.1/family.html) · [Curved trigger profile](../../../releases/toytem/v5.4.1/family.html#trigger/profile) · [Black screw plug](../../../releases/toytem/v5.4.1/family.html#trigger/grip) · [Lobe travel](../../../releases/toytem/v5.4.1/family.html#heads) · [Shared parts](../../../releases/toytem/v5.4.1/family.html#parts)
 
 **Tabletop toys only. Never use for climbing, placement practice or load support.** Keep the toys separate from real equipment. Wear eye protection during assembly and spring tests.
 
-[![Blue, Red and Orange Toytem assemblies at the same scale](../../../releases/toytem/v5.2/lineup.png)](../../../releases/toytem/v5.2/family.html)
+[![Blue, Red and Orange Toytem assemblies at the same scale](../../../releases/toytem/v5.4.1/lineup.png)](../../../releases/toytem/v5.4.1/family.html)
 
 ## Choose the kit
 
 | Size | Spring fit | Full A1 project | CAD span, pulled to open | Bench guide |
 | --- | --- | --- | ---: | --- |
-| Blue 1.25 | [25 min](../../../releases/toytem/v5.2/1.25-blue/Toytem%20Blue%201.25%20V5.2%20Spring%20fit%20A1.3mf) | [3 h 08 min](../../../releases/toytem/v5.2/1.25-blue/Toytem%20Blue%201.25%20V5.2%20A1.3mf) | 28.28–42.30 mm | [Blue](../../../releases/toytem/v5.2/1.25-blue/bench.pdf) |
-| Red 1.50 | [21 min](../../../releases/toytem/v5.2/1.50-red/Toytem%20Red%201.50%20V5.2%20Spring%20fit%20A1.3mf) | [3 h 20 min](../../../releases/toytem/v5.2/1.50-red/Toytem%20Red%201.50%20V5.2%20A1.3mf) | 31.94–52.20 mm | [Red](../../../releases/toytem/v5.2/1.50-red/bench.pdf) |
-| Orange 1.80 | [22 min](../../../releases/toytem/v5.2/1.80-orange/Toytem%20Orange%201.80%20V5.2%20Spring%20fit%20A1.3mf) | [3 h 36 min](../../../releases/toytem/v5.2/1.80-orange/Toytem%20Orange%201.80%20V5.2%20A1.3mf) | 39.86–64.20 mm | [Orange](../../../releases/toytem/v5.2/1.80-orange/bench.pdf) |
+| Blue 1.25 | [25 min](../../../releases/toytem/v5.4.1/1.25-blue/Toytem%20Blue%201.25%20V5.4.1%20Spring%20fit%20A1.3mf) | [3 h 03 min](../../../releases/toytem/v5.4.1/1.25-blue/Toytem%20Blue%201.25%20V5.4.1%20A1.3mf) | 28.28–42.30 mm | [Blue](../../../releases/toytem/v5.4.1/1.25-blue/bench.pdf) |
+| Red 1.50 | [21 min](../../../releases/toytem/v5.4.1/1.50-red/Toytem%20Red%201.50%20V5.4.1%20Spring%20fit%20A1.3mf) | [3 h 15 min](../../../releases/toytem/v5.4.1/1.50-red/Toytem%20Red%201.50%20V5.4.1%20A1.3mf) | 31.94–52.20 mm | [Red](../../../releases/toytem/v5.4.1/1.50-red/bench.pdf) |
+| Orange 1.80 | [22 min](../../../releases/toytem/v5.4.1/1.80-orange/Toytem%20Orange%201.80%20V5.4.1%20Spring%20fit%20A1.3mf) | [3 h 31 min](../../../releases/toytem/v5.4.1/1.80-orange/Toytem%20Orange%201.80%20V5.4.1%20A1.3mf) | 39.86–64.20 mm | [Orange](../../../releases/toytem/v5.4.1/1.80-orange/bench.pdf) |
 
-Bambu Studio 2.9.2.65 supplied the estimates. The standard kits use white springs. For red springs and a matching cap, use [Red 1.50 with red springs](../../../releases/toytem/v5.2/1.50-red/Toytem%20Red%201.50%20V5.2%20Red%20springs%20A1.3mf). The estimate is 3 h 21 min 37 s and 49.36 g. The [plate map](../../../releases/toytem/v5.2/1.50-red/red-springs.png) shows the cap between the four springs.
+Bambu Studio 2.9.2.65 supplied the estimates. All kits include a black screw plug. The standard kits use white springs. For four red springs, use [Red 1.50 with red springs](../../../releases/toytem/v5.4.1/1.50-red/Toytem%20Red%201.50%20V5.4.1%20Red%20springs%20A1.3mf). The estimate is 3 h 17 min 33 s and 48.71 g. The [plate map](../../../releases/toytem/v5.4.1/1.50-red/red-springs.png) shows the positions of the four springs.
 
-For a full kit, keep **By object**, the support painting and the saved arrangement. Use white PETG in slot 1, black in 2 and the size color in 3. Disable timelapse. The cap prints first. The black frame and trigger print next. The white head group prints last. Keep support under the raised rails and thumb arch. Watch for lifting and loose strands.
+For a full kit, keep **By object**, the support painting and the saved arrangement. Use white PETG in slot 1, black in 2 and the size color in 3. Disable timelapse. Keep the white group with the tall axle sleeve last. Keep support under the raised rails and thumb arch. Watch for lifting and loose strands.
 
-For separate batches, combine [11 shared prints](../../../releases/toytem/v5.2/Toytem%20V5.2%20Shared%20A1.3mf) with one five-part size set. Frame 01 goes with its stripe color. Only lobes 08–11 change shape. Each kit has **14 installed prints and two spare springs**. Use the matching guide for the spring orientation. Blue rotates both seats together by 108.5° clockwise from the screw end. Preload stays at 26°.
+For separate batches, combine [11 shared prints](../../../releases/toytem/v5.4.1/Toytem%20V5.4.1%20Shared%20A1.3mf) with one five-part size set. Frame 01 goes with its stripe color. Only lobes 08–11 change shape. Each kit has **14 installed prints and two spare springs**. Use the matching guide for the spring orientation. Blue rotates both seats together by 108.5° clockwise from the screw end. Preload stays at 26°.
 
 ## Check the spring fit first
 
@@ -36,7 +36,7 @@ The plate prints two usable springs. The partial lobes serve only as fit samples
 
 ### Axle
 
-[Print 04 and 05 together](../../../releases/toytem/v5.2/Toytem%20V5.2%20Axle%20upgrade%20A1.3mf) · [Inspect the stack in 3D](../../../releases/toytem/v5.2/family.html#axle)
+[Print 04 and 05 together](../../../releases/toytem/v5.4.1/Toytem%20V5.4.1%20Axle%20upgrade%20A1.3mf) · [Inspect the stack in 3D](../../../releases/toytem/v5.4.1/family.html#axle)
 
 The sleeve and nut cap fit all three sizes. The 53.45 mm assembly has a 44.00 mm bearing span and 0.80 mm total axial play. The Ø7.00 mm sleeve fits a Ø7.42 mm frame bore and Ø7.52 mm rotating bores. The CAD recesses match the nominal screw head and nut at 2.65 mm and 2.90 mm.
 
@@ -49,33 +49,44 @@ The A1 slice uses 0.20 mm layers. The 2.60 mm and 3.00 mm sliced recesses leave 
 
 ### Trigger
 
-[Print the three-piece trigger](../../../releases/toytem/v5.2/Toytem%20V5.2%20Trigger%20A1.3mf) · [Inspect the rear logo in 3D](../../../releases/toytem/v5.2/family.html#trigger/rear)
+[Print the three-piece trigger](../../../releases/toytem/v5.4.1/Toytem%20V5.4.1%20Trigger%20A1.3mf) · [See the fitted plug](../../../releases/toytem/v5.4.1/family.html#trigger/grip) · [Explode the trigger](../../../releases/toytem/v5.4.1/family.html#trigger) · [Inspect the rear logo in 3D](../../../releases/toytem/v5.4.1/family.html#trigger/rear)
 
-This project includes keeper 02, body 03 and snap cover 16 for all three sizes. Reuse pins 14 and 15, the short screw and the nut. Allow about 58 minutes and 9.95 g of PETG.
+This project includes keeper 02, body 03 and black snap plug 16 for all three sizes. Use 02 and 03 from the same revision. The V5.3 shoulder pockets differ from the V5.4 series. V5.4.1 changes only the recess on body 03. Reuse pins 14 and 15, the short screw and the nut. Allow about 56 minutes and 9.58 g of PETG.
 
-Print the white inlay face down on the full-width rear body. Keep the keys and wing tips up. Check for three white layers and two solid black backing layers under the emblem. The plain front cover prints without a brim. It matches the stripe in full kits. Shared and trigger-only plates print it in black.
+Two solid tapered keys replace the four flexible tabs inside the trigger. They locate the keeper with 0.20 mm nominal side clearance. The center screw provides the clamp. The small screw plug retains its own two snap hooks.
+
+Both faces curve toward the tips. The rear uses a 45° transition and a 5.5 mm radius to print face down without supports. The black circle measures 13 mm across and 0.40 mm deep. The white arcs and dot rise two layers above the black floor. Their tops stay flush with the rim. The third white layer sits in the floor, giving the inlay 0.60 mm of total depth.
+
+Print the white inlay face down on the full-width rear body. Keep the keys and wing tips up. Check for three white layers and two solid black backing layers under the emblem. Check that the black floor bridges cleanly on layer three. Print plug 16 with its flat face down, both tabs up and no brim. Keep the two side pockets in keeper 02 clear.
+
+**Full kits.** Keep the three thin frame brims in the project. Remove them and the pin brims after printing. Keep both trigger faces and the plug free of brim. The frame and trigger group uses zero elephant-foot compensation so the first layer retains both white arcs. The sleeve and springs keep their own settings.
+
+If you paint the rails, mask the ends at the guide and keep the slots and wire holes clear. Check the grip for rough edges and loose strands.
+
+The plug has a 10.0 mm round face over the 7.6 mm screw recess. The two 4.2 mm tabs each have 0.13 mm of nominal engagement. The pockets hold the plug. The center screw holds the trigger together.
 
 ## Assembly and acceptance
 
 Use one #6-32 × 2 in round-head axle screw and one #6-32 × 3/8 in trigger screw. Use two plain nuts, four Ø0.61 mm leads and eight fresh #2 crimp tubes. Keep separate pins 14 and 15. Print the matching bench guide on A4 at 100% and measure the scale bar.
 
-1. Lay body 03 on its flat back. Fit the pins and lower the rail slots over them. Press keeper 02 over both shoulder keys. Insert the nut from the thumb side behind the retaining lip. Seat the center screw.
-2. Check centered and single-wing pulls before attaching wires. Each end must stay closed. Check that the bar rocks freely. Leave cover 16 off until the screw and return tests pass.
+1. Lay body 03 on its flat back. Fit the pins and lower the rail slots over them. Slide keeper 02 over both solid keys. If the seam does not close by hand, stop. Clear the sockets before fitting the screw. Insert the nut from the thumb side behind the retaining lip. Seat the center screw.
+2. Check centered and single-wing pulls before attaching wires. Both ends must stay closed while the bar rocks freely. Do not tighten the screw to stop the rocker. Leave plug 16 off until the screw and return tests pass.
 3. Dry-fit 09 / 06 / 08 and 11 / 07 / 10 separately. Seat the springs relaxed. Check each return against page 2 of the guide. Do not add an extra turn.
 4. Slide a #2 tube onto each lead. Pass the short end through the lobe hole nearest the axle. Nest the U-turn in the recess. Return through the other hole and the same tube. Keep both strands parallel.
 5. Center the tube about 9 mm from the midpoint of the holes toward the guide. Crimp off the axle. Check for slip and sharp ends. The model allows Ø2.4 × 2.6 mm per formed crimp.
 6. Stack **04 → 09 → 06 → 08 → 01 → 10 → 07 → 11 → 05**. Face all cable recesses toward frame 01. Keep the leads outside the spirals. Seat the cap against the sleeve and check that the lobes turn at both ends of the axial play.
 7. Route inner leads 08 and 10 through the central guide holes to keeper 02. Route outer leads 09 and 11 through the outer holes to body 03. Slide on fresh tubes. Feed each lead down the higher shoulder hole, along the underside channel and back through the lower hole and tube.
 8. Hold both pins at their upper stops and match the open outline on page 1. Set each lower tube center 12.5 mm along the lead from the higher hole. Allow 65.9 mm between crimp centers for the inner leads and 67.1 mm for the outer leads. Crimp one lower loop at a time. Check for slack, exposed strands and crimp contact before trimming.
-9. Release from 2, 9 and 18 mm five times each, upright and inverted. Repeat after 100 unloaded cycles and an overnight rest with the trigger released. Check for rub, stress marks, cracks, permanent set or a loose catch. Stop at the first fault.
+9. Release from 2, 9 and 18 mm five times each, upright and inverted. Repeat after 100 unloaded cycles and an overnight rest with the trigger released. Check for rub, stress marks, cracks, permanent set or a loose plug. Stop at the first fault.
+10. Align the two tabs on plug 16 with the pockets toward the wing tips. Press evenly until the face sits flush. If the plug rocks or sits high, check the screw head and both pockets. Lift at the notch nearest the thumb loop with a plastic pick to remove the plug.
 
-Keep the trigger released during storage. Check the cap after ten inversions and 100 pulls. Compare both spring pairs separately. At 9 mm, record the median force over five slow pulls on each complete build. Video five full releases at the same frame rate. Count frames until both pairs reopen. A stiffer spring can require more pull without improving the return time.
+Keep the trigger released during storage. Check plug 16 after ten inversions and 100 pulls. Leave a loose plug off. Compare both spring pairs separately. At 9 mm, record the median force over five slow pulls on each complete build. Video five full releases at the same frame rate. Count frames until both pairs reopen. A stiffer spring can require more pull without improving the return time.
 
 ## CAD limits
 
-The [spiral springs](../../../releases/toytem/v5.2/family.html#springs) have a 1.00 × 3.40 mm section and 26° preload. At a modulus of 1.7 GPa, the ideal center pull is 0.45, 1.35 and 2.95 N at 0, 9 and 18 mm. The model excludes friction, weight, creep and print variation.
+The [spiral springs](../../../releases/toytem/v5.4.1/family.html#springs) have a 1.00 × 3.40 mm section and 26° preload. At a modulus of 1.7 GPa, the ideal center pull is 0.45, 1.35 and 2.95 N at 0, 9 and 18 mm. The model excludes friction, weight, creep and print variation.
 
-Peak strain reaches 1.178%. The minimum gap measures 0.681 mm between turns and 0.330 mm at the end. Check the 0.20 mm inner-face clearance for rubbing. The trigger travels 18 mm and tilts up to ±11.5° at mid-stroke. The physical spring response, catch life and axle fit still need bench tests.
+Peak strain reaches 1.178%. The minimum gap measures 0.681 mm between turns and 0.330 mm at the end. Check the 0.20 mm inner-face clearance for rubbing. The trigger travels 18 mm and tilts up to ±11.5° at mid-stroke. The physical spring response, plug retention and axle fit still need bench tests.
 
 ## Change the design once
 
@@ -85,7 +96,7 @@ Peak strain reaches 1.178%. The minimum gap measures 0.681 mm between turns and 
 | --- | --- | --- |
 | A single head | [Size entry](specs.py) and [lobe builder](parts/lobe.py) | The entry controls its four lobes. A builder change reaches every size. |
 | Thumb rest, rails, cable guide | [Frame](parts/frame.py) | Frame 01 on every full and size plate |
-| Trigger, pins, covers and logo | [Keyed trigger](parts/keyed_trigger.py), [shared cutters](parts/trigger.py), [common emblem](../../components/markings/toytem.py) | Parts 02, 03 and 14–16 as applicable |
+| Trigger, pins, screw plug and logo | [Keyed trigger](parts/keyed_trigger.py), [shared cutters](parts/trigger.py), [common emblem](../../components/markings/toytem.py) | Parts 02, 03 and 14–16 as applicable |
 | Bore, pin fit, slot, travel and wire pitch | [Common dimensions](interfaces.py) | Both sides of each mating interface and the motion model |
 | Axle or return mechanism | [Axle](parts/axle.py) and [spiral](parts/spring.py) | Bearing parts, springs, spares and mating features |
 | Cable route and force geometry | [Wire paths](parts/lines.py) and [motion](motion.py) | Wire shapes, crimp marks, travel and the viewer |
@@ -111,7 +122,7 @@ python -m design check-plate toytem --size 1.80 --kind kit /path/to/orange-slice
 python -m design check-plate toytem --size red --kind red-springs /path/to/red-spring-slice
 ```
 
-Open `build/toytem/v5.2/index.html`. The shared, axle-only and trigger-only projects sit at the top level. Each size folder contains the complete A1 kit, spring check, five-piece project, STLs, bed map, setup PDF and `kit.json`. Red also includes the alternate spring project and its map. Use `sized` and `shared` for the two split jobs. Use the slicer’s output directory with `result.json` and `plate_1.gcode`. Pass `--project` with a 3MF to check its geometry and filament assignments.
+Open `build/toytem/v5.4.1/index.html`. The shared, axle-only and trigger-only projects sit at the top level. Each size folder contains the complete A1 kit, spring check, five-piece project, STLs, bed map, setup PDF and `kit.json`. Red also includes the alternate spring project and its map. Use `sized` and `shared` for the two split jobs. Use the slicer’s output directory with `result.json` and `plate_1.gcode`. Pass `--project` with a 3MF to check its geometry and filament assignments.
 
 The [family tests](tests/family.py) compare the triangulated solids, orientations and print memberships. They change a window on Blue in memory and check that only its four lobes change. The [motion tests](tests/motion.py) check the lobe outline, spring inset, guide clearance, key fit and pull length. They also check for collisions through the full tilt range and with axial play. The full run samples 533 motion states, 241 collision poses and 357 finger positions per size.
 
@@ -120,7 +131,7 @@ For a new release, set `VERSION` in [specs.py](specs.py) and run `python -m desi
 To render the three preview images, install Playwright Core and set `CHROMIUM` to your browser executable. Run this command after building all sizes.
 
 ```sh
-node design/products/toytem/render.cjs build/toytem/v5.2/family.html build/toytem/v5.2
+node design/products/toytem/render.cjs build/toytem/v5.4.1/family.html build/toytem/v5.4.1
 ```
 
 For a new release, render the previews into its folder before committing it. Replace `VERSION` with the release number. Update the README links to the same version.

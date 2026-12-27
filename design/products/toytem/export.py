@@ -15,7 +15,7 @@ from manifold3d import Manifold
 from matplotlib.collections import PolyCollection
 from matplotlib.figure import Figure
 from matplotlib.patches import Circle
-from shapely.geometry import box
+from shapely.geometry import Polygon, box
 
 from design.components.printing import bambu as bp
 from design.components.printing.bambu import archive, translation
@@ -25,6 +25,7 @@ from design.core.geometry import mesh_of
 from . import interfaces as dims
 from .parts import frame
 from .parts.axle import AxleSpec
+from .parts.geometry import cut
 from .parts.spring import SpringSpec
 
 CORE = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
@@ -32,6 +33,7 @@ MODEL = "3D/3dmodel.model"
 SETTINGS = "Metadata/model_settings.config"
 COLORS = {"white": "#FFFFFF", "black": "#141414"}
 BRIM = 4.0
+FRAME_BRIM_GAP = 0.15
 WHITE_GROUP = "2 - White parts"
 
 
@@ -61,24 +63,16 @@ class PlateSpec:
 
     @property
     def spring_turn(self):
-        """Orient the strip on the same print face in both three-group kits."""
-        return 90 if self.accent_ids else 0
+        """Keep the full and shared plate orientations independent of color."""
+        return 90 if 1 in self.numbers else 0
 
     @property
     def logo_depth(self):
         return self.grip.LOGO_DEPTH
 
     @property
-    def accent_cap(self):
-        # Full-size plates have a third spool. Two-spool batches keep 16 black.
-        return self.logo_part == 3 and {1, 16} <= self.numbers
-
-    @property
     def accent_ids(self):
-        ids = {6, 7, 12, 13} if self.separate_springs else set()
-        if self.accent_cap:
-            ids.add(16)
-        return ids
+        return {6, 7, 12, 13} if self.separate_springs else set()
 
     @property
     def groups(self):
@@ -86,13 +80,8 @@ class PlateSpec:
         if self.numbers == {2, 3, 16}:
             return {"black": self.mixed_name}
         if self.accent_ids:
-            label = (
-                "springs and cap"
-                if self.separate_springs and self.accent_cap
-                else ("springs" if self.separate_springs else "cap")
-            )
             return {
-                self.accent: f"1 - {self.accent.title()} {label}",
+                self.accent: f"1 - {self.accent.title()} springs",
                 "black": "2 - " + self.mixed_name.removeprefix("1 - "),
                 "white": "3 - White parts",
             }
@@ -349,6 +338,21 @@ def color_zones(zones, layers=dims.TRIM_LAYERS, *, spec):
             assembled.extend(logo_volumes(p, spec))
         else:
             assembled.append(p)
+    # A group-wide outer brim also enters the recessed logo and grip.
+    # Leave the pins on auto brim. Only the three feet of frame 01 need
+    # explicit adhesion contours. They belong to the 3MF, never the STLs.
+    if {1, 3} <= spec.numbers:
+        origin = spec.frame_origin(zones["black"][0])
+        posed = spec.frame().rotate((0, -90, 0)).translate(origin)
+        feet = posed.slice(0.1).to_polygons()
+        assert len(feet) == 3
+        for i, ring in enumerate(feet, 1):
+            foot = Polygon(ring)
+            inner = foot.buffer(FRAME_BRIM_GAP)
+            rim = foot.buffer(FRAME_BRIM_GAP + spec.black_brim_width) - inner
+            mesh = mesh_of(cut(rim, 0, 0.20))
+            assert mesh.is_volume and mesh.body_count == 1
+            assembled.append(Part(f"Discard - frame brim {i}", "black", mesh, False))
     return {**zones, "black": assembled}
 
 
@@ -434,6 +438,11 @@ def package(zones, layers=dims.TRIM_LAYERS, *, spec):
             brim_type="no_brim" if single_group else brim,
             brim_width=spec.black_brim_width if color == "black" else BRIM,
         )
+        # The white islands start on the bed inside the circular recess.
+        # Shrinking their first layer loses about 22% of each arc. Studio
+        # applies this setting per object, ignoring overrides on volumes.
+        if color == "black" and spec.logo_part in spec.numbers:
+            bp.metadata(meta, elefant_foot_compensation="0")
         for p in group:
             leaf = leaves.pop(p.label)
             extruder = list(spec.spools).index(p.color) + 1
@@ -528,6 +537,8 @@ def verify_project(project, printed, *, spec):
         oid = item.get("objectid")
         assert oid == meta.get("id") == value(inst, "object_id")
         assert int(value(meta, "extruder")) == slot
+        if color == "black" and spec.logo_part in spec.numbers:
+            assert value(meta, "elefant_foot_compensation") == "0"
         for p, ref, part in zip(
             group,
             leaves[oid].find(CORE + "components"),
@@ -685,24 +696,17 @@ def bed_map(zones, path, *, spec):
             n = int(p.label[:2])
             # Keep the leaders outside the tightly packed pair of columns.
             small_label = False
-            if spec.accent_cap and not spec.separate_springs and n in (8, 9, 10, 11):
+            if not spec.separate_springs and n in (8, 9, 10, 11):
                 x = 4.0
                 small_label = True
                 ax.plot([x, body.bounds[0, 0] - 0.4], [y, y], color=highlight, lw=0.8)
-            elif (
-                spec.accent_cap
-                and not spec.separate_springs
-                and n in (4, 5, 6, 7, 12, 13)
-            ):
+            elif not spec.separate_springs and n in (4, 5, 6, 7, 12, 13):
                 x = 104
                 ax.plot([body.bounds[1, 0] + 1.0, x], [y, y], color=highlight, lw=0.9)
-            elif spec.separate_springs and spec.accent_cap and n == 16:
-                y -= 28
-                ax.plot([x, x], [body.bounds[0, 1] - 1, y], color=highlight, lw=0.9)
             elif p.spring and spec.positions:
                 direction = -1 if n in (6, 12) else 1
                 edge = body.bounds[int(direction > 0), 0] + direction
-                x += direction * (13 if direction < 0 and spec.accent_cap else 17)
+                x += direction * (13 if direction < 0 else 17)
                 ax.plot([edge, x], [y, y], color=highlight, lw=0.9)
             elif spec.separate_springs and n in (4, 5):
                 y -= 21
@@ -718,7 +722,7 @@ def bed_map(zones, path, *, spec):
                     if p.color == "white" or (n == 15 and spec.separate_springs)
                     else -1
                 )
-                x += d * (37 if p.color == "white" else 16 if n in (14, 15) else 26)
+                x += d * (37 if p.color == "white" else 16 if n in (14, 15, 16) else 26)
                 ax.plot(
                     [body.bounds[(d + 1) // 2, 0] + 1.5 * d, x],
                     [y, y],
