@@ -31,7 +31,7 @@ INFO = {
     ),
     "Trigger": (
         (-44, -29, 0),
-        "The wire ports sit 14.5 mm from the center. Each wing has 16 mm between the outer flare and its tip.",
+        "Both faces curve inward over the last 11.6 mm. Print lettering up and remove the supports under each wing.",
     ),
     "Axle A": (
         (0, 0, -147),

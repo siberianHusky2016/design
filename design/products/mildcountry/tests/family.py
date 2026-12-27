@@ -56,6 +56,7 @@ def check():
         "shared_stls",
         "fit",
         "finish",
+        "trigger_only",
     }
     assert printing.FIT_PARTS.isdisjoint(printing.FINISH_PARTS)
     assert printing.FIT_PARTS | printing.FINISH_PARTS == SHARED

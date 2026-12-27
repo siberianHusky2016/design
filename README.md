@@ -19,7 +19,7 @@ Each CAD render shows the revision in the photo. See [print files](#print-files)
 | Design | Print files | Source and instructions |
 | --- | --- | --- |
 | Toytem V5.4.1 | [Blue 1.25, Red 1.50 and Orange 1.80](releases/toytem/v5.4.1/) | [Build, assembly and spring checks](design/products/toytem/README.md) |
-| MildCountry V2.5 | [Red #1, Gold #2 and Blue #3](releases/mildcountry/v2.5/) | [Build and fit checks](design/README.md) · [Bench guide](releases/mildcountry/v2.5/bench.pdf) |
+| MildCountry V2.6 | [Red #1, Gold #2 and Blue #3](releases/mildcountry/v2.6/) | [Build and fit checks](design/README.md) · [Bench guide](releases/mildcountry/v2.6/bench.pdf) |
 | BlockDiamond | [Three full-size frames and the Universal Gate](carabiners/BlockDiamond/prints/) | [Print and edit the clips](carabiners/BlockDiamond/README.md) |
 | Cam D | [Small clip with its own gate](carabiners/CamD/prints/) | [Choose a color and fit the gate](carabiners/CamD/README.md) |
 
@@ -39,13 +39,15 @@ For Blue 1.25, start with the [trigger project](releases/toytem/v5.4.1/Toytem%20
 
 For Red 1.50, use the [21-minute fit check](releases/toytem/v5.4.1/1.50-red/Toytem%20Red%201.50%20V5.4.1%20Spring%20fit%20A1.3mf), [full kit with red springs](releases/toytem/v5.4.1/1.50-red/Toytem%20Red%201.50%20V5.4.1%20Red%20springs%20A1.3mf) and [assembly guide](releases/toytem/v5.4.1/1.50-red/bench.pdf). The [axle pair](releases/toytem/v5.4.1/Toytem%20V5.4.1%20Axle%20upgrade%20A1.3mf) and [trigger](releases/toytem/v5.4.1/Toytem%20V5.4.1%20Trigger%20A1.3mf) fit all three sizes.
 
-## MildCountry V2.5
+## MildCountry V2.6
 
-[3D viewer](releases/mildcountry/v2.5/family.html) · [Head travel](releases/mildcountry/v2.5/family.html#compare/head) · [Finger clearance](releases/mildcountry/v2.5/family.html#2/fingers) · [Workshop](releases/mildcountry/v2.5/index.html)
+[3D viewer](releases/mildcountry/v2.6/family.html) · [Head travel](releases/mildcountry/v2.6/family.html#compare/head) · [Finger clearance](releases/mildcountry/v2.6/family.html#2/fingers) · [Workshop](releases/mildcountry/v2.6/index.html)
 
-[![MildCountry Red, Gold and Blue with the axles aligned at the same scale](releases/mildcountry/v2.5/lineup.png)](releases/mildcountry/v2.5/family.html)
+[![MildCountry Red, Gold and Blue with the axles aligned at the same scale](releases/mildcountry/v2.6/lineup.png)](releases/mildcountry/v2.6/family.html)
 
-Choose a complete kit for [Red](releases/mildcountry/v2.5/1-red/), [Gold](releases/mildcountry/v2.5/2-gold/) or [Blue](releases/mildcountry/v2.5/3-blue/). For batch printing, combine the eight shared parts with a matching stem and four lobes.
+Both trigger faces now curve inward over the last 11.6 mm of each wing. [Print one trigger](releases/mildcountry/v2.6/MildCountry%20V2.6%20Trigger%20A1.3mf) to check the finish. Keep the lettering up. Remove the supports under both wings after cooling.
+
+Choose a complete kit for [Red](releases/mildcountry/v2.6/1-red/), [Gold](releases/mildcountry/v2.6/2-gold/) or [Blue](releases/mildcountry/v2.6/3-blue/). For batch printing, combine the eight shared parts with a matching stem and four lobes.
 
 ## Repository layout
 

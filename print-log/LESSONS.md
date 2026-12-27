@@ -4,7 +4,8 @@ Read this before starting a design or preparing a plate. Each lesson links to th
 
 ## Design
 
-- **Do not use thin printed snaps in the stem.** They broke twice, first [a leg](2026-12-24-mildcountry-v2.1-blue-3-first-stem/README.md), then [the socket](2026-12-25-mildcountry-v2.1-blue-3-complete/README.md). A solid key with a 2 in screw [worked the first time](2026-12-25-mildcountry-v2.2-gold-2/README.md). Snaps on the axle ends do work.
+- **Do not use thin printed snaps in the stem.** They broke twice, first [a leg](2026-12-24-mildcountry-v2.1-blue-3-first-stem/README.md), then [the socket](2026-12-25-mildcountry-v2.1-blue-3-complete/README.md). A solid key with a 2 in screw [worked the first time](2026-12-25-mildcountry-v2.2-gold-2/README.md).
+- **Check axle fit and end plate seating separately.** On [Red #1](2026-12-26-mildcountry-v2.5-red-1/README.md), the axles fit smoothly but one plate tilted. Compare all four projections on the bare bridge. Check both hooks at each tip after assembly.
 - **If a part must touch, design it to touch.** Eight support pads passed every CAD check and [never reached the lobes](2026-12-25-mildcountry-v2.2-gold-2/README.md).
 - **Recess any marking that matters.** A marking made only of a second color [disappears](2026-12-25-mildcountry-v2.2-gold-2/README.md) when the part is printed in one color.
 - **Lettering on the plate side needs contrast.** On textured PEI, [red on red is unreadable](2026-12-23-cam-d-22n-red/README.md) and [black on blue is clear](2026-12-23-mildcountry-v2-blue-3/README.md). The current clip uses 0.64 mm strokes. A 0.40 mm logo on the Toytem cover was [barely visible](2026-12-26-toytem-v4.1-red/README.md).
@@ -36,9 +37,9 @@ Check these on the next print.
 
 | Model | Question | From |
 |---|---|---|
-| MildCountry | Do the lobes lean without the pads? | [Gold #2](2026-12-25-mildcountry-v2.2-gold-2/README.md) |
-| MildCountry | Do the new axles slide in without sanding, and click firmly? | [Gold #2](2026-12-25-mildcountry-v2.2-gold-2/README.md) |
-| MildCountry | Is the smaller trigger comfortable for two fingers? | [Gold #2](2026-12-25-mildcountry-v2.2-gold-2/README.md) |
+| MildCountry | Do the lobes lean without the pads? Do all four rings stay in their grooves after 100 pulls and overnight rest? | [Red #1](2026-12-26-mildcountry-v2.5-red-1/README.md#what-to-check) |
+| MildCountry | Do both collars seat by hand without sanding? Do the end plates sit square with all eight hooks open? | [Axle checks](2026-12-26-mildcountry-v2.5-red-1/V2.6-PLAN.md#2-find-the-cause-of-the-tilt) |
+| MildCountry | Do both trigger faces feel curved? Do both fingers clear the wire tails through the full pull? | [Trigger trial](2026-12-26-mildcountry-v2.5-red-1/V2.6-PLAN.md#1-curve-both-trigger-faces) |
 | Toytem | Can both solid keys seat by hand and keep the wings closed under one-sided pulls? | [Orange V5.3](2026-12-27-toytem-v5.3-orange/BLUE-PLAN.md#1-make-the-trigger-easy-to-close) |
 | Toytem | Do both lobe pairs stay aligned after crimping against the open outline? | [Blue alignment trial](2026-12-27-toytem-v5.3-orange/BLUE-PLAN.md#3-hold-the-lobes-while-attaching-the-wires) |
 | Toytem | Orange fit smoothly. Do both Blue spring tabs seat by hand without sanding? | [Red V4.1](2026-12-26-toytem-v4.1-red/README.md) · [Orange V5.3](2026-12-27-toytem-v5.3-orange/README.md) |

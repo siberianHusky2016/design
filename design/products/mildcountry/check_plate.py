@@ -20,7 +20,7 @@ from shapely import contains_xy
 from design.components.printing.bambu import PITCH, SETTINGS
 
 from . import printing
-from .parts import head, stem
+from .parts import head, stem, trigger
 
 FIELDS = re.compile(r"([XYZEIJ])([-+0-9.]+)")
 
@@ -34,6 +34,7 @@ STEM = {1: 1}
 BRIDGE = {2: 1}
 TRIGGER = {3: 1}  # Plus one white volume for the eleven letters.
 JOBS = {
+    "trigger_only": [[TRIGGER]],
     "single": [[LOBES, TRIGGER, WHITE, BLACK]],
     "by_color": [[LOBES], [WHITE], [BLACK], [TRIGGER]],
     "shared": [[WHITE], [BRIDGE], [TRIGGER]],
@@ -48,7 +49,9 @@ def read_job(folder):
     report = json.loads((Path(folder) / "result.json").read_text())
     assert report["return_code"] == 0, report["error_string"]
     plates = report["sliced_plates"]
-    if len(plates) == 2:
+    if len(plates) == 1 and len(plates[0]["objects"]) == 1:
+        kind = "trigger_only"
+    elif len(plates) == 2:
         name = plates[0]["objects"][0]["name"]
         kind = {
             "White axles A and B": "fit",
@@ -111,7 +114,10 @@ def check_project(cam, path, kind, plan):
                 )
                 assert obj["elefant_foot_compensation"] == "0.05"
             if group == TRIGGER:
-                assert config(objects[key])["wall_loops"] == "6"
+                obj = config(objects[key])
+                assert obj["wall_loops"] == "6" and obj["enable_support"] == "1"
+                assert obj["support_threshold_angle"] == "25"
+                assert settings["support_on_build_plate_only"] == "1"
             actual = sorted((int(p["name"][:2]), int(p["extruder"])) for p in parts)
             assert actual == materials(group), actual
     assert seen == set(objects)
@@ -324,6 +330,7 @@ def check_plate(cam, file, report, expected, kind):
     colors = [set() for _ in expected]
     features = [set() for _ in expected]
     letters = defaultdict(set)
+    wing_interfaces = set()
     walls = defaultdict(list)
     layer_height = 0.2
     x = y = z = feed = 0.0
@@ -381,6 +388,14 @@ def check_plate(cam, file, report, expected, kind):
                 heights[zone] = max(heights[zone], z)
                 box = boxes[zone]
                 for u, v in extrema(line[:2], x, y, xx, yy, fields):
+                    if group == TRIGGER and role.startswith("Support"):
+                        # Include the full bead and the extrema of each arc.
+                        # The rail, wire flares and interior must stay clear.
+                        dx = u - locations[3][0]
+                        assert (x - locations[3][0]) * dx > 0
+                        assert abs(dx) - width / 2 > 19.5 and z < 4.8, (dx, z)
+                        if role == "Support interface":
+                            wing_interfaces.add((dx > 0, abs(dx) > trigger.PAD_END))
                     box[0], box[1] = (
                         min(box[0], u - width / 2),
                         min(box[1], v - width / 2),
@@ -432,6 +447,8 @@ def check_plate(cam, file, report, expected, kind):
     )
     if TRIGGER in expected:
         assert letters == {h: set(range(-5, 6)) for h in (16.8, 17.0, 17.2)}, letters
+        assert wing_interfaces == {(s, t) for s in (False, True) for t in (False, True)}
+        print("Trigger: support under both pads and tips, clear of the wire saddles.")
     assert (
         tools == target and len(lifts) == len(tools) == report["filament_change_times"]
     )
@@ -445,7 +462,7 @@ def check_plate(cam, file, report, expected, kind):
         assert ("Brim" in features[i]) == (group in (TRIGGER, BLACK, BRIDGE, STEM))
         supported = any(r.startswith("Support") for r in features[i])
         assert supported == (
-            group in (WHITE, AXLES, CAPS_SPACERS, BLACK, BRIDGE, STEM)
+            group in (TRIGGER, WHITE, AXLES, CAPS_SPACERS, BLACK, BRIDGE, STEM)
         ), (group, features[i])
     if len(expected) > 1:
         radius = float(cfg["extruder_clearance_max_radius"])

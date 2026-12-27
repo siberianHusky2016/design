@@ -78,7 +78,10 @@ ZONE_SETTINGS = (
     {"enable_support": "0"},
     {
         **BRIM,
-        "enable_support": "0",
+        "enable_support": "1",
+        # Support both curved wings without adding first-layer patches at
+        # the wire saddles. The other groups retain the 40° project setting.
+        "support_threshold_angle": "25",
         "wall_loops": "6",
         "sparse_infill_density": "40%",
         "sparse_infill_pattern": "gyroid",
@@ -117,12 +120,13 @@ SIZED_PARTS = frozenset((1, 4, 6, 8, 10))
 FIT_PARTS = AXLES | {2}
 FINISH_PARTS = SHARED_PARTS - FIT_PARTS
 PLATE_ORDER = (0, 2, 3, 1)
-COMMON_JOBS = frozenset(("shared", "fit", "finish"))
+COMMON_JOBS = frozenset(("shared", "fit", "finish", "trigger_only"))
 PARTS = {
     "shared": SHARED_PARTS,
     "sized": SIZED_PARTS,
     "fit": FIT_PARTS,
     "finish": FINISH_PARTS,
+    "trigger_only": frozenset((3,)),
 }
 DESCRIPTIONS = {
     "single": "One A1 bed. Print the groups by object in order, stem last. ",
@@ -130,6 +134,7 @@ DESCRIPTIONS = {
     "shared": f"Eight parts for any V{VERSION} size. Add one sized kit to complete a cam. ",
     "sized": f"Four lobes and a matching stem. Add the eight shared V{VERSION} parts. ",
     "finish": f"Reuse the V{VERSION} fit pieces. Add these five parts to complete the shared set. ",
+    "trigger_only": "One shared trigger. Print lettering up. Remove the supports under both wings. ",
     "fit": "Check both snap axles in the full bridge before printing the rest of the cam. ",
 }
 
@@ -150,6 +155,7 @@ def common_projects(output_dir: Path):
         "shared": base / f"MildCountry V{VERSION} Shared A1.3mf",
         "fit": base / f"MildCountry V{VERSION} Axle fit A1.3mf",
         "finish": base / f"MildCountry V{VERSION} Complete fit set A1.3mf",
+        "trigger_only": base / f"MildCountry V{VERSION} Trigger A1.3mf",
         "shared_stls": base / f"MildCountry V{VERSION} Shared STLs.zip",
     }
 

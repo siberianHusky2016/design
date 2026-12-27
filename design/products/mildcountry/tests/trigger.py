@@ -17,12 +17,28 @@ def check(cam):
         [-tip, -LOWER_REACH, 0, tip, UPPER_REACH, 2 * profiles.TRIGGER],
     )
 
-    # Inspect the exterior before drilling. The guide, wire holes and short
-    # pad windows have their own bridge spans in the slice.
+    # Only the wings beyond the wire saddles may need exterior support.
     blank = mesh(trigger._blank())
-    above_bed = blank.triangles_center[:, 2] > 1e-5
-    assert blank.face_normals[above_bed, 2].min() >= -np.sqrt(0.5) - 2e-5
-    assert body.slice(0.1).area() > 350
+    overhang = (blank.triangles_center[:, 2] > 1e-5) & (
+        blank.face_normals[:, 2] < -np.sqrt(0.5) - 2e-5
+    )
+    assert np.all(np.abs(blank.triangles[overhang, :, 0]) >= 19.5 - 1e-5)
+    assert body.slice(0.1).area() > 315
+
+    # Check the actual lip and both curves, including the rounded edges.
+    # Each section runs from the back to the front and returns along the
+    # opposite edge. Reversing each half mirrors the two corner arcs.
+    profile = trigger._sections()
+    wings = profile[np.abs(profile[:, 0, 0]) >= 22.6]
+    edges = wings.reshape(len(wings), 2, -1, 3)
+    reflected = edges[:, :, ::-1] * [1, 1, -1] + [0, 0, 2 * profiles.TRIGGER]
+    assert np.allclose(edges, reflected)
+    # The lettered face stays flat through the wire ports. At the end of
+    # the finger pad, both faces have turned in 3.3 mm before the lip roll.
+    at_pad = np.isclose(np.abs(wings[:, 0, 0]), 31.2)
+    assert at_pad.sum() == 2 and np.allclose(wings[at_pad, :, 2].min(axis=1), 3.3)
+    assert np.isclose(np.ptp(wings[-1, :, 2]), 7.6)
+    assert np.isclose(trigger.WINDOW_X, 25.4)
 
     # Slice perpendicular to the wings through both rows of wire holes.
     cross = body.rotate((0, -90, 0))
@@ -42,6 +58,7 @@ def check(cam):
         window = body.ray_cast((center, -0.4, -1), (center, -0.4, 20))
         z = [hit.position[2] for hit in window]
         assert len(z) == 4 and min(z[1] - z[0], z[3] - z[2]) >= 4.0
+        assert np.isclose(z[1] + z[2], 2 * profiles.TRIGGER)
         assert (
             min(cross.slice(x).area() for x in np.linspace(center - 2, center + 2, 41))
             > 55

@@ -13,7 +13,7 @@ Times and weights come from the slicer unless the entry records an actual result
 | Date | Print | Outcome | Main finding |
 |---|---|---|---|
 | 27 Dec | [Toytem V5.3 Orange, print and assembly](2026-12-27-toytem-v5.3-orange/README.md) | Works with damage | Smooth spring and axle fit. One internal trigger tab broke. [Blue 1.25 plan](2026-12-27-toytem-v5.3-orange/BLUE-PLAN.md) |
-| 26 Dec | [MildCountry V2.5 Red #1](2026-12-26-mildcountry-v2.5-red-1/README.md) | Started | Inspection pending |
+| 27 Dec | [MildCountry V2.5 Red #1, print and assembly](2026-12-26-mildcountry-v2.5-red-1/README.md) | Works | Smooth return ring and axle fit. One end plate tilts. [Trigger and three-cam plan](2026-12-26-mildcountry-v2.5-red-1/V2.6-PLAN.md) |
 | 26 Dec | [Toytem V4.1 Red, full assembly](2026-12-26-toytem-v4.1-red/README.md) | Works with damage | Full return. A spring tab cracked the inner lobe during installation. |
 | 26 Dec | [Toytem V4.1 Red, trigger pins](2026-12-26-toytem-v4.1-red-pins/README.md) | Reprint | Two pins went missing during assembly. |
 | 26 Dec | [Toytem V4.1 Red, springs and Cam D](2026-12-26-toytem-v4.1-red-springs/README.md) | Springs work | Both springs returned. Clip lettering still needs a comparison. |
@@ -37,7 +37,7 @@ Times and weights come from the slicer unless the entry records an actual result
 
 | Print | What is still missing |
 |---|---|
-| [Red #1](2026-12-26-mildcountry-v2.5-red-1/README.md#what-to-check) | Completion and the eight assembly checks |
+| [Red #1](2026-12-26-mildcountry-v2.5-red-1/README.md#what-to-check) | Hook engagement, ring and finger clearance, lobe play and return after 100 pulls and overnight rest |
 | [Cam D](2026-12-25-cam-d-orange-white/README.md) | A comparison of the 0.64 mm letters on both faces, on either the orange clip or the [red retry](2026-12-26-toytem-v4.1-red-springs/README.md) |
 | [Alpine #1](2026-12-21-mildcountry-alpine-1/README.md) and [first red clip](2026-12-21-cam-d-first-red/README.md) | Exact original plates and any test of the revised links or lettering sample |
 

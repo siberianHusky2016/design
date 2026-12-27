@@ -40,6 +40,7 @@ def kit_data(cam):
         "title": cam.title,
         "spec": asdict(cam.spec),
         "trigger_span_mm": 2 * (trigger.PAD_END + trigger.TIP_RADIUS),
+        "trigger_window_offset_mm": trigger.WINDOW_X,
         "wire_port_offset_mm": wires.LEVEL,
         "outer_flare_to_tip_mm": round(finger_fit.shelf(), 3),
         "axle_length_mm": 2 * head.FIT.tip_end,
@@ -108,6 +109,8 @@ The keyed stem tip measures {cam.joint.length:.2f} mm. Use the same bridge and s
 <li><strong>Complete kit</strong> — Use the single-bed or by-color project. Assign black, white and {cam.spec.accent.lower()} PETG to slots 1–3.</li></ul><p>
 Keep the saved orientations and groups. For the single plate, keep By object. Print the lobes, trigger, white hardware, then the black stem and bridge.
 In the full by-color kit, only the trigger on plate 4 uses two filaments. Use the 3MF for the flush white letters.</p>
+<p>Print the trigger with the lettering up. Let it cool. Remove the brim and the supports under both wings.
+Check both curves for sharp edges and keep the rail and wire holes clear.</p>
 <p>Paint the <a href="../family.html#{cam.spec.size}/logo">WC circle</a> and <a href="../family.html#{cam.spec.size}/loop">size {cam.spec.size}</a> white.
 The logo faces the trigger lettering. Hold the loop up to read the number on the nut side.</p>
 <section><h2>Wire marks in millimeters</h2>
@@ -118,10 +121,10 @@ Keep the upper tube centered between the lobes. Check that it clears the inner f
 <ol>
 <li>Slide the trigger onto the rail. Fit the nut from the number side. Seat the stem in the bridge.
 Use the #6-32 × 2 in screw. Insert it from the head. Keep the #1 square driver straight to protect the thin walls beside the axle bores. <a href="../family.html#{cam.spec.size}/joint">Check the joint</a>.</li>
-<li>Face the logo toward you with the head up. Point both <a href="../family.html#{cam.spec.size}/axles">axle flats</a> toward the loop. Insert A from the left into the front bore. Its grooves sit near the center. Insert B from the right into the rear bore. Its grooves sit near the ends. Check that both collars seat fully without force.</li>
+<li>Face the logo toward you with the head up. Point both <a href="../family.html#{cam.spec.size}/axles">axle flats</a> toward the loop. Insert A from the left into the front bore. Its grooves sit near the center. Insert B from the right into the rear bore. Its grooves sit near the ends. Seat both collars by hand. Before adding the lobes, compare all four projections from the flat bridge faces to the tips. Each is 32.25 mm nominal.</li>
 <li>Loop a wire through each lobe saddle and crimp its tube.
 Fit the inner lobe on B, stud toward the bridge. Loop its ring around A. Add the spacer. Fit the outer lobe on A, stud toward the cap. Loop its ring around B. Keep both wires between the lobes.
-Remove both support plugs and the narrow support under the cap waist. Press on both round ends together. Check that each hook opens behind its ledge. Repeat on the other side. <a href="../family.html#{cam.spec.size}/split">See the stack</a>.</li>
+Remove both support plugs and the narrow support under the cap waist. Align the cap recess with the outer lobe boss. Press on both round ends together. Check that each hook opens behind its ledge. Repeat on the other side. <a href="../family.html#{cam.spec.size}/split">See the stack</a>.</li>
 <li>Route each inner wire to the front pair of holes on its wing. Use the rear pair for each outer wire.
 Hold the trigger at the upper stop. Remove slack with the lobes open before crimping.</li>
 </ol>

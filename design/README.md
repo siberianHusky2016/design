@@ -1,6 +1,6 @@
 # The MildCountry family
 
-Red #1, Gold #2 and Blue #3 use [one assembly](products/mildcountry/assemblies/cam.py). Each build selects one [size specification](products/mildcountry/specs.py). The [V2.5 kit](../releases/mildcountry/v2.5/index.html) shares eight pieces across sizes. Physical fit and fatigue tests remain open.
+Red #1, Gold #2 and Blue #3 use [one assembly](products/mildcountry/assemblies/cam.py). Each build selects one [size specification](products/mildcountry/specs.py). The [V2.6 kit](../releases/mildcountry/v2.6/index.html) shares eight pieces across sizes. Physical fit and fatigue tests remain open.
 
 **Use these models only as tabletop toys. Never use them for climbing or load support.**
 
@@ -8,7 +8,7 @@ For the other cam family, see the [Toytem build and assembly guide](products/toy
 
 ## Interactive preview
 
-Download the [offline family viewer](../releases/mildcountry/v2.5/family.html) and open it in a browser. All three cams use the same scale. Compare [head travel](../releases/mildcountry/v2.5/family.html#compare/head) or [finger clearance](../releases/mildcountry/v2.5/family.html#compare/fingers) at the same percentage of trigger travel. Switch sizes to keep the camera angle, selected part and trigger position.
+Download the [offline family viewer](../releases/mildcountry/v2.6/family.html) and open it in a browser. All three cams use the same scale. Compare [head travel](../releases/mildcountry/v2.6/family.html#compare/head) or [finger clearance](../releases/mildcountry/v2.6/family.html#compare/fingers) at the same percentage of trigger travel. Switch sizes to keep the camera angle, selected part and trigger position.
 
 The viewer contains the models and code. Keep the release folder together to use its print links. A single-size build shows only the selected cam.
 
@@ -22,7 +22,7 @@ python -m design build mildcountry --all
 python -m design test mildcountry --all
 ```
 
-Open `build/mildcountry/v2.5/index.html` for the bench guide. The same folder contains `family.html` and the shared print projects. Each size folder contains A1 projects, a ZIP with 13 STLs, an assembly guide and `kit.json`. The JSON lists the printed pieces, hardware, wire marks and trigger travel.
+Open `build/mildcountry/v2.6/index.html` for the bench guide. The same folder contains `family.html` and the shared print projects. Each size folder contains A1 projects, a ZIP with 13 STLs, an assembly guide and `kit.json`. The JSON lists the printed pieces, hardware, wire marks and trigger travel.
 
 | Task | Command |
 | --- | --- |
@@ -43,7 +43,7 @@ After a full build, use Playwright and Chromium to test the controls and downloa
 python -m pip install playwright
 python -m playwright install chromium
 python design/products/mildcountry/tests/viewer.py build/mildcountry/v2.5
-python design/products/mildcountry/bench/render.py build/mildcountry/v2.5/family.html
+python design/products/mildcountry/bench/render.py build/mildcountry/v2.6/family.html
 ```
 
 ## Where to make a change
@@ -75,10 +75,11 @@ assert all(cam.rail.opening_width == 10.5 for cam in cams)
 
 ## Choose a print project
 
-Use the [illustrated guide](../releases/mildcountry/v2.5/bench.pdf) for the axle orientation and wire marks. Use the saved A1 projects with PETG, a 0.4 mm nozzle and textured PEI.
+Use the [illustrated guide](../releases/mildcountry/v2.6/bench.pdf) for the axle orientation and wire marks. Use the saved A1 projects with PETG, a 0.4 mm nozzle and textured PEI.
 
 | Starting point | What to print | Pieces |
 | --- | --- | ---: |
+| Check the new curves and support finish | [Trigger only](../releases/mildcountry/v2.6/MildCountry%20V2.6%20Trigger%20A1.3mf) | 1 |
 | Check the fit first | Axle fit, then Complete fit set, then a size kit | 3 + 5 + 5 |
 | Batch common hardware | Shared, then a size kit | 8 + 5 |
 | Build one entire cam | A complete one-plate or by-color project | 13 |
@@ -91,7 +92,11 @@ Use four 180 mm lengths of 0.61 mm wire and eight new #2 crimp tubes. Use the wi
 
 The [trigger](products/mildcountry/bench/trigger.svg) spans 68.4 mm. Each wing measures 15.97 mm from the outer wire flare to the tip.
 
-The [finger gauges](products/mildcountry/finger_fit.py) rest on the trigger mesh at a fixed distance of 28.5 mm from the stem axis. The [3D viewer](../releases/mildcountry/v2.5/family.html#compare/fingers) shows the projected gap to the nearest wire or crimp. The 20 mm gauge clears by at least 1.82 mm across all three sizes at nominal spacing. The 22 mm gauge clears by 0.87 mm.
+V2.6 changes only the trigger. Both faces turn inward by 4.8 mm over the outer 11.6 mm of each wing. The tip is 7.6 mm thick. The windows sit halfway between the two faces, 25.4 mm from the stem axis.
+
+Print the lettering face up. The trigger uses a 25° support threshold and a 6 mm brim. Let the part cool. Remove the brim and both wing supports. Check the curves for sharp ridges. If you keep this trigger for a kit, skip the separate trigger plate in the Shared or Complete fit set project.
+
+The [finger gauges](products/mildcountry/finger_fit.py) rest on the trigger mesh at a fixed distance of 28.5 mm from the stem axis. The [3D viewer](../releases/mildcountry/v2.6/family.html#compare/fingers) shows the projected gap to the nearest wire or crimp. The 20 mm gauge clears by at least 1.82 mm across all three sizes at nominal spacing. The 22 mm gauge clears by 0.87 mm.
 
 Finger position matters, especially for the wider gauge. With its center 1 mm closer to the stem, the 22 mm gauge overlaps the projected wire or crimp by 0.14 mm. With its center 1 mm farther out, the gap increases to 1.88 mm. The gauge still rests on the rounded wing in both positions. Gloves and crimp shape can also change the result.
 
@@ -102,6 +107,8 @@ Both [snap axles](products/mildcountry/bench/snap-fit.svg) measure 74.90 mm. Eac
 ## Axle print and fit
 
 Both [shafts](products/mildcountry/bench/axle-fit.svg) print lengthwise. A 0.40 mm flat gives each shaft a continuous bed contact surface. The shaft diameter is 5.80 mm. The matching bridge has a 6.20 mm bore and a 0.25 mm entry chamfer. Nominal clearance is 0.20 mm per side. Point both flats toward the loop.
+
+Before you add the lobes, seat both collars by hand. Compare the four projections from each flat bridge face to each tip. The nominal projection is 32.25 mm. If one end is short and the other long, check the collar seat. If both ends are short, measure the loose axle. See the [Red bench sheet](../print-log/2026-12-26-mildcountry-v2.5-red-1/bench-review.pdf#page=2).
 
 The white hardware uses 0.12 mm layers above a 0.20 mm first layer. Each axle has eight walls, solid fill in the remaining space and a 35 mm/s outer wall target. Only the split tips need support. The trigger uses six walls and 40% gyroid infill. Its two wire sections measure 110.21 and 85.98 mm².
 

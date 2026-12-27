@@ -17,7 +17,7 @@ from .wires import trigger_ports, wing_tool
 INLAY_DEPTH = 0.60
 PAD_END = 31.2
 TIP_RADIUS = 3.0
-WINDOW_X = 26.4
+WINDOW_X = 25.4
 
 
 def _ease(x, a, b):
@@ -33,8 +33,7 @@ def _sections():
     x = np.r_[-x[:0:-1], x]
     u = np.abs(x)
     # The central flats seat against the same bridge and stem on every size.
-    # Keep the full thickness across both pairs of wire ports. Beyond the
-    # ports, sweep each pad up and taper its front toward the flat back.
+    # Keep the full thickness across both pairs of wire ports.
     shoulder = _ease(u, 5.7, 16.6)
     # Delay the upsweep to make a longer finger shelf. Keep full section
     # across the two cable saddles and round the lip at the same radius.
@@ -43,31 +42,41 @@ def _sections():
     sag = TIP_RADIUS * (1 - np.sqrt(1 - roll**2))
     high = UPPER_REACH * (1 - shoulder) + 3.55 * pad - sag
     low = -LOWER_REACH + 0.60 * _ease(u, 7.2, 17.1) + 2.85 * pad + sag
-    front = 2 * m.TRIGGER - 4.0 * pad - sag
-    # Start the end bevel exactly on a sampled station. A flat back keeps
-    # the wings on the bed until the final self-supporting 45-degree chamfer.
-    rear = np.maximum(0.0, u - (PAD_END + TIP_RADIUS * np.sin(np.pi / 8)))
+    # Reflect the lettered face about the rail center. Each side turns in
+    # 4.8 mm at the tip, leaving a 7.6 mm lip. Both wings need local supports.
+    inset = 3.3 * pad + 0.5 * sag
+    front = 2 * m.TRIGGER - inset
     # Ease the corners near the inlay to leave a flat under every letter.
     upper = 3.2 - 1.25 * shoulder + 1.1 * pad
     lower = 2.1 - 0.25 * shoulder + 1.2 * pad
     cap_scale = (high - low) / (high - low + 2 * sag)
     upper *= cap_scale
     lower *= cap_scale
+    # Retain the 45° bed bevel through the hub and wire saddles. Blend it
+    # into a full quarter round before the wing starts to taper at 22.6 mm.
+    blend = _ease(u, 19.5, 22.5)[:, None]
+    arc = np.linspace(0, np.pi / 2, 10)
+    bevel = np.linspace(-np.pi / 4, 0, len(arc) - 1)
+    back_y = np.r_[np.sqrt(2) - 1, np.cos(bevel)]
+    back_z = np.r_[0, 1 + np.sin(bevel)]
+    rear_y = (1 - blend) * back_y + blend * np.cos(arc[::-1])
+    rear_z = (1 - blend) * back_z + blend * (1 - np.sin(arc[::-1]))
     rings = []
     for y, sign, r in ((high, 1, upper), (low, -1, lower)):
         center = y - sign * r
         # From the back face to the front, then return around the other edge.
-        t = np.linspace(-np.pi / 4, 0, 6)
-        v = np.linspace(0, np.pi / 2, 10)
-        yy = center[:, None] + sign * r[:, None] * np.cos(np.r_[t, v])
-        zz = np.column_stack(
+        yy = np.column_stack(
             (
-                rear[:, None] + r[:, None] * (1 + np.sin(t)),
-                front[:, None] - r[:, None] * (1 - np.sin(v)),
+                center[:, None] + sign * r[:, None] * rear_y,
+                center[:, None] + sign * r[:, None] * np.cos(arc),
             )
         )
-        yy = np.column_stack((center + sign * r * (np.sqrt(2) - 1), yy))
-        zz = np.column_stack((rear, zz))
+        zz = np.column_stack(
+            (
+                inset[:, None] + r[:, None] * rear_z,
+                front[:, None] - r[:, None] * (1 - np.sin(arc)),
+            )
+        )
         rings.append(
             np.stack((np.broadcast_to(x[:, None], yy.shape), yy, zz), axis=-1)[
                 :, ::sign
@@ -94,13 +103,13 @@ def trigger(rail=DEFAULT_RAIL):
     """One continuous printed slide. The lettering is flush with the hub."""
     guide = rail.trigger_opening()
     shell = _blank() - prism(guide, 22).rotate((90, 0, 0)).translate((0, 11, m.TRIGGER))
-    # Rounded windows outside the cable saddles, with a short roof span.
+    # Center each window between the two curves, 1 mm inboard of V2.5.
     window = box(-0.60, -1.30, 0.60, 1.30).buffer(1.25, quad_segs=12)
     cutter = prism(window, 20, -10).rotate((90, 0, 0))
     for side in (-1, 1):
         for h in (-1, 1):
             shell -= trigger_ports().transform(wing_tool(side, h)[:3])
-        shell -= cutter.translate((side * WINDOW_X, 0, m.TRIGGER - 1.0))
+        shell -= cutter.translate((side * WINDOW_X, 0, m.TRIGGER))
     return shell
 
 

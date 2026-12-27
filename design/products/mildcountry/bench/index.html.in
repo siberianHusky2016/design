@@ -45,7 +45,7 @@ ol{padding-left:1.25em;margin:.5em 0}li+li{margin-top:.36em}
 <header><span><b></b>MildCountry &nbsp; / &nbsp; V{{VERSION}}</span><span>01 &nbsp; Grip</span></header>
 <h1>Finger and wire clearance</h1>
 <p>The trigger spans 68.4 mm. Each finger has 15.97 mm between the outer flare of the wire hole and the rounded tip.</p>
-<div class="pair"><a class="action" href="#kits">Choose a kit ↓</a><a href="family.html#{{kit}}/fingers">Try the finger gauges in 3D ↗</a></div>
+<div class="pair"><a class="action" href="#kits">Choose a kit ↓</a><a href="{{trigger_only}}">Print the trigger alone ↓</a><a href="family.html#{{kit}}/fingers">Try the finger gauges in 3D ↗</a></div>
 <figure><img src="{{trigger}}" alt="Two 20 mm gauges rest on the trigger wings."><figcaption>The circles represent finger cross sections, with their centers 28.5 mm from the stem axis. A round finger can extend past the lip.</figcaption></figure>
 <h3>Clearance to the nearest wire or crimp</h3>
 <p class="note">Minimum projected gap across the three sizes during a pull. The CAD check uses the same finger positions and a 2.4 × 2.6 mm envelope around each crimp.</p>
@@ -54,7 +54,7 @@ ol{padding-left:1.25em;margin:.5em 0}li+li{margin-top:.36em}
 <tr><th>20 mm</th><td>1.82 mm</td></tr>
 <tr><th>22 mm</th><td>0.87 mm</td></tr></tbody></table>
 <p>A larger hand or a glove can change where the finger rests. Check that the wire ends clear both fingers during a slow pull and release.</p>
-<div class="test"><strong>Before assembly</strong> Check the bridge and axle fit on page 3. Start with the wire marks for your size on page 4.</div>
+<div class="test"><strong>Mirrored trigger</strong> Both faces curve over the outer 11.6 mm of each wing. Print lettering up. After cooling, remove the brim and supports under both wings. Check for rough edges and free movement on the rail.</div>
 <footer><span>Tabletop toy only</span><span>Never use for climbing or load support</span></footer>
 </article>
 <article id="catch">
@@ -78,7 +78,7 @@ ol{padding-left:1.25em;margin:.5em 0}li+li{margin-top:.36em}
 <li>Let the parts cool. Remove the local supports at the split tips. Clear loose strands from the slots and bridge pockets. Leave the retaining lips intact.</li>
 <li>Hold the bridge with the long neck down. Align the flat on each white shaft with the flat in the bore. The flats point toward the thumb loop.</li>
 <li>On the bare bridge, find the two large round lobe seats. They surround bore B. Slide A into the other bore from its recessed end. Insert B from the opposite side. The wide collars enter their pockets last.</li>
-<li>Use light finger pressure. Both collars must seat fully and the tips must project equally on each side. Leave the caps off for this check.</li>
+<li>Seat both collars by hand. Leave the caps off. Measure from each flat bridge face to each tip. The nominal projection is 32.25 mm at all four ends.</li>
 </ol>
 <div class="test"><strong>If it binds, stop.</strong> Check the flat orientation, debris and first-layer flare. Do not sand the bearing surfaces to force a fit. If a clean part still binds, record where it stops and measure the shaft and bore before changing clearance.</div>
 <h3>Print orientation</h3>

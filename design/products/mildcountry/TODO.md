@@ -1,6 +1,6 @@
-# V2.5 · Grip, snap axles and end plates
+# V2.6 · Mirrored trigger and axle fit
 
-[Print projects and viewers](../../../releases/mildcountry/v2.5/index.html) · [Bench guide](../../../releases/mildcountry/v2.5/bench.pdf) · [Finger fit](../../../releases/mildcountry/v2.5/family.html#2/fingers)
+[Print projects and viewers](../../../releases/mildcountry/v2.6/index.html) · [Bench guide](../../../releases/mildcountry/v2.6/bench.pdf) · [Finger fit](../../../releases/mildcountry/v2.6/family.html#2/fingers)
 
 **Tabletop toy only. Never use it for climbing or load support.** Wear eye protection for the wire and ring tests.
 
@@ -12,11 +12,13 @@
 - [x] Compare the eight shared meshes across sizes.
 - [x] Check 225 lobe positions and 1,125 assembly positions per size. Include all four limits of lateral play with the end plates seated and extended.
 - [x] Check each hook separately. Include bore size errors, off-center tip positions and incomplete springback.
-- [x] Check all 12 A1 projects and 28 plates.
+- [x] Check that the two trigger faces match across each wing. Check the 7.6 mm tips and centered windows.
+- [x] Check all 13 A1 projects and 29 plates. Support reaches both wings and stays clear of the wire saddles.
 
 ## Physical checks still open
 
-- [ ] Test the bridge and both axles before printing the remaining pieces.
+- [ ] Print one trigger with the lettering up. Remove both wing supports. Inspect each face for sag and rough edges.
+- [ ] Test the bridge and both axles. Record the four projections on the [bench sheet](../../../print-log/2026-12-26-mildcountry-v2.5-red-1/bench-review.pdf#page=2). Each tip projects 32.25 mm in CAD.
 - [ ] Clear the supports from both axle tips, both end plate holes and the narrow link. Inspect the split tips.
 - [ ] Point each flat toward the thumb loop. Check that both collars seat in the bridge with finger pressure. Record any binding.
 - [ ] Check for cracks near the driver tunnel. If any part shows a crack, white stress marks or layer separation, stop.

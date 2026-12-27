@@ -86,12 +86,12 @@ After V2.4:
 | # | Observation | Likely cause | Change | Result |
 |---|---|---|---|---|
 | 1 | Stem is tight and the cam runs smoothly | The V2.2 screw joint | Keep it | **Works** |
-| 2 | Support pads touch nothing | The CAD leaves a 0.30 mm gap to avoid rubbing. In the print, that gap never closes. | Pads removed in V2.3 | Not printed yet. Check for leaning lobes. |
-| 3 | Logo and number are missing | They existed only as a second color | Recessed 0.6 mm for white paint in V2.3. The original one-plate design needed 192 changes. The actual first PETG plate used six. | Not printed yet |
-| 4 | Trigger is wide and blocky | Early shape | 72.6 → 61.2 mm wide in V2.4, then 68.4 mm in V2.5 for finger room. Rounder edges. | Not printed yet |
-| 5 | Axle is rough, needed sanding, and may be weak | The supports touched the axle along its length. Its strength is unknown. | Prints on a flat, solid, 0.12 mm layers, 35 mm/s or less. Bridge hole 6.05 → 6.20 mm. | Not printed yet |
-| 6 | Wires crowd the fingers | Holes too far out | Wire holes 1.5 mm closer to the stem in V2.5 | Not printed yet |
-| 7 | Axles need more length and a stronger click | Little spare length, small hooks | Axles 74.60 → 74.90 mm, hook overlap 0.25 → 0.33 mm in V2.5 | Not printed yet |
-| 8 | End plates are too heavy | Solid between the holes | Link between the holes 12.4 × 6.8 → 5.8 × 3.2 mm in V2.5 | Not printed yet |
+| 2 | Support pads touch nothing | The CAD leaves a 0.30 mm gap to avoid rubbing. In the print, that gap never closes. | Pads removed in V2.3 | **Not raised again** on Red. Lobe play remains open. |
+| 3 | Logo and number are missing | They existed only as a second color | Recessed 0.6 mm for white paint in V2.3. The original one-plate design needed 192 changes. The actual first PETG plate used six. | **Better** on Red. Recesses are visible. Paint wear remains open. |
+| 4 | Trigger is wide and blocky | Early shape | 72.6 → 61.2 mm wide in V2.4, then 68.4 mm in V2.5 for finger room. Rounder edges. | **Not enough** on Red. The rear face still feels blocky. |
+| 5 | Axle is rough, needed sanding, and may be weak | The supports touched the axle along its length. Its strength is unknown. | Prints on a flat, solid, 0.12 mm layers, 35 mm/s or less. Bridge hole 6.05 → 6.20 mm. | **Works** for smooth fit on Red. Sanding and strength remain open. |
+| 6 | Wires crowd the fingers | Holes too far out | Wire holes 1.5 mm closer to the stem in V2.5 | **Not raised again** on Red. Check finger clearance at full pull. |
+| 7 | Axles need more length and a stronger click | Little spare length, small hooks | Axles 74.60 → 74.90 mm, hook overlap 0.25 → 0.33 mm in V2.5 | **Not enough** for even seating on Red. One plate tilts. The cause remains open. |
+| 8 | End plates are too heavy | Solid between the holes | Link between the holes 12.4 × 6.8 → 5.8 × 3.2 mm in V2.5 | **Not raised again** on Red. Inspect the links after cleanup. |
 
-V2.3 is `78c32d9`. V2.4 and V2.5 are `41704df`. There is no record of V2.3 or V2.4 being printed, so [Red #1](../2026-12-26-mildcountry-v2.5-red-1/README.md) tests all of these at once.
+V2.3 is `78c32d9`. V2.4 and V2.5 are `41704df`. [V2.5 Red #1](../2026-12-26-mildcountry-v2.5-red-1/README.md#what-to-check) was the first recorded print with these changes. Its results cover a different size and several changes at once.
