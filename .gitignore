@@ -4,9 +4,6 @@
 # Local Python bytecode from the cam generators.
 __pycache__/
 
-# Local bucket grip plate prepared for A1 White PLA.
-/bucket-grip/prints/Bucket Grip V2 - A1 White PLA.3mf
-
 # Only the current validated releases belong in Git.
 /build/
 .ruff_cache/

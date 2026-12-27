@@ -4,12 +4,15 @@
 
 ## Printed examples
 
-Photos of earlier printed prototypes; the current release files are listed below. Select a photo to view it full size.
+Each CAD render shows the revision in the photo. See [print files](#print-files) for the latest designs.
 
-| Toytem Red 1.50 · V4.1 | MildCountry Blue #3 · V2.1 | MildCountry Gold #2 · V2.2 |
-| :---: | :---: | :---: |
-| [![Assembled Toytem Red prototype with white lobes, red springs and a black trigger](print-log/2026-12-26-toytem-v4.1-red/photos/IMG_2848.jpg)](print-log/2026-12-26-toytem-v4.1-red/photos/IMG_2848.jpg) | [![Assembled MildCountry Blue prototype with blue lobes and a white trigger and thumb loop](print-log/2026-12-25-mildcountry-v2.1-blue-3-complete/photos/IMG_2812.jpg)](print-log/2026-12-25-mildcountry-v2.1-blue-3-complete/photos/IMG_2812.jpg) | [![Assembled MildCountry Gold prototype with gold lobes and a black stem and trigger](print-log/2026-12-25-mildcountry-v2.2-gold-2/photos/IMG_2826.jpg)](print-log/2026-12-25-mildcountry-v2.2-gold-2/photos/IMG_2826.jpg) |
-| [Print and assembly notes](print-log/2026-12-26-toytem-v4.1-red/README.md) | [Print and assembly notes](print-log/2026-12-25-mildcountry-v2.1-blue-3-complete/README.md) | [Print and assembly notes](print-log/2026-12-25-mildcountry-v2.2-gold-2/README.md) |
+| Prototype | CAD render | Print photo |
+| :--- | :---: | :---: |
+| **Toytem Red 1.50**<br>V4.1 · [Print notes](print-log/2026-12-26-toytem-v4.1-red/README.md) | [<img src="print-log/2026-12-26-toytem-v4.1-red/render.webp" width="206" alt="Toytem Red 1.50 CAD render with white lobes, red springs and a black trigger">](print-log/2026-12-26-toytem-v4.1-red/render.webp) | [<img src="print-log/2026-12-26-toytem-v4.1-red/photos/IMG_2848.jpg" width="206" alt="Printed Toytem Red 1.50 with white lobes, red springs and a black trigger">](print-log/2026-12-26-toytem-v4.1-red/photos/IMG_2848.jpg) |
+| **MildCountry Blue #3**<br>V2.1 · [Print notes](print-log/2026-12-25-mildcountry-v2.1-blue-3-complete/README.md) | [<img src="print-log/2026-12-25-mildcountry-v2.1-blue-3-complete/render.webp" width="206" alt="MildCountry Blue #3 CAD render with blue lobes, a white trigger and a white thumb loop">](print-log/2026-12-25-mildcountry-v2.1-blue-3-complete/render.webp) | [<img src="print-log/2026-12-25-mildcountry-v2.1-blue-3-complete/photos/IMG_2812.jpg" width="206" alt="Printed MildCountry Blue #3 with blue lobes, a white trigger and a white thumb loop">](print-log/2026-12-25-mildcountry-v2.1-blue-3-complete/photos/IMG_2812.jpg) |
+| **MildCountry Gold #2**<br>V2.2 · [Print notes](print-log/2026-12-25-mildcountry-v2.2-gold-2/README.md) | [<img src="print-log/2026-12-25-mildcountry-v2.2-gold-2/render.webp" width="206" alt="MildCountry Gold #2 CAD render with orange lobes and a black stem and trigger">](print-log/2026-12-25-mildcountry-v2.2-gold-2/render.webp) | [<img src="print-log/2026-12-25-mildcountry-v2.2-gold-2/photos/IMG_2826.jpg" width="206" alt="Printed MildCountry Gold #2 with orange lobes and a black stem and trigger">](print-log/2026-12-25-mildcountry-v2.2-gold-2/photos/IMG_2826.jpg) |
+
+## Print files
 
 | Design | Print files | Source and instructions |
 | --- | --- | --- |
@@ -17,7 +20,6 @@ Photos of earlier printed prototypes; the current release files are listed below
 | MildCountry V2.5 | [Red #1, Gold #2 and Blue #3](releases/mildcountry/v2.5/) | [Build and fit checks](design/README.md) · [Bench guide](releases/mildcountry/v2.5/bench.pdf) |
 | BlockDiamond | [Three full-size frames and the Universal Gate](carabiners/BlockDiamond/prints/) | [Print and edit the clips](carabiners/BlockDiamond/README.md) |
 | Cam D | [Small clip with its own gate](carabiners/CamD/prints/) | [Choose a color and fit the gate](carabiners/CamD/README.md) |
-| Bucket grip V2 | [Fit sample and full grip](bucket-grip/prints/) | [Check the handle and install the grip](bucket-grip/README.md) |
 
 Each cam family has one offline 3D viewer. On GitHub, download the linked `family.html` and open it in a browser. To use the local print links in a workshop, keep the release folder together.
 
@@ -42,6 +44,6 @@ Choose a complete kit for [Red](releases/mildcountry/v2.5/1-red/), [Gold](releas
 ## Repository layout
 
 - Edit the [cam families](design/products/) and [shared components](design/components/). Build into `build/`. Keep only the latest validated release of each family in [releases/](releases/).
-- Keep each clip and grip with its source, print files and illustrations. Preserve the sizes, colors and fit samples for the current design.
+- Keep each clip with its source, print files and illustrations. Preserve the sizes and colors for the current design.
 - Record print results in the [print log](print-log/README.md). Check [lessons from earlier prints](print-log/LESSONS.md) and [reference models](references/README.md) before changing a part.
 - Recover earlier versions from Git. Use `git log --all -- path/to/product` to find a revision. Run `git worktree add --detach ../design-review REVISION` to open the design with its matching dependencies in a separate folder. When finished, run `git worktree remove ../design-review`.
