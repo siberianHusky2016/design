@@ -12,7 +12,7 @@
 | Feedback | 26 Dec 2026, 13:40 and 13:56 |
 | Source chat | Dev VM · `01a2b415-bfbe-70c1-95ca-0a8207f7d8a2` "Refine totem cam trigger assembly" |
 | Full report | [First print report and next build plan](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/Toytem/docs/v4/red-first-print.html) |
-| Next print | Not printed yet |
+| Next print | [Orange 1.80 V5.3, print and assembly](../2026-12-27-toytem-v5.3-orange/README.md) |
 
 ## What I said
 
@@ -96,7 +96,9 @@
 
 ## Findings and plan
 
-None of these changes has been printed yet. The [full report](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/Toytem/docs/v4/red-first-print.html) has the drawings and numbers.
+The [full report](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/cams/Toytem/docs/v4/red-first-print.html) has the original drawings and numbers.
+
+**27 Dec follow-up.** On [Orange V5.3](../2026-12-27-toytem-v5.3-orange/README.md#findings-and-plan), the spring and axle fit smoothly. The rear logo was clearer. One internal tab on the single-screw trigger broke. The unwired lobe pairs still needed alignment. Spring strength, long-term return, head play and plug retention remain open.
 
 | # | Observation | Likely cause | Plan |
 |---|---|---|---|

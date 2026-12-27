@@ -11,6 +11,8 @@ Read this before starting a design or preparing a plate. Each lesson links to th
 - **Loose covers need a real catch.** Friction posts with 0.07 mm of grip [fall out](2026-12-26-toytem-v4.1-red/README.md).
 - **Fit the spring tab by hand.** Hammering the tab into the [Red inner lobe](2026-12-26-toytem-v4.1-red/README.md) cracked the pocket wall. Replace a damaged lobe.
 - **Printed PETG springs work.** A 0.90 mm strip [returns the Toytem trigger fully](2026-12-26-toytem-v4.1-red/README.md). How long it lasts is unknown.
+- **Check the trigger joint before wiring.** One of the four [Orange shoulder tabs](2026-12-27-toytem-v5.3-orange/README.md#findings-and-plan) broke during assembly. The plug has its own hooks. Check each wing separately with the plug off.
+- **Align each lobe pair to the frame.** On [Orange](2026-12-27-toytem-v5.3-orange/README.md), the spring fit smoothly but the unwired pair could turn as a unit. Compare the wire holes and the open outline at both ends of the axle.
 
 ## Slicing and printing
 
@@ -37,6 +39,8 @@ Check these on the next print.
 | MildCountry | Do the lobes lean without the pads? | [Gold #2](2026-12-25-mildcountry-v2.2-gold-2/README.md) |
 | MildCountry | Do the new axles slide in without sanding, and click firmly? | [Gold #2](2026-12-25-mildcountry-v2.2-gold-2/README.md) |
 | MildCountry | Is the smaller trigger comfortable for two fingers? | [Gold #2](2026-12-25-mildcountry-v2.2-gold-2/README.md) |
-| Toytem | Do both V5 tabs seat by hand, without sanding? | [Red V4.1](2026-12-26-toytem-v4.1-red/README.md) |
-| Toytem | Do the V5 1.00 × 3.40 mm springs feel stronger and still return after rest? | [Red V4.1](2026-12-26-toytem-v4.1-red/README.md) |
+| Toytem | Can both solid keys seat by hand and keep the wings closed under one-sided pulls? | [Orange V5.3](2026-12-27-toytem-v5.3-orange/BLUE-PLAN.md#1-make-the-trigger-easy-to-close) |
+| Toytem | Can the cradle hold all four lobes during crimping? Do both pairs stay aligned after removal? | [Blue alignment trial](2026-12-27-toytem-v5.3-orange/BLUE-PLAN.md#3-hold-the-lobes-while-attaching-the-wires) |
+| Toytem | Orange fit smoothly. Do both Blue spring tabs seat by hand without sanding? | [Red V4.1](2026-12-26-toytem-v4.1-red/README.md) · [Orange V5.3](2026-12-27-toytem-v5.3-orange/README.md) |
+| Toytem | Do the V5 1.00 × 3.40 mm springs feel stronger and still return after rest with the same material? | [Red V4.1](2026-12-26-toytem-v4.1-red/README.md) · [Blue bench check](2026-12-27-toytem-v5.3-orange/BLUE-PLAN.md#4-decide-when-to-print-the-full-kit) |
 | Cam D | Do the 0.64 mm letters match the front? | [Orange clip](2026-12-25-cam-d-orange-white/README.md) · [Red retry](2026-12-26-toytem-v4.1-red-springs/README.md) |

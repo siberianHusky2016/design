@@ -12,6 +12,7 @@ Times and weights come from the slicer unless the entry records an actual result
 
 | Date | Print | Outcome | Main finding |
 |---|---|---|---|
+| 27 Dec | [Toytem V5.3 Orange, print and assembly](2026-12-27-toytem-v5.3-orange/README.md) | Works with damage | Smooth spring and axle fit. One internal trigger tab broke. [Blue 1.25 plan](2026-12-27-toytem-v5.3-orange/BLUE-PLAN.md) |
 | 26 Dec | [MildCountry V2.5 Red #1](2026-12-26-mildcountry-v2.5-red-1/README.md) | Started | Inspection pending |
 | 26 Dec | [Toytem V4.1 Red, full assembly](2026-12-26-toytem-v4.1-red/README.md) | Works with damage | Full return. A spring tab cracked the inner lobe during installation. |
 | 26 Dec | [Toytem V4.1 Red, trigger pins](2026-12-26-toytem-v4.1-red-pins/README.md) | Reprint | Two pins went missing during assembly. |
