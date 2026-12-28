@@ -2,6 +2,10 @@
 
 **Use the cams as tabletop toys and the clips for light accessories only. Never use either for climbing, fall protection or supporting a person.**
 
+[![MildCountry Blue #3 closes and reopens as the trigger moves. The exploded view shows the lobes, spacers, caps and axles.](assets/mildcountry-blue-3.gif)](releases/mildcountry/v2.7/family.html)
+
+To try **Squeeze** and **Separate parts**, download the [MildCountry 3D viewer](releases/mildcountry/v2.7/family.html). Open it in a browser and select **Blue #3**.
+
 ## Printed examples
 
 Each CAD render shows the revision in the photo. See [print files](#print-files) for the latest designs.
