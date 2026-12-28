@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poppy · Square squeeze</title>
+  <style>
+    :root {
+      color-scheme:light dark;--background:light-dark(#fff,#20262c);--foreground:light-dark(#18272f,#edf2f4);
+      --muted-foreground:light-dark(#53646c,#adbec8);--edge:light-dark(#dbe2e4,#424d55);
+      --base:light-dark(#f4f6f6,#13191f);--accent:light-dark(#086965,#78d7c8);
+      --wash:light-dark(#e6f3f1,#214440);--paper:light-dark(#fff,#151d23);
+      font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;color:var(--foreground);
+      background:var(--base);line-height:1.4;
+    }
+    * {box-sizing:border-box}
+    body {margin:0 auto;max-width:1900px;padding:0 clamp(14px,2.5vw,42px)}
+    header,footer,.brand,.viz-row,.spec {display:flex;align-items:center;flex-wrap:wrap}
+    header,footer {justify-content:space-between;gap:8px 22px}
+    header {padding:20px 0 18px}
+    .brand {gap:14px}
+    .brand svg {color:var(--accent)}
+    .brand h1 {font-size:21px;font-weight:650;letter-spacing:-.6px;margin:0}
+    .brand h1 span {color:var(--muted-foreground);font-weight:400;margin-left:6px}
+    .spec {font-size:13px;gap:9px;color:var(--muted-foreground)}
+    .spec b {color:var(--foreground);font-weight:600}
+    button {color:inherit;background:none;cursor:pointer;border:1px solid transparent;border-radius:7px;line-height:1.2;font:inherit}
+    button:hover {background:var(--base)}
+    button:focus-visible, input:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+    .btn {padding:8px 12px;font-size:14px;font-weight:500}
+    .btn-primary,.btn[aria-pressed=true],.btn[data-action=solo] {color:var(--paper);background:var(--accent)}
+    .viz-row {gap:6px}
+    .text-muted {color:var(--muted-foreground)}
+    .text-small {font-size:13px}
+    #sq64inspect {display:grid;grid-template-columns:minmax(0,1fr) 298px;grid-template-rows:auto minmax(460px,1fr) auto;gap:0 24px;
+      border:1px solid var(--edge);border-radius:19px;background:var(--background);min-height:max(640px,calc(100svh - 144px));padding:18px 22px}
+    #sq64inspect>.viz-row {grid-area:1/1;padding-bottom:14px}
+    body #sq64inspect .sq64view {grid-area:2/1;margin:0;height:auto;min-height:460px;background:radial-gradient(ellipse at 43% 35%,var(--background),color-mix(in srgb,var(--foreground) 6%,var(--background)))}
+    body #sq64inspect .sq64view canvas {position:absolute;inset:0}
+    body #sq64inspect .sq64legend {grid-area:3/1;justify-content:center;padding:14px 0 0;font-size:12px}
+    body #sq64inspect .sliders {grid-template-columns:1fr;gap:14px}
+    .form-label {font-size:14px;font-weight:500}
+    .form-range {margin:7px 0 0;width:100%;accent-color:var(--accent);cursor:pointer}
+    aside {grid-area:1/2/4/3;display:flex;flex-direction:column;border-left:1px solid var(--edge);padding:5px 0 0 22px}
+    aside h2 {font-size:13px;letter-spacing:.08em;font-weight:650;color:var(--muted-foreground);margin:0 0 16px}
+    aside h2:nth-of-type(2){margin:21px 0 10px;padding-top:19px;border-top:1px solid var(--edge)}
+    #sq64parts>div {display:flex;align-items:center;gap:6px;min-height:35px}
+    #sq64parts i {border-radius:4px;width:13px;height:13px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--foreground) 14%,transparent)}
+    #sq64parts span {flex:1;font-size:14px;padding-left:4px}
+    #sq64parts button {font:500 12px ui-monospace,monospace;width:32px;height:28px;border:1px solid var(--edge);border-radius:6px}
+    #sq64parts button[aria-pressed=true] {background:var(--wash);color:var(--accent);border-color:var(--accent)}
+    body #sq64inspect .inspectrow {border-top:1px solid var(--edge);padding-top:18px;margin:15px 0 0;align-content:flex-start}
+    body #sq64inspect .leg strong {font-size:15px;font-weight:600}
+    body #sq64inspect .leg span {flex-basis:100%}
+    body #sq64inspect .leg {row-gap:4px}
+    footer {font-size:12px;color:var(--muted-foreground);padding:14px 2px 18px}
+    @media (max-width:840px) {
+      header {padding:16px 0}.brand h1 {font-size:18px}
+      #sq64inspect {display:flex;flex-direction:column;min-height:0;padding:12px}
+      body #sq64inspect .sq64view {min-height:0;height:clamp(310px,77vw,490px)}
+      .btn {font-size:13px;padding:9px}
+      #sq64inspect>.viz-row {gap:3px;padding-bottom:10px}
+      body #sq64inspect .sq64legend {padding:10px 0}
+      aside {border:0;border-top:1px solid var(--edge);padding:15px 2px 0}
+      aside h2 {font-size:12px;margin-bottom:9px}
+      body #sq64inspect .sliders {grid-template-columns:repeat(auto-fit,minmax(196px,1fr))}
+      body #sq64inspect .inspectrow {order:-1;padding:0 0 14px;margin:0 0 12px;border:0;border-bottom:1px solid var(--edge)}
+      #sq64parts button {width:45px;height:38px}
+      #sq64parts>div {min-height:45px}
+      #sq64parts {display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:1px 25px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 42 36" width="41" height="36" fill="none" aria-hidden="true">
+        <path d="M21 13V29" stroke="currentColor" stroke-width="5"/>
+        <path d="M20 8Q31 0 38 13L39 20Q38 24 31 22L20 18Z" fill="#73cabe"/>
+        <path d="M29 13C28 7 21 3 14 5Q4 7 2 20Q2 24 10 22L23 21Q29 21 29 13Z" fill="#138f86"/>
+        <circle cx="21" cy="13.5" r="6.2" fill="#edaa40"/>
+        <circle cx="21" cy="13.5" r="2.4" fill="#24373f"/>
+        <circle cx="21" cy="29" r="5.6" stroke="currentColor" stroke-width="3.2" fill="var(--base)"/>
+        <path d="M8 17.5L12 13.5" stroke="var(--base)" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <h1>Poppy <span>Square squeeze</span></h1>
+    </div>
+    <div class="spec"><b>64 × 64 mm</b> open <span>·</span> 2 × #6-32 × 3/8 in</div>
+  </header>
+  <main>
+    <aside id="inspector"><h2>MOTION</h2><h2>PARTS &nbsp; / &nbsp; 17</h2><div id="sq64parts"></div></aside>
+    <div id="sq64inspect">
+  <style>
+    #sq64inspect {font-variant-numeric:tabular-nums;container-type:inline-size}
+    #sq64inspect .sq64view {position:relative;isolation:isolate;overflow:hidden;margin-block:10px;border-radius:15px;background:radial-gradient(ellipse at 42% 34%,var(--background),color-mix(in srgb,var(--foreground) 5%,var(--background)));height:clamp(330px,65cqw,480px)}
+    #sq64inspect canvas {width:100%;height:100%;display:block;touch-action:none;user-select:none;cursor:grab;outline-offset:-3px}
+    #sq64inspect canvas:active {cursor:grabbing}
+    #sq64inspect .scale {pointer-events:none;position:absolute;left:15px;bottom:16px;display:grid;justify-items:center;gap:2px;color:var(--muted-foreground);font-size:12px}
+    #sq64inspect .scale b {height:6px;border:1px solid currentColor;border-top:0}
+    #sq64inspect .sq64tag {pointer-events:none;position:absolute;top:12px;transform:translateX(-50%);text-align:center;white-space:nowrap;line-height:1.4;font-size:13px;color:var(--foreground)}
+    #sq64inspect .sq64tag span {display:block;color:var(--muted-foreground);font-size:12px}
+    #sq64inspect .inspectrow {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:2.2em;margin-bottom:10px}
+    #sq64inspect .leg {display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+    #sq64inspect .leg i {display:inline-block;width:.82em;height:.82em;border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--foreground) 20%,transparent)}
+    #sq64inspect .leg strong {font-weight:500}
+    #sq64inspect [hidden] {display:none!important}
+    #sq64inspect .sliders {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px 24px}
+    #sq64inspect .press {user-select:none;-webkit-user-select:none;touch-action:none}
+    #sq64inspect .pressgroup {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    #sq64inspect .sliders span {display:flex;justify-content:space-between;gap:8px}
+    #sq64inspect .sliders output {color:var(--muted-foreground)}
+    #sq64inspect .sq64legend {padding-top:7px;display:flex;gap:4px 20px;flex-wrap:wrap}
+    @container (max-width:560px) {
+      #sq64inspect .sliders {grid-template-columns:1fr}
+      #sq64inspect .sq64view {height:clamp(304px,104cqw,370px)}
+      #sq64inspect .inspectrow {min-height:3.4em}
+    }
+  </style>
+  <div class="viz-row" role="group" aria-label="Inspection views">
+    <button class="btn" type="button" data-pose="assembly" aria-pressed="true">3D view</button>
+    <button class="btn" type="button" data-pose="compare" aria-pressed="false">Compare</button>
+    <button class="btn" type="button" data-pose="end" aria-pressed="false">Dimensions</button>
+    <button class="btn" type="button" data-pose="spring" aria-pressed="false">Springs</button>
+    <button class="btn" type="button" data-pose="section" aria-pressed="false">Axle cut</button>
+  </div>
+  <div class="sq64view">
+    <canvas aria-label="Poppy, a 3D cam keychain with two orange rocker buttons and two gold leaf springs. Hold either button or squeeze both, then release to open."></canvas>
+    <div class="sq64tag old" hidden>Original<span>36.2 × 60.1 mm</span></div>
+    <div class="sq64tag revised" hidden>Square<span>64 × 64 mm</span></div>
+    <div class="scale" aria-hidden="true"><span></span><b></b></div>
+  </div>
+  <div class="inspectrow">
+    <div class="leg" aria-live="polite"><i hidden></i><strong></strong><span class="text-small text-muted"></span></div>
+    <div class="viz-row" id="sq64actions" hidden>
+      <button type="button" data-action="solo" class="btn">Isolate</button>
+      <button type="button" data-action="clear" class="btn btn-ghost" aria-label="Clear selection">Clear</button>
+    </div>
+  </div>
+  <div class="sliders">
+    <div class="pressgroup" role="group" aria-label="Hold to squeeze, release to reopen">
+      <button class="btn press" type="button" data-hold="L" aria-pressed="false">Left</button>
+      <button class="btn btn-primary press" type="button" data-hold="Both" aria-pressed="false">Squeeze both</button>
+      <button class="btn press" type="button" data-hold="R" aria-pressed="false">Right</button>
+    </div>
+    <label class="form-label"><span>Inspect stroke <output for="sq64angle">0%</output></span>
+      <input class="form-range" id="sq64angle" type="range" min="0" max="100" step="1" value="0" aria-label="Pause both rockers at a percentage of their travel">
+    </label>
+  </div>
+  <div class="text-small text-muted sq64legend"><span>Hold to squeeze · release to open</span><span>Drag to rotate</span><span>Simulated return · friction untested</span></div>
+  <script type="application/octet-stream" id="sq64mesh">__CAD_BINARY__</script>
+  <script type="application/octet-stream" id="sq64previous">__PREV_MESH__</script>
+  <script>
+  (()=>{
+    'use strict';
+    const root=document.getElementById('sq64inspect'), q=s=>root.querySelector(s);
+    const canvas=q('canvas'), ctx=canvas.getContext('2d',{alpha:true}), stage=q('.sq64view');
+    const turn=q('#sq64angle'),buttons=Array.from(root.querySelectorAll('[data-pose]'));
+    const rad=Math.PI/180, clamp=(x,l=0,h=1)=>Math.min(h,Math.max(l,x));
+    const pose={assembly:[25,15],spring:[0,0],section:[90,0],end:[0,0],compare:[0,0]};
+    const descriptions={
+      'Center block':'10.8 mm wide · two nut slots',
+      'Round-head screw':'#6-32 × 3/8 in · 9.525 mm under the head',
+      'Hex nut':'7.94 mm across flats · 2.90 mm thick',
+      'Flanged sleeve':'Ø6.50 mm barrel · Ø4.10 mm bore',
+      'Inner rocker':'Right button · 1.80 mm thick',
+      'Outer rocker':'Left button · 1.80 mm thick',
+      'Leaf spring':'PETG · 34.3 × 5.8 × 0.84 mm',
+      'Spring follower':'Ø5 mm · spring contact and travel stops',
+      'Squeeze button':'17.76 mm inward · 9.94 mm down'
+    };
+    const state={mode:'assembly',yaw:25,pitch:15,zoom:1,panX:0,panY:0,left:0,right:0,pick:-1,solo:false};
+    const motion=__MOTION__;
+    const oldMotion=__PREV_MOTION__;
+    function decode(selector) {
+    const raw=Uint8Array.from(atob(q(selector).textContent.trim()),c=>c.charCodeAt(0));
+    const metaLength=new DataView(raw.buffer,raw.byteOffset).getUint32(0,true);
+    const doc=JSON.parse(new TextDecoder().decode(raw.subarray(4,4+metaLength)));
+    function attribute(id){
+      const {offset,size,role,origin}=doc.accessors[id];
+      const start=raw.byteOffset+4+metaLength+offset;
+      if(role==='INDEX')return new Uint16Array(raw.buffer,start,size);
+      const out=new Float32Array(size);
+      if(role==='POSITION'){
+        const a=new Int16Array(raw.buffer,start,size);
+        for(let i=0;i<size;i++)out[i]=(a[i]+origin[i%3])*1e-6;
+      }else{
+        const a=new Int8Array(raw.buffer,start,size);
+        for(let i=0;i<size;i+=3){
+          const inv=1/(Math.hypot(a[i],a[i+1],a[i+2])||1);
+          out[i]=a[i]*inv;out[i+1]=a[i+1]*inv;out[i+2]=a[i+2]*inv;
+        }
+      }
+      return out;
+    }
+    const srgb=x=>Math.round(255*(x<.0031308?12.92*x:1.055*Math.pow(x,1/2.4)-.055));
+    const parts=doc.meshes.map((mesh,id)=>{
+      const prim=mesh.primitives[0], mat=doc.materials[prim.material];
+      const p=attribute(prim.attributes.POSITION).map(x=>1000*x);
+      return {id, name:mesh.name, role:mat.name, side:mesh.name.endsWith('left')?-1:1,
+              base:mat.pbrMetallicRoughness.baseColorFactor.slice(0,3).map(srgb),
+              metal:mat.pbrMetallicRoughness.metallicFactor>.5, p,
+              n:attribute(prim.attributes.NORMAL),f:attribute(prim.indices),
+              tmp:new Float32Array(p.length/3*6)};
+    });
+    return {doc,parts};
+    }
+    const {doc,parts}=decode('#sq64mesh');
+    const older=decode('#sq64previous').parts;
+    const original=parts.filter(p=>p.role!=='Spring follower').map(p=>{
+      const orig=older.find(o=>o.name===p.name)||p;
+      return {...orig,id:p.id,prior:true,tmp:new Float32Array(orig.tmp.length)};
+    });
+    // Orthographic rasterization with a depth buffer and part IDs. Software rendering
+    // keeps the same interactive model available on devices without a GPU context.
+    const work=document.createElement('canvas'), back=work.getContext('2d');
+    let W=0,H=0,frame,depth,ids,normals,rgba,ratio=1,scale=1;
+    let dark=false,panels=[],capColors=[];
+    const rgb=(r,g,b)=>(255<<24)|(clamp(b,0,255)<<16)|(clamp(g,0,255)<<8)|clamp(r,0,255);
+    const mix=(col,amt,add=0)=>rgb((col&255)*amt+add,((col>>8)&255)*amt+add,((col>>16)&255)*amt+add);
+    function buildPalette(){
+      const probe=q('.scale');
+      probe.style.color='var(--foreground)';
+      const ink=getComputedStyle(probe).color.match(/[0-9.]+/g).map(Number);
+      probe.style.color='';
+      dark=ink[0]+ink[1]+ink[2]>385;
+      panels=doc.materials.map((m,index)=>{
+        const part=parts.find(p=>p.role===m.name);
+        const [r,g,b]=part.base;
+        const lut=new Uint32Array(65536);
+        capColors[index]=rgb(r*.88+28,g*.88+28,b*.88+28);
+        for(let i=0;i<65536;i++){
+          const x=((i&255)-127.5)/127.5, y=((i>>8)-127.5)/127.5;
+          const z=Math.sqrt(Math.max(0,1-x*x-y*y)),rim=Math.pow(1-z,3);
+          const key=clamp(-.47*x+.74*y+.48*z), fill=clamp(.81*x+.39*y+.32*z);
+          const sat=clamp(-.27*x+.42*y+.866*z);
+          const high=clamp(.53*x+.34*y+.775*z);
+          let k=.53+.50*key+.17*fill+.045*y+(dark?.085:0);
+          let glint=17*Math.pow(sat,20)+10*Math.pow(high,28)+rim*(dark?43:27)+4;
+          if(part.metal){
+            const sky=2*y*z,wall=2*x*z;
+            const strip=Math.exp(-Math.pow((sky-.49)/.20,2));
+            const pool=Math.exp(-Math.pow((wall+.5)/.28,2));
+            k=.59+.25*key+.13*fill+.17*sky+.10*Math.sin(6*sky)+.06*wall+(dark?.08:0);
+            glint=68*strip+45*pool+29*Math.pow(sat,26)+rim*74+6;
+          }
+          lut[i]=rgb(r*k+glint,g*k+glint,b*k+glint);
+        }
+        return lut;
+      });
+      for(const part of parts)part.mat=doc.meshes[part.id].primitives[0].material;
+      for(const part of original)part.mat=parts[part.id].mat;
+    }
+    const interpolate=(a,b,t)=>a+(b-a)*t;
+    function sample(a,src=motion){
+      const t=clamp(a,0,src.max),lo=Math.floor(t);
+      const one=src.poses[lo],two=src.poses[Math.min(lo+1,src.max)];
+      return {span:interpolate(one.span,two.span,t-lo),xy:one.xy.map((x,i)=>interpolate(x,two.xy[i],t-lo))};
+    }
+    // The elastica solver returned 41 stations along the strip for every degree.
+    // Attach the mesh to material stations and rotate the local surface normals.
+    function tangent(xy,i,src){
+      if(!i)return src.rootAngle*rad;
+      const a=Math.max(i-2,0),b=Math.min(i+2,xy.length-2);
+      return Math.atan2(xy[b]-xy[a],xy[b+1]-xy[a+1]);
+    }
+    for(const part of [...parts,...original].filter(p=>p.role==='Leaf spring')){
+      const src=part.prior?oldMotion:motion;
+      const xy=src.poses[0].xy;
+      part.bind=[];
+      for(let i=0;i<part.p.length;i+=3){
+        const x=part.side*part.p[i],y=part.p[i+1];
+        let best=Infinity,index=0;
+        for(let j=0;j<xy.length;j+=2){
+          let d=(x-xy[j])**2+(y-xy[j+1])**2;if(d<best){best=d;index=j}
+        }
+        part.bind.push({j:index,t:tangent(xy,index,src),x:x-xy[index],y:y-xy[index+1],nx:part.n[i]*part.side,ny:part.n[i+1]});
+      }
+    }
+    function flex(part,deg){
+      const src=part.prior?oldMotion:motion;
+      const xy=sample(deg,src).xy;
+      for(let i=0,k=0;i<part.p.length;i+=3,k++){
+        const {j,t,x,y,nx,ny}=part.bind[k],d=t-tangent(xy,j,src),c=Math.cos(d),s=Math.sin(d);
+        part.p[i]=part.side*(xy[j]+x*c-y*s);part.p[i+1]=xy[j+1]+x*s+y*c;
+        part.n[i]=part.side*(nx*c-ny*s);part.n[i+1]=nx*s+ny*c;
+      }
+    }
+    function allocate(w,h){
+      if(W===w && H===h)return;
+      W=work.width=w;H=work.height=h;
+      frame=back.createImageData(W,H);rgba=new Uint32Array(frame.data.buffer);
+      depth=new Float32Array(W*H);ids=new Uint8Array(W*H);normals=new Uint16Array(W*H);
+    }
+    let rzX,rxX,ryX,zeroX,zeroY;
+    // Cut faces use the actual triangle/plane intersections. Use even-odd row
+    // pairs so that through holes, wire ports and the two nut slots stay open.
+    function cutEdge(m,a,b,c,rows){
+      const s=m[a+5]/(m[a+5]-m[b+5]),t=m[a+5]/(m[a+5]-m[c+5]);
+      let x=m[a]+s*(m[b]-m[a]),y=m[a+1]+s*(m[b+1]-m[a+1]);
+      let u=m[a]+t*(m[c]-m[a]),v=m[a+1]+t*(m[c+1]-m[a+1]);
+      if(y>v){[x,u]=[u,x];[y,v]=[v,y]}
+      if(v-y<1e-8)return;
+      const slope=(u-x)/(v-y);
+      for(let j=Math.max(0,Math.ceil(y));j<Math.min(H,Math.ceil(v));j++)
+        (rows[j]||(rows[j]=[])).push(x+(j-y)*slope);
+    }
+    function raster(part,cut){
+      const m=part.tmp, idx=part.f, id=part.id+1;
+      const rows=cut&&rzX>1e-5?[]:null;
+      for(let i=0;i<idx.length;i+=3){
+        const a=idx[i]*6,b=idx[i+1]*6,c=idx[i+2]*6;
+        const negA=m[a+5]<=0,negB=m[b+5]<=0,negC=m[c+5]<=0;
+        if(cut){
+          if(!negA&&!negB&&!negC)continue;
+          if(rows && (negA!==negB || negB!==negC)){
+            if(negA===negB)cutEdge(m,c,a,b,rows);
+            else if(negA===negC)cutEdge(m,b,a,c,rows);
+            else cutEdge(m,a,b,c,rows);
+          }
+        }
+        const ax=m[a],ay=m[a+1],bx=m[b],by=m[b+1],cx=m[c],cy=m[c+1];
+        const dx1=bx-ax,dx2=cx-ax,dy1=by-ay,dy2=cy-ay;
+        const area=dx1*dy2-dy1*dx2;
+        if(area>=-1e-7)continue;
+        const top=Math.max(0,Math.ceil(Math.min(ay,by,cy))),bottom=Math.min(H-1,Math.floor(Math.max(ay,by,cy)));
+        if(top>bottom)continue;
+        const du=dy2/area,dv=-dy1/area,uy=-dx2/area,vy=dx1/area;
+        const z0=m[a+2],dz1=m[b+2]-z0,dz2=m[c+2]-z0;
+        const nx=m[a+3],ny=m[a+4],nx1=m[b+3]-nx,nx2=m[c+3]-nx,ny1=m[b+4]-ny,ny2=m[c+4]-ny;
+        const wx=m[a+5],wx1=m[b+5]-wx,wx2=m[c+5]-wx;
+        const cutThis=cut&&!(negA&&negB&&negC);
+        for(let j=top;j<=bottom;j++){
+          let left=1e15,right=-1e15;
+          if((ay<=j && by>j)||(by<=j && ay>j))left=right=ax+(j-ay)*dx1/dy1;
+          if((ay<=j && cy>j)||(cy<=j && ay>j)){
+            const x=ax+(j-ay)*dx2/dy2;left=Math.min(left,x);right=Math.max(right,x);
+          }
+          if((by<=j && cy>j)||(cy<=j && by>j)){
+            const x=bx+(j-by)*(cx-bx)/(cy-by);left=Math.min(left,x);right=Math.max(right,x);
+          }
+          const x0=Math.max(0,Math.ceil(left-1e-6)),x1=Math.min(W-1,Math.floor(right+1e-6));
+          let u=(x0-ax)*du+(j-ay)*uy,v=(x0-ax)*dv+(j-ay)*vy;
+          for(let x=x0,pos=j*W+x;x<=x1;x++,pos++,u+=du,v+=dv){
+            if(cutThis && wx+wx1*u+wx2*v>0)continue;
+            const z=z0+u*dz1+v*dz2;
+            if(z<=depth[pos])continue;
+            depth[pos]=z;ids[pos]=id;
+            normals[pos]=((128+nx+u*nx1+v*nx2)|0)|(((128+ny+u*ny1+v*ny2)|0)<<8);
+          }
+        }
+      }
+      if(rows)for(let j=0;j<rows.length;j++){
+        const row=rows[j];if(!row)continue;
+        row.sort((a,b)=>a-b);
+        for(let u=0;u+1<row.length;u+=2){
+          const end=Math.min(W,Math.ceil(row[u+1]));
+          for(let x=Math.max(0,Math.ceil(row[u]));x<end;x++){
+            const at=j*W+x,z=(.001*scale-rxX*(x-zeroX)+ryX*(j-zeroY))/rzX;
+            if(z<=depth[at])continue;
+            depth[at]=z;ids[at]=id+32;
+          }
+        }
+      }
+    }
+    function shade(fast){
+      const lw=Math.max(1,Math.round(ratio*.68)),dy=W*lw;
+      const probes=[],r=Math.max(3,Math.min(scale*1.95,ratio*28));
+      if(!fast)for(let j=0;j<18;j++){
+        const d=r*(.07+.93*(j+.5)/18)**1.75+1;
+        probes.push(Math.round(Math.cos(2.4*j)*d)+W*Math.round(Math.sin(2.4*j)*d),d);
+      }
+      const stripe=ratio*7.4,selected=state.pick+1;
+      for(let j=0,at=0;j<H;j++)for(let x=0;x<W;x++,at++){
+        const val=ids[at];
+        if(!val){rgba[at]=0;continue}
+        const id=val&31,mat=parts[id-1].mat,cap=val>31;
+        let col=cap?capColors[mat]:panels[mat][normals[at]];
+        const z=depth[at];
+        const edge=ids[at-lw]!==val||ids[at+lw]!==val||ids[at-dy]!==val||ids[at+dy]!==val;
+        let ao=0;
+        if(!fast){
+          for(let k=0;k<probes.length;k+=2){
+            const dz=depth[at+probes[k]]-z,d=probes[k+1];
+            if(dz>.48*d&&dz<r*2.8)ao+=Math.min(1,(dz/d-.48)*1.4)*(1-dz/(r*2.8));
+          }
+        }
+        let f=1-.044*ao;
+        if(cap && ((x+j*.74)%stripe)<ratio*.7)f*=.79;
+        if(edge)f*=cap?.58:.80;
+        if(selected && !state.solo){
+          if(selected===id){
+            f*=1.08;
+            if(edge){rgba[at]=dark?rgb(255,221,128):rgb(19,82,93);continue}
+          }else f*=.78;
+        }
+        rgba[at]=mix(col,f,selected===id&&!state.solo?8:0);
+      }
+    }
+    // Project the original rigid bodies. Both inner lobes turn in the opposite
+    // direction to both outer lobes, matching the reflected CAD assembly.
+    function dimLine(x,y,angle,pixels,mm){
+      ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+      const label=mm.toFixed(1)+' mm', color=getComputedStyle(q('.scale')).color;
+      ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=1;
+      ctx.font='500 13px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      const pad=ctx.measureText(label).width*.5+8;
+      ctx.fillText(label,0,0);
+      ctx.beginPath();
+      for(const sign of [-1,1]){
+        const end=sign*pixels*.5;
+        ctx.moveTo(sign*pad,0);ctx.lineTo(end,0);
+        ctx.moveTo(end,-4);ctx.lineTo(end,6);
+        ctx.moveTo(end-sign*5,-2);ctx.lineTo(end,0);ctx.lineTo(end-sign*5,2);
+      }
+      ctx.stroke();ctx.restore();
+    }
+    function render(fast){
+      const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+      ratio=fast?Math.min(1,Math.sqrt(290000/(w*h))):Math.min(2.5,Math.sqrt(2350000/(w*h)));
+      allocate(Math.round(w*ratio),Math.round(h*ratio));
+      const targetPx=Math.min(2.5,Math.max(1.5,window.devicePixelRatio||1));
+      if(canvas.width!==Math.round(w*targetPx)||canvas.height!==Math.round(h*targetPx)){
+        canvas.width=Math.round(w*targetPx);canvas.height=Math.round(h*targetPx);
+      }
+      const cut=state.mode==='section'&&!state.solo;
+      const yaw=state.yaw*rad,tilt=state.pitch*rad,cs=Math.cos(yaw),sn=Math.sin(yaw),cp=Math.cos(tilt),sp=Math.sin(tilt);
+      rxX=cs;ryX=-sn*sp;rzX=sn*cp;
+      let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+      let edgeL=Infinity,edgeR=-Infinity,edgeTop=-Infinity,edgeBottom=Infinity;
+      const sizing=state.mode==='end'&&!state.solo;
+      const measure=sizing&&Math.abs(1-cs)<1e-7&&Math.abs(sp)<1e-7&&state.zoom===1&&state.panX===0&&state.panY===0;
+      const compare=state.mode==='compare'&&!state.solo;
+      const visible=state.solo?[parts[state.pick]]:compare?[...parts,...original]:state.mode==='spring'?parts.filter(p=>p.side<0||['Center block','Squeeze button','Spring follower','Leaf spring'].includes(p.role)):parts;
+      let oldMin=Infinity,oldMax=-Infinity;
+      for(const part of visible){
+        if(part.bind)flex(part,part.side<0?state.left:state.right);
+        const angle=rad*(part.role==='Outer rocker'?state.left:part.role==='Inner rocker'?-state.right:(part.role==='Squeeze button'||part.role==='Spring follower')?(part.side<0?state.left:-state.right):0);
+        const c=Math.cos(angle),s=Math.sin(angle),p=part.p,n=part.n,m=part.tmp;
+        for(let i=0,a=0;i<p.length;i+=3,a+=6){
+          const x=p[i]*c-p[i+1]*s, y=p[i]*s+p[i+1]*c, z=p[i+2];
+          if(measure){
+            edgeL=Math.min(edgeL,x);edgeR=Math.max(edgeR,x);
+            edgeBottom=Math.min(edgeBottom,y);edgeTop=Math.max(edgeTop,y);
+          }
+          const right=cs*x-sn*z,front=sn*x+cs*z,up=cp*y-sp*front,dep=sp*y+cp*front;
+          m[a]=right;m[a+1]=up;m[a+2]=dep;m[a+5]=x-.001;
+          const nx=n[i]*c-n[i+1]*s,ny=n[i]*s+n[i+1]*c,nz=n[i+2];
+          m[a+3]=127*(cs*nx-sn*nz);m[a+4]=127*(cp*ny-sp*(sn*nx+cs*nz));
+          const xr=state.solo?right:cs*p[i]-sn*z;
+          const yr=state.solo?up:cp*p[i+1]-sp*(sn*p[i]+cs*z);
+          if(part.prior){oldMin=Math.min(oldMin,xr);oldMax=Math.max(oldMax,xr)}
+          else{xmin=Math.min(xmin,xr);xmax=Math.max(xmax,xr)}
+          ymin=Math.min(ymin,yr);ymax=Math.max(ymax,yr);
+        }
+      }
+      if(cut){xmin=-15;xmax=15;ymin=-13;ymax=14}
+      const shift=compare?xmin-oldMax-13:0;
+      const newCenter=(xmin+xmax)/2;
+      if(compare)xmin=oldMin+shift;
+      const xspan=xmax-xmin,yspan=ymax-ymin;
+      const margin=compare?38*ratio:sizing?20*ratio:0;
+      scale=Math.min((W-(sizing?60:20)*ratio)*.92/xspan,(H-18*ratio-margin*2)*.91/yspan)*state.zoom;
+      zeroX=(.5+state.panX)*W-(xmin+xmax)*.5*scale;
+      zeroY=(.5+state.panY)*H+(ymin+ymax)*.5*scale;
+      const oldTag=q('.sq64tag.old'),newTag=q('.sq64tag.revised');
+      oldTag.hidden=newTag.hidden=!compare||state.zoom>1.12||Math.abs(state.panX)>.025;
+      if(compare){
+        oldTag.style.left=clamp((zeroX+((oldMin+oldMax)/2+shift)*scale)/ratio,55,w-55)+'px';
+        newTag.style.left=clamp((zeroX+newCenter*scale)/ratio,55,w-55)+'px';
+      }
+      depth.fill(-1e8);ids.fill(0);
+      for(const part of visible){
+        const m=part.tmp;
+        for(let i=0;i<m.length;i+=6){
+          m[i]=zeroX+(m[i]+(part.prior?shift:0))*scale;m[i+1]=zeroY-m[i+1]*scale;m[i+2]*=scale;
+        }
+        raster(part,cut);
+      }
+      shade(fast);
+      back.putImageData(frame,0,0);
+      ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.clearRect(0,0,w,h);
+      const px=scale/ratio;
+      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+      ctx.drawImage(work,0,0,w,h);
+      q('.scale').hidden=measure;
+      if(measure){
+        const centerX=zeroX/ratio+(edgeL+edgeR)*px*.5;
+        const centerY=zeroY/ratio-(edgeTop+edgeBottom)*px*.5;
+        const width=edgeR-edgeL,height=edgeTop-edgeBottom;
+        const x0=centerX-px*width/2,x1=centerX+px*width/2;
+        const y0=centerY-px*height/2,y1=centerY+px*height/2;
+        ctx.save();ctx.globalAlpha=.43;ctx.strokeStyle=getComputedStyle(q('.scale')).color;
+        ctx.setLineDash([3,5]);ctx.lineWidth=.9;ctx.strokeRect(x0,y0,x1-x0,y1-y0);ctx.restore();
+        dimLine(centerX,y0-20,0,width*px,width);
+        dimLine(x1+20,centerY,-Math.PI/2,height*px,height);
+      }
+      const ruler=[20,10,5,2,1,.5,.2].find(x=>x*px<=Math.min(91,w*.2))||.1;
+      q('.scale span').textContent=ruler+' mm';q('.scale b').style.width=(ruler*px)+'px';
+    }
+    let raf=0,settle=0,saveTimer=0,animation=0;
+    const hideSolo=()=>{state.solo=false;state.pick=-1};
+    const fit=()=>{state.zoom=1;state.panX=state.panY=0};
+    function ui(){
+      const p=parts[state.pick],section=state.mode==='section';
+      const mean=(state.left+state.right)/2;
+      turn.value=Math.round(100*mean/motion.max);
+      q('output[for=sq64angle]').textContent=turn.value+'%';
+      q('#sq64actions').hidden=!p;
+      q('[data-action=solo]').textContent=state.solo?'Show all':'Isolate';
+      q('.leg i').hidden=!p;
+      if(p)q('.leg i').style.backgroundColor='rgb('+p.base.join(',')+')';
+      for(const b of buttons)b.setAttribute('aria-pressed',String(!state.solo&&state.mode===b.dataset.pose));
+      const span=sample(state.left).span+sample(state.right).span;
+      const roleSide=p&&['Squeeze button','Spring follower','Leaf spring'].includes(p.role);
+      const detail=p?[roleSide?p.name:p.name.replace(' - left',' · B').replace(' - right',' · A'),descriptions[p.role]]:section?
+        ['Axle section','2.15 mm between screw tips']:
+        state.mode==='compare'?['Lobe span','Original '+(sample(state.left,oldMotion).span+sample(state.right,oldMotion).span).toFixed(1)+' mm · Square '+span.toFixed(1)+' mm']:
+        ['Lobe span '+span.toFixed(1)+' mm','Left '+Math.round(state.left)+'° · Right '+Math.round(state.right)+'°'];
+      if(q('.leg strong').textContent!==detail[0])q('.leg strong').textContent=detail[0];
+      if(q('.leg span').textContent!==detail[1])q('.leg span').textContent=detail[1];
+      if(partMenu)for(const b of partMenu.querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.piece)===state.pick));
+    }
+    function update(fast=true){
+      ui();clearTimeout(settle);
+      if(raf)cancelAnimationFrame(raf);
+      raf=requestAnimationFrame(()=>{raf=0;render(fast)});
+      if(fast)settle=setTimeout(()=>{if(!animation)update(false)},145);
+    }
+    function save(){
+      if(animation)return;
+      const {mode,left,right,pick,solo,yaw,pitch,zoom,panX,panY}=state;
+      const selected=parts[pick]?.name||null;
+      window.openai?.setWidgetState?.({modelContent:{mode,left,right,selected,solo},privateContent:{yaw,pitch,zoom,panX,panY}}).catch(()=>{});
+    }
+    function restore(value){
+      const m=value?.modelContent||{},v=value?.privateContent||{};
+      const num=(value,d,lo,hi)=>Number.isFinite(value)?clamp(value,lo,hi):d;
+      const mode=Object.hasOwn(pose,m.mode)?m.mode:'assembly', p=pose[mode];
+      const pick=parts.findIndex(part=>part.name===m.selected);
+      Object.assign(state,{mode,pick,solo:pick>=0&&!!m.solo,
+         left:num(m.left,0,0,motion.max),right:num(m.right,0,0,motion.max),
+         yaw:num(v.yaw,p[0],-360,360),pitch:num(v.pitch,p[1],-90,90),
+         zoom:num(v.zoom,1,.5,6),panX:num(v.panX,0,-3,3),panY:num(v.panY,0,-3,3)});
+      update(false);
+    }
+    function stop(){if(animation)cancelAnimationFrame(animation);animation=0}
+    function preset(mode){
+      stop();clearTimeout(saveTimer);
+      const before={...state}, [yaw,pitch]=pose[mode];
+      hideSolo();state.mode=mode;
+      const delta=((yaw-before.yaw+540)%360)-180;
+      const dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:290;
+      const start=performance.now();
+      function tick(now){
+        const time=dur?clamp((now-start)/dur):1,k=time*time*(3-2*time);
+        for(const [key,target] of [['pitch',pitch],['zoom',1],['panX',0],['panY',0]])
+          state[key]=before[key]+(target-before[key])*k;
+        state.yaw=before.yaw+delta*k;
+        if(time<1){update();animation=requestAnimationFrame(tick)}
+        else{animation=0;state.yaw=yaw;fit();update(false);save()}
+      }
+      animation=requestAnimationFrame(tick);
+    }
+    for(const b of buttons)b.addEventListener('click',()=>preset(b.dataset.pose));
+    const held=new Map(), presses=Array.from(root.querySelectorAll('[data-hold]'));
+    let motionFrame=0;
+    const heldAt=new Map(),tapTimers=new Map();
+    function actuate(){
+      cancelAnimationFrame(motionFrame);
+      const down=Array.from(held.values()),start=performance.now();
+      const toL=down.includes('Both')||down.includes('L')?motion.max:0;
+      const toR=down.includes('Both')||down.includes('R')?motion.max:0;
+      const a=state.left,b=state.right;
+      for(const btn of presses)btn.setAttribute('aria-pressed',String(down.includes(btn.dataset.hold)));
+      const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:(down.length?280:360);
+      function tick(time){
+        const t=duration?clamp((time-start)/duration):1;
+        const k=down.length?t*t*(3-2*t):1-(1-t)**3*(1+3*t);
+        state.left=interpolate(a,toL,k);state.right=interpolate(b,toR,k);
+        if(t<1){update();motionFrame=requestAnimationFrame(tick)}
+        else{motionFrame=0;update(false);if(!held.size)save()}
+      }
+      motionFrame=requestAnimationFrame(tick);
+    }
+    function press(key,which){
+      stop();clearTimeout(saveTimer);
+      clearTimeout(tapTimers.get(key));tapTimers.delete(key);heldAt.set(key,performance.now());
+      if(state.solo)fit();
+      hideSolo();held.set(key,which);actuate();
+    }
+    function release(key,allowTap=false){
+      if(!held.has(key)||tapTimers.has(key))return;
+      const dt=performance.now()-heldAt.get(key);
+      if(allowTap&&dt<145){
+        tapTimers.set(key,setTimeout(()=>{tapTimers.delete(key);release(key)},340-dt));
+        return;
+      }
+      heldAt.delete(key);held.delete(key);actuate();
+    }
+    function resetHolds(){
+      for(const t of tapTimers.values())clearTimeout(t);
+      heldAt.clear();tapTimers.clear();held.clear();
+      for(const b of presses)b.setAttribute('aria-pressed','false');
+    }
+    function releaseAll(){if(held.size){resetHolds();actuate()}}
+    for(const b of presses){
+      b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);press(e.pointerId,b.dataset.hold)};
+      b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>release(e.pointerId,e.type==='pointerup');
+      b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)press(b,b.dataset.hold)}};
+      b.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();release(b,true)}};
+      b.onblur=()=>release(b);
+      b.oncontextmenu=e=>e.preventDefault();
+      b.onclick=e=>{if(e.detail===0&&!held.has(b)){press(b,b.dataset.hold);setTimeout(()=>release(b),600)}};
+    }
+    window.addEventListener('blur',releaseAll);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});
+    turn.addEventListener('input',()=>{
+      stop();cancelAnimationFrame(motionFrame);motionFrame=0;resetHolds();
+      state.left=state.right=motion.max*turn.valueAsNumber/100;update();
+    });
+    turn.addEventListener('change',save);
+    q('[data-action=solo]').onclick=()=>{stop();state.solo=!state.solo;fit();update(false);save()};
+    q('[data-action=clear]').onclick=()=>{stop();if(state.solo)fit();hideSolo();update(false);save()};
+    const pointers=new Map();let origin=null,last=null,moved=false;
+    function px(event){
+      const rect=canvas.getBoundingClientRect();
+      return {x:event.clientX-rect.left,y:event.clientY-rect.top};
+    }
+    function gesture(){
+      const [p,t]=pointers.values();
+      return t?{x:(p.x+t.x)/2,y:(p.y+t.y)/2,d:Math.hypot(t.x-p.x,t.y-p.y)}:{...p,d:0};
+    }
+    function zoomAt(mult,x,y){
+      const next=clamp(state.zoom*mult,.5,6),r=next/state.zoom;
+      state.panX=clamp(state.panX*r+(x/stage.clientWidth-.5)*(1-r),-3,3);
+      state.panY=clamp(state.panY*r+(y/stage.clientHeight-.5)*(1-r),-3,3);
+      state.zoom=next;
+    }
+    canvas.onpointerdown=event=>{
+      if(event.button>1)return;
+      event.preventDefault();stop();
+      canvas.setPointerCapture(event.pointerId);
+      const pt=px(event);
+      const x=clamp(Math.floor(pt.x*W/stage.clientWidth),0,W-1),y=clamp(Math.floor(pt.y*H/stage.clientHeight),0,H-1);
+      const part=parts[(ids[y*W+x]&31)-1];
+      if(part?.role==='Squeeze button'&&!state.solo&&!event.shiftKey&&!pointers.size){
+        press(event.pointerId,part.side<0?'L':'R');return;
+      }
+      pointers.set(event.pointerId,pt);
+      if(pointers.size===1){origin=pt;moved=false}else moved=true;
+      last=gesture();
+    };
+    canvas.onpointermove=event=>{
+      if(!pointers.has(event.pointerId))return;
+      pointers.set(event.pointerId,px(event));const point=gesture();
+      if(!moved&&Math.hypot(point.x-origin.x,point.y-origin.y)<4)return;
+      moved=true;
+      const dx=point.x-last.x,dy=point.y-last.y;
+      if(pointers.size>=2||event.shiftKey||event.buttons===4){
+        if(last.d>0&&point.d>0)zoomAt(point.d/last.d,last.x,last.y);
+        state.panX=clamp(state.panX+dx/stage.clientWidth,-3,3);
+        state.panY=clamp(state.panY+dy/stage.clientHeight,-3,3);
+      }else{
+        const f=200/Math.min(stage.clientWidth,stage.clientHeight);
+        state.yaw=((state.yaw-dx*f)%360+360)%360;
+        state.pitch=clamp(state.pitch+dy*f,-90,90);
+      }
+      last=point;update();
+    };
+    function finish(event){
+      release(event.pointerId,event.type==='pointerup');
+      if(!pointers.has(event.pointerId))return;
+      pointers.delete(event.pointerId);
+      if(pointers.size){last=gesture();return}
+      if(!moved&&event.type==='pointerup'){
+        const pt=px(event);
+        const x=clamp(Math.floor(pt.x*W/stage.clientWidth),0,W-1),y=clamp(Math.floor(pt.y*H/stage.clientHeight),0,H-1);
+        const next=(ids[y*W+x]&31)-1;
+        if(state.solo){fit();hideSolo()}else state.pick=state.mode==='compare'||state.pick===next?-1:next;
+      }
+      update(false);save();
+    }
+    canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=finish;
+    canvas.addEventListener('wheel',event=>{
+      event.preventDefault();stop();
+      const pt=px(event);zoomAt(Math.exp(-clamp(event.deltaY*(event.deltaMode?12:1)*.00155,-.5,.5)),pt.x,pt.y);
+      update();clearTimeout(saveTimer);saveTimer=setTimeout(save,230);
+    },{passive:false});
+    canvas.ondblclick=()=>{hideSolo();fit();update(false);save()};
+    window.addEventListener('openai:set_globals',event=>{
+      const g=event.detail?.globals;if(g&&'widgetState' in g&&!pointers.size&&!animation&&!held.size&&!motionFrame)restore(g.widgetState);
+    });
+    const partMenu=document.getElementById('sq64parts');
+    if(partMenu){
+      for(const role of ['Center block','Squeeze button','Leaf spring','Spring follower','Inner rocker','Outer rocker','Flanged sleeve','Hex nut','Round-head screw']){
+        const row=document.createElement('div'),group=parts.filter(p=>p.role===role);
+        const dot=document.createElement('i');dot.style.backgroundColor='rgb('+group[0].base.join(',')+')';
+        const label=document.createElement('span');label.textContent=role;
+        row.append(dot,label);
+        for(const p of group){
+          const b=document.createElement('button');b.type='button';b.dataset.piece=String(p.id);
+          b.textContent=group.length===1?'01':['Leaf spring','Squeeze button','Spring follower'].includes(role)?(p.side===1?'R':'L'):(p.side===1?'A':'B');
+          b.setAttribute('aria-label',role+' '+b.textContent);
+          b.onclick=()=>{
+            stop();
+            if(state.pick===p.id){hideSolo();fit()}
+            else {state.pick=p.id;if(state.solo)fit()}
+            update(false);save();
+          };
+          row.append(b);
+        }
+        partMenu.append(row);
+      }
+      document.addEventListener('keydown',event=>{
+        if(event.ctrlKey||event.metaKey||event.altKey||event.target.tagName==='INPUT')return;
+        switch(event.key){
+          case 'ArrowLeft':state.yaw-=8;break;
+          case 'ArrowRight':state.yaw+=8;break;
+          case 'ArrowUp':state.pitch=clamp(state.pitch+8,-90,90);break;
+          case 'ArrowDown':state.pitch=clamp(state.pitch-8,-90,90);break;
+          case '-':case '_':state.zoom=clamp(state.zoom/1.15,.5,6);break;
+          case '+':case '=':state.zoom=clamp(state.zoom*1.15,.5,6);break;
+          case 'Escape':hideSolo();fit();break;
+          default:return;
+        }
+        event.preventDefault();stop();state.yaw=(state.yaw+360)%360;update();
+      });
+    }
+    const theme=()=>{buildPalette();update(false)};
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+    new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme']});
+    new ResizeObserver(()=>update(false)).observe(stage);
+    buildPalette();restore(window.openai?.widgetState);
+  })();
+  </script>
+</div>
+
+  </main>
+  <footer><span>Design study · Spring return may stall near the open stop · Never use for climbing or load support</span><span>26.5 mm across screw heads · 0.84 mm PETG springs</span></footer>
+  <script>
+  (()=>{
+    const host=document.getElementById('sq64inspect'),panel=document.getElementById('inspector');
+    panel.insertBefore(host.querySelector('.sliders'),panel.querySelectorAll('h2')[1]);
+    panel.append(host.querySelector('.inspectrow'));
+    host.append(panel);
+    const hint=document.createElement('span');hint.textContent='Shift-drag to pan';
+    host.querySelector('.sq64legend').append(hint);
+  })();
+  </script>
+</body>
+</html>
