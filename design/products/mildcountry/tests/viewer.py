@@ -18,10 +18,42 @@ def check(page, directory):
     page.wait_for_selector("canvas")
     assert page.locator("#legend button").count() == 3
     assert page.locator("#sizes [aria-pressed=true]").inner_text() == "All three"
+    assert page.locator("#count").inner_text() == "14 parts per size"
 
     def click(attr, value):
         page.locator(f'[data-{attr}="{value}"]').click()
 
+    page.goto((directory / "family.html").as_uri() + "#1/cover")
+    page.locator("#cover").wait_for(state="visible")
+    assert page.evaluate("size === '1' && tilt > 1.4")
+    assert page.locator("#count").inner_text() == "14 printed parts"
+    cover_url = page.locator("#cover a").evaluate("a => a.href")
+    cover_path = Path(unquote(urlsplit(cover_url).path))
+    assert cover_path.is_file() and cover_path.parent == directory
+    assert "Bridge cover" in cover_path.name
+    assert page.evaluate(
+        """parts[13].name === "Bridge cover" && parts[13].shared &&
+           parts[13].object.visible && parts[13].object.geometry === geometry(parts[13].seated).base"""
+    )
+    click("cover", "removed")
+    click("size", "compare")
+    assert page.evaluate("columns.every(m => !m.parts[13].object.visible)")
+    click("cover", "fitted")
+    assert page.evaluate("columns.every(m => m.parts[13].object.visible)")
+    click("zone", "joint")
+    assert page.locator("#cover").is_hidden()
+    # Adding the cover moves the screw and nut one place in the parts list.
+    assert page.evaluate(
+        """columns.every(m => m.parts.filter(p => p.object.visible)
+           .map(p => p.number).join() === "1,2,15,16")"""
+    )
+    page.locator("#list button").filter(has_text="Bridge cover").click()
+    page.locator("#solo").click()
+    assert page.evaluate(
+        """columns.every(m => m.parts[13].object.visible &&
+           m.parts[13].object.geometry === geometry(m.parts[13].shape).base)"""
+    )
+    page.locator("#clear").click()
     click("zone", "head")
     click("pull", 100)
     readings = page.locator("#legend span").all_text_contents()

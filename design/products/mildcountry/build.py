@@ -10,7 +10,7 @@ from urllib.parse import quote
 from design.components.hardware import wire
 from design.products.mildcountry import finger_fit, printing, viewer
 from design.products.mildcountry.assemblies.cam import MildCountry
-from design.products.mildcountry.parts import head, trigger, wires
+from design.products.mildcountry.parts import cover, head, trigger, wires
 from design.products.mildcountry.specs import VERSION
 
 
@@ -41,6 +41,13 @@ def kit_data(cam):
         "spec": asdict(cam.spec),
         "trigger_span_mm": 2 * (trigger.PAD_END + trigger.TIP_RADIUS),
         "trigger_window_offset_mm": trigger.WINDOW_X,
+        "bridge_cover": {
+            "part": 14,
+            "diameter_mm": 2 * cover.RIM,
+            "height_above_bridge_mm": cover.FACE,
+            "insertion_mm": cover.DEPTH,
+            "radial_squeeze_mm": cover.GRIP,
+        },
         "wire_port_offset_mm": wires.LEVEL,
         "outer_flare_to_tip_mm": round(finger_fit.shelf(), 3),
         "axle_length_mm": 2 * head.FIT.tip_end,
@@ -70,7 +77,7 @@ def guide(cam, data, projects):
     links = {
         "by_color": "By color",
         "single": "One plate",
-        "stls": "13 STLs",
+        "stls": "14 STLs",
         "sized": "5 size-specific parts",
     }
     downloads = " · ".join(
@@ -100,15 +107,17 @@ section{{break-inside:avoid}}@media print{{nav{{display:none}} body{{margin:0;fo
 <body><b>{label}</b><h1>{escape(cam.title)}</h1>
 <p>Tabletop toy only. Never use it for climbing or load support.</p>
 <nav><a href="../index.html">Shared parts and fit test</a> · <a href="../family.html#{cam.spec.size}">3D assembly</a> · {downloads} · <a href="kit.json">Parts data</a></nav>
-<p>Use the stem marked {cam.spec.size} and all four {cam.spec.accent.lower()} lobes with the eight shared V{VERSION} pieces. The trigger travels {cam.spec.travel:.2f} mm.
+<p>Use the stem marked {cam.spec.size} and all four {cam.spec.accent.lower()} lobes with the nine shared V{VERSION} pieces. The trigger travels {cam.spec.travel:.2f} mm.
 The keyed stem tip measures {cam.joint.length:.2f} mm. Use the same bridge and screw for every size.</p>
 <p><a href="../family.html#{cam.spec.size}/fingers">Try the 18, 20 or 22 mm finger gauges</a> with the trigger open or pulled. The gauges sit 28.5 mm from the rail center. These rigid cylinders model the clearance to wires and crimps. Check comfort on the print.</p>
 <h2>Print and finish</h2>
 <p>Use an A1 with a 0.4 mm nozzle and textured PEI. Choose one print route.</p>
 <ul><li><strong>With a shared set</strong> — Print only the five size-specific pieces. Use slot 1 for black and slot 2 for {cam.spec.accent.lower()} PETG.</li>
 <li><strong>Complete kit</strong> — Use the single-bed or by-color project. Assign black, white and {cam.spec.accent.lower()} PETG to slots 1–3.</li></ul><p>
-Keep the saved orientations and groups. For the single plate, keep By object. Print the lobes, trigger, white hardware, then the black stem and bridge.
+Keep the saved orientations and groups. For the single plate, keep By object. Print the lobes, trigger, white hardware, then the black stem, bridge and cover.
 In the full by-color kit, only the trigger on plate 4 uses two filaments. Use the 3MF for the flush white letters.</p>
+<p>Keep the 3 mm outer brim on the white axle group. Check that both shafts and all four tip supports touch the brim.
+After cooling, remove the brim and the supports. Clear the split tips without cutting the hooks.</p>
 <p>Print the trigger with the lettering up. Let it cool. Remove the brim and the supports under both wings.
 Check both curves for sharp edges and keep the rail and wire holes clear.</p>
 <p>Paint the <a href="../family.html#{cam.spec.size}/logo">WC circle</a> and <a href="../family.html#{cam.spec.size}/loop">size {cam.spec.size}</a> white.
@@ -121,6 +130,7 @@ Keep the upper tube centered between the lobes. Check that it clears the inner f
 <ol>
 <li>Slide the trigger onto the rail. Fit the nut from the number side. Seat the stem in the bridge.
 Use the #6-32 × 2 in screw. Insert it from the head. Keep the #1 square driver straight to protect the thin walls beside the axle bores. <a href="../family.html#{cam.spec.size}/joint">Check the joint</a>.</li>
+<li>Withdraw the driver. Press the four fingers of <a href="../family.html#{cam.spec.size}/cover">black bridge cover 14</a> into the opening by hand. Stop when the rim touches the bridge. If it binds or feels loose, leave it off. To reach the screw, lift the rim with a fingernail.</li>
 <li>Face the logo toward you with the head up. Point both <a href="../family.html#{cam.spec.size}/axles">axle flats</a> toward the loop. Insert A from the left into the front bore. Its grooves sit near the center. Insert B from the right into the rear bore. Its grooves sit near the ends. Seat both collars by hand. Before adding the lobes, compare all four projections from the flat bridge faces to the tips. Each is 32.25 mm nominal.</li>
 <li>Loop a wire through each lobe saddle and crimp its tube.
 Fit the inner lobe on B, stud toward the bridge. Loop its ring around A. Add the spacer. Fit the outer lobe on A, stud toward the cap. Loop its ring around B. Keep both wires between the lobes.
@@ -175,7 +185,7 @@ def index(specs, destination):
     assets = Path(__file__).with_name("bench")
     page = (assets / "index.html.in").read_text().replace("{{VERSION}}", VERSION)
     # Each offline guide carries its own drawing data. Keep one source per figure.
-    for name in ("trigger", "axle-fit", "end-plate", "snap-fit"):
+    for name in ("trigger", "axle-fit", "end-plate", "snap-fit", "bridge-cover"):
         data = b64encode((assets / f"{name}.svg").read_bytes()).decode()
         page = page.replace("{{" + name + "}}", "data:image/svg+xml;base64," + data)
     for key, path in common.items():

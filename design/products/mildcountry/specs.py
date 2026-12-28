@@ -7,7 +7,7 @@ from scipy.optimize import brentq
 
 from design.components.joints.keyed import StemJoint
 
-VERSION = "2.6"
+VERSION = "2.7"
 UPPER_REACH = 5.6
 LOWER_REACH = 7.0
 REST = StemJoint.universal().stop + UPPER_REACH

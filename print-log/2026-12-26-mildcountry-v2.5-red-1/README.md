@@ -4,7 +4,7 @@
 
 **V2.6 mirrors the trigger curve on both faces.** It keeps the V2.5 axles. One end plate sits at an angle on Red. Check all eight hooks before more pulls.
 
-[Three-cam plan](V2.6-PLAN.md) · [Printable bench sheet](bench-review.pdf) · [Eight checks](#what-to-check) · [Print history](#print-history)
+[V2.7 follow-up](#v27-follow-up) · [Original three-cam plan](V2.6-PLAN.md) · [Printable bench sheet](bench-review.pdf) · [Eight checks](#what-to-check) · [Print history](#print-history)
 
 ## Photos
 
@@ -47,6 +47,20 @@
 - **Return rings.** The outer ring runs near the plate in IMG_2884. Watch the ring at both limits of side play. A still photo cannot establish rubbing.
 - **Finish.** The white trigger lettering stands out. The WC circle and rear numeral have little contrast in IMG_2877 and IMG_2879. Photograph both after the paint dries under the same light. Keep paint off the rail and bearing faces.
 
+## V2.7 follow-up
+
+**Axle adhesion.** The builder reported two failed attempts at axle B. The [recovery job](../2026-12-27-toytem-v5.3-orange/README.md#print-history) used a 3 mm brim and larger supports under the tips. The V2.6 kits still used the older axle settings. V2.7 applies the recovery settings to both shafts. The axle lengths, collars, hooks and wire marks stay unchanged.
+
+[![First-layer toolpaths for axle B. The brim and wider tip supports increase the calculated footprint from 215 to 660 square millimeters.](axle-first-layer-v2.7.png)](../../design/README.md#axle-print-and-fit)
+
+The comparison uses the A1 toolpaths from the two Axle fit projects. The areas include the shaft, brim and support bases. The next print must establish whether the axles stay on the bed.
+
+**Bridge cover.** The [CAD comparison](../../releases/mildcountry/v2.7/family.html#1/cover) shows the same bridge with and without black part 14. The [cover-only project](../../releases/mildcountry/v2.7/MildCountry%20V2.7%20Bridge%20cover%20A1.3mf) fits the existing bridge design. Bambu Studio estimates 8 min 42 s and 0.21 g of black PETG.
+
+![CAD comparison of the Red driver opening and the removable black cover](bridge-cover-v2.7.png)
+
+**Next batch.** Follow the [V2.7 print routes](../../design/README.md#choose-a-print-project). Count nine shared parts and five size-specific parts per cam. Check retention and removal by hand on Red before the full batch.
+
 ## What to check
 
 These eight questions came from [Gold #2](../2026-12-25-mildcountry-v2.2-gold-2/README.md). The results distinguish the builder’s feedback from the photo review.
@@ -76,7 +90,7 @@ These eight questions came from [Gold #2](../2026-12-25-mildcountry-v2.2-gold-2/
 | Assembly | [Guide](https://github.com/siberianHusky2016/design/blob/429abb1144e8164fc39dfe5565591af727318cd4/releases/mildcountry/v2.5/1-red/assembly.html) |
 | Feedback | 27 Dec 2026, about 15:04 Mountain time. Actual print duration and weight were not reported. |
 | Inspection chat | Dev VM · `01a2b988-2bea-72c2-8166-43f587928ae7` "Plan next cam iteration" |
-| Next print | [V2.6 pilot and batch](V2.6-PLAN.md). Not printed yet. |
+| Next print | [V2.7 pilot and batch](#v27-follow-up). Not printed yet. |
 
 ## What I said
 

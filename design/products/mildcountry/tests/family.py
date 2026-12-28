@@ -14,14 +14,14 @@ from design.products.mildcountry.specs import (
     UPPER_REACH,
 )
 
-# One physical set of these eight pieces must fit all three stem/lobe kits.
-SHARED = frozenset((2, 3, 5, 7, 9, 11, 12, 13))
+# One physical set of these nine pieces must fit all three stem/lobe kits.
+SHARED = frozenset((2, 3, 5, 7, 9, 11, 12, 13, 14))
 SIZED = frozenset((1, 4, 6, 8, 10))
 
 
 def parts(cam):
     items = cam.build()
-    assert len(items) == len({p.name for p in items}) == 13
+    assert len(items) == len({p.name for p in items}) == 14
     for number, part in enumerate(items, 1):
         body = mesh(part.solid)
         body.merge_vertices()
@@ -57,11 +57,12 @@ def check():
         "fit",
         "finish",
         "trigger_only",
+        "cover_only",
     }
     assert printing.FIT_PARTS.isdisjoint(printing.FINISH_PARTS)
     assert printing.FIT_PARTS | printing.FINISH_PARTS == SHARED
-    assert len(SHARED) == 8 and len(SIZED) == 5
-    assert SHARED | SIZED == set(range(1, 14))
+    assert len(SHARED) == 9 and len(SIZED) == 5
+    assert SHARED | SIZED == set(range(1, 15))
     for cam in cams:
         assert cam.joint == cams[0].joint
         assert cam.spec.upper_stop == cam.joint.stop
@@ -106,6 +107,6 @@ def check():
     }
     assert changed == {4, 6, 8, 10}, changed
     print(
-        "Eight shared print IDs match. Changing Red's radius affects only its lobes.",
+        "Nine shared print IDs match. Changing Red's radius affects only its lobes.",
         flush=True,
     )

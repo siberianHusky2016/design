@@ -17,6 +17,7 @@ Read this before starting a design or preparing a plate. Each lesson links to th
 
 ## Slicing and printing
 
+- **Check the brim in the sliced axle paths.** After two reported failures, the [axle B reprint](2026-12-27-toytem-v5.3-orange/README.md#print-history) used a 3 mm brim and wider tip supports. V2.7 applies those settings to both MildCountry axles. Check adhesion on the first print.
 - **Check the brim on each group.** The [small white parts](2026-12-24-mildcountry-v2.1-blue-3-first-stem/README.md) inherited a 6 mm brim from the upright stem. The fringe was hard to remove.
 - **Check both the support base and the release gap.** [Black Oxide](2026-12-22-toytem-red-oxide/README.md) supports were hard to remove. After the [Gold failure](2026-12-25-mildcountry-v2.2-gold-2-first-plate/README.md), a [retry](2026-12-25-mildcountry-v2.2-gold-2-retry/README.md) with wider, denser bases and the same 0.25 mm top gap finished.
 - **Save the exact project sent to the printer.** The combined Blue #3 plate [lost its black lettering](2026-12-24-mildcountry-v2.1-blue-3-first-stem/README.md). The Toytem plate [packed parts 1.6 mm apart and lost three of them](2026-12-26-toytem-v4.1-red-overnight/README.md).

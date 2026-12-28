@@ -81,8 +81,8 @@ def sweep(cam, gaps, positions):
     """Measure the upper crimp gaps, wire length variation and finger fit."""
     assert positions >= 2
     assert wire.WIRE <= wire.STRANDS and wire.STRANDS + wire.WIRE < wire.TUBE[1]
-    parts = cam.build(gaps) + cam.hardware()
-    assert len(parts) == 15
+    parts = cam.installed(gaps) + cam.hardware()
+    assert len(parts) == 16
     names = [p.name for p in parts]
     diameter, length = wire.ENVELOPE
     blank = post(diameter, length, -length / 2)

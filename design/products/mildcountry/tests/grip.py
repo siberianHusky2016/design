@@ -3,13 +3,13 @@
 from dataclasses import replace
 
 import numpy as np
-from shapely import affinity
+from shapely import Polygon, affinity
 
 from design.components.hardware import screw
 from design.components.markings.wc import emblem
 from design.core.geometry import post, prism
 from design.products.mildcountry import profiles
-from design.products.mildcountry.parts import stem, thumb_loop
+from design.products.mildcountry.parts import cover, stem, thumb_loop
 
 
 def _placed(item):
@@ -70,7 +70,8 @@ def _hardware(cam, rail, bridge, parked):
     head_path = _axial_tool(screw.HEAD_DIAMETER, -60, joint.head_seat)
     shank = _axial_tool(screw.THREAD, -60, tip)
     driver = _axial_tool(6.4, -60, -bolt.bounding_box()[4])
-    for part in (rail, bridge, parked, nut, *map(_placed, cam.build()[3:])):
+    # Insert the screw and withdraw the driver before fitting the cover.
+    for part in (rail, bridge, parked, nut, *map(_placed, cam.build()[3:13])):
         for tool in (head_path, shank, driver, bolt):
             _clear(tool, part, "screw or driver insertion")
     _clear(driver, bolt, "driver at screw crown")
@@ -113,6 +114,51 @@ def _marks(cam):
     assert abs((cuts - removed).volume()) < 1e-5
     assert len(removed.decompose()) == 2
     assert abs((stem.paint(spec) - removed).volume()) < 1e-5
+
+
+def _cover(cam, bridge):
+    """Check the free fit, the insertion envelope and the positive stop."""
+    printed = cam.build()[13]
+    installed = cam.installed()[13]
+    assert printed.name == installed.name == "Bridge cover"
+    assert printed.color == cam.colors["Black"]
+    free, seated = _placed(printed), _placed(installed)
+    top = bridge.bounding_box()[4]
+    assert np.isclose(seated.bounding_box()[4] - top, 1.2)
+    assert np.isclose(top - seated.bounding_box()[1], 4.8)
+
+    # The roof of the horizontal driver tunnel extends beyond the nominal
+    # circle. Check the complete opening against the visible face outline.
+    mouth = bridge.rotate((90, 0, 0)).slice(top - 0.01).to_polygons()
+    outer, hole = sorted(map(Polygon, mouth), key=lambda p: p.area, reverse=True)
+    (face,) = printed.solid.slice(0.5).to_polygons()
+    assert outer.contains(Polygon(face))
+    assert Polygon(face).contains(hole.buffer(0.20))
+    assert printed.solid.slice(0.1).area() > 58
+
+    # Only the four grip bands should press on the bore. No rigid portion
+    # can foul the mouth, even at the upper corners of its relieved roof.
+    bands = (free ^ bridge).decompose()
+    assert len(bands) == 4
+    for band in bands:
+        assert band.volume() > 0.05
+        assert top - 4.3 < band.bounding_box()[1] < band.bounding_box()[4] < top - 3.3
+    for part, radius in ((printed, 3.83), (installed, 3.74)):
+        fingers = part.solid.slice(cover.FACE + cover.LAND + 0.2).to_polygons()
+        assert len(fingers) == 4
+        for finger in fingers:
+            assert np.isclose(np.linalg.norm(finger, axis=1).max(), radius)
+
+    # Feed the compressed pilot down the tunnel after removing the driver.
+    # The face must stop at the bridge and must not pass through the bore.
+    nearby = [*map(_placed, cam.build()[3:13]), *map(_placed, cam.hardware())]
+    for shift in np.linspace(6, 0, 25):
+        moving = seated.translate((0, shift, 0))
+        _clear(moving, bridge, "seated cover envelope")
+        for item in nearby:
+            assert moving.min_gap(item, 1) > 0.7
+    assert (seated.translate((0, -0.1, 0)) ^ bridge).volume() > 0.7
+    print("Bridge cover: four grip bands, full mouth coverage and 1.2 mm rim.")
 
 
 def _rail_variation(cam):
@@ -158,6 +204,7 @@ def check(cam):
     assert (wrong ^ bridge).volume() > 0.5
     assert (rail.translate((0, 0.05, 0)) ^ bridge).volume() > 0.1
     _hardware(cam, rail, bridge, parked)
+    _cover(cam, bridge)
     bolt, nut = map(_placed, cam.hardware())
     for distance in np.linspace(0, cam.spec.travel, 125):
         position = trigger.translate((0, -distance, 0))

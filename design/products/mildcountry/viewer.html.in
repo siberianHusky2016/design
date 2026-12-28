@@ -107,19 +107,20 @@ footer{font-size:13px;color:var(--mute);padding:17px 2px 19px}
 @media(max-width:510px){.row .group button{padding-inline:5px;font-size:12px}.row .group{gap:0}}
 @media(max-width:370px){.row .group button{font-size:11px;padding-inline:3px}}
 .row .group{justify-content:center;flex-wrap:wrap}
-@media(max-width:700px){.row .group{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.row .group button{min-height:30px}.view{grid-template-rows:minmax(425px,61svh) auto}}
+@media(max-width:700px){.row .group{display:grid;grid-template-columns:repeat(3,1fr);width:100%}.row .group button{min-height:30px}.view{grid-template-rows:minmax(445px,61svh) auto}}
 @media(min-width:891px) and (max-width:1120px){.row .group button{padding-inline:5px;font-size:12px}}
-#gauge{position:absolute;top:68px;left:0;right:0;z-index:1;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;pointer-events:none}
+#gauge,#cover{position:absolute;top:68px;left:0;right:0;z-index:1;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;pointer-events:none}
+#cover a{color:#14635c;font-size:13px;font-weight:600;pointer-events:auto;background:#fff;padding:6px 9px;border-radius:5px;text-underline-offset:3px}
 #gauge output{font-size:13px;color:#145d59;font-weight:600;background:#eef8f6f2;padding:6px 9px;border-radius:5px}
-#gauge button{padding:5px 9px;font-size:13px}
-@media(max-width:650px){#gauge{top:52px;gap:3px;flex-direction:column}#gauge output{font-size:12px;padding:3px 6px}}
+#gauge button,#cover button{padding:5px 9px;font-size:13px}
+@media(max-width:650px){#gauge,#cover{top:52px;gap:3px}#gauge{flex-direction:column}#gauge output{font-size:12px;padding:3px 6px}}
 #legend{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:absolute;inset:66px 0 auto;pointer-events:none;z-index:1}
 #legend button{pointer-events:auto;justify-self:center;display:grid;gap:2px;justify-items:center;line-height:1.35;background:#ffffffd9;border:1px solid #d2dcda;padding:6px 14px;border-radius:9px}
 #legend button:hover{background:#fff;border-color:var(--color)}
 #legend b{display:flex;align-items:center;gap:7px;font-size:14px}
 #legend span{font-size:12px;font-variant-numeric:tabular-nums;color:#445856}
 .compare #stage{background:linear-gradient(90deg,transparent calc(100% - 1px),#c4d0d2 0) left center / calc(100% / 3) 100%,radial-gradient(ellipse at center,#fff,#e1e9eb) left center / calc(100% / 3) 100%}
-.compare #gauge{top:128px}
+.compare #gauge,.compare #cover{top:128px}
 .compare #gap{display:none}
 .compare .hint{display:none}
 .compare .row{justify-content:center}
@@ -130,7 +131,7 @@ footer{font-size:13px;color:var(--mute);padding:17px 2px 19px}
 @media(max-width:800px){.size button{font-size:13px;padding:8px 9px}.name small{display:none}.name{gap:6px}}
 @media(max-width:700px){header{flex-direction:column;align-items:stretch;padding:11px 0}.name small{display:block}.size button{flex:1;justify-content:center;padding:8px 4px}.size .tone{display:none}
  #legend{top:54px}#legend button{padding:5px 3px;border:0;background:#ffffffb8}#legend b{font-size:12px;gap:5px}#legend span{font-size:11px}#legend .dot{width:8px;height:8px}
- .compare #gauge{top:106px}#downloads{justify-content:center;gap:10px}#downloads a{font-size:12px}}
+ .compare #gauge,.compare #cover{top:106px}#downloads{justify-content:center;gap:10px}#downloads a{font-size:12px}}
 @media(max-width:390px){#legend span{font-size:10px}.size button{font-size:12px;padding:7px 3px}}
 </style>
 </head>
@@ -163,10 +164,17 @@ footer{font-size:13px;color:var(--mute);padding:17px 2px 19px}
     <div class="group" role="group" aria-label="Finger gauge diameter"><button data-finger="0">18 mm</button><button data-finger="1">20 mm</button><button data-finger="2">22 mm</button></div>
     <output id="gap"></output>
    </div>
+   <div id="cover" hidden>
+    <div class="group" role="group" aria-label="Bridge cover">
+     <button data-cover="fitted" aria-pressed="true">Fitted</button>
+     <button data-cover="removed" aria-pressed="false">Removed</button>
+    </div>
+    <a href="{{COVER}}" download>Print cover ↓</a>
+   </div>
    <div class="row">
     <div class="hint" id="hint">Drag to rotate · Wheel to zoom<br>Click a part to identify it</div>
     <div class="group" role="group" aria-label="Frame the view">
-     <button data-zone="all">Whole cam</button><button data-zone="head">Head</button><button data-zone="trigger">Trigger</button><button data-zone="axles">Axles</button><button data-zone="fingers">Finger fit</button><button data-zone="logo">WC logo</button><button data-zone="loop">Size</button><button data-zone="joint">Joint</button>
+     <button data-zone="all">Whole cam</button><button data-zone="head">Head</button><button data-zone="cover">Cover</button><button data-zone="trigger">Trigger</button><button data-zone="axles">Axles</button><button data-zone="fingers">Finger fit</button><button data-zone="logo">WC logo</button><button data-zone="loop">Size</button><button data-zone="joint">Joint</button>
     </div>
    </div>
    <div id="tooltip" hidden></div>
@@ -379,7 +387,7 @@ function schedule() {
   });
 }
 
-let gaugeIndex = 1;
+let gaugeIndex = 1, coverFitted = true;
 function makeGauges(root) {
   return [-1,1].map(sign => {
     const roll = new T.Mesh(new T.CylinderGeometry(1,1,26,96),
@@ -415,6 +423,10 @@ function showGauges() {
   each("[data-finger]", btn=>pressed(btn,+btn.dataset.finger===gaugeIndex));
 }
 each("[data-finger]", btn=>btn.onclick=()=>{gaugeIndex=+btn.dataset.finger;showGauges();schedule()});
+each("[data-cover]", btn=>btn.onclick=()=>{
+  coverFitted = btn.dataset.cover === "fitted";
+  select(null);
+});
 
 function fit() {
   const w = stage.clientWidth / columns.length, h = stage.clientHeight;
@@ -436,6 +448,8 @@ function fit() {
     if (zone === "head") {
       target.set(0, -3, 0); height = Math.max(...columns.map(m => m.kit.headHeight));
       width *= .89;
+    } else if (zone === "cover") {
+      target.set(0, 6, 0); width = 37; height = 24;
     } else if (zone === "fingers") {
       target.set(0,parts[2].object.matrix.elements[13]+11,0);
       width=91; height=55;
@@ -452,11 +466,11 @@ function fit() {
     } else if (zone === "grip") {
       target.y = bounds.min.y / 2 - 23; height = -bounds.min.y - 29;
     }
-    if (Math.abs(tilt) > .15) height += Math.min(width, 94)*Math.abs(Math.sin(tilt))*.65;
+    if (zone !== "cover" && Math.abs(tilt) > .15) height += Math.min(width, 94)*Math.abs(Math.sin(tilt))*.65;
   }
   // Fit into the gap between the floating toolbars. The comparison header
   // and the gauge control consume space even on a small phone.
-  const top = (!$("#gauge").hidden ? $("#gauge") : comparing() ? $("#legend") : $(".tools"));
+  const top = !$("#cover").hidden ? $("#cover") : !$("#gauge").hidden ? $("#gauge") : comparing() ? $("#legend") : $(".tools");
   const marginTop = top.offsetTop + top.offsetHeight + 8;
   const marginBottom = h - $(".row").offsetTop + 8;
   const vertical = Math.max(height / Math.max(40,h-marginTop-marginBottom), width / Math.max(40,w-14)) * h / zoom;
@@ -465,7 +479,11 @@ function fit() {
   camera.top = vertical/2; camera.bottom = -vertical/2;
   camera.updateProjectionMatrix();
   const inverted = zone === "loop";
-  target.y += (inverted ? -1 : 1) * vertical * (marginTop-marginBottom) / (2*h);
+  const offset = vertical * (marginTop-marginBottom) / (2*h);
+  if (zone === "cover") {
+    // Move along screen up even when looking straight down the driver bore.
+    target.addScaledVector(new V(Math.sin(tilt)*Math.cos(yaw), Math.cos(tilt), -Math.sin(tilt)*Math.sin(yaw)), offset);
+  } else target.y += (inverted ? -1 : 1) * offset;
   target.add(pan);
   camera.position.set(-Math.cos(tilt)*Math.cos(yaw), Math.sin(tilt), Math.cos(tilt)*Math.sin(yaw));
   camera.position.multiplyScalar(800).add(target);
@@ -530,6 +548,8 @@ function place(model,step,spread) {
 
 function visible() {
   showGauges();
+  $("#cover").hidden = zone !== "cover" || solo;
+  each("[data-cover]", b => pressed(b, (b.dataset.cover === "fitted") === coverFitted));
   const expanded = $("#explode").value !== "0";
   $("#paint").disabled = zone === "joint";
   $("#cords").disabled = $("#returns").disabled = expanded || solo;
@@ -537,6 +557,7 @@ function visible() {
   $("#solo").textContent = solo ? "In assembly" : "Isolate";
   $("#hint").innerHTML = expanded && !solo ? "Assemble to see the wires<br>and return paths" : "Drag to rotate · Wheel to zoom<br>Click a part to identify it";
   if (!solo && zone === "trigger") $("#hint").textContent = "68.4 mm span · Printed lettering";
+  if (!solo && zone === "cover") $("#hint").textContent = "Top of the bridge · Part 14";
   if (!solo && zone === "axles") $("#hint").textContent = "Move Separate parts to see both axles";
   if (!solo && zone === "joint") $("#hint").innerHTML = "Section through the stem<br>with the trigger hidden";
   for (const item of items) pressed(item.button, item === selected);
@@ -564,8 +585,12 @@ function displayParts({items,parts,supplies,axes},expanded) {
       p.object.geometry = geometry(cut ? p.section : p.shape).base;
       if (cut) p.object.children.forEach(c => c.visible = false);
     }
-    if (cut) p.object.visible = [1,2,14,15].includes(p.number);
-    if (zone === "head" && expanded && !solo && [1,3,14,15].includes(p.number)) p.object.visible = false;
+    if (p.seated != null) {
+      p.object.geometry = geometry(expanded || solo ? p.shape : p.seated).base;
+      if (zone === "cover" && !solo && !coverFitted) p.object.visible = false;
+    }
+    if (cut) p.object.visible = p.section != null || (p.metal && !p.kind);
+    if (zone === "head" && expanded && !solo && (!p.plate || p.seated != null || [1,3].includes(p.number))) p.object.visible = false;
   }
   if (!solo && (zone === "trigger" || zone === "axles")) {
     for (const p of parts) p.object.visible = zone === "trigger" ? p.number === 3 : [2,12,13].includes(p.number);
@@ -579,6 +604,14 @@ function displayParts({items,parts,supplies,axes},expanded) {
 }
 
 function details(item) {
+  if (!item && zone === "cover") {
+    const cover = parts.find(p => p.seated != null);
+    $("#part-id").textContent = "Part " + cover.code + " · Shared";
+    $("#part").textContent = cover.name;
+    $("#description").textContent = coverFitted ? cover.note :
+      "The opening gives a long #1 square driver access to the stem screw. Choose Fitted to replace the cover.";
+    return;
+  }
   $("#part-id").textContent = !item ? label() + " · Tabletop toy" :
     item.plate ? "Part " + item.code + " · By color plate " + pad(item.byColor) + (item.shared ? " · Shared" : " · Size specific") : "Separate hardware or supply";
   $("#part").textContent = item?.name || (comparing() ? "Same scale · Shared controls" : label() + " assembly");
@@ -614,7 +647,7 @@ function select(item, fromList = false) {
 function listParts() {
   const list = $("#list");
   list.replaceChildren();
-  $("#count").textContent = comparing() ? "13 parts per size" : "13 printed parts";
+  $("#count").textContent = parts.filter(p => p.plate).length + (comparing() ? " parts per size" : " printed parts");
   const categories = new Map();
   for (const item of items) {
     const material = comparing() && item.plate === 1 ? "Size-specific lobes" : item.material;
@@ -724,12 +757,13 @@ for (const id of choices) {
 }
 $("#sizes").hidden = choices.length === 1;
 
-const views = {trigger:"front", axles:"oblique", all:"oblique", head:"oblique", fingers:"front", grip:"front", joint:"side", logo:"front", loop:"back"};
+const views = {trigger:"front", axles:"oblique", all:"oblique", head:"oblique", cover:"oblique", fingers:"front", grip:"front", joint:"side", logo:"front", loop:"back"};
 function frame(region, direction = comparing() && region === "head" ? "side" : views[region]) {
   if (region === "fingers") $("#cords").checked = true;
-  if (["trigger","joint","logo","loop","grip","fingers"].includes(region) || zone === "axles") $("#explode").value = 0;
+  if (["trigger","joint","logo","loop","grip","fingers","cover"].includes(region) || zone === "axles") $("#explode").value = 0;
   if (region === "axles") $("#explode").value = 34;
   reset(direction, region);
+  if (region === "cover") { angle=null; yaw=-Math.PI/2; tilt=1.52; coverFitted=true; }
   if (region === "trigger") { angle=null; yaw=-.24; tilt=.61; }
   if (region === "axles") { angle=null; yaw=-.59; tilt=-.76; }
   select(null);
@@ -785,7 +819,7 @@ each(".options input", box => box.onchange = () => {
 });
 $("#squeeze").oninput = motion;
 $("#explode").oninput = () => {
-  if (["joint","logo","loop","grip","trigger","fingers"].includes(zone)) reset("oblique","all");
+  if (["joint","logo","loop","grip","trigger","fingers","cover"].includes(zone)) reset("oblique","all");
   if (solo || (selected?.kind && $("#explode").value !== "0")) select(null);
   else motion();
 };

@@ -12,6 +12,7 @@ from design.core.geometry import pose, rounded_plate, turn
 from . import head
 
 SIDE = head.FIT.bridge_half
+TOP = 5.95  # Flat at the driver entrance, measured from the axle centerline.
 
 
 def profile(distance):
@@ -70,7 +71,7 @@ def _neck(stop):
 def bridge():
     """Use one bridge for all three sizes. The cylindrical bosses turn in the seats."""
     joint = StemJoint.universal(center=SIDE)
-    bar = head.backing(5.95)
+    bar = head.backing(TOP)
     neck = _neck(joint.stop)
     # Blend additional wall thickness around the long screwdriver passage.
     sleeve = turn(

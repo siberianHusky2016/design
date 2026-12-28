@@ -15,12 +15,12 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 import numpy as np
-from shapely import contains_xy
+from shapely import buffer, contains_xy, linestrings, union_all
 
 from design.components.printing.bambu import PITCH, SETTINGS
 
 from . import printing
-from .parts import head, stem, trigger
+from .parts import cover, head, stem, trigger
 
 FIELDS = re.compile(r"([XYZEIJ])([-+0-9.]+)")
 
@@ -29,12 +29,14 @@ LOBES = {4: 3, 6: 3, 8: 3, 10: 3}
 WHITE = {i: 2 for i in (5, 9, 7, 11, 12, 13)}
 AXLES = {12: 2, 13: 2}
 CAPS_SPACERS = {i: 2 for i in (5, 9, 7, 11)}
-BLACK = {1: 1, 2: 1}
+BLACK = {1: 1, 2: 1, 14: 1}
 STEM = {1: 1}
-BRIDGE = {2: 1}
+BRIDGE = {2: 1, 14: 1}
+COVER = {14: 1}
 TRIGGER = {3: 1}  # Plus one white volume for the eleven letters.
 JOBS = {
     "trigger_only": [[TRIGGER]],
+    "cover_only": [[COVER]],
     "single": [[LOBES, TRIGGER, WHITE, BLACK]],
     "by_color": [[LOBES], [WHITE], [BLACK], [TRIGGER]],
     "shared": [[WHITE], [BRIDGE], [TRIGGER]],
@@ -50,7 +52,10 @@ def read_job(folder):
     assert report["return_code"] == 0, report["error_string"]
     plates = report["sliced_plates"]
     if len(plates) == 1 and len(plates[0]["objects"]) == 1:
-        kind = "trigger_only"
+        name = plates[0]["objects"][0]["name"].split(" - ", 1)[-1]
+        kind = {"Curved trigger": "trigger_only", "Black bridge cover": "cover_only"}[
+            name
+        ]
     elif len(plates) == 2:
         name = plates[0]["objects"][0]["name"]
         kind = {
@@ -94,6 +99,9 @@ def check_project(cam, path, kind, plan):
         cfg = ET.fromstring(z.read("Metadata/model_settings.config"))
         settings = json.loads(z.read(SETTINGS))
     assert settings["filament_colour"] == list(printing.palette(cam, kind).values())
+    if any(12 in group for sheet in plan for group in sheet):
+        for name, value in printing.AXLE_MOTION.items():
+            assert settings[name] == [value], name
     objects = {item.get("id"): item for item in cfg.findall("object")}
     seen = set()
     for plate, expected in zip(cfg.findall("plate"), plan, strict=True):
@@ -112,7 +120,10 @@ def check_project(cam, path, kind, plan):
                 assert (
                     obj["wall_generator"] == "classic" and obj["layer_height"] == "0.12"
                 )
-                assert obj["elefant_foot_compensation"] == "0.05"
+                if group == CAPS_SPACERS:
+                    assert obj["elefant_foot_compensation"] == "0.05"
+                else:
+                    assert printing.AXLE_GROUP.items() <= obj.items()
             if group == TRIGGER:
                 obj = config(objects[key])
                 assert obj["wall_loops"] == "6" and obj["enable_support"] == "1"
@@ -192,6 +203,12 @@ def local_origins(cam, report, expected, kind):
     return origins
 
 
+def footprint(segments):
+    """Union of the deposited beads in one layer, including their width."""
+    data = np.asarray(segments)
+    return union_all(buffer(linestrings(data[:, :4].reshape(-1, 2, 2)), data[:, 4] / 2))
+
+
 def check_axle_paths(segments, centers):
     """Check longitudinal walls, tip-only supports and the commanded feed volume."""
     for axis, h in ((12, -1), (13, 1)):
@@ -200,6 +217,7 @@ def check_axle_paths(segments, centers):
         prev = None
         continuous = set()
         support_ends = set()
+        first = defaultdict(list)
         plastic = 0.0
         # An extrusion must reach the full hook radius on both sides of
         # the open slot at both ends, even on the shortest A fingers.
@@ -210,7 +228,21 @@ def check_axle_paths(segments, centers):
             if abs((y + yy) / 2 - cy) > 4.4:
                 continue
             lo, hi = sorted([x - cx, xx - cx])
+            if z == 0.2:
+                assert speed <= 15.01
+                key = (
+                    "Support"
+                    if role.startswith("Support")
+                    else "Brim"
+                    if role == "Brim"
+                    else "Shaft"
+                )
+                first[key].append((x - cx, y - cy, xx - cx, yy - cy, width))
+            if role == "Brim":
+                assert z == 0.2
+                continue
             if role.startswith("Support"):
+                assert speed <= (22.01 if role == "Support interface" else 32.01)
                 # Include the bead width to catch any hidden support under a groove.
                 assert (
                     lo >= stop + width / 2 - 0.01 or hi <= -stop - width / 2 + 0.01
@@ -231,9 +263,9 @@ def check_axle_paths(segments, centers):
                     hooks[round(z, 3)].add((sign, v > 0))
 
             if role == "Outer wall":
-                assert speed <= 35.01, (axis, z, speed)
+                assert speed <= 28.01, (axis, z, speed)
             if role == "Inner wall":
-                assert speed <= 65.01, (axis, z, speed)
+                assert speed <= 42.01, (axis, z, speed)
             fraction = (
                 float(abs(lo) <= stop)
                 if lo == hi
@@ -248,6 +280,21 @@ def check_axle_paths(segments, centers):
             if low <= -stop + 0.65 and high >= stop - 0.65:
                 continuous.add(round(z, 3))
         assert support_ends == {True, False}, axis
+        # Check six 0.5 mm brim lines on each side of the barrel. Use the
+        # first-layer paths, as Studio ignores per-volume brim overrides.
+        assert set(first) == {"Shaft", "Brim", "Support"}, axis
+        brim = footprint(first["Brim"])
+        shaft = footprint(first["Shaft"])
+        for side in (-1, 1):
+            pad = footprint([r for r in first["Support"] if r[0] * side > 0])
+            assert pad.area > 42 and pad.intersects(brim), (axis, side, pad.area)
+            crossings = [
+                y
+                for x, y, xx, yy, _ in first["Brim"]
+                if min(x, xx) <= 15 < max(x, xx) and y * side > 0
+            ]
+            assert len(crossings) == 6, (axis, side, crossings)
+        assert brim.intersection(shaft).area > 1.0, axis
         # A continuous extrusion crosses both grooves in every layer from
         # the build plate to 5.12 mm. Above that the groove crown splits it.
         required = {round(0.2 + i * 0.12, 3) for i in range(42)}
@@ -267,6 +314,8 @@ def check_cap_paths(segments, centers):
         crossings = defaultdict(list)
         supports = set()
         for z, role, width, speed, x, y, xx, yy, _ in segments:
+            if role == "Brim":
+                continue
             u = (x + xx) / 2 - cx
             if (
                 abs(u) > head.HALF + head.BOSS_RADIUS
@@ -298,6 +347,37 @@ def check_cap_paths(segments, centers):
         print(
             f"Cap {number:02}: {len(crossings)} solid web layers, waist {head.WEB_WIDTH:g} mm."
         )
+
+
+def check_cover_paths(segments, origin):
+    """The face is a solid disk. Above it each layer has four free fingers."""
+    cx, cy = origin
+    disk = defaultdict(list)
+    fingers = defaultdict(dict)
+    for z, role, width, speed, x, y, xx, yy, _ in segments:
+        x, y, xx, yy = x - cx, y - cy, xx - cx, yy - cy
+        if math.hypot(x, y) > cover.RIM + 0.1 or role == "Brim":
+            continue
+        assert not role.startswith("Support") and role != "Sparse infill"
+        if z <= cover.FACE:
+            disk[z].append((x, y, xx, yy, width))
+        else:
+            assert x * xx > 0 and y * yy > 0, (z, x, y, xx, yy)
+            key = (x > 0, y > 0)
+            fingers[z][key] = max(fingers[z].get(key, 0), math.hypot(x, y) + width / 2)
+    for z in range(1, round(cover.FACE * 5) + 1):
+        assert footprint(disk[z / 5]).area > 50
+    for z in range(
+        round(cover.FACE * 5) + 1, round((cover.FACE + cover.DEPTH) * 5) + 1
+    ):
+        tips = fingers[z / 5]
+        assert len(tips) == 4 and min(tips.values()) > 3.4, (z, tips)
+    for h in (0.2, 0.4):
+        tips = fingers[round(cover.FACE + cover.LAND + h, 2)]
+        assert min(tips.values()) > 3.79, tips
+    print(
+        f"Bridge cover: {len(disk)} solid face layers, {len(fingers)} split layers with four fingers."
+    )
 
 
 def check_bridge_paths(segments, origin):
@@ -335,7 +415,8 @@ def check_plate(cam, file, report, expected, kind):
     layer_height = 0.2
     x = y = z = feed = 0.0
     locations = local_origins(cam, report, expected, kind)
-    hardware, bridge = [], []
+    hardware, bridge, cover_paths = [], [], []
+    acceleration = None
     width, role, zone, slot = 0.42, "", None, None
     for line in file.open():
         if line.startswith("; MACHINE_END_GCODE_START"):
@@ -357,6 +438,8 @@ def check_plate(cam, file, report, expected, kind):
             layer_height = float(line.split(":")[1])
         elif line.startswith("; LINE_WIDTH:"):
             width = float(line.split(":")[1])
+        elif line.startswith("M204 S"):
+            acceleration = float(line.split()[1][1:])
         elif not order and re.match(r"M620 S[012]A", line):
             slot = int(line[6]) + 1
         elif order and re.match(r"^T[012]\b", line):
@@ -371,6 +454,14 @@ def check_plate(cam, file, report, expected, kind):
                 lifts.append(z - max(heights))
             if zone is not None and fields.get("E", 0) > 0 and (xx, yy) != (x, y):
                 group = expected[zone]
+                if 12 in group and z == 0.2:
+                    assert acceleration is not None and acceleration <= 350, (
+                        acceleration
+                    )
+                if 14 in group and z <= cover.FACE + cover.DEPTH:
+                    cover_paths.append(
+                        (z, role, width, feed / 60, x, y, xx, yy, fields["E"])
+                    )
                 if group in (WHITE, AXLES, CAPS_SPACERS):
                     hardware.append(
                         (z, role, width, feed / 60, x, y, xx, yy, fields["E"])
@@ -434,6 +525,8 @@ def check_plate(cam, file, report, expected, kind):
         check_cap_paths(hardware, locations)
     if 2 in locations:
         check_bridge_paths(bridge, locations[2])
+    if 14 in locations:
+        check_cover_paths(cover_paths, locations[14])
     assert cfg["print_sequence"] == "by object" and cfg["enable_prime_tower"] == "0"
     assert cfg["printable_area"] == "0x0,256x0,256x256,0x256"
     assert len(order) == len(expected)
@@ -459,7 +552,9 @@ def check_plate(cam, file, report, expected, kind):
         assert colors[i] == {s for _, s in materials(group)}, colors
         assert abs(obj["bbox"]["height"] - heights[i]) <= 0.101, (group, heights[i])
         assert min(boxes[i][:2]) >= 0 and max(boxes[i][2:]) <= 256, boxes[i]
-        assert ("Brim" in features[i]) == (group in (TRIGGER, BLACK, BRIDGE, STEM))
+        assert ("Brim" in features[i]) == (
+            group in (TRIGGER, BLACK, BRIDGE, STEM, COVER, AXLES, WHITE)
+        )
         supported = any(r.startswith("Support") for r in features[i])
         assert supported == (
             group in (TRIGGER, WHITE, AXLES, CAPS_SPACERS, BLACK, BRIDGE, STEM)

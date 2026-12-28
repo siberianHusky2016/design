@@ -1,7 +1,7 @@
 """A1 projects for one cam, a shared hardware batch and a size-specific kit.
 
 The long stem prints last in the single-bed job. The five size-specific parts
-and three dry-fit pieces each use monochrome plates.
+and four dry-fit pieces each use monochrome plates.
 """
 
 import json
@@ -26,6 +26,7 @@ from design.components.printing.bambu import (
 from design.components.printing.profiles import a1_petg, add_third_slot
 from design.core.geometry import mesh as triangulate
 from design.core.geometry import pose
+from design.products.mildcountry.parts import head
 from design.products.mildcountry.specs import VERSION
 
 
@@ -69,7 +70,11 @@ def zones(cam, *, common=False):
         (f"{accent} lobes", accent, lobes),
         ("Curved trigger", "Black", {3: trigger}),
         ("White hardware", "White", hardware),
-        ("Black stem and bridge", "Black", {1: stem, 2: (50.5, 77, 0)}),
+        (
+            "Black stem, bridge and cover",
+            "Black",
+            {1: stem, 2: (50.5, 77, 0), 14: (50.5, 26, 0)},
+        ),
     )
 
 
@@ -101,41 +106,71 @@ ZONE_SETTINGS = (
     },
     {"bridge_angle": "60", **BRIM},
 )
-# Keep the solid layup and slower walls local to the two shafts. Studio only
-# fills residual space between the eight longitudinal walls with infill.
+# Studio applies first-layer speed and acceleration to the whole project.
+# Use the recovery profile only on jobs that contain the axles.
+AXLE_MOTION = {
+    "initial_layer_speed": "15",
+    "initial_layer_infill_speed": "20",
+    "initial_layer_acceleration": "350",
+    "initial_layer_travel_acceleration": "1000",
+    "default_acceleration": "1200",
+    "outer_wall_acceleration": "600",
+    "inner_wall_acceleration": "1000",
+    "top_surface_acceleration": "600",
+    "travel_acceleration": "1800",
+    "travel_speed": "180",
+}
+# Brim and support bases are object settings. On the combined white plate
+# the two spacers and both end plates share this outer brim.
+AXLE_GROUP = {
+    "brim_type": "outer_only",
+    "brim_width": "3",
+    "brim_object_gap": "0",
+    "elefant_foot_compensation": "0.01",
+    "raft_first_layer_expansion": "3.0",
+    "support_object_xy_distance": "0.45",
+    "support_interface_spacing": "0.10",
+    "support_speed": "32",
+    "support_interface_speed": "22",
+}
+# Keep the solid layup and slower walls local to the two shafts.
 AXLE_SETTINGS = {
     "wall_loops": "8",
     "sparse_infill_density": "100%",
     "sparse_infill_pattern": "rectilinear",
-    "outer_wall_speed": "35",
-    "inner_wall_speed": "65",
-    "gap_infill_speed": "35",
-    "top_surface_speed": "32",
-    "internal_solid_infill_speed": "50",
-    "overhang_2_4_speed": "35",
+    "outer_wall_speed": "28",
+    "inner_wall_speed": "42",
+    "gap_infill_speed": "28",
+    "top_surface_speed": "25",
+    "internal_solid_infill_speed": "38",
+    "overhang_2_4_speed": "28",
+    "sparse_infill_speed": "40",
+    "bridge_speed": "25",
 }
 AXLES = frozenset((12, 13))
-SHARED_PARTS = frozenset((2, 3, 5, 7, 9, 11, 12, 13))
+SHARED_PARTS = frozenset((2, 3, 5, 7, 9, 11, 12, 13, 14))
 SIZED_PARTS = frozenset((1, 4, 6, 8, 10))
-FIT_PARTS = AXLES | {2}
+FIT_PARTS = AXLES | {2, 14}
 FINISH_PARTS = SHARED_PARTS - FIT_PARTS
 PLATE_ORDER = (0, 2, 3, 1)
-COMMON_JOBS = frozenset(("shared", "fit", "finish", "trigger_only"))
+COMMON_JOBS = frozenset(("shared", "fit", "finish", "trigger_only", "cover_only"))
 PARTS = {
     "shared": SHARED_PARTS,
     "sized": SIZED_PARTS,
     "fit": FIT_PARTS,
     "finish": FINISH_PARTS,
     "trigger_only": frozenset((3,)),
+    "cover_only": frozenset((14,)),
 }
 DESCRIPTIONS = {
     "single": "One A1 bed. Print the groups by object in order, stem last. ",
     "by_color": "Plates 1 to 3 each use one color. Plate 4 prints the trigger with its lettering. ",
-    "shared": f"Eight parts for any V{VERSION} size. Add one sized kit to complete a cam. ",
-    "sized": f"Four lobes and a matching stem. Add the eight shared V{VERSION} parts. ",
+    "shared": f"Nine parts for any V{VERSION} size. Add one sized kit to complete a cam. ",
+    "sized": f"Four lobes and a matching stem. Add the nine shared V{VERSION} parts. ",
     "finish": f"Reuse the V{VERSION} fit pieces. Add these five parts to complete the shared set. ",
     "trigger_only": "One shared trigger. Print lettering up. Remove the supports under both wings. ",
-    "fit": "Check both snap axles in the full bridge before printing the rest of the cam. ",
+    "cover_only": "One black screw cover for the bridge. Print the flat face down. ",
+    "fit": "Check both snap axles and the screw cover in the bridge before printing the rest of the cam. ",
 }
 
 
@@ -156,12 +191,15 @@ def common_projects(output_dir: Path):
         "fit": base / f"MildCountry V{VERSION} Axle fit A1.3mf",
         "finish": base / f"MildCountry V{VERSION} Complete fit set A1.3mf",
         "trigger_only": base / f"MildCountry V{VERSION} Trigger A1.3mf",
+        "cover_only": base / f"MildCountry V{VERSION} Bridge cover A1.3mf",
         "shared_stls": base / f"MildCountry V{VERSION} Shared STLs.zip",
     }
 
 
 def palette(cam, kind):
     """Only include filaments used by this print job."""
+    if kind == "cover_only":
+        return {"Black": cam.colors["Black"]}
     if kind in COMMON_JOBS:
         return {key: cam.colors[key] for key in ("Black", "White")}
     if kind == "sized":
@@ -175,6 +213,17 @@ def profile(cam, kind="single"):
     inks = palette(cam, kind)
     if len(inks) == 3:
         add_third_slot(cfg)
+    elif len(inks) == 1:
+        for key, value in cfg.items():
+            if (
+                isinstance(value, list)
+                and len(value) == 2
+                and not key.startswith("machine_")
+                and key != "start_end_points"
+            ):
+                value.pop()
+        for key in ("inherits_group", "different_settings_to_system"):
+            cfg[key].pop(-2)
     changes = {
         "wall_loops": "4",
         "wall_generator": "arachne",
@@ -195,9 +244,12 @@ def profile(cam, kind="single"):
     }
     overrides = cfg["different_settings_to_system"]
     overrides[0] = ";".join(sorted(set(overrides[0].split(";")).union(changes)))
-    cfg["initial_layer_speed"] = ["30"]
-    cfg["initial_layer_infill_speed"] = ["55"]
-    overrides[0] += ";initial_layer_speed;initial_layer_infill_speed"
+    speeds = {"initial_layer_speed": "30", "initial_layer_infill_speed": "55"}
+    if AXLES <= PARTS.get(kind, SHARED_PARTS):
+        speeds = AXLE_MOTION
+    for key, value in speeds.items():
+        cfg[key] = [value]
+    overrides[0] += ";" + ";".join(speeds)
     colors = list(inks.values())
     flush = np.array([[0, 576, 382], [121, 0, 272], [201, 570, 0]])
     indices = [list(cam.colors).index(key) for key in inks]
@@ -298,6 +350,15 @@ def project_groups(kind, groups):
 def part_settings(number):
     if number in AXLES:
         return AXLE_SETTINGS
+    if number == 14:
+        return {
+            "enable_support": "0",
+            "wall_loops": "4",
+            "sparse_infill_density": "100%",
+            "outer_wall_speed": "25",
+            "inner_wall_speed": "40",
+            "internal_solid_infill_speed": "35",
+        }
     if number in (7, 11):
         # Fill the slim connecting section and slow down around the catch ledges.
         return {
@@ -323,6 +384,21 @@ def part_settings(number):
             "gap_infill_speed": "40",
         }
     return {}
+
+
+def group_settings(index, kind):
+    if kind == "cover_only":
+        return {"enable_support": "0", "brim_type": "outer_only", "brim_width": "3"}
+    if index == 2 and kind != "finish":
+        return ZONE_SETTINGS[index] | AXLE_GROUP
+    return ZONE_SETTINGS[index]
+
+
+def tip_supports(number, mesh):
+    """Paint down-facing snap faces only, leaving the bearing surface clear."""
+    stop = head.FACE + (head.SEAT if number == 12 else 0)
+    x = mesh.triangles_center[:, 0] - mesh.bounds[:, 0].mean()
+    return (abs(x) > stop + 0.01) & (mesh.face_normals[:, 2] < -0.55)
 
 
 def package(cam, kind, path, groups):
@@ -368,7 +444,9 @@ def package(cam, kind, path, groups):
     cfg.clear()
     titles = [zone[0] for zone in plan]
     if kind in COMMON_JOBS:
-        titles[3] = "Black bridge"
+        titles[3] = "Black bridge and cover"
+    if kind == "cover_only":
+        titles[3] = "Black bridge cover"
     if kind == "fit":
         titles[2] = "White axles A and B"
     if kind == "finish":
@@ -391,8 +469,10 @@ def package(cam, kind, path, groups):
             build, CORE + "item", objectid=key, transform=translation(position)
         )
         record = ET.SubElement(cfg, "object", id=key)
-        bp.metadata(record, name=label, extruder=slots[default], **ZONE_SETTINGS[i])
-        for name, color, _ in leaves(groups[i]):
+        bp.metadata(
+            record, name=label, extruder=slots[default], **group_settings(i, kind)
+        )
+        for name, color, mesh in leaves(groups[i]):
             row = next(rows)
             old = row.get("objectid")
             ref = objects[old].find(".//" + CORE + "component")
@@ -400,6 +480,14 @@ def package(cam, kind, path, groups):
             leaf.set("pindex", str(slots[color] - 1))
             part = records[old].find("part")
             assert leaf.get("name") == name
+            if int(name[:2]) in AXLES:
+                for face, paint in zip(
+                    leaf.iter(CORE + "triangle"),
+                    tip_supports(int(name[:2]), mesh),
+                    strict=True,
+                ):
+                    if paint:
+                        face.set("paint_supports", "4")
             bp.set_value(part, "extruder", slots[color])
             for setting, value in part_settings(int(name[:2])).items():
                 bp.set_value(part, setting, value)
@@ -448,7 +536,7 @@ def verify_project(cam, kind, path, groups):
     ):
         key = row.get("objectid")
         assert key == meta.get("id") == bp.values(link)["object_id"]
-        assert ZONE_SETTINGS[i].items() <= bp.values(meta).items()
+        assert group_settings(i, kind).items() <= bp.values(meta).items()
         pos, center = origin(groups[i], n if separate else None)
         assert np.allclose(
             np.fromstring(row.get("transform"), sep=" ")[-3:], pos, rtol=0, atol=1e-6
@@ -477,6 +565,12 @@ def verify_project(cam, kind, path, groups):
                 vertices + offset + center, mesh.vertices, atol=2e-6, rtol=0
             ), name
             assert np.array_equal(faces, mesh.faces)
+            if int(name[:2]) in AXLES:
+                painted = [
+                    face.get("paint_supports") == "4"
+                    for face in entry.iter(CORE + "triangle")
+                ]
+                assert np.array_equal(painted, tip_supports(int(name[:2]), mesh))
             recorded.append((int(name[:2]), color))
     expected = [(n, default) for _, default, positions in plan for n in positions] + [
         (3, "White")
@@ -508,7 +602,7 @@ def _export(cam, paths, *, shared):
         {name: mesh.export(file_type="stl") for name, mesh in sorted(files.items())},
     )
     with ZipFile(archive_path) as stls:
-        assert len(stls.namelist()) == (8 if shared else 13)
+        assert len(stls.namelist()) == (9 if shared else 14)
         for name, whole in files.items():
             stl = trimesh.load_mesh(BytesIO(stls.read(name)), file_type="stl")
             assert (
@@ -527,5 +621,5 @@ def export(cam, output_dir: Path) -> tuple[Path, ...]:
 
 
 def export_common(cam, output_dir: Path) -> tuple[Path, ...]:
-    """Shared kit, axle fit plates and the remaining five pieces."""
+    """Shared kit, fit and finish plates and single-part print projects."""
     return _export(cam, common_projects(output_dir), shared=True)

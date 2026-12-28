@@ -39,7 +39,7 @@ ol{padding-left:1.25em;margin:.5em 0}li+li{margin-top:.36em}
 </style>
 </head>
 <body>
-<nav>{{comparison}}<a href="#grip">Finger fit</a><a href="#catch">End plates</a><a href="#fit">Axle fit</a><a href="#kits">Choose a size</a><a href="family.html#{{kit}}/axles">Inspect axles in 3D ↗</a></nav>
+<nav>{{comparison}}<a href="#grip">Finger fit</a><a href="#catch">End plates</a><a href="#fit">Axle fit</a><a href="#kits">Choose a size</a><a href="#cover">Bridge cover</a></nav>
 <main>
 <article id="grip">
 <header><span><b></b>MildCountry &nbsp; / &nbsp; V{{VERSION}}</span><span>01 &nbsp; Grip</span></header>
@@ -69,29 +69,29 @@ ol{padding-left:1.25em;margin:.5em 0}li+li{margin-top:.36em}
 <article id="fit">
 <header><span><b></b>MildCountry &nbsp; / &nbsp; V{{VERSION}}</span><span>03 &nbsp; Axle fit</span></header>
 <h1>Try the bridge and both axles first</h1>
-<p>Test both white axles in the black bridge. Keep all three pieces for the final cam. Estimated print time is 1 h 07 min with 10.69 g of PETG.</p>
+<p>Check the two axles in the bridge. The black plate also includes screw cover 14. Keep all four parts for the final cam.</p>
 <div class="pair"><a class="action" href="{{fit}}">Axle fit project ↓</a><a href="family.html#{{kit}}/axles">See the keyed flats in 3D</a></div>
 <figure><img src="{{axle-fit}}" alt="Axle A has grooves near the middle. Axle B has grooves near the tips. Both flat lands face the thumb loop."></figure>
 <h3>Fit check without rings</h3>
 <ol>
 <li>Use the A1 project with a 0.4 mm nozzle and textured PEI. Map black to slot 1 and white to slot 2. Print both plates at 100%.</li>
-<li>Let the parts cool. Remove the local supports at the split tips. Clear loose strands from the slots and bridge pockets. Leave the retaining lips intact.</li>
+<li>Let the parts cool. Remove the 3 mm outer brim and the supports at both tips. Clear the slots and pockets. Leave the retaining lips intact.</li>
 <li>Hold the bridge with the long neck down. Align the flat on each white shaft with the flat in the bore. The flats point toward the thumb loop.</li>
 <li>On the bare bridge, find the two large round lobe seats. They surround bore B. Slide A into the other bore from its recessed end. Insert B from the opposite side. The wide collars enter their pockets last.</li>
 <li>Seat both collars by hand. Leave the caps off. Measure from each flat bridge face to each tip. The nominal projection is 32.25 mm at all four ends.</li>
 </ol>
 <div class="test"><strong>If it binds, stop.</strong> Check the flat orientation, debris and first-layer flare. Do not sand the bearing surfaces to force a fit. If a clean part still binds, record where it stops and measure the shaft and bore before changing clearance.</div>
 <h3>Print orientation</h3>
-<p>A continuous flat supports the barrel on the bed. The print uses eight walls and solid fill where space remains, with 0.12 mm layers above the 0.20 mm first layer. The outer wall target is 35 mm/s. During assembly, keep the driver straight. The wall beside each bore is 0.45 mm thick.</p>
+<p>Check that the brim touches both shafts and all four tip supports. The first layer prints at 15 mm/s for walls and 20 mm/s for infill. The axles use 0.12 mm layers, eight walls, solid fill and 28 mm/s outer walls. Keep the driver straight. The wall beside each bore is 0.45 mm thick.</p>
 <footer><span>Unloaded tabletop toy only</span><span>Never use for climbing or load support</span></footer>
 </article>
 <article id="kits">
 <header><span><b></b>MildCountry &nbsp; / &nbsp; V{{VERSION}}</span><span>04 &nbsp; Print routes</span></header>
-<h2>Eight shared pieces, five by size</h2>
-<p>Each cam needs one bridge, one trigger, two axles, two caps and two spacers. Add the matching stem and four lobes from one size. Use V{{VERSION}} parts together.</p>
-<div class="cols"><section><h3>After the fit check</h3><p>Keep the bridge and both axles. Print the <a href="{{finish}}"><strong>five remaining shared pieces</strong></a> and one five-piece size kit below.</p></section>
-<section><h3>Starting from scratch</h3><p>Print <a href="{{shared}}"><strong>all eight shared pieces</strong></a> and one size kit. For a complete 13-piece project, open the full kit for your size.</p></section></div>
-<table class="screen"><thead><tr><th>Size</th><th>Trigger travel</th><th>Stem + lobes</th><th>All 13 parts</th><th>Assembly</th></tr></thead><tbody>{{rows}}</tbody></table>
+<h2>Nine shared pieces, five by size</h2>
+<p>Each cam uses one bridge and cover, one trigger, two axles, two end plates and two spacers. Add the matching stem and four lobes from one size. Use V{{VERSION}} parts together.</p>
+<div class="cols"><section><h3>After the fit check</h3><p>Keep the bridge, its cover and both axles. Print the <a href="{{finish}}"><strong>five remaining shared pieces</strong></a> and one five-piece size kit below.</p></section>
+<section><h3>Starting from scratch</h3><p>Print <a href="{{shared}}"><strong>all nine shared pieces</strong></a> and one size kit. For a complete 14-piece project, open the full kit for your size.</p></section></div>
+<table class="screen"><thead><tr><th>Size</th><th>Trigger travel</th><th>Stem + lobes</th><th>All 14 parts</th><th>Assembly</th></tr></thead><tbody>{{rows}}</tbody></table>
 <div class="print-only"><table><thead><tr><th>Size</th><th>Travel</th><th>Inner wire ×2</th><th>Outer wire ×2</th></tr></thead><tbody>{{gauges}}</tbody></table>
 <p class="note">Mark each 180 mm wire from its lobe end. The first pair of marks meets at the lobe tube. The second pair meets at the trigger tube.</p></div>
 <p class="note">For shared jobs, use black and white PETG. For the five-piece size kits, use black and the size color. Use the supplied 3MF for the two-color trigger. <a class="screen" href="{{shared_stls}}">Shared STLs ↓</a></p>
@@ -103,6 +103,24 @@ ol{padding-left:1.25em;margin:.5em 0}li+li{margin-top:.36em}
 <h3>Print settings</h3><p>Keep the orientation and groups in the 3MF. The black trigger prints flat with six walls and 40% gyroid infill. The white lettering occupies its top three layers. Each white end plate uses six walls and solid fill. Paint the WC circle and the rear size numeral white.</p>
 <div class="test"><strong>Bench test still required.</strong> Wear eye protection. Start with four light rings. Check the return after partial and full pulls and from each wing. Stop for binding, a raised cap, cracks, whitening or a ring leaving its groove. Check again after 100 unloaded cycles and an overnight rest. Compare lateral play on all three sizes.</div>
 <footer><span>CAD dimensions in mm</span><span>No strength rating</span></footer>
+</article>
+<article id="cover">
+<header><span><b></b>MildCountry &nbsp; / &nbsp; V{{VERSION}}</span><span>05 &nbsp; Bridge cover</span></header>
+<h2>Close the screw opening</h2>
+<p>Black part 14 fits the driver opening between the inner lobes. The cover is optional. The screw holds the stem in place.</p>
+<div class="pair"><a class="action" href="{{cover_only}}">Print the cover alone ↓</a><a href="family.html#{{kit}}/cover">Compare fitted and removed ↗</a></div>
+<figure><img src="{{bridge-cover}}" alt="Bridge cover face, four split fingers and a section through the installed cover."><figcaption>The 9 mm face covers the opening. Its rim sits 1.2 mm above the bridge so you can lift it for service.</figcaption></figure>
+<h3>Install after tightening the screw</h3>
+<ol>
+<li>Print the cover with the flat face down and the four fingers up. Let it cool before removal.</li>
+<li>Clear any loose strands from the gaps. Inspect the fingers for cracks or missing layers.</li>
+<li>Withdraw the driver. Press the cover straight into the opening with your fingertip. Stop when the rim touches the bridge.</li>
+<li>Turn the cam upside down over a tray. Check the cover after several pulls and again after 100 unloaded cycles.</li>
+</ol>
+<h3>To reach the screw</h3>
+<p>Lift the beveled rim with a fingernail. Pull the cover straight out. Keep the driver away from the thin bridge walls.</p>
+<div class="test"><strong>Check the printed fit.</strong> If a finger cracks, the cover feels loose or it needs force, leave it off. Never hammer or glue it into the opening. Keep this small part away from children.</div>
+<footer><span>Removable cover · Part 14</span><span>Tabletop toy only</span></footer>
 </article>
 </main>
 </body>

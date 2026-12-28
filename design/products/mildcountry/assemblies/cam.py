@@ -1,13 +1,13 @@
 """One silver-wire tabletop assembly for Red, Gold and Blue. Dimensions in mm."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 
 from design.components.hardware import screw, wire
 from design.components.joints.keyed import StemJoint
 from design.components.joints.rail import DEFAULT_RAIL, RailFit
-from design.core.geometry import pose
-from design.products.mildcountry.parts import head, trigger, wires
+from design.core.geometry import Item, pose
+from design.products.mildcountry.parts import bridge, cover, head, trigger, wires
 from design.products.mildcountry.profiles import SIDES, WIDTH
 from design.products.mildcountry.specs import HALF, VERSION, Design
 
@@ -42,11 +42,28 @@ class MildCountry:
     def grip(self):
         return grip_parts(self.spec, self.rail, self.colors)
 
+    @cached_property
+    def bridge_cover(self):
+        # Face up on the assembled bridge, spring fingers down the tunnel.
+        matrix = pose(y=bridge.TOP + cover.FACE)
+        matrix[:3, :3] = ((1, 0, 0), (0, 0, -1), (0, 1, 0))
+        return Item(
+            "Bridge cover", cover.cover(), matrix, self.colors["Black"], "fixed"
+        )
+
     def build(self, gaps=head.NOMINAL):
-        """Return the 13 printed parts. Part IDs are one-based throughout the kit."""
+        """Return all 14 parts as printed. The cover is last to preserve IDs."""
         return (
             *self.grip,
             *head_parts(self.spec, self.colors, gaps),
+            self.bridge_cover,
+        )
+
+    def installed(self, gaps=head.NOMINAL):
+        """Use the seated cover for collision checks and the assembly viewer."""
+        return (
+            *self.build(gaps)[:-1],
+            replace(self.bridge_cover, solid=cover.cover(seated=True)),
         )
 
     def hardware(self):

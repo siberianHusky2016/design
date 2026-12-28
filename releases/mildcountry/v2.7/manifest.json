@@ -1,0 +1,41 @@
+{
+  "version": "v2.7",
+  "sizes": [
+    {
+      "size": 1,
+      "accent": "Red",
+      "radius": 32.65,
+      "grooves": 16,
+      "eye": 23.53197621546514,
+      "angle": 19,
+      "sweep": 52,
+      "rest": 62.0
+    },
+    {
+      "size": 2,
+      "accent": "Gold",
+      "radius": 39.05,
+      "grooves": 19,
+      "eye": 25,
+      "angle": 24,
+      "sweep": 56,
+      "rest": 62
+    },
+    {
+      "size": 3,
+      "accent": "Blue",
+      "radius": 48.55,
+      "grooves": 23,
+      "eye": 27.984418458209266,
+      "angle": 26,
+      "sweep": 56,
+      "rest": 62.0
+    }
+  ],
+  "inputs": {
+    "Red": "3924720e6e1196030b7701edc611abd484e0d93fa88a1e1a3bc9fc5ff71c38e7",
+    "Gold": "6c06078fa174c164f6658864cdd599f0246e6fb0f9f1fce56c4d19c3d5b059be",
+    "Blue": "c908650384eea2c26a8a80d5a9bbe0d1c9987b3128ed51bec3a04be8094568e2"
+  },
+  "checks": "CAD and export checks passed. Physical fit and slicing are separate."
+}

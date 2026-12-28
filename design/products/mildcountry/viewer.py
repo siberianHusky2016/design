@@ -29,6 +29,10 @@ INFO = {
         (0, 0, 0),
         "The same bridge fits all three sizes. Point both axle flats toward the thumb loop and seat each collar in its pocket.",
     ),
+    "Bridge cover": (
+        (0, 84, 0),
+        "Press the cover into the bridge after tightening the stem screw. Remove it for driver access.",
+    ),
     "Trigger": (
         (-44, -29, 0),
         "Both faces curve inward over the last 11.6 mm. Print lettering up and remove the supports under each wing.",
@@ -95,7 +99,7 @@ def kit_data(cam, shapes):
     poses = np.array([cam.transforms(t) for t in steps])
     parts = []
     zones = {n: i for i, (_, _, positions) in enumerate(layout, 1) for n in positions}
-    assert sorted(zones) == list(range(1, 14))
+    assert sorted(zones) == list(range(1, len(cam.build()) + 1))
 
     def shape(groups):
         return shapes.setdefault(geometry(groups, cam.colors), len(shapes))
@@ -127,6 +131,10 @@ def kit_data(cam, shapes):
         if n in (1, 2):
             half = part.solid.trim_by_plane(part.matrix[2, :3], -part.matrix[2, 3])
             row["section"] = shape([(part.name, None, half)])
+        if part.name == "Bridge cover":
+            # Show the relaxed fingers when inspecting the loose print.
+            seated = cam.installed()[n - 1]
+            row["seated"] = shape([(part.name, None, seated.solid)])
         if n == 1:
             assert len(groups) == 1 and groups[0][1] == "Black"
             # Keep the paint separate so the unpainted view is exactly the STL.
@@ -232,4 +240,6 @@ def export_family(cams, directories, destination):
     initial = "compare" if len(cams) > 1 else str(cams[0].spec.size)
     page = template.replace("/* START */", json.dumps(initial))
     page = page.replace("/* LINKS */", json.dumps(links))
+    cover = printing.common_projects(destination)["cover_only"]
+    page = page.replace("{{COVER}}", quote(cover.name))
     (destination / "family.html").write_text(page)
