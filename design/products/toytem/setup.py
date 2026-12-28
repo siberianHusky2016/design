@@ -244,7 +244,7 @@ def build(cam, destination):
                     x + scale * contour[:, 0], y - scale * contour[:, 1], fc=color, lw=0
                 )
 
-        for sign, xx, num, spare in ((1, 29, "06", "12"), (-1, 122, "07", "13")):
+        for sign, xx, num in ((1, 29, "06"), (-1, 122, "07")):
             part = sp.printable(sign, cam.spring_spec)
             draw(xx, 70, part.slice(1.5), 1, INK)
             draw(xx, 70, part.slice(4.5), 1, RED)
@@ -256,7 +256,13 @@ def build(cam, destination):
                 INK,
                 True,
             )
-            label(xx + 18, 70, spare + "    Spare", 9, GRAY)
+            label(
+                xx + 18,
+                70,
+                "Between 09 and 08" if sign > 0 else "Between 11 and 10",
+                9,
+                GRAY,
+            )
             label(xx + 18, 77, "Tip tab in red", 8.7, RED)
         label(
             13,

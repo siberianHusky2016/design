@@ -35,7 +35,7 @@ def _layout(cam):
     assert keep.contains(socket.buffer(1.15))
     parts = {}
     for n, center in CENTERS.items():
-        name, color, body, support = prints[n - 1]
+        name, color, body, support = prints[n]
         assert color == "white" and not support
         if n in (8, 10):
             # Front parts print reflected across Y. Keep the pocket on the bed.

@@ -1,6 +1,6 @@
 # Toytem Blue 1.25 V5.4.1, print and assembly plan
 
-[Orange print report](README.md) · [A1 trigger project](../../releases/toytem/v5.4.1/Toytem%20V5.4.1%20Trigger%20A1.3mf) · [Blue kit](../../releases/toytem/v5.4.1/1.25-blue/Toytem%20Blue%201.25%20V5.4.1%20A1.3mf) · [Blue setup sheets](../../releases/toytem/v5.4.1/1.25-blue/bench.pdf) · [Assembly instructions](../../design/products/toytem/README.md)
+[Orange print report](README.md) · [A1 trigger project](https://github.com/siberianHusky2016/design/blob/6115e58adaf6f113a94a6d82de628791a64ef53f/releases/toytem/v5.4.1/Toytem%20V5.4.1%20Trigger%20A1.3mf) · [Blue kit](https://github.com/siberianHusky2016/design/blob/6115e58adaf6f113a94a6d82de628791a64ef53f/releases/toytem/v5.4.1/1.25-blue/Toytem%20Blue%201.25%20V5.4.1%20A1.3mf) · [Blue setup sheets](https://github.com/siberianHusky2016/design/blob/6115e58adaf6f113a94a6d82de628791a64ef53f/releases/toytem/v5.4.1/1.25-blue/bench.pdf) · [Assembly instructions](../../design/products/toytem/README.md)
 
 **V5.4.1 implements four changes.** Two solid keys replace the split tabs. Both faces curve toward the wing tips. A shallow black circle frames the white logo. The frame brims stay off the grip. The spring seats, axle fit and wire routing remain unchanged. The kit uses the original alignment method without a cradle.
 
@@ -38,7 +38,7 @@ The first trial slice covered only about 78% of each white arc on layer one. Wit
 
 Each spring sets the angle between two lobes. A pair can still turn together on the axle. On Blue, a 3° turn changes the width by only 0.04 mm but offsets the wire-hole midpoints by 1.70 mm.
 
-1. Print the [Blue setup sheets](../../releases/toytem/v5.4.1/1.25-blue/bench.pdf) on A4 at 100%. Check the 50 mm bar.
+1. Print the [Blue setup sheets](https://github.com/siberianHusky2016/design/blob/6115e58adaf6f113a94a6d82de628791a64ef53f/releases/toytem/v5.4.1/1.25-blue/bench.pdf) on A4 at 100%. Check the 50 mm bar.
 2. Fit the relaxed springs as shown on page 2. Blue rotates both seats together. The open preload remains 26°.
 3. Hold both trigger pins at their upper stops. Match the open outline on page 1 with the axle centered.
 4. Set 65.9 mm between crimp centers on the inner leads and 67.1 mm on the outer leads.
@@ -48,11 +48,11 @@ Each spring sets the angle between two lobes. A pair can still turn together on 
 
 | A1 project | Slicer estimate | Pass condition |
 |---|---|---|
-| [Trigger only](../../releases/toytem/v5.4.1/Toytem%20V5.4.1%20Trigger%20A1.3mf) | 55 min 42 s · 9.58 g | Both shoulders seat by hand. Neither end lifts. The logo and grip finish pass inspection. |
-| [Blue spring fit](../../releases/toytem/v5.4.1/1.25-blue/Toytem%20Blue%201.25%20V5.4.1%20Spring%20fit%20A1.3mf) | 25 min 17 s | Both spring tabs seat by hand. The pocket rims stay intact. |
-| [Full Blue kit](../../releases/toytem/v5.4.1/1.25-blue/Toytem%20Blue%201.25%20V5.4.1%20A1.3mf) | 3 h 03 min 15 s · 44.76 g | Both pairs reopen without a nudge. No wire catches, seam opens or plug loosens. |
+| [Trigger only](https://github.com/siberianHusky2016/design/blob/6115e58adaf6f113a94a6d82de628791a64ef53f/releases/toytem/v5.4.1/Toytem%20V5.4.1%20Trigger%20A1.3mf) | 55 min 42 s · 9.58 g | Both shoulders seat by hand. Neither end lifts. The logo and grip finish pass inspection. |
+| [Blue spring fit](https://github.com/siberianHusky2016/design/blob/6115e58adaf6f113a94a6d82de628791a64ef53f/releases/toytem/v5.4.1/1.25-blue/Toytem%20Blue%201.25%20V5.4.1%20Spring%20fit%20A1.3mf) | 25 min 17 s | Both spring tabs seat by hand. The pocket rims stay intact. |
+| [Full Blue kit](https://github.com/siberianHusky2016/design/blob/6115e58adaf6f113a94a6d82de628791a64ef53f/releases/toytem/v5.4.1/1.25-blue/Toytem%20Blue%201.25%20V5.4.1%20A1.3mf) | 3 h 03 min 15 s · 44.76 g | Both pairs reopen without a nudge. No wire catches, seam opens or plug loosens. |
 
-The full kit includes another trigger and two spare springs. The first two projects are optional fit trials.
+The V5.4.1 kit included two spare springs. The first two projects were optional fit trials. From V5.4.2 onward, [standard kits](../../design/products/toytem/README.md) include only the two installed springs.
 
 **Bench check.** Wear eye protection. Release from 2, 9 and 18 mm five times each, upright and inverted. Repeat after 100 unloaded pulls and again after an overnight rest with the trigger released. Check plug 16 after ten inversions and 100 pulls. Stop at the first crack, sharp wire end, slip or bind.
 

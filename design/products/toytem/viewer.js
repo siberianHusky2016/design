@@ -279,14 +279,13 @@
   $('#pull').max=data.stroke;
   $('#tilt').min=-data.limit;
   $('#tilt').max=data.limit;
-  const shared = data.shared.filter(n=>![12,13].includes(n));
-  const sized = data.sized.filter(n=>![12,13].includes(n));
+  const {shared,sized}=data;
   $('#stamp').textContent = 'Same scale   /   '+shared.length+' shared printed pieces and '+sized.length+' matching lobes per assembly';
   const caption=$('#caption').textContent;
   const colors={shared:'#23827b',sized:'#e68c20',metal:'#9ca7af'};
   const describe = {
     all:shared.length+' fitted parts share geometry. Only the '+sized.length+' lobes change shape. Every kit uses black plug 16. Choose Rear in Lineup to see the white mark.',
-    shared:'The shared batch includes black plug 16 and two spare springs. The frame fits every size.',
+    shared:'The nine-piece shared batch includes springs 06 and 07. Frame 01 fits every size and prints with its matching lobes.',
     sized:'Only lobes 08–11 change shape. The five-piece size set also includes frame 01 with its matching stripes.',
     metal:'Two screws, two nuts and four cables with two crimps each. The printed axle sleeve and pins are in Shared.'
   };

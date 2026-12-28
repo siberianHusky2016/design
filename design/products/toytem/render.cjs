@@ -15,9 +15,11 @@ const packed = html.match(/<script id="assets"[^>]*>([^<]+)<\/script>/)[1];
 const data = JSON.parse(gunzipSync(Buffer.from(packed,'base64')));
 const {kits}=data;
 assert.equal(kits.length,3,'Build the full family before rendering.');
-assert.equal(data.shared.length,12);
+assert.deepEqual(data.shared,[1,2,3,4,5,6,7,14,15,16]);
 assert.deepEqual(data.sized,[8,9,10,11]);
 for (const kit of kits) {
+  assert.equal(kit.installed,14);
+  assert.deepEqual(new Set(kit.parts.map(p=>p.number).filter(Boolean)),new Set([...data.shared,...data.sized]));
   assert.equal(kit.logoPart,3,'The solid rear body must carry the logo.');
   const carrier=kit.parts.filter(p=>p.number===3), cap=kit.parts.filter(p=>p.number===16);
   assert.equal(carrier.length,2);
@@ -120,7 +122,7 @@ mkdirSync(output,{recursive:true});
         <div class="note" style="top:265px"><b>5 trigger parts</b>Body, keeper, two pins<br>and a black plug</div>
       </div></section>
       <section><h2><em></em>4 matching lobes per size</h2>${rows}</section></div>`,
-      '<span><b>Print sets</b> &nbsp;·&nbsp; 11 common pieces including two spare springs</span><b>+</b><span>1 striped frame and 4 lobes</span>',
+      '<span><b>Print sets</b> &nbsp;·&nbsp; 9 shared pieces, including springs 06 and 07</span><b>+</b><span>1 striped frame and 4 lobes</span>',
       `.split{display:grid;grid-template-columns:530px 550px}
        section:first-child{background:#eff6f5}section+section{background:#faf7ef;border-left:1px solid var(--line)}
        h2{height:70px;margin:0;padding-left:32px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px;font-size:27px;letter-spacing:-.7px}

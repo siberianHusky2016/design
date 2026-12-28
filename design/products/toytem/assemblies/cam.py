@@ -48,7 +48,7 @@ from ..parts import frame as chassis
 from ..parts import keyed_trigger, lines
 from ..parts import lobe as rotor
 from ..parts import spring as springs
-from ..specs import VERSION, Size
+from ..specs import PRINT_IDS, VERSION, Size
 
 
 @dataclass(frozen=True)
@@ -62,7 +62,7 @@ class Toytem:
 
     @property
     def shared_ids(self):
-        return frozenset(range(1, len(self._print_parts) + 1)) - self.sized_ids
+        return frozenset(PRINT_IDS) - self.sized_ids
 
     covers = ((True, "Plain screw cover"),)
     logo_part = 3
@@ -126,8 +126,8 @@ class Toytem:
     PIVOT_Y = PIVOT_Y
 
     def print_parts(self):
-        """Provide an independent list and reuse the immutable print solids."""
-        return list(self._print_parts)
+        """Map each installed part number to its print pose, color and support flag."""
+        return dict(zip(PRINT_IDS, self._print_parts, strict=True))
 
     @cached_property
     def _print_parts(self):
@@ -157,15 +157,6 @@ class Toytem:
                 if side > 0:
                     blank = blank.rotate((180, 0, 0))
                 out.append((f"{label} {row} lobe", "white", level(blank), False))
-        out.extend(
-            (
-                f"Spare {label.lower()} spring",
-                "white",
-                printable(side, self.spring_spec),
-                False,
-            )
-            for side, label in SIDE
-        )
         out.extend(
             (f"{label} pivot pin", "black", level(pivot_pin()), False)
             for _, label in SIDE

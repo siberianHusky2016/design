@@ -6,7 +6,13 @@ stack and spring blanks are invariant. Span values are visual references.
 
 from dataclasses import dataclass
 
-VERSION = "5.4.1"
+VERSION = "5.4.2"
+
+# Service numbers 12 and 13 identified duplicate springs in early kits.
+# Keep the original numbers for the two pins and screw plug.
+PRINT_IDS = (*range(1, 12), 14, 15, 16)
+SPRING_IDS = (6, 7)
+
 Point2 = tuple[float, float]
 
 

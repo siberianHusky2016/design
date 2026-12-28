@@ -27,6 +27,7 @@ from .parts import frame
 from .parts.axle import AxleSpec
 from .parts.geometry import cut
 from .parts.spring import SpringSpec
+from .specs import SPRING_IDS
 
 CORE = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
 MODEL = "3D/3dmodel.model"
@@ -72,7 +73,7 @@ class PlateSpec:
 
     @property
     def accent_ids(self):
-        return {6, 7, 12, 13} if self.separate_springs else set()
+        return set(SPRING_IDS) if self.separate_springs else set()
 
     @property
     def groups(self):
@@ -130,21 +131,19 @@ def layout(parts, *, spec):
         9: (42.5, 165),
         10: (42.5, 131),
         11: (42.5, 97),
-        12: (24.5, 63),
-        13: (60.5, 63),
         14: (156, 17),
         15: (176, 17),
         16: (166, 81),
     }
     centers.update({n: (x, y) for n, x, y in spec.positions})
-    assert spec.numbers <= set(range(1, len(parts) + 1)) <= centers.keys()
-    for n, (name, color, solid, support) in enumerate(parts, 1):
+    assert spec.numbers <= parts.keys() <= centers.keys()
+    for n, (name, color, solid, support) in parts.items():
         if n not in spec.numbers:
             continue
-        assert color == ("white" if 4 <= n <= 13 else "black"), name
+        assert color == ("white" if 4 <= n <= 11 else "black"), name
         if n in (2, 3, 16):
             solid = solid.rotate((0, 0, 90))
-        if spec.spring_turn and n in (6, 7, 12, 13):
+        if spec.spring_turn and n in SPRING_IDS:
             solid = solid.rotate((0, 0, spec.spring_turn))
         if n in spec.accent_ids:
             color = spec.accent
@@ -164,14 +163,9 @@ def layout(parts, *, spec):
         for p in zones.get(spec.accent if spec.separate_springs else "white", ())
         if p.spring
     ]
-    assert [p.label[:2] for p in springs] in ([], ["06", "07", "12", "13"])
-    for working, spare in zip(springs[:2], springs[2:], strict=True):
-        assert np.allclose(
-            working.body.triangles - working.body.bounds[0],
-            spare.body.triangles - spare.body.bounds[0],
-            atol=1e-5,
-            rtol=0,
-        )
+    assert tuple(int(p.label[:2]) for p in springs) == tuple(
+        n for n in SPRING_IDS if n in spec.numbers
+    )
     for color, group in zones.items():
         for a, b in combinations(group, 2):
             assert a.footprint.distance(b.footprint) > (9 if color == "black" else 4), (
@@ -700,21 +694,21 @@ def bed_map(zones, path, *, spec):
                 x = 4.0
                 small_label = True
                 ax.plot([x, body.bounds[0, 0] - 0.4], [y, y], color=highlight, lw=0.8)
-            elif not spec.separate_springs and n in (4, 5, 6, 7, 12, 13):
+            elif not spec.separate_springs and n in (4, 5, 6, 7):
                 x = 104
                 ax.plot([body.bounds[1, 0] + 1.0, x], [y, y], color=highlight, lw=0.9)
             elif p.spring and spec.positions:
-                direction = -1 if n in (6, 12) else 1
+                direction = -1 if n == 6 else 1
                 edge = body.bounds[int(direction > 0), 0] + direction
                 x += direction * (13 if direction < 0 else 17)
                 ax.plot([edge, x], [y, y], color=highlight, lw=0.9)
             elif spec.separate_springs and n in (4, 5):
                 y -= 21
                 ax.plot([x, x], [body.bounds[0, 1] - 1, y], color=highlight, lw=0.9)
-            elif n in (1, 4, 5, 6, 7, 12, 13):
+            elif n in (1, 4, 5, 6, 7):
                 top = n in (1, 6, 7)
                 edge = body.bounds[int(top), 1] + (1 if top else -1)
-                y = {1: 235, 4: 10, 5: 10, 6: 248, 7: 248, 12: 44, 13: 44}[n]
+                y = {1: 235, 4: 10, 5: 10, 6: 248, 7: 248}[n]
                 ax.plot([x, x], [edge, y], color=highlight, lw=0.9)
             else:
                 d = (

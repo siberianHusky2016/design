@@ -23,7 +23,7 @@ def _layout(cam):
     prints = cam.print_parts()
     parts = []
     for n, xy in CENTERS.items():
-        name, color, body, support = prints[n - 1]
+        name, color, body, support = prints[n]
         assert color == "white" and not support
         mesh = mesh_of(body).apply_translation((*xy, 0))
         assert abs(mesh.bounds[0, 2]) < 1e-5

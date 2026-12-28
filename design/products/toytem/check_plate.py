@@ -19,6 +19,7 @@ from .export import layout, logo_geometry
 from .parts import frame as chassis
 from .parts.geometry import rot
 from .parts.lines import WIRE
+from .specs import SPRING_IDS
 
 FIELDS = re.compile(r"([XYZEIJ])([-+.\d]+)")
 
@@ -540,7 +541,7 @@ def check_spring(part, paths, spring_spec=None):
     profile = spring_spec or spring.STRONG
     depth, width = profile.depth, profile.width
     xy = np.array(spring.centerline(0, profile), dtype=float)
-    if part.label.startswith(("06 ", "12 ")):
+    if part.label.startswith("06 "):
         xy[:, 1] *= -1
     angle = np.unwrap(np.arctan2(xy[:, 1], xy[:, 0]))
     angle = abs(angle - angle[0])
@@ -647,7 +648,7 @@ def check_keys(white, clock_deg=0):
         return (sh.distance(a[i], b[j]) - (plug[i, 5] + socket[j, 5]) / 2).min()
 
     hubs, tips = [], []
-    for n in (6, 7, 12, 13):
+    for n in SPRING_IDS:
         spring = white[n].copy()
         # The strip is shared. Rotate the printed spring into the installed
         # hub orientation before checking the two mating lobe sectors.
@@ -1170,7 +1171,7 @@ def check(folder, parts, *, spec):
                 # Undo the bed placement and mirror the front parts back
                 # to the common screw-end view for the key fit test.
                 n = int(p.label[:2])
-                blank = parts[n - 1][2]
+                blank = parts[n][2]
                 section = data[inside]
                 turn = spec.spring_turn if p.spring else 0
                 origin = a[:2] - blank.rotate((0, 0, turn)).bounding_box()[:2]
@@ -1182,7 +1183,7 @@ def check(folder, parts, *, spec):
                     ).reshape(-1, 4)
                 if p.spring:
                     check_spring(p, section, spec.spring_spec)
-                if n in (6, 8, 9, 12):
+                if n in (6, 8, 9):
                     section[:, [1, 3]] *= -1
                 if n in (8, 9, 10, 11):
                     check_lobe(n, section, spec.clock_deg, spec.spring_spec)

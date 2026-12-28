@@ -34,7 +34,7 @@ PART_IDS = {
     "Front outer lobe": 9,
     "Rear inner lobe": 10,
     "Rear outer lobe": 11,
-    # 12 and 13 are spares, absent from the assembled cam.
+    # Keep the original pin and plug IDs after retiring 12 and 13.
     "Front pivot pin": 14,
     "Rear pivot pin": 15,
     "Plain screw cover": 16,
@@ -186,7 +186,7 @@ def _details(cam, kit):
     web = pocket.boundary.distance(max(rings, key=lambda r: r.area).boundary)
     kit.update(
         version="V" + cam.version,
-        installed=len(cam.print_parts()) - 2,
+        installed=len(cam.print_parts()),
         section=[cam.spring_spec.width, cam.spring_spec.depth],
         forces=spring.ideal_trigger_force(
             cam.spring_spec, np.linspace(0, cam.STROKE, 181)
@@ -215,9 +215,7 @@ def build(cams, output_path):
     cams = sorted(cams, key=lambda cam: float(cam.spec.size))
     first = cams[0]
     shared, sized = set(first.shared_ids), set(first.sized_ids)
-    assert shared.isdisjoint(sized) and shared | sized == set(
-        range(1, len(first.print_parts()) + 1)
-    )
+    assert shared.isdisjoint(sized) and shared | sized == set(PART_IDS.values())
     for cam in cams:
         assert (set(cam.shared_ids), set(cam.sized_ids)) == (shared, sized)
         assert cam.spring_spec == first.spring_spec

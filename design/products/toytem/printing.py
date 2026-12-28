@@ -6,11 +6,11 @@ from pathlib import Path
 from design.products.toytem import check_plate as qa
 from design.products.toytem import export as a1
 
-from .specs import VERSION
+from .specs import PRINT_IDS, VERSION
 
 # Frame geometry is shared, but its registered stripe color identifies a size.
 SIZED_PARTS = frozenset((1, 8, 9, 10, 11))
-SHARED_PARTS = frozenset(range(1, 17)) - SIZED_PARTS
+SHARED_PARTS = frozenset(PRINT_IDS) - SIZED_PARTS
 
 # More time for the first layer, no crossing sparse infill and a denser
 # interface under the rails. Never brim the spring coils.
@@ -64,8 +64,6 @@ KIT_POSITIONS = (
     (5, 77.5, 14.9),
     (6, 77.5, 36.4),
     (7, 77.5, 62),
-    (12, 77.5, 87.6),
-    (13, 77.5, 144),
     *((8 + i, 34.56, 25.2 + 36.9 * i) for i in range(4)),
     (14, 175, 17),
     (15, 175, 40),
@@ -121,7 +119,7 @@ def plate_spec(cam, kind="kit"):
     if kind == "red-springs":
         if not is_red(cam):
             raise ValueError("The red spring plate fits Toytem Red 1.50 only.")
-        # Print all four spirals first to avoid swapping on each white lobe
+        # Print both spirals first to avoid swapping on each white lobe
         # layer. The frame retains its support painting and bed coordinates.
         return replace(
             spec,
@@ -139,8 +137,6 @@ def plate_spec(cam, kind="kit"):
                 (6, 20, 237.20),
                 (7, 66, 237.20),
                 *((8 + i, 60, 21.5 + 30.86 * i) for i in range(4)),
-                (12, 20, 211.60),
-                (13, 66, 211.60),
                 (14, 162.75, 17),
                 (15, 182.75, 17),
                 (16, 176.5, 72),

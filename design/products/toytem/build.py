@@ -29,7 +29,7 @@ def kit_data(cam):
 
     plan = printing.plate_spec(cam)
     parts = []
-    for n, (name, color, _, support) in enumerate(cam.print_parts(), 1):
+    for n, (name, color, _, support) in cam.print_parts().items():
         materials = [plan.accent if n in plan.accent_ids else color]
         if n == 1:
             materials.append(cam.spec.name.lower())
@@ -44,7 +44,7 @@ def kit_data(cam):
                 "support": support,
                 "shared_geometry": n in cam.shared_ids,
                 "print_set": "shared" if n in printing.SHARED_PARTS else "sized",
-                "spare": n in (12, 13),
+                "spare": False,
             }
         )
     return {

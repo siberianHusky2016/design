@@ -14,25 +14,23 @@ from design.products.toytem.specs import SIZES
 from ..check_plate import check_dip
 
 # Keep the service IDs stable across the CAD, instructions and both split plates.
-NAMES = (
-    "Frame",
-    "Trigger face",
-    "Trigger back with logo",
-    "Axle sleeve",
-    "Nut cap",
-    "Front spring",
-    "Rear spring",
-    "Front inner lobe",
-    "Front outer lobe",
-    "Rear inner lobe",
-    "Rear outer lobe",
-    "Spare front spring",
-    "Spare rear spring",
-    "Front pivot pin",
-    "Rear pivot pin",
-    "Plain screw cover",
-)
-IDS = frozenset(range(1, len(NAMES) + 1))
+NAMES = {
+    1: "Frame",
+    2: "Trigger face",
+    3: "Trigger back with logo",
+    4: "Axle sleeve",
+    5: "Nut cap",
+    6: "Front spring",
+    7: "Rear spring",
+    8: "Front inner lobe",
+    9: "Front outer lobe",
+    10: "Rear inner lobe",
+    11: "Rear outer lobe",
+    14: "Front pivot pin",
+    15: "Rear pivot pin",
+    16: "Plain screw cover",
+}
+IDS = frozenset(NAMES)
 LOBES = frozenset(range(8, 12))
 
 
@@ -40,14 +38,13 @@ def _meshes(cam):
     """Include winding and print orientation. Volume alone misses handedness."""
     parts = cam.print_parts()
     ids = {}
-    for i, (name, color, solid, support) in enumerate(parts, 1):
-        assert name == NAMES[i - 1] and support == (i == 1), (cam.title, i, name)
-        assert color == ("white" if 4 <= i <= 13 else "black"), (cam.title, i, color)
+    for i, (name, color, solid, support) in parts.items():
+        assert name == NAMES[i] and support == (i == 1), (cam.title, i, name)
+        assert color == ("white" if 4 <= i <= 11 else "black"), (cam.title, i, color)
         body = mesh_of(solid)
         assert abs(body.bounds[0, 2]) < 1e-5 and body.volume > 0
         ids[i] = sha256(body.triangles.astype("<f4").tobytes()).digest()
     assert ids.keys() == IDS
-    assert ids[6] == ids[12] and ids[7] == ids[13], cam.title
     assert ids[14] == ids[15], cam.title
     return ids
 
@@ -59,12 +56,20 @@ def _plates(cam):
     common = printing.plate_spec(cam, "shared")
     assert cam.sized_ids == LOBES and cam.shared_ids == IDS - LOBES
     assert common.numbers == cam.shared_ids - {1}
+    assert full.numbers == IDS
+    assert common.numbers.isdisjoint(sized.numbers)
+    assert len(common.numbers) == 9 and len(sized.numbers) == 5
     assert len(cam.covers) == cam.trigger_screw_count == 1
     assert not full.accent_ids and full.black_brim == "auto_brim"
     assert not common.accent_ids and common.black_brim == "auto_brim"
     assert sized.black_brim == "outer_only"
     for plan in (full, common, printing.plate_spec(cam, "trigger")):
         groups = export.layout(cam.print_parts(), spec=plan)
+        printed = [p for group in groups.values() for p in group]
+        assert sorted(int(p.label[:2]) for p in printed) == sorted(plan.numbers)
+        assert [int(p.label[:2]) for p in printed if p.spring] == (
+            [6, 7] if plan in (full, common) else []
+        )
         (plug,) = [p for p in groups["black"] if p.label.startswith("16 ")]
         assert plug.color == "black"
     assert printing.plate_spec(cam, "trigger").numbers == {2, 3, 16}
@@ -85,7 +90,7 @@ def _red_spring_plate(cam):
     normal = export.layout(parts, spec=printing.plate_spec(cam))
     alternate = export.layout(parts, spec=printing.plate_spec(cam, "red-springs"))
     assert list(alternate) == ["red", "black", "white"]
-    assert {int(p.label[:2]) for p in alternate["red"]} == {6, 7, 12, 13}
+    assert {int(p.label[:2]) for p in alternate["red"]} == {6, 7}
     expected = {p.label: p for group in normal.values() for p in group}
     for color, group in alternate.items():
         for part in group:
@@ -183,7 +188,7 @@ def check(cams):
     _lip_width()
     for i in IDS:
         variants = {parts[i] for parts in fingerprints.values()}
-        assert len(variants) == (len(members) if i in LOBES else 1), (i, NAMES[i - 1])
+        assert len(variants) == (len(members) if i in LOBES else 1), (i, NAMES[i])
     # A change to Blue's window must propagate to all four of its lobes only.
     small = members["1.25"]
     x0, x1, y, r = small.spec.window
@@ -193,6 +198,6 @@ def check(cams):
     for size, cam in members.items():
         assert _meshes(Toytem(cam.spec)) == fingerprints[size], size
     print(
-        "16 stable print IDs. 12 shared meshes. Only Blue lobes 08–11 changed in the window test.",
+        "14 installed prints. 10 shared meshes. Only Blue lobes 08–11 changed in the window test.",
         flush=True,
     )
