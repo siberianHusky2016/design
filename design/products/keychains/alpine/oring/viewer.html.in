@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alpine · O-ring</title>
+  <style>
+    :root {
+      color-scheme:light dark;--background:light-dark(#fff,#20262c);--foreground:light-dark(#18272f,#edf2f4);
+      --muted-foreground:light-dark(#53646c,#adbec8);--edge:light-dark(#dbe2e4,#424d55);
+      --base:light-dark(#f4f6f6,#13191f);--accent:light-dark(#92600b,#edb44c);
+      --wash:light-dark(#e6f3f1,#214440);--paper:light-dark(#fff,#151d23);
+      font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;color:var(--foreground);
+      background:var(--base);line-height:1.4;
+    }
+    * {box-sizing:border-box}
+    body {margin:0 auto;max-width:1900px;padding:0 clamp(14px,2.5vw,42px)}
+    header,footer,.brand,.viz-row,.spec {display:flex;align-items:center;flex-wrap:wrap}
+    header,footer {justify-content:space-between;gap:8px 22px}
+    header {padding:20px 0 18px}
+    .brand {gap:14px}
+    .brand svg {color:var(--accent)}
+    .brand h1 {font-size:21px;font-weight:650;letter-spacing:-.6px;margin:0}
+    .brand h1 span {color:var(--muted-foreground);font-weight:400;margin-left:6px}
+    .spec {font-size:13px;gap:9px;color:var(--muted-foreground)}
+    .spec b {color:var(--foreground);font-weight:600}
+    button {color:inherit;background:none;cursor:pointer;border:1px solid transparent;border-radius:7px;line-height:1.2;font:inherit}
+    button:hover {background:var(--base)}
+    button:focus-visible, input:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+    .btn {padding:8px 12px;font-size:14px;font-weight:500}
+    .btn-primary,.btn[aria-pressed=true],.btn[data-action=solo] {color:var(--paper);background:var(--accent)}
+    .viz-row {gap:6px}
+    .text-muted {color:var(--muted-foreground)}
+    .text-small {font-size:13px}
+    #alpOringinspect {display:grid;grid-template-columns:minmax(0,1fr) 298px;grid-template-rows:auto minmax(460px,1fr) auto;gap:0 24px;
+      border:1px solid var(--edge);border-radius:19px;background:var(--background);min-height:max(640px,calc(100svh - 144px));padding:18px 22px}
+    #alpOringinspect>.viz-row {grid-area:1/1;padding-bottom:14px}
+    body #alpOringinspect .alpOringview {grid-area:2/1;margin:0;height:auto;min-height:460px;background:radial-gradient(ellipse at 43% 35%,var(--background),color-mix(in srgb,var(--foreground) 6%,var(--background)))}
+    body #alpOringinspect .alpOringview canvas {position:absolute;inset:0}
+    body #alpOringinspect .alpOringlegend {grid-area:3/1;justify-content:center;padding:14px 0 0;font-size:12px}
+    body #alpOringinspect .sliders {grid-template-columns:1fr;gap:14px}
+    .form-label {font-size:14px;font-weight:500}
+    .form-range {margin:7px 0 0;width:100%;accent-color:var(--accent);cursor:pointer}
+    aside {grid-area:1/2/4/3;display:flex;flex-direction:column;border-left:1px solid var(--edge);padding:5px 0 0 22px}
+    aside h2 {font-size:13px;letter-spacing:.08em;font-weight:650;color:var(--muted-foreground);margin:0 0 16px}
+    aside h2:nth-of-type(2){margin:21px 0 10px;padding-top:19px;border-top:1px solid var(--edge)}
+    #alpOringparts>div {display:flex;align-items:center;gap:6px;min-height:35px}
+    #alpOringparts i {border-radius:4px;width:13px;height:13px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--foreground) 14%,transparent)}
+    #alpOringparts span {flex:1;font-size:14px;padding-left:4px}
+    #alpOringparts button {font:500 12px ui-monospace,monospace;width:32px;height:28px;border:1px solid var(--edge);border-radius:6px}
+    #alpOringparts button[aria-pressed=true] {background:var(--wash);color:var(--accent);border-color:var(--accent)}
+    body #alpOringinspect .inspectrow {border-top:1px solid var(--edge);padding-top:18px;margin:15px 0 0;align-content:flex-start}
+    body #alpOringinspect .leg strong {font-size:15px;font-weight:600}
+    body #alpOringinspect .leg span {flex-basis:100%}
+    body #alpOringinspect .leg {row-gap:4px}
+    footer {font-size:12px;color:var(--muted-foreground);padding:14px 2px 18px}
+    @media (max-width:840px) {
+      header {padding:16px 0}.brand h1 {font-size:18px}
+      #alpOringinspect {display:flex;flex-direction:column;min-height:0;padding:12px}
+      body #alpOringinspect .alpOringview {min-height:0;height:clamp(310px,77vw,490px)}
+      .btn {font-size:13px;padding:9px}
+      #alpOringinspect>.viz-row {gap:3px;padding-bottom:10px}
+      body #alpOringinspect .alpOringlegend {padding:10px 0}
+      aside {border:0;border-top:1px solid var(--edge);padding:15px 2px 0}
+      aside h2 {font-size:12px;margin-bottom:9px}
+      body #alpOringinspect .sliders {grid-template-columns:repeat(auto-fit,minmax(196px,1fr))}
+      body #alpOringinspect .inspectrow {order:-1;padding:0 0 14px;margin:0 0 12px;border:0;border-bottom:1px solid var(--edge)}
+      #alpOringparts button {width:45px;height:38px}
+      #alpOringparts>div {min-height:45px}
+      #alpOringparts {display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:1px 25px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="41" height="36" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 29 17 4 32 29Z M22 12 29 5 42 29H32M11 14 16 17 20 13 25 17"/></svg>
+      <h1>Alpine <span>O-ring</span></h1>
+    </div>
+    <div class="spec"><b>__PRINTS__ PETG parts</b> <span>·</span> 1 × #6-32 × 3/8 in screw <span>·</span> 1 hex nut <span>·</span> 1 × __RING_SIZE__ O-ring</div>
+  </header>
+  <main>
+    <aside id="inspector"><h2>MOTION</h2><h2>INSPECT PARTS</h2><div id="alpOringparts"></div></aside>
+    <div id="alpOringinspect">
+  <style>
+    #alpOringinspect {font-variant-numeric:tabular-nums;container-type:inline-size}
+    #alpOringinspect .alpOringview {position:relative;isolation:isolate;overflow:hidden;margin-block:10px;border-radius:15px;background:radial-gradient(ellipse at 42% 34%,var(--background),color-mix(in srgb,var(--foreground) 5%,var(--background)));height:clamp(330px,65cqw,480px)}
+    #alpOringinspect canvas {width:100%;height:100%;display:block;touch-action:none;user-select:none;cursor:grab;outline-offset:-3px}
+    #alpOringinspect canvas:active {cursor:grabbing}
+    #alpOringinspect .scale {pointer-events:none;position:absolute;left:15px;bottom:16px;display:grid;justify-items:center;gap:2px;color:var(--muted-foreground);font-size:12px}
+    #alpOringinspect .scale b {height:6px;border:1px solid currentColor;border-top:0}
+    #alpOringinspect .version {position:absolute;top:12px;transform:translateX(-50%);font-size:13px;pointer-events:none;text-align:center;white-space:nowrap;color:var(--foreground)}
+    #alpOringinspect .version span {display:block;color:var(--muted-foreground);font-size:12px}
+    #alpOringinspect .inspectrow {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:2.2em;margin-bottom:10px}
+    #alpOringinspect .leg {display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+    #alpOringinspect .leg i {display:inline-block;width:.82em;height:.82em;border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--foreground) 20%,transparent)}
+    #alpOringinspect .leg strong {font-weight:500}
+    #alpOringinspect [hidden] {display:none!important}
+    #alpOringinspect .sliders {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px 24px}
+    #alpOringinspect .press {user-select:none;-webkit-user-select:none;touch-action:none}
+    #alpOringinspect .pressgroup {display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+    #alpOringinspect .sliders span {display:flex;justify-content:space-between;gap:8px}
+    #alpOringinspect .sliders output {color:var(--muted-foreground)}
+    #alpOringinspect .alpOringlegend {padding-top:7px;display:flex;gap:4px 20px;flex-wrap:wrap}
+    @container (max-width:560px) {
+      #alpOringinspect .sliders {grid-template-columns:1fr}
+      #alpOringinspect .alpOringview {height:clamp(304px,104cqw,370px)}
+      #alpOringinspect .inspectrow {min-height:3.4em}
+    }
+  </style>
+  <div class="viz-row" role="group" aria-label="Inspection views">
+    <button class="btn" type="button" data-pose="assembly" aria-pressed="true">3D view</button>
+    <button class="btn" type="button" data-pose="inside" aria-pressed="false">Inside</button>
+    <button class="btn" type="button" data-pose="compare" aria-pressed="false">Compare</button>
+    <button class="btn" type="button" data-pose="edge" aria-pressed="false">Edge</button>
+    <button class="btn" type="button" data-pose="section" aria-pressed="false">Axle cut</button>
+    <button class="btn" type="button" data-pose="end" aria-pressed="false">Dimensions</button>
+  </div>
+  <div class="alpOringview">
+    <canvas aria-label="Alpine keychain with two squeeze grips and a rubber O-ring return. Drag to orbit or tap any visible part."></canvas>
+    <div class="version old" hidden>Single<span>PETG spiral</span></div>
+    <div class="version new" hidden>O-ring<span>__RING_SIZE__</span></div>
+    <div class="scale" aria-hidden="true"><span></span><b></b></div>
+  </div>
+  <div class="inspectrow">
+    <div class="leg" aria-live="polite"><i hidden></i><strong></strong><span class="text-small text-muted"></span></div>
+    <div class="viz-row" id="alpOringactions" hidden>
+      <button type="button" data-action="solo" class="btn">Isolate</button>
+      <button type="button" data-action="clear" class="btn btn-ghost" aria-label="Clear selection">Clear</button>
+    </div>
+  </div>
+  <div class="sliders">
+    <div class="pressgroup" role="group" aria-label="Hold to squeeze, release to open">
+      <button class="btn press" type="button" data-hold="L" aria-pressed="false">Left</button>
+      <button class="btn btn-primary press" type="button" data-hold="Both" aria-pressed="false">Squeeze both</button>
+      <button class="btn press" type="button" data-hold="R" aria-pressed="false">Right</button>
+    </div>
+    <label class="form-label"><span>Inspect stroke <output for="alpOringangle">0%</output></span>
+      <input class="form-range" id="alpOringangle" type="range" min="0" max="100" step="1" value="0" aria-label="Set both side grips to a percentage of their travel">
+    </label>
+  </div>
+  <div class="text-small text-muted alpOringlegend"><span>Hold a grip to squeeze</span><span>Drag to rotate</span><span>O-ring shown in red</span><span>Simulated return</span></div>
+  <script type="application/octet-stream" id="alpOringmesh">__CAD_BINARY__</script>
+  <script type="application/octet-stream" id="alpOringprevious">__SINGLE__</script>
+  <script>
+  (async()=>{
+    'use strict';
+    const root=document.getElementById('alpOringinspect'), q=s=>root.querySelector(s);
+    const canvas=q('canvas'), ctx=canvas.getContext('2d',{alpha:true}), stage=q('.alpOringview');
+    const turn=q('#alpOringangle'),buttons=Array.from(root.querySelectorAll('[data-pose]'));
+    const rad=Math.PI/180, clamp=(x,l=0,h=1)=>Math.min(h,Math.max(l,x));
+    const pose={assembly:[-37,16],edge:[90,0],compare:[7,4],inside:[9,6],section:[90,0],end:[0,0]};
+    const descriptions={
+      'Frame':'Rear frame · keyring eye and grip stops',
+      'Round-head screw':'#6-32 × 3/8 in · 9.525 mm under the head',
+      'Hex nut':'7.94 mm across flats · 2.90 mm thick',
+      'Axle half':'Printed PETG · recessed hardware',
+      'Inner lobe':'Moves with the opposite outer lobe',
+      'Outer lobe':'Paired with the inner lobe on the opposite face',
+      'O-ring':'Black rubber · __RING_SIZE__',
+    };
+    const state={mode:'assembly',yaw:pose.assembly[0],pitch:pose.assembly[1],zoom:1,panX:0,panY:0,left:0,right:0,pick:-1,solo:false};
+    const motion=__MOTION__;
+
+    const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+    function decode(raw) {
+    const metaLength=new DataView(raw.buffer,raw.byteOffset).getUint32(0,true);
+    const doc=JSON.parse(new TextDecoder().decode(raw.subarray(4,4+metaLength)));
+    function attribute(id){
+      const {offset,size,role,origin}=doc.accessors[id];
+      const start=raw.byteOffset+4+metaLength+offset;
+      if(role==='INDEX')return new Uint16Array(raw.buffer,start,size);
+      const out=new Float32Array(size);
+      if(role==='POSITION'){
+        const a=new Int16Array(raw.buffer,start,size);
+        for(let i=0;i<size;i++)out[i]=(a[i]+origin[i%3])*1e-6;
+      }else{
+        const a=new Int8Array(raw.buffer,start,size);
+        for(let i=0;i<size;i+=3){
+          const inv=1/(Math.hypot(a[i],a[i+1],a[i+2])||1);
+          out[i]=a[i]*inv;out[i+1]=a[i+1]*inv;out[i+2]=a[i+2]*inv;
+        }
+      }
+      return out;
+    }
+    const srgb=x=>Math.round(255*(x<.0031308?12.92*x:1.055*Math.pow(x,1/2.4)-.055));
+    const parts=doc.meshes.map((mesh,id)=>{
+      const prim=mesh.primitives[0], mat=doc.materials[prim.material];
+      const p=attribute(prim.attributes.POSITION).map(x=>1000*x);
+      return {id, name:mesh.name, role:mat.name, side:/ - (left|rear)$/.test(mesh.name)?-1:1,
+              base:mat.pbrMetallicRoughness.baseColorFactor.slice(0,3).map(srgb),
+              metal:mat.pbrMetallicRoughness.metallicFactor>.5, p,
+              n:attribute(prim.attributes.NORMAL),f:attribute(prim.indices),
+              tmp:new Float32Array(p.length/3*6)};
+    });
+    return {doc,parts};
+    }
+    const {parts}=decode(bytes(q('#alpOringmesh').textContent.trim()));
+    const ring={id:parts.length,name:'O-ring',role:'O-ring',side:1,base:motion.ring.color,metal:false};
+    parts.push(ring);
+    // The rubber follows the outside tangents of two moving pegs and the axle.
+    // The peg arcs run counterclockwise from the right grip to the left grip.
+    function updateRing(left,right){
+      if(left===ring.left&&right===ring.right)return;
+      ring.left=left;ring.right=right;
+      const {distance,axle,peg,angle,diameter,cord,steps}=motion.ring;
+      const a=(angle-right)*rad,b=(180-angle+left)*rad;
+      const alpha=Math.acos((axle-peg)/distance);
+      const start=a-alpha,middle=(a+b)/2,end=b+alpha;
+      const tau=2*Math.PI;
+      const straight=2*distance*(Math.sin(alpha)+Math.sin((b-a)/2));
+      const perimeter=straight+peg*(end-start)+axle*(tau-end+start);
+      // At constant volume, the section radius falls as 1/sqrt(stretch).
+      // Offset all three contact arcs by that radius and solve for stretch.
+      const relaxed=Math.PI*(diameter+cord);
+      let ratio=1;
+      for(let k=0;k<14;k++)ratio=(perimeter+Math.PI*cord/Math.sqrt(ratio))/relaxed;
+      const radius=cord/(2*Math.sqrt(ratio));
+      ring.stretch=ratio-1;ring.radius=radius;
+      const path=[];
+      function arc(x,y,r,from,to,n){
+        // Match the CAD mesh's micron offset for the chords of the inner wall.
+        const reach=r+radius+.001;
+        for(let j=0;j<=n;j++){
+          const t=from+(to-from)*j/n,nx=Math.cos(t),ny=Math.sin(t);
+          path.push([x+reach*nx,y+reach*ny,nx,ny]);
+        }
+      }
+      arc(distance*Math.cos(a),distance*Math.sin(a),peg,start,middle,steps[0]);
+      arc(distance*Math.cos(b),distance*Math.sin(b),peg,middle,end,steps[1]);
+      arc(0,0,axle,end,start+tau,steps[2]);
+      sweepRing(path,radius);
+    }
+    // Each station contains a center point and its outward in-plane normal.
+    // Connect equal angular samples of adjacent circular sections, closing
+    // both the cross section and the path without duplicating the seams.
+    function sweepRing(path,radius){
+      const {z,sections}=motion.ring,count=path.length*sections;
+      if(!ring.p||ring.p.length!==count*3){
+        ring.p=new Float32Array(count*3);ring.n=new Float32Array(count*3);
+        ring.tmp=new Float32Array(count*6);ring.f=new Uint32Array(count*6);
+        for(let i=0,k=0;i<path.length;i++)for(let j=0;j<sections;j++){
+          const a=i*sections+j,b=(a+sections)%count,d=i*sections+(j+1)%sections,c=(d+sections)%count;
+          ring.f[k++]=a;ring.f[k++]=b;ring.f[k++]=c;
+          ring.f[k++]=a;ring.f[k++]=c;ring.f[k++]=d;
+        }
+      }
+      let k=0;
+      for(const [x,y,nx,ny] of path){
+        for(let j=0;j<sections;j++){
+          const t=2*Math.PI*j/sections,c=Math.cos(t),s=Math.sin(t);
+          ring.p[k]=x+radius*nx*c;ring.n[k++]=nx*c;
+          ring.p[k]=y+radius*ny*c;ring.n[k++]=ny*c;
+          ring.p[k]=z+radius*s;ring.n[k++]=s;
+        }
+      }
+    }
+    // Only the optional Single reference requires stream decompression. The new
+    // mechanism still works on older browsers without DecompressionStream.
+    const all=parts.slice();
+    if(typeof DecompressionStream==='function'){
+      const archive=new Blob([bytes(q('#alpOringprevious').textContent.trim())]);
+      const stream=archive.stream().pipeThrough(new DecompressionStream('deflate'));
+      const previous=decode(new Uint8Array(await new Response(stream).arrayBuffer()));
+      for(const part of previous.parts){
+        part.prior=true;part.id=all.length;all.push(part);
+      }
+    }else{
+      q('[data-pose=compare]').hidden=true;delete pose.compare;
+    }
+    const swatches=[];
+    for(const part of all){
+      let i=swatches.findIndex(p=>p.metal===part.metal&&p.base.every((v,k)=>v===part.base[k]));
+      if(i<0)i=swatches.push(part)-1;
+      part.mat=i;
+    }
+    // Orthographic rasterization with a depth buffer and part IDs. Software rendering
+    // keeps the same interactive model available on devices without a GPU context.
+    const work=document.createElement('canvas'), back=work.getContext('2d');
+    let W=0,H=0,frame,depth,ids,normals,rgba,ratio=1,scale=1;
+    let dark=false,panels=[],capColors=[];
+    const rgb=(r,g,b)=>(255<<24)|(clamp(b,0,255)<<16)|(clamp(g,0,255)<<8)|clamp(r,0,255);
+    const mix=(col,amt,add=0)=>rgb((col&255)*amt+add,((col>>8)&255)*amt+add,((col>>16)&255)*amt+add);
+    function buildPalette(){
+      const probe=q('.scale');
+      probe.style.color='var(--foreground)';
+      const ink=getComputedStyle(probe).color.match(/[0-9.]+/g).map(Number);
+      probe.style.color='';
+      dark=ink[0]+ink[1]+ink[2]>385;
+      panels=swatches.map((part,index)=>{
+        const [r,g,b]=part.base;
+        const lut=new Uint32Array(65536);
+        capColors[index]=rgb(r*.88+28,g*.88+28,b*.88+28);
+        for(let i=0;i<65536;i++){
+          const x=((i&255)-127.5)/127.5, y=((i>>8)-127.5)/127.5;
+          const z=Math.sqrt(Math.max(0,1-x*x-y*y)),rim=Math.pow(1-z,3);
+          const key=clamp(-.47*x+.74*y+.48*z), fill=clamp(.81*x+.39*y+.32*z);
+          const sat=clamp(-.27*x+.42*y+.866*z);
+          const high=clamp(.53*x+.34*y+.775*z);
+          let k=.59+.51*key+.17*fill+.045*y+(dark?.18:0);
+          let glint=17*Math.pow(sat,20)+10*Math.pow(high,28)+rim*(dark?46:27)+(dark?16:4);
+          if(part.metal){
+            const sky=2*y*z,wall=2*x*z;
+            const strip=Math.exp(-Math.pow((sky-.49)/.20,2));
+            const pool=Math.exp(-Math.pow((wall+.5)/.28,2));
+            k=.59+.25*key+.13*fill+.17*sky+.10*Math.sin(6*sky)+.06*wall+(dark?.08:0);
+            glint=68*strip+45*pool+29*Math.pow(sat,26)+rim*74+6;
+          }
+          lut[i]=rgb(r*k+glint,g*k+glint,b*k+glint);
+        }
+        return lut;
+      });
+    }
+    const interpolate=(a,b,t)=>a+(b-a)*t;
+    function reach(deg){
+      const lo=Math.floor(deg),hi=Math.min(lo+1,motion.max);
+      return interpolate(motion.reach[lo],motion.reach[hi],deg-lo);
+    }
+    // The comparison reuses the Single design's spring and its rotating hub.
+    function tangent(xy,i,stride){
+      const a=Math.max(i-2,0),b=Math.min(i+2,stride-2);
+      return Math.atan2(xy[b+1]-xy[a+1],xy[b]-xy[a]);
+    }
+    const beam=motion.single;
+    beam.paths=new Int16Array(bytes(beam.xy).buffer);
+    beam.stride=beam.paths.length/(beam.max+1);
+    for(const part of all.filter(p=>p.role==='Spiral spring')){
+      part.bind=new Uint16Array(bytes(beam.bind[part.side]).buffer);
+      part.rest=part.p.slice();part.norm=part.n.slice();part.deg=0;
+    }
+    function flex(part,deg){
+      if(part.deg===deg)return;
+      part.deg=deg;
+      const {paths,stride,max}=beam,tip=stride/2+1;
+      const lo=Math.floor(deg),hi=Math.min(lo+1,max);
+      const xy=new Float64Array(stride),co=new Float64Array(tip+1),si=new Float64Array(tip+1);
+      for(let i=0;i<stride;i++)xy[i]=interpolate(paths[lo*stride+i],paths[hi*stride+i],deg-lo);
+      for(let i=0,k=1;i<stride;i+=2,k++){
+        const d=tangent(xy,i,stride)-tangent(paths,i,stride);
+        co[k]=Math.cos(d);si[k]=Math.sin(d);
+      }
+      co[tip]=Math.cos(-deg*rad);si[tip]=Math.sin(-deg*rad);
+      for(let i=0,k=0;i<part.p.length;i+=3,k++){
+        const slot=part.bind[k];if(!slot)continue;
+        const j=2*(slot-1),c=co[slot],s=si[slot],unit=slot===tip?0:.001;
+        const x=part.rest[i]*part.side-(unit?paths[j]*unit:0);
+        const y=part.rest[i+1]-(unit?paths[j+1]*unit:0);
+        const nx=part.norm[i]*part.side,ny=part.norm[i+1];
+        part.p[i]=part.side*((unit?xy[j]*unit:0)+x*c-y*s);
+        part.p[i+1]=(unit?xy[j+1]*unit:0)+x*s+y*c;
+        part.n[i]=part.side*(nx*c-ny*s);part.n[i+1]=nx*s+ny*c;
+      }
+    }
+    function allocate(w,h){
+      if(W===w && H===h)return;
+      W=work.width=w;H=work.height=h;
+      frame=back.createImageData(W,H);rgba=new Uint32Array(frame.data.buffer);
+      depth=new Float32Array(W*H);ids=new Uint8Array(W*H);normals=new Uint16Array(W*H);
+    }
+    let rzX,rxX,ryX,zeroX,zeroY;
+    // Cut faces use the actual triangle/plane intersections. Use even-odd row
+    // pairs so that through holes, gaps between coils and nut slots stay open.
+    function cutEdge(m,a,b,c,rows){
+      const s=m[a+5]/(m[a+5]-m[b+5]),t=m[a+5]/(m[a+5]-m[c+5]);
+      let x=m[a]+s*(m[b]-m[a]),y=m[a+1]+s*(m[b+1]-m[a+1]);
+      let u=m[a]+t*(m[c]-m[a]),v=m[a+1]+t*(m[c+1]-m[a+1]);
+      if(y>v){[x,u]=[u,x];[y,v]=[v,y]}
+      if(v-y<1e-8)return;
+      const slope=(u-x)/(v-y);
+      for(let j=Math.max(0,Math.ceil(y));j<Math.min(H,Math.ceil(v));j++)
+        (rows[j]||(rows[j]=[])).push(x+(j-y)*slope);
+    }
+    function raster(part,cut){
+      const m=part.tmp, idx=part.f, id=part.id+1;
+      const rows=cut&&cut.z>1e-5?[]:null;
+      for(let i=0;i<idx.length;i+=3){
+        const a=idx[i]*6,b=idx[i+1]*6,c=idx[i+2]*6;
+        const negA=m[a+5]<=0,negB=m[b+5]<=0,negC=m[c+5]<=0;
+        if(cut){
+          if(!negA&&!negB&&!negC)continue;
+          if(rows && (negA!==negB || negB!==negC)){
+            if(negA===negB)cutEdge(m,c,a,b,rows);
+            else if(negA===negC)cutEdge(m,b,a,c,rows);
+            else cutEdge(m,a,b,c,rows);
+          }
+        }
+        const ax=m[a],ay=m[a+1],bx=m[b],by=m[b+1],cx=m[c],cy=m[c+1];
+        const dx1=bx-ax,dx2=cx-ax,dy1=by-ay,dy2=cy-ay;
+        const area=dx1*dy2-dy1*dx2;
+        if(area>=-1e-7)continue;
+        const top=Math.max(0,Math.ceil(Math.min(ay,by,cy))),bottom=Math.min(H-1,Math.floor(Math.max(ay,by,cy)));
+        if(top>bottom)continue;
+        const du=dy2/area,dv=-dy1/area,uy=-dx2/area,vy=dx1/area;
+        const z0=m[a+2],dz1=m[b+2]-z0,dz2=m[c+2]-z0;
+        const nx=m[a+3],ny=m[a+4],nx1=m[b+3]-nx,nx2=m[c+3]-nx,ny1=m[b+4]-ny,ny2=m[c+4]-ny;
+        const wx=m[a+5],wx1=m[b+5]-wx,wx2=m[c+5]-wx;
+        const cutThis=cut&&!(negA&&negB&&negC);
+        for(let j=top;j<=bottom;j++){
+          let left=1e15,right=-1e15;
+          if((ay<=j && by>j)||(by<=j && ay>j))left=right=ax+(j-ay)*dx1/dy1;
+          if((ay<=j && cy>j)||(cy<=j && ay>j)){
+            const x=ax+(j-ay)*dx2/dy2;left=Math.min(left,x);right=Math.max(right,x);
+          }
+          if((by<=j && cy>j)||(cy<=j && by>j)){
+            const x=bx+(j-by)*(cx-bx)/(cy-by);left=Math.min(left,x);right=Math.max(right,x);
+          }
+          const x0=Math.max(0,Math.ceil(left-1e-6)),x1=Math.min(W-1,Math.floor(right+1e-6));
+          let u=(x0-ax)*du+(j-ay)*uy,v=(x0-ax)*dv+(j-ay)*vy;
+          for(let x=x0,pos=j*W+x;x<=x1;x++,pos++,u+=du,v+=dv){
+            if(cutThis && wx+wx1*u+wx2*v>0)continue;
+            const z=z0+u*dz1+v*dz2;
+            if(z<=depth[pos])continue;
+            depth[pos]=z;ids[pos]=id;
+            normals[pos]=((128+nx+u*nx1+v*nx2)|0)|(((128+ny+u*ny1+v*ny2)|0)<<8);
+          }
+        }
+      }
+      if(rows)for(let j=0;j<rows.length;j++){
+        const row=rows[j];if(!row)continue;
+        row.sort((a,b)=>a-b);
+        for(let u=0;u+1<row.length;u+=2){
+          const end=Math.min(W,Math.ceil(row[u+1]));
+          for(let x=Math.max(0,Math.ceil(row[u]));x<end;x++){
+            const at=j*W+x,z=(cut.offset*scale-cut.x*(x-zeroX)+cut.y*(j-zeroY))/cut.z;
+            if(z<=depth[at])continue;
+            depth[at]=z;ids[at]=id+32;
+          }
+        }
+      }
+    }
+    function shade(fast){
+      const lw=Math.max(1,Math.round(ratio*.68)),dy=W*lw;
+      const probes=[],r=Math.max(3,Math.min(scale*1.95,ratio*28));
+      if(!fast)for(let j=0;j<18;j++){
+        const d=r*(.07+.93*(j+.5)/18)**1.75+1;
+        probes.push(Math.round(Math.cos(2.4*j)*d)+W*Math.round(Math.sin(2.4*j)*d),d);
+      }
+      const stripe=ratio*7.4,selected=state.pick+1;
+      for(let j=0,at=0;j<H;j++)for(let x=0;x<W;x++,at++){
+        const val=ids[at];
+        if(!val){rgba[at]=0;continue}
+        const id=val&31,mat=all[id-1].mat,cap=val>31;
+        let col=cap?capColors[mat]:panels[mat][normals[at]];
+        const z=depth[at];
+        const edge=ids[at-lw]!==val||ids[at+lw]!==val||ids[at-dy]!==val||ids[at+dy]!==val;
+        let ao=0;
+        if(!fast){
+          for(let k=0;k<probes.length;k+=2){
+            const dz=depth[at+probes[k]]-z,d=probes[k+1];
+            if(dz>.48*d&&dz<r*2.8)ao+=Math.min(1,(dz/d-.48)*1.4)*(1-dz/(r*2.8));
+          }
+        }
+        let f=1-.044*ao;
+        if(cap && ((x+j*.74)%stripe)<ratio*.7)f*=.79;
+        if(edge)f*=cap?.58:.80;
+        if(selected && !state.solo){
+          if(selected===id){
+            f*=1.08;
+            if(edge){rgba[at]=dark?rgb(255,221,128):rgb(19,82,93);continue}
+          }else f*=.78;
+        }
+        rgba[at]=mix(col,f,selected===id&&!state.solo?8:0);
+      }
+    }
+    // Each grip drives an outer blade on one face and an inner blade on the other.
+    function drivenBy(part){
+      if(part.role==='Outer lobe')return part.side>0?'L':'R';
+      if(part.role==='Inner lobe')return part.side>0?'R':'L';
+      return null;
+    }
+    function inView(part){
+      if((state.mode!=='inside'&&state.mode!=='compare')||part.side<0)return true;
+      if(!part.prior&&part.role==='Inner lobe')return true;
+      return !drivenBy(part)&&part.role!=='Round-head screw'&&part.role!=='Axle half';
+    }
+    function dimLine(x,y,angle,pixels,mm){
+      ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+      const label=mm.toFixed(1)+' mm', color=getComputedStyle(q('.scale')).color;
+      ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=1;
+      ctx.font='500 13px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      const pad=ctx.measureText(label).width*.5+8;
+      ctx.fillText(label,0,0);
+      ctx.beginPath();
+      for(const sign of [-1,1]){
+        const end=sign*pixels*.5;
+        ctx.moveTo(sign*pad,0);ctx.lineTo(end,0);
+        ctx.moveTo(end,-4);ctx.lineTo(end,6);
+        ctx.moveTo(end-sign*5,-2);ctx.lineTo(end,0);ctx.lineTo(end-sign*5,2);
+      }
+      ctx.stroke();ctx.restore();
+    }
+    function render(fast){
+      const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+      ratio=fast?Math.min(1,Math.sqrt(290000/(w*h))):Math.min(2.5,Math.sqrt(2350000/(w*h)));
+      allocate(Math.round(w*ratio),Math.round(h*ratio));
+      const targetPx=Math.min(2.5,Math.max(1.5,window.devicePixelRatio||1));
+      if(canvas.width!==Math.round(w*targetPx)||canvas.height!==Math.round(h*targetPx)){
+        canvas.width=Math.round(w*targetPx);canvas.height=Math.round(h*targetPx);
+      }
+      const cut=state.mode==='section'&&!state.solo;
+      const yaw=state.yaw*rad,tilt=state.pitch*rad,cs=Math.cos(yaw),sn=Math.sin(yaw),cp=Math.cos(tilt),sp=Math.sin(tilt);
+      rxX=cs;ryX=-sn*sp;rzX=sn*cp;
+      let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+      let edgeL=Infinity,edgeR=-Infinity,edgeTop=-Infinity,edgeBottom=Infinity;
+      const sizing=state.mode==='end'&&!state.solo;
+      const measure=sizing&&Math.abs(1-cs)<1e-7&&Math.abs(sp)<1e-7&&state.zoom===1&&state.panX===0&&state.panY===0;
+      const compare=state.mode==='compare'&&!state.solo;
+      // Slice the O-ring design just above the cord. This keeps both working
+      // peg sections, the support rails and the bottom of the axle groove.
+      const inside=(state.mode==='inside'||compare)&&!state.solo;
+      const ringPlane={x:-sn,y:-cs*sp,z:cs*cp,offset:motion.ring.z+motion.ring.cord/2};
+      const axlePlane={x:rxX,y:ryX,z:rzX,offset:.001};
+      let oldMin=Infinity,oldMax=-Infinity;
+      const visible=state.solo?[parts[state.pick]]:(compare?all:parts).filter(inView);
+      updateRing(state.left,state.right);
+      for(const part of visible){
+        if(part.bind)flex(part,state.left+state.right);
+        const slicing=inside&&!part.prior;
+        const frontInner=slicing&&part.role==='Inner lobe'&&part.side>0;
+        // Rotate the complete deformed spring by +left. Its hub follows the
+        // left grip, while the outer tab ends up at left-(left+right)=-right.
+        const drive=part.bind?'L':drivenBy(part);
+        const angle=rad*(drive==='L'?state.left:drive==='R'?-state.right:0);
+        const c=Math.cos(angle),s=Math.sin(angle),p=part.p,n=part.n,m=part.tmp;
+        for(let i=0,a=0;i<p.length;i+=3,a+=6){
+          const x=p[i]*c-p[i+1]*s, y=p[i]*s+p[i+1]*c, z=p[i+2];
+          if(measure){
+            edgeL=Math.min(edgeL,x);edgeR=Math.max(edgeR,x);
+            edgeBottom=Math.min(edgeBottom,y);edgeTop=Math.max(edgeTop,y);
+          }
+          const right=cs*x-sn*z,front=sn*x+cs*z,up=cp*y-sp*front,dep=sp*y+cp*front;
+          m[a]=right;m[a+1]=up;m[a+2]=dep;
+          m[a+5]=slicing?z-ringPlane.offset:x-axlePlane.offset;
+          // Suppress the detached front paddle below the two contact regions.
+          if(frontInner&&p[i+1]<-11)m[a+5]=1;
+          const nx=n[i]*c-n[i+1]*s,ny=n[i]*s+n[i+1]*c,nz=n[i+2];
+          m[a+3]=127*(cs*nx-sn*nz);m[a+4]=127*(cp*ny-sp*(sn*nx+cs*nz));
+          if(slicing&&m[a+5]>0)continue;
+          const xr=state.solo?right:cs*p[i]-sn*z;
+          const yr=state.solo?up:cp*p[i+1]-sp*(sn*p[i]+cs*z);
+          if(part.prior){oldMin=Math.min(oldMin,xr);oldMax=Math.max(oldMax,xr)}
+          else{xmin=Math.min(xmin,xr);xmax=Math.max(xmax,xr)}
+          ymin=Math.min(ymin,yr);ymax=Math.max(ymax,yr);
+        }
+      }
+      if(cut){xmin=-11;xmax=11;ymin=-15;ymax=15}
+      // Match the pivot height and preserve both models' physical scale.
+      const shift=compare?xmin-oldMax-9:0,newCenter=(xmin+xmax)/2;
+      if(compare)xmin=oldMin+shift;
+      const xspan=xmax-xmin,yspan=ymax-ymin;
+      const margin=(compare?36:sizing?20:0)*ratio;
+      scale=Math.min((W-(sizing?60:20)*ratio)*.92/xspan,(H-18*ratio-margin*2)*.91/yspan)*state.zoom;
+      zeroX=(.5+state.panX)*W-(xmin+xmax)*.5*scale;
+      zeroY=(.5+state.panY)*H+(ymin+ymax)*.5*scale;
+      const oldTag=q('.version.old'),newTag=q('.version.new');
+      oldTag.hidden=newTag.hidden=!compare||state.zoom>1.05||Math.abs(state.panX)>.03||Math.abs(state.panY)>.03;
+      if(compare){
+        oldTag.style.left=(zeroX+((oldMin+oldMax)*.5+shift)*scale)/ratio+'px';
+        newTag.style.left=(zeroX+newCenter*scale)/ratio+'px';
+      }
+      depth.fill(-1e8);ids.fill(0);
+      for(const part of visible){
+        const m=part.tmp;
+        for(let i=0;i<m.length;i+=6){
+          m[i]=zeroX+(m[i]+(part.prior?shift:0))*scale;m[i+1]=zeroY-m[i+1]*scale;m[i+2]*=scale;
+        }
+        raster(part,cut?axlePlane:inside&&!part.prior?ringPlane:null);
+      }
+      shade(fast);
+      back.putImageData(frame,0,0);
+      ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.clearRect(0,0,w,h);
+      const px=scale/ratio;
+      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+      ctx.drawImage(work,0,0,w,h);
+      q('.scale').hidden=measure;
+      if(measure){
+        const centerX=zeroX/ratio+(edgeL+edgeR)*px*.5;
+        const centerY=zeroY/ratio-(edgeTop+edgeBottom)*px*.5;
+        const width=edgeR-edgeL,height=edgeTop-edgeBottom;
+        const x0=centerX-px*width/2,x1=centerX+px*width/2;
+        const y0=centerY-px*height/2,y1=centerY+px*height/2;
+        ctx.save();ctx.globalAlpha=.43;ctx.strokeStyle=getComputedStyle(q('.scale')).color;
+        ctx.setLineDash([3,5]);ctx.lineWidth=.9;ctx.strokeRect(x0,y0,x1-x0,y1-y0);ctx.restore();
+        dimLine(centerX,y0-20,0,width*px,width);
+        dimLine(x1+20,centerY,-Math.PI/2,height*px,height);
+      }
+      const ruler=[20,10,5,2,1,.5,.2].find(x=>x*px<=Math.min(91,w*.2))||.1;
+      q('.scale span').textContent=ruler+' mm';q('.scale b').style.width=(ruler*px)+'px';
+    }
+    let raf=0,settle=0,saveTimer=0,animation=0;
+    const hideSolo=()=>{state.solo=false;state.pick=-1};
+    const fit=()=>{state.zoom=1;state.panX=state.panY=0};
+    function ui(){
+      const p=parts[state.pick],section=state.mode==='section';
+      const mean=(state.left+state.right)/2;
+      turn.value=Math.round(100*mean/motion.max);
+      q('output[for=alpOringangle]').textContent=turn.value+'%';
+      q('#alpOringactions').hidden=!p;
+      q('[data-action=solo]').textContent=state.solo?'Show all':'Isolate';
+      q('.leg i').hidden=!p;
+      if(p)q('.leg i').style.backgroundColor='rgb('+p.base.join(',')+')';
+      for(const b of buttons)b.setAttribute('aria-pressed',String(!state.solo&&state.mode===b.dataset.pose));
+      const span=reach(state.left)+reach(state.right);
+      const angles='Left '+Math.round(state.left)+'° · Right '+Math.round(state.right)+'°';
+      updateRing(state.left,state.right);
+      const stretch='O-ring stretch '+(100*ring.stretch).toFixed(1)+'%';
+      const detail=p?[p===ring?stretch:p.name.replace(' - ',' · '),descriptions[p.role]]:section?
+        ['Axle section','Single screw · recessed nut']:
+        state.mode==='compare'?[stretch,'Same scale · '+angles]:
+        state.mode==='edge'?['__THICKNESS__ mm thick',angles]:
+        state.mode==='end'?['Lobe span '+span.toFixed(2)+' mm',angles]:
+        [stretch,angles];
+      if(q('.leg strong').textContent!==detail[0])q('.leg strong').textContent=detail[0];
+      if(q('.leg span').textContent!==detail[1])q('.leg span').textContent=detail[1];
+      if(partMenu)for(const b of partMenu.querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.piece)===state.pick));
+    }
+    function update(fast=true){
+      ui();clearTimeout(settle);
+      if(raf)cancelAnimationFrame(raf);
+      raf=requestAnimationFrame(()=>{raf=0;render(fast)});
+      if(fast)settle=setTimeout(()=>{if(!animation)update(false)},145);
+    }
+    function save(){
+      if(animation)return;
+      const {mode,left,right,pick,solo,yaw,pitch,zoom,panX,panY}=state;
+      const selected=parts[pick]?.name||null;
+      window.openai?.setWidgetState?.({modelContent:{mode,left,right,selected,solo},privateContent:{yaw,pitch,zoom,panX,panY}}).catch(()=>{});
+    }
+    function restore(value){
+      const m=value?.modelContent||{},v=value?.privateContent||{};
+      const num=(value,d,lo,hi)=>Number.isFinite(value)?clamp(value,lo,hi):d;
+      const mode=Object.hasOwn(pose,m.mode)?m.mode:(partMenu?'assembly':'inside'), p=pose[mode];
+      const pick=parts.findIndex(part=>part.name===m.selected);
+      Object.assign(state,{mode,pick,solo:pick>=0&&!!m.solo,
+         left:num(m.left,0,0,motion.max),right:num(m.right,0,0,motion.max),
+         yaw:num(v.yaw,p[0],-360,360),pitch:num(v.pitch,p[1],-90,90),
+         zoom:num(v.zoom,1,.5,6),panX:num(v.panX,0,-3,3),panY:num(v.panY,0,-3,3)});
+      update(false);
+    }
+    function stop(){if(animation)cancelAnimationFrame(animation);animation=0}
+    function preset(mode,pick=-1){
+      stop();clearTimeout(saveTimer);
+      const before={...state}, [yaw,pitch]=pose[mode];
+      hideSolo();state.mode=mode;state.pick=pick;
+      const delta=((yaw-before.yaw+540)%360)-180;
+      const dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:290;
+      const start=performance.now();
+      function tick(now){
+        const time=dur?clamp((now-start)/dur):1,k=time*time*(3-2*time);
+        for(const [key,target] of [['pitch',pitch],['zoom',1],['panX',0],['panY',0]])
+          state[key]=before[key]+(target-before[key])*k;
+        state.yaw=before.yaw+delta*k;
+        if(time<1){update();animation=requestAnimationFrame(tick)}
+        else{animation=0;state.yaw=yaw;fit();update(false);save()}
+      }
+      animation=requestAnimationFrame(tick);
+    }
+    for(const b of buttons)b.addEventListener('click',()=>preset(b.dataset.pose));
+    const held=new Map(), presses=Array.from(root.querySelectorAll('[data-hold]'));
+    let motionFrame=0;
+    const heldAt=new Map(),tapTimers=new Map();
+    function actuate(){
+      cancelAnimationFrame(motionFrame);
+      const down=Array.from(held.values()),start=performance.now();
+      const toL=down.includes('Both')||down.includes('L')?motion.max:0;
+      const toR=down.includes('Both')||down.includes('R')?motion.max:0;
+      const a=state.left,b=state.right;
+      for(const btn of presses)btn.setAttribute('aria-pressed',String(down.includes(btn.dataset.hold)));
+      const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:(down.length?280:360);
+      function tick(time){
+        const t=duration?clamp((time-start)/duration):1;
+        const k=down.length?t*t*(3-2*t):1-(1-t)**3*(1+3*t);
+        state.left=interpolate(a,toL,k);state.right=interpolate(b,toR,k);
+        if(t<1){update();motionFrame=requestAnimationFrame(tick)}
+        else{motionFrame=0;update(false);if(!held.size)save()}
+      }
+      motionFrame=requestAnimationFrame(tick);
+    }
+    function press(key,which){
+      stop();clearTimeout(saveTimer);
+      clearTimeout(tapTimers.get(key));tapTimers.delete(key);heldAt.set(key,performance.now());
+      if(state.solo)fit();
+      hideSolo();held.set(key,which);actuate();
+    }
+    function release(key,allowTap=false){
+      if(!held.has(key)||tapTimers.has(key))return;
+      const dt=performance.now()-heldAt.get(key);
+      if(allowTap&&dt<145){
+        tapTimers.set(key,setTimeout(()=>{tapTimers.delete(key);release(key)},340-dt));
+        return;
+      }
+      heldAt.delete(key);held.delete(key);actuate();
+    }
+    function resetHolds(){
+      for(const t of tapTimers.values())clearTimeout(t);
+      heldAt.clear();tapTimers.clear();held.clear();
+      for(const b of presses)b.setAttribute('aria-pressed','false');
+    }
+    function releaseAll(){if(held.size){resetHolds();actuate()}}
+    for(const b of presses){
+      b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);press(e.pointerId,b.dataset.hold)};
+      b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>release(e.pointerId,e.type==='pointerup');
+      b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)press(b,b.dataset.hold)}};
+      b.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();release(b,true)}};
+      b.onblur=()=>release(b);
+      b.oncontextmenu=e=>e.preventDefault();
+      b.onclick=e=>{if(e.detail===0&&!held.has(b)){press(b,b.dataset.hold);setTimeout(()=>release(b),600)}};
+    }
+    window.addEventListener('blur',releaseAll);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});
+    turn.addEventListener('input',()=>{
+      stop();cancelAnimationFrame(motionFrame);motionFrame=0;resetHolds();
+      state.left=state.right=motion.max*turn.valueAsNumber/100;update();
+    });
+    turn.addEventListener('change',save);
+    q('[data-action=solo]').onclick=()=>{stop();state.solo=!state.solo;fit();update(false);save()};
+    q('[data-action=clear]').onclick=()=>{stop();if(state.solo)fit();hideSolo();update(false);save()};
+    const pointers=new Map();let origin=null,last=null,moved=false;
+    function px(event){
+      const rect=canvas.getBoundingClientRect();
+      return {x:event.clientX-rect.left,y:event.clientY-rect.top};
+    }
+    function gesture(){
+      const [p,t]=pointers.values();
+      return t?{x:(p.x+t.x)/2,y:(p.y+t.y)/2,d:Math.hypot(t.x-p.x,t.y-p.y)}:{...p,d:0};
+    }
+    function zoomAt(mult,x,y){
+      const next=clamp(state.zoom*mult,.5,6),r=next/state.zoom;
+      state.panX=clamp(state.panX*r+(x/stage.clientWidth-.5)*(1-r),-3,3);
+      state.panY=clamp(state.panY*r+(y/stage.clientHeight-.5)*(1-r),-3,3);
+      state.zoom=next;
+    }
+    canvas.onpointerdown=event=>{
+      if(event.button>1)return;
+      event.preventDefault();stop();
+      canvas.setPointerCapture(event.pointerId);
+      const pt=px(event);
+      const x=clamp(Math.floor(pt.x*W/stage.clientWidth),0,W-1),y=clamp(Math.floor(pt.y*H/stage.clientHeight),0,H-1);
+      const part=parts[(ids[y*W+x]&31)-1];
+      if(state.mode!=='compare' && part?.side===1 && (part.role==='Outer lobe'||part.role==='Inner lobe') && !state.solo && !event.shiftKey && !pointers.size){
+        // Reconstruct the clicked surface from the depth buffer, then
+        // undo the arm rotation. Only the lower paddle actuates on press.
+        const left=part.role==='Outer lobe',d=depth[y*W+x]/scale;
+        const worldX=(x-zeroX)*rxX/scale-(y-zeroY)*ryX/scale+d*rzX;
+        const pitch=state.pitch*rad;
+        const worldY=(zeroY-y)*Math.cos(pitch)/scale+d*Math.sin(pitch);
+        const theta=(left?state.left:-state.right)*rad;
+        const localY=worldY*Math.cos(theta)-worldX*Math.sin(theta);
+        if(localY<-12.3){press(event.pointerId,left?'L':'R');return}
+      }
+      pointers.set(event.pointerId,pt);
+      if(pointers.size===1){origin=pt;moved=false}else moved=true;
+      last=gesture();
+    };
+    canvas.onpointermove=event=>{
+      if(!pointers.has(event.pointerId))return;
+      pointers.set(event.pointerId,px(event));const point=gesture();
+      if(!moved&&Math.hypot(point.x-origin.x,point.y-origin.y)<4)return;
+      moved=true;
+      const dx=point.x-last.x,dy=point.y-last.y;
+      if(pointers.size>=2||event.shiftKey||event.buttons===4){
+        if(last.d>0&&point.d>0)zoomAt(point.d/last.d,last.x,last.y);
+        state.panX=clamp(state.panX+dx/stage.clientWidth,-3,3);
+        state.panY=clamp(state.panY+dy/stage.clientHeight,-3,3);
+      }else{
+        const f=200/Math.min(stage.clientWidth,stage.clientHeight);
+        state.yaw=((state.yaw-dx*f)%360+360)%360;
+        state.pitch=clamp(state.pitch+dy*f,-90,90);
+      }
+      last=point;update();
+    };
+    function finish(event){
+      release(event.pointerId,event.type==='pointerup');
+      if(!pointers.has(event.pointerId))return;
+      pointers.delete(event.pointerId);
+      if(pointers.size){last=gesture();return}
+      if(!moved&&event.type==='pointerup'){
+        const pt=px(event);
+        const x=clamp(Math.floor(pt.x*W/stage.clientWidth),0,W-1),y=clamp(Math.floor(pt.y*H/stage.clientHeight),0,H-1);
+        const next=(ids[y*W+x]&31)-1;
+        if(state.solo){fit();hideSolo()}else state.pick=state.mode==='compare'||state.pick===next?-1:next;
+      }
+      update(false);save();
+    }
+    canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=finish;
+    canvas.addEventListener('wheel',event=>{
+      event.preventDefault();stop();
+      const pt=px(event);zoomAt(Math.exp(-clamp(event.deltaY*(event.deltaMode?12:1)*.00155,-.5,.5)),pt.x,pt.y);
+      update();clearTimeout(saveTimer);saveTimer=setTimeout(save,230);
+    },{passive:false});
+    canvas.ondblclick=()=>{hideSolo();fit();update(false);save()};
+    window.addEventListener('openai:set_globals',event=>{
+      const g=event.detail?.globals;if(g&&'widgetState' in g&&!pointers.size&&!animation&&!held.size&&!motionFrame)restore(g.widgetState);
+    });
+    const partMenu=document.getElementById('alpOringparts');
+    if(partMenu){
+      for(const role of ['Frame','O-ring','Inner lobe','Outer lobe','Axle half','Hex nut','Round-head screw']){
+        const row=document.createElement('div'),group=parts.filter(p=>p.role===role);
+        if(!group.length)continue;
+        const dot=document.createElement('i');dot.style.backgroundColor='rgb('+group[0].base.join(',')+')';
+        const label=document.createElement('span');label.textContent=role;
+        row.append(dot,label);
+        for(const p of group.sort((a,b)=>b.side-a.side)){
+          const b=document.createElement('button');b.type='button';b.dataset.piece=String(p.id);
+          b.textContent=group.length===1?'01':(p.side===1?'F':'B');
+          b.setAttribute('aria-label',p.name);
+          b.onclick=()=>{
+            stop();
+            if(state.pick===p.id){hideSolo();fit()}
+            else if(state.solo){state.pick=p.id;fit()}
+            else if(role==='O-ring')return preset('inside',p.id);
+            else if(role==='Hex nut')return preset('section',p.id);
+            else if(state.mode==='compare'||!inView(p))return preset('assembly',p.id);
+            else state.pick=p.id;
+            update(false);save();
+          };
+          row.append(b);
+        }
+        partMenu.append(row);
+      }
+      document.addEventListener('keydown',event=>{
+        if(event.ctrlKey||event.metaKey||event.altKey||event.target.tagName==='INPUT')return;
+        switch(event.key){
+          case 'ArrowLeft':state.yaw-=8;break;
+          case 'ArrowRight':state.yaw+=8;break;
+          case 'ArrowUp':state.pitch=clamp(state.pitch+8,-90,90);break;
+          case 'ArrowDown':state.pitch=clamp(state.pitch-8,-90,90);break;
+          case '-':case '_':state.zoom=clamp(state.zoom/1.15,.5,6);break;
+          case '+':case '=':state.zoom=clamp(state.zoom*1.15,.5,6);break;
+          case 'Escape':hideSolo();fit();break;
+          default:return;
+        }
+        event.preventDefault();stop();state.yaw=(state.yaw+360)%360;update();
+      });
+    }
+    const theme=()=>{buildPalette();update(false)};
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+    new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme']});
+    new ResizeObserver(()=>update(false)).observe(stage);
+    buildPalette();restore(window.openai?.widgetState);
+  })();
+  </script>
+</div>
+
+  </main>
+  <footer><span>Bench prototype only · O-ring return needs physical testing · Never use for climbing or load support</span><span>__THICKNESS__ mm overall thickness · One rubber O-ring</span></footer>
+  <script>
+  (()=>{
+    const host=document.getElementById('alpOringinspect'),panel=document.getElementById('inspector');
+    panel.insertBefore(host.querySelector('.sliders'),panel.querySelectorAll('h2')[1]);
+    panel.append(host.querySelector('.inspectrow'));
+    host.append(panel);
+    const faces=document.createElement('div');
+    faces.className='text-small text-muted';
+    faces.style.marginBlock='10px 0';
+    faces.textContent='F / B = front / back';
+    document.getElementById('alpOringparts').after(faces);
+    const hint=document.createElement('span');hint.textContent='Shift-drag to pan';
+    host.querySelector('.alpOringlegend').append(hint);
+  })();
+  </script>
+</body>
+</html>
