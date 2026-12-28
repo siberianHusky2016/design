@@ -1,0 +1,161 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BlockDiamond · B4 sleeve prototype</title>
+<!-- /* LICENSE */ -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fafaf7;color:#162637;font:16px/1.5 Arial,sans-serif}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,footer{padding:17px 4%;border-bottom:1px solid #ced6db}.brand{font-weight:800;font-size:21px;letter-spacing:-.7px}a{color:#23538a;text-underline-offset:4px}.brand span{color:#2159af}header a,footer{font-size:13px}footer{border-top:1px solid #ced6db;color:#48596a}
+main{display:grid;grid-template-columns:58% 42%;min-height:calc(100svh - 124px)}#field{min-height:640px;position:relative;background:radial-gradient(ellipse at 45% 40%,#f6f8fa,#dde5ed 99%);overflow:hidden}canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}button,input{font:inherit;cursor:pointer}button{background:#ffffffb8;border:1px solid #c1ced8;border-radius:30px;color:inherit;font-weight:bold;padding:9px 14px;font-size:13px}button[aria-pressed=true],#cycle{border-color:#1a426d;background:#1a426d;color:white}button:focus-visible,canvas:focus-visible{outline:3px solid #ed8b42;outline-offset:-3px}nav{position:absolute;top:20px;left:18px;justify-content:start;gap:5px}#tools{position:absolute;bottom:18px;right:18px;display:flex;gap:6px}#tools button{padding:0;width:38px;height:38px;font-size:20px}.hint{position:absolute;bottom:20px;left:18px;color:#384e66;background:#f4f7fae6;padding:5px 9px;font-size:12px;border-radius:6px;pointer-events:none}
+aside{width:100%;margin:auto;padding:30px clamp(26px,4.4vw,90px)}.eyebrow{font:600 12px/1.6 monospace;letter-spacing:1.3px;color:#2159af;text-transform:uppercase}h1{font-size:clamp(39px,4.25vw,73px);letter-spacing:-.063em;margin:10px 0;line-height:1.04}p{margin:10px 0 18px;color:#475a69}.metric{border-block:1px solid #c9d5de;display:grid;grid-template-columns:1fr 1fr;gap:17px 10px;padding:17px 0;margin:8px 0 18px}.metric b{display:block;letter-spacing:-.03em;font-size:24px;font-variant-numeric:tabular-nums}.metric span{font-size:13px;color:#4e6578}input[type=range]{width:100%;accent-color:#1451ad;height:22px;margin:10px 0 6px}label{font-size:14px;font-weight:600}.small{font-size:13px;line-height:1.45}.dots{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0 10px}.dots button{padding:7px 13px;display:flex;gap:6px;align-items:center}.dots i{width:13px;height:13px;background:var(--c);border-radius:50%;border:1px solid #636a7826}#finish{min-height:37px;margin:5px 0 14px}details{border-top:1px solid #c9d5de;padding-top:12px;margin-top:13px;font-size:14px}summary{cursor:pointer;font-weight:bold}.vis{display:flex;align-items:center;gap:7px;flex-wrap:wrap}table{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px}td,th{text-align:left;padding:6px;border-bottom:1px solid #ced6db}#angle{font-variant-numeric:tabular-nums;color:#234c7a}
+@media(max-width:860px){main{display:block}#field{height:55svh;min-height:395px}aside{padding:23px 20px}header,footer{padding:12px 18px}nav{left:10px;top:12px;gap:5px}nav button{font-size:12px;padding:8px 11px}#tools{bottom:11px;right:11px}.hint{font-size:11px;bottom:12px;left:10px}.metric b{font-size:22px}#tools button{width:30px;height:30px}.brand{font-size:19px}header a{font-size:12px}.dots button{padding:7px 11px}}@media(max-width:390px){nav button{padding:7px 8px}.hint{max-width:150px}.metric b{font-size:19px}.brand{font-size:18px}}
+</style></head>
+<body><header><div class="brand"><span>◈</span> BlockDiamond</div><div class="eyebrow">B4 / Sleeve study 01</div></header>
+<main><section id="field" aria-label="Interactive model"><nav id="views"><button id="whole">Whole</button><button id="head">Head</button><button id="return">Spring path</button><button id="axles">Axle stack</button></nav>
+<span class="hint">Drag to turn · Scroll to zoom</span><div id="tools"><button id="less" aria-label="Zoom out">−</button><button id="more" aria-label="Zoom in">+</button><button id="home" aria-label="Home position">↺</button></div></section>
+<aside>
+<div class="eyebrow">Four lobes · One spring · 24 printed parts</div><h1>Blue .3</h1>
+<p id="intro"></p>
+<div class="row"><label for="stroke">Lobe rotation &nbsp; <span id="angle"></span></label><button id="cycle">Pull and release</button></div>
+<input type="range" min="0" max="46" value="0" step="1" id="stroke" aria-label="Trigger pull">
+<div id="metrics" class="metric"></div>
+<div class="row"><label for="spread">Separate the parts</label><span id="split" class="small"></span></div><input type="range" id="spread" min="0" max="100" value="0" step="1" aria-label="Separate the parts">
+<div class="eyebrow" style="margin-top:10px">Lobes and collar</div><div class="dots" id="paints"></div><p id="finish" class="small"></p>
+<details><summary>Real Z4 size colors</summary>
+<table><thead><tr><th>Z4</th><th>Color</th><th>Axles</th><th>Range</th></tr></thead><tbody>
+<tr><td>0</td><td>Green</td><td>1</td><td>7.5–11.8 mm</td></tr><tr><td>.1</td><td>Red</td><td>1</td><td>8.8–13.8 mm</td></tr><tr><td>.2</td><td>Yellow</td><td>1</td><td>10.4–16.3 mm</td></tr><tr><td>.3</td><td>Blue</td><td>2</td><td>12.4–22.6 mm</td></tr><tr><td>.4</td><td>Gray</td><td>2</td><td>15.3–27.7 mm</td></tr><tr><td>.5</td><td>Purple</td><td>2</td><td>18.8–33.9 mm</td></tr><tr><td>.75</td><td>Green</td><td>2</td><td>23.1–42.1 mm</td></tr>
+</tbody></table><p class="small">Commercial references only. The enlarged B4 souvenir has its own proportions. <a href="https://blackdiamondequipment.com/products/camalot-z4">Z4</a> · <a href="https://www.denk-outdoor.de/black-diamond-camalot-z4-5">Size chart</a></p></details>
+<details><summary>Hardware and limits</summary><p>Three #6-32 × 2 in screws, three matching plain nuts, four 0.61 mm wire leads and eight new #2 crimp tubes. The lobes ride on printed sleeves. The center screw secures the rail.</p><p>The model prescribes the spring deformation. The four pins share one collar. Real friction, tilt and unequal cable lengths can prevent return. No physical tests yet.</p></details>
+</aside></main>
+<footer><span>Tabletop souvenir only. Never for climbing or load support.</span><span>CAD motion · Unprinted prototype · Millimeters</span></footer>
+<script>/* THREE */</script>
+<script>
+const cad=/* ASSEMBLY */;
+const $=id=>document.getElementById(id),T=THREE, V=(...a)=>new T.Vector3(...a),stage=$('field');
+const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,1800);
+const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+r.setPixelRatio(Math.min(devicePixelRatio,2));stage.prepend(r.domElement);
+const canvas=r.domElement;canvas.tabIndex=0;canvas.setAttribute('aria-label','Arrow keys turn the model. Home resets the view.');
+const base=new T.Group(),g=new T.Group();scene.add(base);base.add(g);
+scene.add(new T.HemisphereLight(0xfffcf6,0xccd8df,1.13));
+for(const [x,y,z,k]of [[5,8,7,2.4],[-4,1,6,1.05],[-3,4,-6,1.95],[2,-5,1,.45]]){
+ const l=new T.DirectionalLight(0xffffff,k);l.position.set(x,y,z);scene.add(l)
+}
+function decode(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer}
+function geom(a){
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(decode(a[0])),3));geo.setIndex(new T.BufferAttribute(new Uint16Array(decode(a[1])),1));geo.computeVertexNormals();geo.computeBoundingBox();return geo
+}
+const springs=[],lineMat=new T.MeshStandardMaterial({color:'#708499',roughness:.35,metalness:.15});
+const items=cad.parts.map(([name,hex,kind,side,sign,data])=>{
+ const geo=data?geom(data):kind==='tube'?new T.CylinderGeometry(1.2,1.2,2.6,20):new T.BufferGeometry();
+ const mat=new T.MeshStandardMaterial({color:hex,metalness:hex==='#939FA9'?.25:.04,roughness:.45,flatShading:true,side:T.DoubleSide});
+ const o=new T.Mesh(geo,mat);g.add(o);
+ const mid=data?geo.boundingBox.getCenter(V()):V();
+ return {name,o,kind,side,sign,mid,hex,id:Number(name.slice(0,2))}
+});
+const fullCollar=items.find(it=>it.id===3).o.geometry, singleCollar=geom(cad.cut);
+const marker=new T.Mesh(new T.CircleGeometry(1.045,36),new T.MeshBasicMaterial({color:'#ffb630'}));g.add(marker);
+const leads=Object.keys(cad.steps[0].cables).map(key=>{const o=new T.Mesh(new T.BufferGeometry(),lineMat);g.add(o);return {key,o}});
+const captions={
+ whole:'The black sleeve is the return spring. Four cables close the head. The blue collar pushes four pins to open it again.',
+ head:'The collar moves about a quarter as far as the grip. Watch the four fingers above the spring and the pins between the axles.',
+ return:'One outer lobe and one lead. The pin pushes the collar down as the lobe turns. Release the cable and the sleeve pushes the pin back.',
+ axles:'Two 2-inch screws span the head. White bushings carry the lobes. The screw and nut pockets face out. The third screw runs down the stem.'
+};
+const colors=[['Blue','#1555b4','Blue PETG matches the two-axle Z4 .3. Use black PETG for the spring and grips, white PETG for the guide and bearings.'],['Red','#ca3934','Red PETG is on hand. The real red .1 has one axle. This finish keeps the B4 geometry and .3 recess.'],['White','#eeefea','White PETG makes rub marks and contact points easier to inspect. A white B4 is a custom finish.'],['Orange','#ea811d','Orange PLA stands in for Z4 yellow on the proposed single-axle .2. This preview keeps the .3 geometry. Use PETG for the working spring.'],['Green','#258154','Reference finish. Both 0 and .75 are green. The .75 shares this two-axle layout. Green filament is not in the listed stock.']];
+let view='whole',yaw,tilt,zoom=1,roll=0,animation=0,hue=0,last=-1;
+const noMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(){
+ const idx=Number($('stroke').value),pct=Number($('spread').value)/100;
+ const step=cad.steps[idx],d=step.values,angle=d.angle_deg*Math.PI/180;
+ const cut=view==='return';
+ for(const {o,id,name,kind,side,sign,mid,hex} of items){
+  o.position.set(0,0,0);o.rotation.set(0,0,0);o.visible=true;
+  let col=hex;
+  if(id===3||kind==='fan')col=colors[hue][1];
+  if(id===3)o.geometry=cut?singleCollar:fullCollar;
+  if(cut){
+   if(id===3)col="#16866a";
+   if(id===13)col='#dc8a27';
+   if([8,9,10,11,12,14,15].includes(id))o.visible=false;
+   if(kind==='fan'||kind==='tube')o.visible=side===1&&sign===1;
+  }
+  o.material.color.set(col);
+  if(kind==='fan'){
+    const px=-sign*cad.half;o.rotation.z=-sign*angle;
+    o.position.set(px*(1-Math.cos(angle)),-px*Math.sin(-sign*angle),side*pct*(sign===1?49:18))
+  }else if(kind==='tube'){
+    const [p,v]=step.cables[side+','+sign][1][name.endsWith('upper')?0:1];
+    o.position.fromArray(p);o.quaternion.setFromUnitVectors(V(0,1,0),V(...v).normalize());if(pct>.015)o.visible=false;
+  }else if(kind==='spring'){
+    o.geometry=springs[idx]??=geom(step.helix);o.position.y=-pct*61
+  }else if(kind==='slider')o.position.y=-d.compression_mm-pct*30;
+  else if(kind==='trigger')o.position.y=-d.stroke_mm-pct*118;
+  else if(id===2)o.position.y=-pct*139;
+  else if(id===4)o.position.y=-pct*96;
+  else if(id>7&&id<13)o.position.z=side*pct*({8:8,9:33,10:64,11:79,12:79}[id]);
+  else if(id===14)o.position[name.includes('axle')?'z':'y']=pct*(name.includes('axle')?116:64);
+  else if(id===15){
+    if(name.includes('axle'))o.position.z=-pct*91;
+    else o.position.set(0,-pct*139,-pct*22)
+  }
+ }
+ marker.visible=cut;
+ marker.position.set(-cad.half+cad.lever*Math.cos(23*Math.PI/180-angle),cad.lever*Math.sin(23*Math.PI/180-angle),cad.pinZ+.02+49*pct);
+ for(const {o,key} of leads){
+  o.visible=pct<=.015&&(!cut||key==='1,1');
+  if(last!==idx){
+   let pts=step.cables[key][0].map(p=>V(...p));
+   pts=pts.filter((v,i)=>!i||v.distanceTo(pts[i-1])>.00001);
+   o.geometry.dispose();o.geometry=new T.TubeGeometry(new T.CatmullRomCurve3(pts),165,.305,7,false)
+  }
+ }
+ last=idx;
+ const aspect=stage.clientWidth/stage.clientHeight;
+ const whole=view==='whole';
+ const h=whole?222+248*pct:cut?155+150*pct:view==='axles'?107+131*pct:121+139*pct;
+ const w=(whole?115:100)+(whole?182:193)*pct;
+ const top=Math.max(h,w/aspect)*.5/zoom;
+ cam.left=-top*aspect;cam.right=top*aspect;cam.top=top;cam.bottom=-top;cam.position.set(0,0,600);cam.updateProjectionMatrix();
+ g.position.y=whole?74+pct*48:(cut?40:25)+pct*22;
+ base.rotation.set(tilt,-yaw,roll,'ZXY');r.render(scene,cam);
+ $('metrics').innerHTML=[[d.stroke_mm,'Trigger travel'],[d.compression_mm,'Spring compression'],[d.sleeve_mm,'Spring length'],[d.span_mm,'Head span']].map(([v,n])=>'<div><b>'+v.toFixed(2)+' mm</b><span>'+n+'</span></div>').join('');
+ $('angle').textContent=idx+'°';$('split').textContent=Math.round(100*pct)+'%';
+ $('stroke').setAttribute('aria-valuetext',d.stroke_mm.toFixed(2)+' mm');
+ $('intro').textContent=captions[view]+(cut?' Amber marks the pin and spring.':'');
+}
+function choose(v){
+ view=v;zoom=1;
+ [yaw,tilt,roll]={whole:[1.03,.21,-.28],head:[.79,.22,-.19],return:[.09,.04,0],axles:[1.17,.27,0]}[v];
+ $('spread').value=v==='axles'?77:0;
+ for(const b of $('views').children)b.setAttribute('aria-pressed',b.id===v);draw()
+}
+function paint(k){
+ hue=k;$('finish').innerText=colors[k][2];
+ for(const [i,el] of [...$('paints').children].entries())el.setAttribute('aria-pressed',i===k);draw()
+}
+for(const [i,[word,color]]of colors.entries()){
+ const b=document.createElement('button');b.innerHTML='<i style="--c:'+color+'"></i>'+word;b.onclick=()=>paint(i);$('paints').append(b)
+}
+function stop(){cancelAnimationFrame(animation);animation=0;$('cycle').textContent=noMotion?(+$('stroke').value<23?'Pull':'Release'):'Pull and release'}
+$('cycle').onclick=()=>{
+ if(animation){stop();return}
+ if(noMotion){$('stroke').value=+$('stroke').value<23?46:0;draw();stop();return}
+ const start=performance.now();$('cycle').textContent='Pause';
+ function tick(now){
+  const t=(now-start)/1400;
+  const f=t<1?t:t<1.5?1:Math.min(2,t-.5);
+  $('stroke').value=Math.round(23*(1-Math.cos(Math.PI*f)));draw();
+  if(t>=2.5){stop();return}
+  animation=requestAnimationFrame(tick)
+ } animation=requestAnimationFrame(tick)
+};
+for(const b of $('views').children)b.onclick=()=>choose(b.id);
+$('stroke').oninput=()=>{stop();draw()};$('spread').oninput=draw;
+function magnify(k){zoom=Math.max(.5,Math.min(4,zoom*k));draw()}
+$('less').onclick=()=>magnify(.83);$('more').onclick=()=>magnify(1.2);$('home').onclick=()=>choose(view);
+let drag;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+canvas.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.011;tilt+=(e.clientY-drag[1])*.011;drag=[e.clientX,e.clientY];draw()};
+canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.001))};
+canvas.onkeydown=e=>{const a={ArrowLeft:()=>yaw-=.15,ArrowRight:()=>yaw+=.15,ArrowDown:()=>tilt+=.12,ArrowUp:()=>tilt-=.12,Home:()=>choose(view)};if(a[e.key]){e.preventDefault();a[e.key]();draw()}};
+function resize(){r.setSize(stage.clientWidth,stage.clientHeight,false);draw()}
+choose('whole');paint(0);stop();resize();new ResizeObserver(resize).observe(stage);window.ready=true;
+</script></body></html>

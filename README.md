@@ -64,6 +64,10 @@ Both axles now use a 3 mm brim, wider tip supports and slower first layers. Star
 
 Choose a complete kit for [Red](releases/mildcountry/v2.7/1-red/), [Gold](releases/mildcountry/v2.7/2-gold/) or [Blue](releases/mildcountry/v2.7/3-blue/). For batch printing, combine the nine shared parts with a matching stem and four lobes.
 
+## Cam prototypes
+
+[BlockDiamond B4 · Blue .3](design/products/blockdiamond/square/) uses the **Study 09 rounded-square spiral**. Four cables run through the pinned blue guide and down to the trigger. Two short bars hold the #6-32 × 2 in axles. One O-ring opens each lobe. The A1 projects passed trial slicing. Physical fit and return are untested.
+
 ## Repository layout
 
 - Edit the [cam families](design/products/) and [shared components](design/components/). Build into `build/`. Keep only the latest validated release of each family in [releases/](releases/).

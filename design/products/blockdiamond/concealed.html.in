@@ -1,0 +1,125 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>B4 · Concealed return study</title>
+<!-- /* LICENSE */ -->
+<style>
+*{box-sizing:border-box}body{margin:0;color:#15293b;background:#fafaf7;font:16px/1.5 Arial,sans-serif}main{display:grid;grid-template-columns:58% 42%;min-height:100svh}#stage{position:relative;min-width:0;overflow:hidden;isolation:isolate;border-right:1px solid #d5dce1;background:radial-gradient(ellipse at 47% 37%,#f6f9fd,#dce4ec)}canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}aside{min-width:0;width:100%;max-width:680px;padding:34px clamp(23px,4.4vw,80px);margin:auto}h1{font-size:clamp(30px,3.6vw,58px);letter-spacing:-.035em;line-height:1.02;margin:16px 0}p{color:#425768;margin:12px 0 21px}.brand{font:700 12px/1.4 monospace;text-transform:uppercase;color:#185a99;letter-spacing:1.25px}h2{font-size:18px;letter-spacing:-.3px;margin:0 0 5px}.row,nav,.tones{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}nav,.foot{position:absolute;left:20px;right:20px}nav{top:20px;justify-content:flex-start}.foot{bottom:18px;pointer-events:none;display:flex;align-items:center;justify-content:space-between}.foot span{padding:3px 7px;background:#f3f6f9d9;color:#425768;font-size:12px;border-radius:6px}.foot button{pointer-events:auto}button{cursor:pointer;font:600 13px Arial;color:#143753;background:#ffffffcf;border:1px solid #c4d1de;padding:10px 15px;border-radius:28px}button[aria-pressed=true],#cycle{background:#1c4066;color:white;border-color:#1c4066}button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #e18827;outline-offset:-3px}input{width:100%;accent-color:#235a9b;margin:13px 0 21px;cursor:pointer}label{font-weight:600}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:20px 0;border-block:1px solid #c9d4de;margin-bottom:20px}.grid strong{display:block;font-size:clamp(22px,2.2vw,36px);letter-spacing:-.8px;font-variant-numeric:tabular-nums}.grid span{font-size:13px;color:#526776}.tones{justify-content:start;margin:10px 0}.tones i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--tone)}.note,details{font-size:14px}.note{margin-top:5px}summary{font-weight:bold;cursor:pointer}details{border-top:1px solid #c9d4de;padding-top:12px}small{display:block;margin-top:20px;color:#556572;font-size:12px}#copy{min-height:4.5em}#turn{font-variant-numeric:tabular-nums;font-weight:normal;color:#245789}
+/* The canvas fits the panel in CSS pixels. Three.js scales only its backing store. */
+@media(min-width:821px){
+  #stage{position:sticky;top:0;align-self:start;height:100vh;height:100svh}
+}
+@media(min-width:821px) and (max-height:735px){
+  aside{padding:18px clamp(20px,3vw,52px)}
+  h1{font-size:clamp(30px,3.5vw,40px);margin:10px 0}
+  p{margin:8px 0 13px}
+  .grid{padding:12px 0;margin-bottom:12px}
+  #angle{margin:10px 0 13px}
+  small{margin-top:12px}
+  .tones{margin:6px 0}
+  #tone{margin:4px 0 10px}
+}
+@media(max-width:820px){main{display:block}#stage{min-height:410px;height:57svh}aside{padding:25px 19px}nav{top:12px;left:10px;right:10px;gap:4px}button{font-size:12px;padding:9px 11px}.foot{bottom:12px;left:12px;right:12px}h1{font-size:clamp(30px,9vw,40px)}.grid strong{font-size:24px}.foot span{font-size:11px}.grid{margin-bottom:18px}#copy{min-height:0}}@media(max-width:410px){nav button{font-size:11px;padding:8px}.foot span{max-width:135px}#stage{min-height:430px}.tones button{padding:8px 9px}}
+</style></head>
+<body><main><section id="stage" aria-label="3D inspection">
+<nav><button id="whole">Whole</button><button id="head">Head</button><button id="cable">Cables</button><button id="heel">Roller contact</button></nav><div class="foot"><span>Drag to turn · Scroll to zoom</span><div><button id="out" aria-label="Zoom out">−</button> <button id="in" aria-label="Zoom in">+</button> <button id="reset">Reset view</button></div></div></section>
+<aside><div class="brand">BlockDiamond &nbsp; / &nbsp; B4 · Study 02</div><h1 id="title"></h1><p id="copy"></p>
+<div class="row"><label for="angle">Lobe rotation &nbsp;<span id="turn"></span></label><button id="cycle">Pull and release</button></div>
+<input type="range" id="angle" min="0" max="46" value="0" step="1">
+<div class="grid"><div><strong id="travel"></strong><span>Trigger travel</span></div><div><strong id="shorten"></strong><span>Coil compression</span></div></div>
+<h2>Finish preview</h2><div class="tones" id="colors"></div><p id="tone" class="note"></p>
+<details><summary>What still needs a bench test</summary><p>The 0.61 mm wire has only 0.245 mm of nominal radial clearance in each 1.10 mm passage. The roller pin seats, line stops, long curved channels and sleeve alignment need physical tests. This model shows the assembled shape. It omits the manufacturing splits and fastener access needed for assembly.</p><p>The cover adds 19 mm to the previous design. The three 2-inch screws remain in the study. Four 6 mm rollers on short pins replace the return posts.</p></details>
+<small>CAD concept · Unprinted · No print files for this version<br>Souvenir only. Never for climbing or support.</small></aside></main>
+<script>/* LIBRARY */</script>
+<script>
+const data=/* STUDY */;
+const T=THREE,$=id=>document.getElementById(id),V=(...xyz)=>new T.Vector3(...xyz);
+const colors=[['Blue','#1555b4','Blue .3 is the two-axle reference for this design.'],['Orange','#ee8232','Orange PLA stands in for yellow on the planned .2. This preview keeps the two-axle .3 geometry. The real .2 has one axle.'],['Red','#cc323c','Red previews the .1 color. A faithful .1 would use one axle.']];
+const pages={
+ whole:['Concealed return','The four cables disappear into the shoulder below the head. The spiral sleeve stays exposed, and the curved lobes rest directly on four small rollers.'],
+ head:['A shorter carriage','Each lobe has a curved heel instead of a pin. The white rollers sit beneath those heels. The carriage supports all four rollers and moves as one.'],
+ cable:['Inside the sleeve','The four highlighted leads run through separate channels in the moving liner. They pass through the center of the spring, clear of the winding gaps, then flare outward inside the grip.'],
+ heel:['One rolling contact','Pull the cable and the curved heel presses the roller down. Release it and the spring lifts the roller, turning the lobe open. The small mark shows ideal rolling motion.']
+};
+const stage=$('stage'),r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),canvas=r.domElement;
+stage.prepend(canvas);canvas.tabIndex=0;canvas.setAttribute('aria-label','Arrow keys rotate the camera. Home resets the view.');
+const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,1700),base=new T.Group(),body=new T.Group();
+scene.add(base);base.add(body);r.setPixelRatio(Math.min(devicePixelRatio,2));cam.position.set(0,0,600);
+scene.add(new T.HemisphereLight(0xfffcf6,0xcbd8ea,1.2));
+for(const [x,y,z,k]of [[5,8,7,2.35],[-4,1,6,1.1],[-3,4,-6,2],[2,-5,1,.47]]){const l=new T.DirectionalLight(0xffffff,k);l.position.set(x,y,z);scene.add(l)}
+function bytes(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer}
+function geo(pair){const o=new T.BufferGeometry();o.setAttribute('position',new T.BufferAttribute(new Float32Array(bytes(pair[0])),3));o.setIndex(new T.BufferAttribute(new Uint16Array(bytes(pair[1])),1));o.computeVertexNormals();return o}
+const coils=[],items=data.parts.map(([name,hex,kind,side,sign,raw])=>{
+ const shape=raw?geo(raw):kind==='tube'?new T.CylinderGeometry(1.2,1.2,2.6,20):new T.BufferGeometry();
+ const o=new T.Mesh(shape,new T.MeshStandardMaterial({color:hex,metalness:.09,roughness:.47,flatShading:true,side:T.DoubleSide}));body.add(o);return {o,id:Number(name.slice(0,2)),name,hex,kind,side,sign}
+});
+const lines=Object.keys(data.frames[0].lines).map((key,i)=>{
+ const o=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial());body.add(o);
+ return {key,o,col:['#af396a','#be6406','#145fb4','#00836f'][i]}
+});
+const dot=new T.Mesh(new T.CircleGeometry(.44,22),new T.MeshBasicMaterial({color:'#672d08'}));body.add(dot);
+let view,yaw,pitch,roll,zoom,hue=0,anim=0;
+const prefers=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(){
+ const i=Number($('angle').value),d=data.frames[i],a=i*Math.PI/180;
+ const wire=view==='cable',cut=view==='heel';
+ for(const {o,id,name,kind,hex,side,sign}of items){
+  o.position.set(0,0,0);o.rotation.set(0,0,0);o.visible=true;
+  const mark=kind==='fan'||id===3||name==='18_fairing';
+  const muted=wire&&id!==16;
+  o.material.color.set(cut&&name==='19_roller_front_outer'?'#f4a240':cut&&id===3?'#208264':mark?colors[hue][1]:hex);
+  o.material.transparent=muted;o.material.depthWrite=!muted;o.material.opacity=muted?(id===13?.30:.10):1;
+  if(kind==='fan'){const px=-sign*data.pivot;o.rotation.z=-sign*a;o.position.set(px*(1-Math.cos(a)),-px*Math.sin(-sign*a),0)}
+  if(kind==='slider')o.position.y=-d.load;
+  if(kind==='spring')o.geometry=coils[i]??=geo(d.coil);
+  if(kind==='trigger')o.position.y=-d.stroke;
+  if(kind==='tube'){let [p,v]=d.lines[side+','+sign][1][name.includes('upper')?0:1];o.position.fromArray(p);o.quaternion.setFromUnitVectors(V(0,1,0),V(...v).normalize())}
+  if(cut){
+   if([8,9,10,11,12,14,15,20].includes(id))o.visible=false;
+   if(kind==='fan'||kind==='tube')o.visible=side===1&&sign===1;
+   if(id===19)o.visible=name==='19_roller_front_outer';
+  }
+ }
+ for(const {key,o,col}of lines){
+  o.visible=!cut||key==='1,1'; o.material.color.set(wire||cut?col:'#7f8a97');o.material.depthTest=!wire;o.renderOrder=wire?3:0;
+  const pts=d.lines[key][0].map(p=>V(...p));o.geometry.dispose();
+  o.geometry=new T.TubeGeometry(new T.CatmullRomCurve3(pts),210,wire?.40:.305,8);
+ }
+ dot.visible=cut;dot.position.set(data.wheel[0]+1.95*Math.cos(d.spin),data.wheel[1]-d.load+1.95*Math.sin(d.spin),17.24);
+ const wide=stage.clientWidth/stage.clientHeight;
+ // Leave room for the controls above and below the model in short windows.
+ const wholeHeight=Math.max(247,212/Math.max(.5,1-124/stage.clientHeight));
+ const size=({whole:wholeHeight,head:113,cable:165,heel:78})[view],hh=Math.max(size,({whole:105,head:94,cable:108,heel:69})[view]/wide)*.5/zoom;
+ cam.left=-hh*wide;cam.right=hh*wide;cam.top=hh;cam.bottom=-hh;cam.updateProjectionMatrix();
+ body.position.y=({whole:84,head:24,cable:48,heel:12})[view];
+ base.rotation.set(pitch,-yaw,roll,'ZXY');r.render(scene,cam);
+ $('turn').textContent=i+'°';$('travel').textContent=d.stroke.toFixed(2)+' mm';$('shorten').textContent=d.load.toFixed(2)+' mm';
+}
+function select(v){
+ view=v;zoom=1;[yaw,pitch,roll]={whole:[1.1,.22,-.245],head:[.88,.19,-.17],cable:[.43,.09,0],heel:[.04,.035,0]}[v];
+ $('title').textContent=pages[v][0];$('copy').textContent=pages[v][1];
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.id===v));draw()
+}
+function paint(i){
+ hue=i;$('tone').textContent=colors[i][2];[...$('colors').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));draw()
+}
+colors.forEach(([name,hex],i)=>{const b=document.createElement('button');b.innerHTML='<i style="--tone:'+hex+'"></i>'+name;b.onclick=()=>paint(i);$('colors').append(b)});
+function stop(){cancelAnimationFrame(anim);anim=0;$('cycle').textContent=prefers?(+$('angle').value<23?'Pull':'Release'):'Pull and release'}
+$('cycle').onclick=()=>{
+ if(anim){stop();return}
+ if(prefers){$('angle').value=+$('angle').value<23?46:0;draw();stop();return}
+ const start=performance.now(),initial=+$('angle').value;$('cycle').textContent='Pause';
+ function tick(now){const t=(now-start)/1420;const ease=u=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,u)));
+ $('angle').value=Math.round(t<1?initial+(46-initial)*ease(t):46*(1-ease(t-1.45)));draw();
+ if(t>=2.45)stop();else anim=requestAnimationFrame(tick)}
+ anim=requestAnimationFrame(tick)
+};
+$('angle').oninput=()=>{stop();draw()};document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>select(b.id));
+function scale(k){zoom=Math.max(.5,Math.min(4,zoom*k));draw()}
+$('in').onclick=()=>scale(1.2);$('out').onclick=()=>scale(.8333);$('reset').onclick=()=>select(view);
+let drag;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+canvas.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.011;pitch+=(e.clientY-drag[1])*.011;drag=[e.clientX,e.clientY];draw()};
+canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};
+canvas.onkeydown=e=>{const h={Home:()=>select(view),ArrowRight:()=>yaw+=.15,ArrowLeft:()=>yaw-=.15,ArrowUp:()=>pitch-=.12,ArrowDown:()=>pitch+=.12};if(h[e.key]){e.preventDefault();h[e.key]();draw()}};
+function resize(){r.setSize(stage.clientWidth,stage.clientHeight,false);draw()}
+select('whole');paint(0);stop();resize();new ResizeObserver(resize).observe(stage);window.ready=true;
+</script></body></html>
