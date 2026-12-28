@@ -1,6 +1,15 @@
-# Printable designs
+# Why did Santa whip down the chimney?
 
-**Use the cams as tabletop toys and the clips for light accessories only. Never use either for climbing, fall protection or supporting a person.**
+<a href="https://openclipart.org/detail/231817/santa-claus-stuck-in-chimney"><img align="right" width="126" src="assets/santa-in-chimney.png" alt="Santa’s boots stick out of a snowy chimney." title="Santa Claus Stuck In Chimney · GDJ, 2015 · CC0"></a>
+
+Idk. My guess? He anchored off one of **Yuze’s 3D-printed PETG cams**.
+
+Santa’s rack had **MildCountry Fwends**, a **BlockDiamond Scamalot** prototype, and even a **TOyTEM sCAM**. All three are rated for **zero Santas**.
+
+You can [print your own at home](#print-files).\* Just add wire, crimps and a few bits of hardware.
+
+> **\* Not climbing gear. Never climb or rappel on these cams or clips.**<br>
+> The cams are tabletop toys. The clips are for light accessories only. Never use either to catch a fall or support a person.
 
 [![MildCountry Blue #3 closes and reopens as the trigger moves. The exploded view shows the lobes, spacers, caps and axles.](assets/mildcountry-blue-3.gif)](releases/mildcountry/v2.7/family.html)
 
