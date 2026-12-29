@@ -1,0 +1,86 @@
+{
+  "name": "Black Diamond Camalot Z4 .3",
+  "color": "Blue",
+  "style": "262244",
+  "variant": "Standard double axle, four equal lobes",
+  "revision": 1,
+  "asset": "Z4-0.3.glb",
+  "scope": "Independent static reconstruction for visual comparison in the released pose. No physical sample or factory CAD. No strength, motion or fit predictions.",
+  "coordinates": {
+    "sourceUnit": "mm",
+    "glbUnit": "m",
+    "origin": "Midpoint of the two axles on the central plane of the head",
+    "axes": "+Y toward the head, X across the opening, Z along the axles. The size faces +X. View from near -Z for the side photo.",
+    "slingNodePrefix": "Sling"
+  },
+  "manufacturer": {
+    "product": "https://blackdiamondequipment.com/products/camalot-z4",
+    "instructions": "https://s3-us-west-2.amazonaws.com/catsy.865/M13581_G_Camalot-Z4-IS-WEB.pdf",
+    "table": "M13581_G, page 1, A, Camalot Z4, .3",
+    "widthRangeMm": [12.4, 22.6],
+    "operationalRangeMm": [13.4, 20.1],
+    "use": "The upper end of the full width range sets the released lobe span. The operating interval is distinct. Only the open shape is modeled."
+  },
+  "secondary": {
+    "source": "https://hownot2.com/pages/cam-chart",
+    "data": "https://hownot2.com/cdn/shop/t/209/assets/index-BbM0kg8C.js?v=19731598256364557541784046948",
+    "row": "Black Diamond, Z4, 0.3, Blue",
+    "headWidthMm": 30.7,
+    "lobeWidthMm": 4.7,
+    "camAngleDeg": 14.5,
+    "axleToTriggerMm": 70,
+    "triggerToThumbMm": 67,
+    "thumbLoopLengthMm": 49,
+    "slingLengthMm": 86,
+    "axleToLoopEndMm": 186,
+    "axleToSlingEndMm": 272,
+    "interpretation": "Use the outer rivet faces for head width, the body of each lobe for thickness and the trigger envelope midpoint for reach. The contact arc follows a nominal spiral before the rounded crown. The chart does not define every measurement surface.",
+    "alternative": "https://www.needlesports.com/Catalogue/Climbing/Rock-Trad-Climbing/Cams/Black-Diamond-Camalot-Z4",
+    "alternativeHeadWidthMm": 29,
+    "reason": "HowNOT2 gives the width alongside the lobe and longitudinal measurements for this size. Needle Sports does not identify the endpoints of its width measurement."
+  },
+  "estimatedModelDimensionsMm": {
+    "axleSpacing": 5.6,
+    "rivetDiameter": 4.28,
+    "guideTopBelowAxles": 23.56,
+    "sleeveWidthAlongZ": 14.2,
+    "sleeveDepthAlongX": 9.44,
+    "sleeveLength": 32.29,
+    "triggerSpan": 48,
+    "thumbCableJacketDiameter": 6.1,
+    "webbingWidth": 11.82,
+    "bodyHeightExcludingWebbing": 195.6
+  },
+  "visualSources": [
+    {
+      "url": "https://blackdiamondequipment.com/cdn/shop/files/262244_0000_CAMALOT_Z4.3_NO_COLOR_01.jpg?v=1798484638",
+      "local": "../photos/Z4-0.3.jpg",
+      "use": "Black Diamond product photo. Head orientation, cable positions, sleeve, trigger, inverted size mark, thumb loop and checked sling. Rotate 180 degrees for comparison."
+    },
+    {
+      "url": "https://www.bluesheep.co.jp/img/goods/1/BD11213_1.webp",
+      "local": "../photos/Z4-0.3-head.webp",
+      "use": "Blue Sheep .3 side view. Axle pitch, lobe outline, pin holes, arched window, black end plate, rivets and crimp positions. The near centers are about 117 pixels apart."
+    },
+    {
+      "url": "https://www.bluesheep.co.jp/store/g/gBD11213/",
+      "use": "Images 2 and 3 show the crown tabs, springs and cable ports. Images 4 and 5 show the trigger cavities, thumb ridges and folded sling. Image 7 shows the sleeve section."
+    },
+    {
+      "url": "https://outdoorgearlab.b-cdn.net/photos/23/1/351630_31535_XXXL.webp",
+      "use": "GearLab end view. Alternating steps in the contact pads and axial proportions of the four lobes."
+    }
+  ],
+  "assumptions": [
+    "The upper and lower body contours, casing section, hardware, cutouts, spring coils and cable bends are photo estimates. The label, weave and marks are illustrative.",
+    "The photos have perspective, tilt and different sling drapes. The viewer uses an orthographic projection and a straight stem. Image residuals are not manufacturing tolerances.",
+    "Some surfaces overlap. The model omits hidden joints, exact groove profiles, serial numbers, certification marks and internal cable terminations."
+  ],
+  "rebuild": {
+    "commandFromRepositoryRoot": "python -m references.cams.BlackDiamond.model",
+    "check": "python references/cams/BlackDiamond/check.py",
+    "compare": "python references/cams/BlackDiamond/compare.py",
+    "environment": "Python 3.12, shared/cams/requirements.txt, mapbox-earcut==2.1.0 and Pillow==13.0.0",
+    "policy": "Keep this GLB fixed during souvenir iterations. For a deliberate revision, inspect the new mesh and update its digest in ../commercial.json."
+  }
+}

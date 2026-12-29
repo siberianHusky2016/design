@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Camalot Z4 .3 and BlockDiamond B4 · Cam comparison</title>
+<style>
+:root{--ink:#172b37;--muted:#596970;--line:#d7dcd9;--blue:#175dba;--orange:#af4823;--paper:#fffefa;--soft:#eeefeb}
+*{box-sizing:border-box}
+body{margin:0;display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:420px;background:var(--paper);color:var(--ink);font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none}
+button,input{font:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;border:none;border-radius:6px;padding:0 12px;height:34px;background:none;color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
+button:hover{color:var(--ink);background:#172b370b}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,#stage:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65}
+header,nav,footer,.group,.tools,.title,.legend,.zoom,#blend{display:flex;align-items:center}
+header,nav,footer{justify-content:space-between;gap:10px;padding:0 clamp(16px,2vw,36px)}
+header{min-height:72px;border-bottom:1px solid var(--line)}
+.title{gap:11px;font-size:20px;font-weight:720;letter-spacing:-.7px}
+.title svg{color:var(--blue);width:33px;height:33px;stroke-width:1.8}
+.group{background:var(--soft);padding:3px;border-radius:9px}
+.group button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px #28372d26}
+#mode button[aria-pressed=true]{background:var(--ink);color:white}
+.tools{gap:6px}
+.tools button,.zoom button{color:var(--ink);border:1px solid var(--line)}
+.tools button[aria-pressed=true]{color:var(--blue);background:#e6f0fc;border-color:#b8ceeb}
+#stage{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;background:radial-gradient(ellipse at 50% 36%,#fffefc 0%,#f6f6f2 87%);outline-offset:-3px}
+#stage:active{cursor:grabbing}
+#stage.split{background-size:50% 100%}
+#stage.split:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
+canvas{display:block;position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(1px 3px 3px #19304214)}
+.split canvas{width:50%}
+.split #b{left:50%}
+.legend{pointer-events:none;position:absolute;left:2vw;top:18px;gap:11px;z-index:2}
+#right{left:52%}
+.ghost #right{left:auto;right:2vw}
+.legend i{display:none;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.ghost i{display:block}
+.ghost #right i{background:var(--orange)}
+.legend small{display:block;font:650 10px/1.6 system-ui;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase}
+.legend b{display:block;font-size:clamp(16px,1.4vw,21px);letter-spacing:-.5px}
+#bar,#alignment{position:absolute;bottom:16px;font-size:12px;color:var(--muted);pointer-events:none}
+#bar{left:2vw;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+#bar i{display:block;border:1px solid currentColor;border-top:0;height:6px;position:relative}
+#bar i:after{content:"";position:absolute;left:50%;bottom:0;height:3px;border-left:1px solid currentColor}
+#alignment{right:2vw}
+#blend{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);gap:10px;border:1px solid var(--line);padding:8px 15px;background:var(--paper);border-radius:20px;font-size:12px;cursor:auto}
+#blend b{color:var(--blue)}
+#blend b:last-child{color:var(--orange)}
+#blend input{accent-color:var(--ink);width:clamp(125px,15vw,250px)}
+#status{position:absolute;inset:0;display:grid;place-items:center;z-index:3;background:#f8f8f5;color:var(--muted)}
+nav{min-height:64px;border-top:1px solid var(--line)}
+.zoom{gap:4px}
+.zoom button{width:34px;padding:0}
+#percent{width:57px;border:none;padding:0;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+footer{min-height:32px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+#metrics{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:36px;padding:13px 20px}
+table{border-collapse:collapse;font-size:13px;min-width:min(560px,53%);font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:3px 12px}
+th:first-child{text-align:left}
+th{font-weight:600}
+thead{color:var(--muted);font-size:11px}
+tbody tr{border-top:1px solid #e1e5df}
+td:last-child{color:#17579c}
+tbody button{height:auto;font:inherit;color:var(--ink);padding:0 2px;gap:6px}
+tbody button:after{content:"↗";color:var(--muted);font-size:11px}
+tbody button:hover,tbody button[aria-pressed=true]{color:var(--blue)}
+tbody tr:has([aria-pressed=true]){background:#edf4fc}
+.dim{position:absolute;pointer-events:none;color:#154f94;height:11px;text-align:center;transform:translate(-50%,-50%);border-inline:1.5px solid currentColor;background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat}
+.dim span{position:relative;top:-5px;display:inline-block;padding:1px 6px;background:#f8f8f4f5;font-weight:650;font-size:12px;border-radius:3px;white-space:nowrap}
+.dim.vertical{transform:translate(-50%,-50%) rotate(-90deg)}
+aside{max-width:250px;font-size:12px;color:var(--muted);line-height:1.55}
+aside strong{display:block;color:var(--ink);margin-bottom:5px}
+@media(max-width:1000px){header,nav{padding:0 14px}.title{font-size:17px;gap:6px}.title svg{width:26px}.group button,.tools button{padding:0 9px;font-size:12px}button{gap:5px}.legend{left:16px}#right{left:calc(50% + 16px)}.ghost #right{left:auto;right:16px}#metrics{gap:18px}.tools span{display:none}}
+@media(max-width:750px){header{padding:10px 12px;min-height:auto;display:grid;grid-template-columns:1fr auto;gap:9px}#mode{grid-column:1/-1;grid-row:2}.group button{flex:1}.title{font-size:18px}.tools button{padding:0 8px}.tools #measure span{display:inline}.legend{top:12px;left:12px;gap:6px}#right{left:calc(50% + 12px)}.ghost #right{left:auto;right:12px}.legend b{font-size:clamp(12px,3.6vw,16px);letter-spacing:-.3px}.legend small{font-size:9px;letter-spacing:.7px}.legend i{width:7px;height:7px}nav{display:grid;grid-template-columns:1fr auto;gap:7px;padding:9px 12px;min-height:auto}#view{grid-row:2;grid-column:1/-1}.zoom{gap:0}#percent{width:46px}.zoom button{width:31px}footer{justify-content:center;min-height:27px;font-size:10px}footer span:first-child{display:none}#bar,#alignment{bottom:12px;font-size:10px}#bar{left:12px}#alignment{right:12px}.ghost #alignment,.ghost #bar{display:none}#metrics{position:absolute;z-index:4;bottom:125px;left:0;right:0;display:block;padding:12px;background:var(--paper);box-shadow:0 -5px 20px #172b370c}table{width:100%;font-size:12px}th,td{padding:4px}aside{max-width:none;margin-top:6px;font-size:11px}aside strong{display:inline}}
+@media(max-width:460px){.tools #measure span,.title svg,#mode svg{display:none}#mode button{padding:0 5px}#focus button{padding:0 7px}nav{padding:8px}#view button{padding:0 5px}}
+@media(max-height:590px){header,nav{min-height:auto;padding:5px 10px}footer{display:none}#metrics{position:absolute;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(640px,96%);z-index:5;background:var(--paper);display:block;box-shadow:0 5px 35px #172b3726;border:1px solid var(--line);border-radius:10px;padding:12px}table{width:100%}aside{max-width:none;margin-top:6px}aside strong{display:inline}}
+#stage.stacked{background-size:100% 50%}
+#stage.stacked:after{left:0;top:50%;width:100%;height:1px}
+.stacked canvas{width:100%;height:50%}
+.stacked #b{left:0;top:50%}
+.stacked #right{left:12px;top:calc(50% + 12px)}
+.stacked #alignment,.stacked #bar{background:#f8f8f4ed;border-radius:3px;padding:2px 4px}
+#study{display:block;pointer-events:auto;cursor:pointer;text-transform:uppercase;font:650 10px/1.6 system-ui;letter-spacing:.7px;margin:-3px 0 1px -4px;padding:1px 2px;border:1px solid #c3d6e9;border-radius:5px;color:#165291;background:#f3f8fc}
+#study:hover{background:#e2effd}
+.stem canvas{clip-path:inset(64px 0 32px)}
+@media(max-width:750px){#study{font-size:9px;letter-spacing:.35px}.stem canvas{clip-path:inset(52px 0 27px)}}
+@media(max-width:360px){#focus button{font-size:11px;padding:0 4px}.zoom button{width:27px}#percent{width:40px}}
+#photos{padding:0;border:1px solid #cbd5da;border-radius:12px;color:var(--ink);background:white;
+  width:min(98vw,1000px);max-height:96dvh;box-shadow:0 8px 42px #14233335}
+#photos::backdrop{background:#11202c70}
+#photos header{min-height:60px;display:flex;padding:9px 14px;gap:7px}
+#photos header strong{font-size:17px}
+#photos #dismiss{font-size:24px}
+#photopair{display:flex;justify-content:center;align-items:center;position:relative;gap:18px;
+  margin:8px auto 0;padding:0 4px}
+#photopair figure{flex:1;max-width:min(46%,calc((96dvh - 196px)*.29));margin:0;text-align:center}
+#photopair.detail figure{max-width:min(48%,calc((96dvh - 196px)*.85))}
+#photopair figcaption{font-weight:600;color:#425869;padding:5px 0}
+#photopair figure div{position:relative;overflow:hidden;aspect-ratio:250/861;background:white}
+#photopair.detail figure div{aspect-ratio:299/352}
+#photopair img{width:100%;display:block}
+#product,#macro{position:absolute}
+#product{width:358.4%!important;left:50%;top:-.23%;transform:translateX(-50%) rotate(180deg)}
+#macro{width:183.95%!important;left:-43.81%;top:-16.19%}
+#photopair.merged figure{max-width:min(90%,calc((96dvh - 196px)*.29))}
+#photopair.merged.detail figure{max-width:min(92%,calc((96dvh - 196px)*.85))}
+#photopair.merged figure+figure{position:absolute;inset:0;margin:auto}
+#photopair.merged figcaption{visibility:hidden}
+#photos p,#photos label{display:flex;justify-content:center;align-items:center;gap:12px;
+  margin:10px 8px 14px;color:#425869;text-align:center;font-size:12px}
+#photos input{width:min(300px,45%);accent-color:var(--blue)}
+#photos #merger[aria-pressed=true]{background:#e6f0fc;color:var(--blue)}
+@media(max-width:1080px){.tools button span{display:none}}
+@media(max-width:650px){#photos header strong{display:none}#photos header button{padding:0 8px}
+  #photos header{padding:7px 6px}#photos p{font-size:11px}#photopair{gap:3px}
+  #photopair figcaption{font-size:12px}}
+@media(max-width:390px){.title{font-size:15px}.tools{gap:3px}.tools button{padding:0 6px}}
+@media(max-height:420px){#photopair figure,#photopair.merged figure{min-width:72px}
+  #photopair.detail figure{min-width:145px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="title"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 20Q1 8 14 3L18 18Z M29 20Q31 8 18 3L14 18Z M16 19V30 M10 24Q16 27 22 24"/><circle cx="12" cy="15" r="1.7"/><circle cx="20" cy="15" r="1.7"/></svg>Cam comparison</div>
+  <div class="group" id="mode" aria-label="Comparison mode">
+    <button data-mode="split" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/></svg>Side by side</button>
+    <button data-mode="ghost"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="7"/><circle cx="15" cy="12" r="7"/></svg>Overlay</button>
+    <button data-mode="solo"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12L3 7m9 5 9-5"/></svg>Z4 only</button>
+  </div>
+  <div class="tools">
+    <button id="showPhotos" title="Compare with Z4 product photos" aria-label="Photos" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><rect x="2" y="5.5" width="20" height="15" rx="3"/><path d="m7 5.5 2-3h6l2 3"/><circle cx="12" cy="13" r="4.3"/></svg><span>Photos</span></button>
+    <button id="sling" title="Show or hide the Z4 sling" aria-label="Z4 sling" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2c-4 0-7 11-7 14a7 6 0 0 0 14 0c0-3-3-14-7-14Zm0 4c-1 0-4 8-4 10a4 3 0 0 0 8 0c0-2-3-10-4-10Z"/></svg><span>Sling</span></button>
+    <button id="measure" title="Compare dimensions" aria-label="Dimensions" aria-pressed="false" aria-controls="metrics"><svg viewBox="0 0 24 24"><path d="m2 16 14-14 6 6-14 14Z M6 12l3 3m0-6 2 2m1-5 3 3"/></svg><span>Dimensions</span></button>
+    <button id="reset" title="Reset comparison" aria-label="Reset comparison"><svg viewBox="0 0 24 24"><path d="M3 4v6h6 M3.5 10a9 9 0 1 1 .7 6"/></svg></button>
+  </div>
+</header>
+<main id="stage" class="split" tabindex="0" aria-label="3D cam models. Drag to orbit, pinch or scroll to zoom, and shift-drag to pan.">
+  <div id="left" class="legend"><i></i><div><small>Reconstruction</small><b>Black Diamond Z4 .3</b></div></div>
+  <div id="right" class="legend"><i></i><div><small id="singleStudy" hidden>Study 08 · Round</small><select aria-label="BlockDiamond study" id="study" title="Switch the B4 sleeve"><option value="09">Study 09 · Square</option><option value="08">Study 08 · Round</option></select><b>BlockDiamond B4</b></div></div>
+  <canvas id="a"></canvas><canvas id="b"></canvas>
+  <div id="refDim" class="dim" hidden><span></span></div><div id="toyDim" class="dim" hidden><span></span></div>
+  <div id="bar"><i></i><span></span></div><div id="alignment">Axles aligned · Same scale</div>
+  <label id="blend" hidden><b>Z4</b><input type="range" min="0" max="100" value="50" id="mix" aria-label="B4 overlay percentage"><b>B4</b></label>
+  <div id="status">Loading both models…</div>
+</main>
+<section id="metrics" hidden>
+  <table aria-label="Measurements in millimetres"><thead><tr><th>Millimetres</th><th>Z4</th><th>B4</th><th>B4 − Z4</th></tr></thead><tbody></tbody></table>
+  <aside><strong>Select a row to show the dimension.</strong> Both meshes show the released pose. The Z4 dimensions are estimates. Body height excludes the sling. Head width includes the axle ends.</aside>
+</section>
+<nav aria-label="View controls">
+  <div class="group" id="focus"><button data-focus="whole">Whole</button><button data-focus="head">Head</button><button data-focus="stem">Stem</button><button data-focus="grip">Grip</button></div>
+  <div class="group" id="view"><button data-view="angle">3D</button><button data-view="lobe">Lobe face</button><button data-view="front">Grip face</button><button data-view="top">Top</button></div>
+  <div class="zoom"><button id="minus" aria-label="Zoom out">−</button><button id="percent" aria-label="Fit view">100%</button><button id="plus" aria-label="Zoom in">+</button></div>
+</nav>
+<footer><span>Drag to rotate · Scroll to zoom · Shift + drag to pan</span><span>Visual study only · Never use the souvenir for climbing</span></footer>
+<dialog id="photos" aria-label="Check the Z4 reconstruction against product photographs">
+  <header><strong>Camalot Z4 .3</strong>
+    <div class="group"><button id="fullPhoto">Whole</button><button id="headPhoto">Head</button></div>
+    <button id="merger" aria-pressed="false">Overlay</button>
+    <button id="dismiss" aria-label="Close photos">×</button>
+  </header>
+  <div id="photopair">
+    <figure><figcaption>Product photo</figcaption><div>
+      <img id="product" alt="Black Diamond Z4 .3 in the released position" src="data:image/jpeg;base64,{{PRODUCT}}">
+      <img id="macro" alt="Side view of the blue .3 head" src="data:image/webp;base64,{{MACRO}}">
+    </div></figure>
+    <figure><figcaption>Reconstruction</figcaption><div><img id="projection" alt="Z4 3D model at the approximate photo angle"></div></figure>
+  </div>
+  <label id="opacities" hidden>Photo<input type="range" id="fade" min="0" max="100" value="50" aria-label="Render opacity">Model</label>
+  <p id="credit"></p>
+</dialog>
+<!-- {{LICENSE}} -->
+<script>{{THREE}}</script>
+<script type="application/octet-stream" id="reference">{{REFERENCE}}</script>
+<script type="application/octet-stream" id="design">{{DESIGN}}</script>
+<script type="application/octet-stream" id="square">{{SQUARE}}</script>
+<script>{{VIEWER}}</script>
+</body>
+</html>

@@ -18,5 +18,15 @@
     "photo": "photos/Totem-1.50.jpg",
     "credit": "Totem MT",
     "photoSource": "https://www.totemmt.com/wp-content/uploads/2018/10/TotemCam150_product.jpg"
+  },
+  "z4": {
+    "name": "Black Diamond Camalot Z4 .3",
+    "kit": "BlockDiamond B4",
+    "colors": ["Blue"],
+    "asset": "BlackDiamond/Z4-0.3.glb",
+    "sha256": "3d0572bf1b10547e2f00454363923a58d21e76cbdc7259f120190b5591d5a10d",
+    "photo": "photos/Z4-0.3.jpg",
+    "credit": "Black Diamond Equipment",
+    "photoSource": "https://blackdiamondequipment.com/cdn/shop/files/262244_0000_CAMALOT_Z4.3_NO_COLOR_01.jpg?v=1798484638"
   }
 }
