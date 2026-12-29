@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Alpine · O-ring</title>
+  <title>Alpine · __NAME__</title>
   <style>
     :root {
       color-scheme:light dark;--background:light-dark(#fff,#20262c);--foreground:light-dark(#18272f,#edf2f4);
@@ -32,42 +32,42 @@
     .viz-row {gap:6px}
     .text-muted {color:var(--muted-foreground)}
     .text-small {font-size:13px}
-    #alpOringinspect {display:grid;grid-template-columns:minmax(0,1fr) 298px;grid-template-rows:auto minmax(460px,1fr) auto;gap:0 24px;
+    #__ROOT__inspect {display:grid;grid-template-columns:minmax(0,1fr) 298px;grid-template-rows:auto minmax(460px,1fr) auto;gap:0 24px;
       border:1px solid var(--edge);border-radius:19px;background:var(--background);min-height:max(640px,calc(100svh - 144px));padding:18px 22px}
-    #alpOringinspect>.viz-row {grid-area:1/1;padding-bottom:14px}
-    body #alpOringinspect .alpOringview {grid-area:2/1;margin:0;height:auto;min-height:460px;background:radial-gradient(ellipse at 43% 35%,var(--background),color-mix(in srgb,var(--foreground) 6%,var(--background)))}
-    body #alpOringinspect .alpOringview canvas {position:absolute;inset:0}
-    body #alpOringinspect .alpOringlegend {grid-area:3/1;justify-content:center;padding:14px 0 0;font-size:12px}
-    body #alpOringinspect .sliders {grid-template-columns:1fr;gap:14px}
+    #__ROOT__inspect>.viz-row {grid-area:1/1;padding-bottom:14px}
+    body #__ROOT__inspect .__ROOT__view {grid-area:2/1;margin:0;height:auto;min-height:460px;background:radial-gradient(ellipse at 43% 35%,var(--background),color-mix(in srgb,var(--foreground) 6%,var(--background)))}
+    body #__ROOT__inspect .__ROOT__view canvas {position:absolute;inset:0}
+    body #__ROOT__inspect .__ROOT__legend {grid-area:3/1;justify-content:center;padding:14px 0 0;font-size:12px}
+    body #__ROOT__inspect .sliders {grid-template-columns:1fr;gap:14px}
     .form-label {font-size:14px;font-weight:500}
     .form-range {margin:7px 0 0;width:100%;accent-color:var(--accent);cursor:pointer}
     aside {grid-area:1/2/4/3;display:flex;flex-direction:column;border-left:1px solid var(--edge);padding:5px 0 0 22px}
     aside h2 {font-size:13px;letter-spacing:.08em;font-weight:650;color:var(--muted-foreground);margin:0 0 16px}
     aside h2:nth-of-type(2){margin:21px 0 10px;padding-top:19px;border-top:1px solid var(--edge)}
-    #alpOringparts>div {display:flex;align-items:center;gap:6px;min-height:35px}
-    #alpOringparts i {border-radius:4px;width:13px;height:13px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--foreground) 14%,transparent)}
-    #alpOringparts span {flex:1;font-size:14px;padding-left:4px}
-    #alpOringparts button {font:500 12px ui-monospace,monospace;width:32px;height:28px;border:1px solid var(--edge);border-radius:6px}
-    #alpOringparts button[aria-pressed=true] {background:var(--wash);color:var(--accent);border-color:var(--accent)}
-    body #alpOringinspect .inspectrow {border-top:1px solid var(--edge);padding-top:18px;margin:15px 0 0;align-content:flex-start}
-    body #alpOringinspect .leg strong {font-size:15px;font-weight:600}
-    body #alpOringinspect .leg span {flex-basis:100%}
-    body #alpOringinspect .leg {row-gap:4px}
+    #__ROOT__parts>div {display:flex;align-items:center;gap:6px;min-height:35px}
+    #__ROOT__parts i {border-radius:4px;width:13px;height:13px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--foreground) 14%,transparent)}
+    #__ROOT__parts span {flex:1;font-size:14px;padding-left:4px}
+    #__ROOT__parts button {font:500 12px ui-monospace,monospace;width:32px;height:28px;border:1px solid var(--edge);border-radius:6px}
+    #__ROOT__parts button[aria-pressed=true] {background:var(--wash);color:var(--accent);border-color:var(--accent)}
+    body #__ROOT__inspect .inspectrow {border-top:1px solid var(--edge);padding-top:18px;margin:15px 0 0;align-content:flex-start}
+    body #__ROOT__inspect .leg strong {font-size:15px;font-weight:600}
+    body #__ROOT__inspect .leg span {flex-basis:100%}
+    body #__ROOT__inspect .leg {row-gap:4px}
     footer {font-size:12px;color:var(--muted-foreground);padding:14px 2px 18px}
     @media (max-width:840px) {
       header {padding:16px 0}.brand h1 {font-size:18px}
-      #alpOringinspect {display:flex;flex-direction:column;min-height:0;padding:12px}
-      body #alpOringinspect .alpOringview {min-height:0;height:clamp(310px,77vw,490px)}
+      #__ROOT__inspect {display:flex;flex-direction:column;min-height:0;padding:12px}
+      body #__ROOT__inspect .__ROOT__view {min-height:0;height:clamp(310px,77vw,490px)}
       .btn {font-size:13px;padding:9px}
-      #alpOringinspect>.viz-row {gap:3px;padding-bottom:10px}
-      body #alpOringinspect .alpOringlegend {padding:10px 0}
+      #__ROOT__inspect>.viz-row {gap:3px;padding-bottom:10px}
+      body #__ROOT__inspect .__ROOT__legend {padding:10px 0}
       aside {border:0;border-top:1px solid var(--edge);padding:15px 2px 0}
       aside h2 {font-size:12px;margin-bottom:9px}
-      body #alpOringinspect .sliders {grid-template-columns:repeat(auto-fit,minmax(196px,1fr))}
-      body #alpOringinspect .inspectrow {order:-1;padding:0 0 14px;margin:0 0 12px;border:0;border-bottom:1px solid var(--edge)}
-      #alpOringparts button {width:45px;height:38px}
-      #alpOringparts>div {min-height:45px}
-      #alpOringparts {display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:1px 25px}
+      body #__ROOT__inspect .sliders {grid-template-columns:repeat(auto-fit,minmax(196px,1fr))}
+      body #__ROOT__inspect .inspectrow {order:-1;padding:0 0 14px;margin:0 0 12px;border:0;border-bottom:1px solid var(--edge)}
+      #__ROOT__parts button {width:45px;height:38px}
+      #__ROOT__parts>div {min-height:45px}
+      #__ROOT__parts {display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:1px 25px}
     }
   </style>
 </head>
@@ -75,37 +75,42 @@
   <header>
     <div class="brand">
       <svg width="41" height="36" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 29 17 4 32 29Z M22 12 29 5 42 29H32M11 14 16 17 20 13 25 17"/></svg>
-      <h1>Alpine <span>O-ring</span></h1>
+      <h1>Alpine <span>__NAME__</span></h1>
     </div>
-    <div class="spec"><b>__PRINTS__ PETG parts</b> <span>·</span> 1 × #6-32 × 3/8 in screw <span>·</span> 1 hex nut <span>·</span> 1 × __RING_SIZE__ O-ring</div>
+    <div class="spec"><b>__PRINTS__ PETG parts</b> <span>·</span> 1 × #6-32 × 3/8 in screw <span>·</span> 1 hex nut __EXTRA__</div>
   </header>
   <main>
-    <aside id="inspector"><h2>MOTION</h2><h2>INSPECT PARTS</h2><div id="alpOringparts"></div></aside>
-    <div id="alpOringinspect">
+    <aside id="inspector"><h2>MOTION</h2><h2>INSPECT PARTS</h2><div id="__ROOT__parts"></div></aside>
+    <div id="__ROOT__inspect">
   <style>
-    #alpOringinspect {font-variant-numeric:tabular-nums;container-type:inline-size}
-    #alpOringinspect .alpOringview {position:relative;isolation:isolate;overflow:hidden;margin-block:10px;border-radius:15px;background:radial-gradient(ellipse at 42% 34%,var(--background),color-mix(in srgb,var(--foreground) 5%,var(--background)));height:clamp(330px,65cqw,480px)}
-    #alpOringinspect canvas {width:100%;height:100%;display:block;touch-action:none;user-select:none;cursor:grab;outline-offset:-3px}
-    #alpOringinspect canvas:active {cursor:grabbing}
-    #alpOringinspect .scale {pointer-events:none;position:absolute;left:15px;bottom:16px;display:grid;justify-items:center;gap:2px;color:var(--muted-foreground);font-size:12px}
-    #alpOringinspect .scale b {height:6px;border:1px solid currentColor;border-top:0}
-    #alpOringinspect .version {position:absolute;top:12px;transform:translateX(-50%);font-size:13px;pointer-events:none;text-align:center;white-space:nowrap;color:var(--foreground)}
-    #alpOringinspect .version span {display:block;color:var(--muted-foreground);font-size:12px}
-    #alpOringinspect .inspectrow {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:2.2em;margin-bottom:10px}
-    #alpOringinspect .leg {display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
-    #alpOringinspect .leg i {display:inline-block;width:.82em;height:.82em;border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--foreground) 20%,transparent)}
-    #alpOringinspect .leg strong {font-weight:500}
-    #alpOringinspect [hidden] {display:none!important}
-    #alpOringinspect .sliders {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px 24px}
-    #alpOringinspect .press {user-select:none;-webkit-user-select:none;touch-action:none}
-    #alpOringinspect .pressgroup {display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-    #alpOringinspect .sliders span {display:flex;justify-content:space-between;gap:8px}
-    #alpOringinspect .sliders output {color:var(--muted-foreground)}
-    #alpOringinspect .alpOringlegend {padding-top:7px;display:flex;gap:4px 20px;flex-wrap:wrap}
+    #__ROOT__inspect {font-variant-numeric:tabular-nums;container-type:inline-size}
+    #__ROOT__inspect .__ROOT__view {position:relative;isolation:isolate;overflow:hidden;margin-block:10px;border-radius:15px;background:radial-gradient(ellipse at 42% 34%,var(--background),color-mix(in srgb,var(--foreground) 5%,var(--background)));height:clamp(330px,65cqw,480px)}
+    #__ROOT__inspect canvas {width:100%;height:100%;display:block;touch-action:none;user-select:none;cursor:grab;outline-offset:-3px}
+    #__ROOT__inspect canvas:active {cursor:grabbing}
+    #__ROOT__inspect .scale {pointer-events:none;position:absolute;left:15px;bottom:16px;display:grid;justify-items:center;gap:2px;color:var(--muted-foreground);font-size:12px}
+    #__ROOT__inspect .scale b {height:6px;border:1px solid currentColor;border-top:0}
+    #__ROOT__inspect .version {position:absolute;top:0;bottom:0;width:50%;pointer-events:none;text-align:center;color:var(--foreground);font-size:14px;font-weight:500}
+    #__ROOT__inspect .version.left {left:0}
+    #__ROOT__inspect .version.right {left:50%}
+    #__ROOT__inspect .version header {display:block;padding:12px 0 0;line-height:1.25}
+    #__ROOT__inspect .version strong {display:block;font-size:21px;font-weight:600;letter-spacing:-.35px}
+    #__ROOT__inspect .version p {margin:0;position:absolute;bottom:12px;width:100%;line-height:1.5;font-size:12px;font-weight:400;color:var(--muted-foreground)}
+    #__ROOT__inspect .version small {font-size:12px;letter-spacing:0;font-weight:400}
+    #__ROOT__inspect .inspectrow {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:2.2em;margin-bottom:10px}
+    #__ROOT__inspect .leg {display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+    #__ROOT__inspect .leg i {display:inline-block;width:.82em;height:.82em;border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--foreground) 20%,transparent)}
+    #__ROOT__inspect .leg strong {font-weight:500}
+    #__ROOT__inspect [hidden] {display:none!important}
+    #__ROOT__inspect .sliders {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px 24px}
+    #__ROOT__inspect .press {user-select:none;-webkit-user-select:none;touch-action:none}
+    #__ROOT__inspect .pressgroup {display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+    #__ROOT__inspect .sliders span {display:flex;justify-content:space-between;gap:8px}
+    #__ROOT__inspect .sliders output {color:var(--muted-foreground)}
+    #__ROOT__inspect .__ROOT__legend {padding-top:7px;display:flex;gap:4px 20px;flex-wrap:wrap}
     @container (max-width:560px) {
-      #alpOringinspect .sliders {grid-template-columns:1fr}
-      #alpOringinspect .alpOringview {height:clamp(304px,104cqw,370px)}
-      #alpOringinspect .inspectrow {min-height:3.4em}
+      #__ROOT__inspect .sliders {grid-template-columns:1fr}
+      #__ROOT__inspect .__ROOT__view {height:clamp(304px,104cqw,370px)}
+      #__ROOT__inspect .inspectrow {min-height:3.4em}
     }
   </style>
   <div class="viz-row" role="group" aria-label="Inspection views">
@@ -116,15 +121,15 @@
     <button class="btn" type="button" data-pose="section" aria-pressed="false">Axle cut</button>
     <button class="btn" type="button" data-pose="end" aria-pressed="false">Dimensions</button>
   </div>
-  <div class="alpOringview">
-    <canvas aria-label="Alpine keychain with two squeeze grips and a rubber O-ring return. Drag to orbit or tap any visible part."></canvas>
-    <div class="version old" hidden>Single<span>PETG spiral</span></div>
-    <div class="version new" hidden>O-ring<span>__RING_SIZE__</span></div>
+  <div class="__ROOT__view">
+    <canvas aria-label="Alpine __NAME__ keychain with independent squeeze grips. Compare the printed spring and rubber O-ring at the same scale. Drag to orbit or tap any visible part."></canvas>
+    <div class="version left" hidden><header>Single<strong><span></span> <small>twist</small></strong></header><p>Printed PETG spring<br>__SPRING_SIZE__ strip</p></div>
+    <div class="version right" hidden><header>O-ring B<strong><span></span> <small>stretch</small></strong></header><p>Rubber O-ring<br>__RING_SIZE__</p></div>
     <div class="scale" aria-hidden="true"><span></span><b></b></div>
   </div>
   <div class="inspectrow">
     <div class="leg" aria-live="polite"><i hidden></i><strong></strong><span class="text-small text-muted"></span></div>
-    <div class="viz-row" id="alpOringactions" hidden>
+    <div class="viz-row" id="__ROOT__actions" hidden>
       <button type="button" data-action="solo" class="btn">Isolate</button>
       <button type="button" data-action="clear" class="btn btn-ghost" aria-label="Clear selection">Clear</button>
     </div>
@@ -135,21 +140,21 @@
       <button class="btn btn-primary press" type="button" data-hold="Both" aria-pressed="false">Squeeze both</button>
       <button class="btn press" type="button" data-hold="R" aria-pressed="false">Right</button>
     </div>
-    <label class="form-label"><span>Inspect stroke <output for="alpOringangle">0%</output></span>
-      <input class="form-range" id="alpOringangle" type="range" min="0" max="100" step="1" value="0" aria-label="Set both side grips to a percentage of their travel">
+    <label class="form-label"><span>Inspect stroke <output for="__ROOT__angle">0%</output></span>
+      <input class="form-range" id="__ROOT__angle" type="range" min="0" max="100" step="1" value="0" aria-label="Set both side grips to a percentage of their travel">
     </label>
   </div>
-  <div class="text-small text-muted alpOringlegend"><span>Hold a grip to squeeze</span><span>Drag to rotate</span><span>O-ring shown in red</span><span>Simulated return</span></div>
-  <script type="application/octet-stream" id="alpOringmesh">__CAD_BINARY__</script>
-  <script type="application/octet-stream" id="alpOringprevious">__SINGLE__</script>
+  <div class="text-small text-muted __ROOT__legend"><span>Hold a grip to squeeze</span><span>Drag to rotate</span><span>Colors identify parts</span><span>Simulated return</span></div>
+  <script type="application/octet-stream" id="__ROOT__spring">__SINGLE__</script>
+  <script type="application/octet-stream" id="__ROOT__rubber">__ORING_B__</script>
   <script>
-  (async()=>{
+  (()=>{
     'use strict';
-    const root=document.getElementById('alpOringinspect'), q=s=>root.querySelector(s);
-    const canvas=q('canvas'), ctx=canvas.getContext('2d',{alpha:true}), stage=q('.alpOringview');
-    const turn=q('#alpOringangle'),buttons=Array.from(root.querySelectorAll('[data-pose]'));
+    const root=document.getElementById('__ROOT__inspect'), q=s=>root.querySelector(s);
+    const canvas=q('canvas'), ctx=canvas.getContext('2d',{alpha:true}), stage=q('.__ROOT__view');
+    const turn=q('#__ROOT__angle'),buttons=Array.from(root.querySelectorAll('[data-pose]'));
     const rad=Math.PI/180, clamp=(x,l=0,h=1)=>Math.min(h,Math.max(l,x));
-    const pose={assembly:[-37,16],edge:[90,0],compare:[7,4],inside:[9,6],section:[90,0],end:[0,0]};
+    const pose={assembly:[-37,16],edge:[90,0],compare:[0,0],inside:[6,4],section:[90,0],end:[0,0]};
     const descriptions={
       'Frame':'Rear frame · keyring eye and grip stops',
       'Round-head screw':'#6-32 × 3/8 in · 9.525 mm under the head',
@@ -158,6 +163,7 @@
       'Inner lobe':'Moves with the opposite outer lobe',
       'Outer lobe':'Paired with the inner lobe on the opposite face',
       'O-ring':'Black rubber · __RING_SIZE__',
+      'Spiral spring':'Printed PETG · __SPRING_SIZE__ strip',
     };
     const state={mode:'assembly',yaw:pose.assembly[0],pitch:pose.assembly[1],zoom:1,panX:0,panY:0,left:0,right:0,pick:-1,solo:false};
     const motion=__MOTION__;
@@ -195,15 +201,63 @@
     });
     return {doc,parts};
     }
-    const {parts}=decode(bytes(q('#alpOringmesh').textContent.trim()));
-    const ring={id:parts.length,name:'O-ring',role:'O-ring',side:1,base:motion.ring.color,metal:false};
-    parts.push(ring);
+    const single=decode(bytes(q('#__ROOT__spring').textContent.trim())).parts;
+    const rubber=decode(bytes(q('#__ROOT__rubber').textContent.trim())).parts;
+    // Reuse identical triangles. Restore the O-ring B axial levels before
+    // applying any motion and keep separate screen coordinates for each part.
+    for(const source of single){
+      const levels=motion.levels[source.name];
+      if(!levels)continue;
+      const map=new Map(levels),p=levels.length?source.p.slice():source.p;
+      if(levels.length)for(let i=2;i<p.length;i+=3){
+        const z=map.get(Math.round(p[i]*1000));
+        if(z!==undefined)p[i]=z*.001;
+      }
+      rubber.push({...source,p,tmp:new Float32Array(source.tmp.length)});
+    }
+    const ring={name:'O-ring',role:'O-ring',side:1,base:motion.ring.color,metal:false,spec:motion.ring};
+    rubber.push(ring);
+    for(const part of single)part.isSingle=true;
+    const parts=motion.isSingle?single:rubber,all=parts.concat(motion.isSingle?rubber:single);
+    all.forEach((part,id)=>part.id=id);
+    const spring=single.find(p=>p.role==='Spiral spring');
+    spring.rest=spring.p.slice();spring.norm=spring.n.slice();
+    const binding=bytes(motion.spring.bind),paths=new Int16Array(bytes(motion.spring.xy).buffer);
+    const stride=paths.length/(2*motion.max/motion.spring.step+1);
+    function tangent(xy,i){
+      const a=Math.max(i-2,0),b=Math.min(i+2,stride-2);
+      return Math.atan2(xy[b+1]-xy[a+1],xy[b]-xy[a]);
+    }
+    // Work in the frame of the Single spring's hub. The tab turns through
+    // the sum of the two grip angles, then the whole spring follows the left grip.
+    function wind(deg){
+      if(spring.deg===deg)return;
+      spring.deg=deg;
+      const t=deg/motion.spring.step,lo=Math.floor(t),hi=Math.min(lo+1,paths.length/stride-1);
+      const xy=new Float64Array(stride),tip=stride/2+1;
+      const co=new Float64Array(tip+1),si=new Float64Array(tip+1);
+      for(let i=0;i<stride;i++)xy[i]=interpolate(paths[lo*stride+i],paths[hi*stride+i],t-lo);
+      for(let i=0,k=1;i<stride;i+=2,k++){
+        const delta=tangent(xy,i)-tangent(paths,i);
+        co[k]=Math.cos(delta);si[k]=Math.sin(delta);
+      }
+      co[tip]=Math.cos(-deg*rad);si[tip]=Math.sin(-deg*rad);
+      for(let i=0,k=0;i<spring.p.length;i+=3,k++){
+        const slot=binding[k];if(!slot)continue;
+        const j=2*(slot-1),c=co[slot],s=si[slot],tab=slot===tip;
+        const x=spring.rest[i]-(tab?0:paths[j]*.001),y=spring.rest[i+1]-(tab?0:paths[j+1]*.001);
+        const nx=spring.norm[i],ny=spring.norm[i+1];
+        spring.p[i]=(tab?0:xy[j]*.001)+x*c-y*s;
+        spring.p[i+1]=(tab?0:xy[j+1]*.001)+x*s+y*c;
+        spring.n[i]=nx*c-ny*s;spring.n[i+1]=nx*s+ny*c;
+      }
+    }
     // The rubber follows the outside tangents of two moving pegs and the axle.
     // The peg arcs run counterclockwise from the right grip to the left grip.
-    function updateRing(left,right){
+    function stretchRing(left,right){
       if(left===ring.left&&right===ring.right)return;
       ring.left=left;ring.right=right;
-      const {distance,axle,peg,angle,diameter,cord,steps}=motion.ring;
+      const {distance,axle,peg,angle,diameter,cord,steps}=ring.spec;
       const a=(angle-right)*rad,b=(180-angle+left)*rad;
       const alpha=Math.acos((axle-peg)/distance);
       const start=a-alpha,middle=(a+b)/2,end=b+alpha;
@@ -229,13 +283,13 @@
       arc(distance*Math.cos(a),distance*Math.sin(a),peg,start,middle,steps[0]);
       arc(distance*Math.cos(b),distance*Math.sin(b),peg,middle,end,steps[1]);
       arc(0,0,axle,end,start+tau,steps[2]);
-      sweepRing(path,radius);
+      sweepRing(ring,path,radius);
     }
     // Each station contains a center point and its outward in-plane normal.
     // Connect equal angular samples of adjacent circular sections, closing
     // both the cross section and the path without duplicating the seams.
-    function sweepRing(path,radius){
-      const {z,sections}=motion.ring,count=path.length*sections;
+    function sweepRing(ring,path,radius){
+      const {z,sections}=ring.spec,count=path.length*sections;
       if(!ring.p||ring.p.length!==count*3){
         ring.p=new Float32Array(count*3);ring.n=new Float32Array(count*3);
         ring.tmp=new Float32Array(count*6);ring.f=new Uint32Array(count*6);
@@ -255,18 +309,15 @@
         }
       }
     }
-    // Only the optional Single reference requires stream decompression. The new
-    // mechanism still works on older browsers without DecompressionStream.
-    const all=parts.slice();
-    if(typeof DecompressionStream==='function'){
-      const archive=new Blob([bytes(q('#alpOringprevious').textContent.trim())]);
-      const stream=archive.stream().pipeThrough(new DecompressionStream('deflate'));
-      const previous=decode(new Uint8Array(await new Response(stream).arrayBuffer()));
-      for(const part of previous.parts){
-        part.prior=true;part.id=all.length;all.push(part);
+    const springTag=q('.version.left'),ringTag=q('.version.right');
+    function updateReturns(){
+      const twist=state.left+state.right;
+      wind(twist);stretchRing(state.left,state.right);
+      const values=[[springTag,Math.round(twist)+'°'],[ringTag,(100*ring.stretch).toFixed(1)+'%']];
+      for(const [tag,value] of values){
+        const out=tag.querySelector('span');
+        if(out.textContent!==value)out.textContent=value;
       }
-    }else{
-      q('[data-pose=compare]').hidden=true;delete pose.compare;
     }
     const swatches=[];
     for(const part of all){
@@ -316,41 +367,6 @@
       const lo=Math.floor(deg),hi=Math.min(lo+1,motion.max);
       return interpolate(motion.reach[lo],motion.reach[hi],deg-lo);
     }
-    // The comparison reuses the Single design's spring and its rotating hub.
-    function tangent(xy,i,stride){
-      const a=Math.max(i-2,0),b=Math.min(i+2,stride-2);
-      return Math.atan2(xy[b+1]-xy[a+1],xy[b]-xy[a]);
-    }
-    const beam=motion.single;
-    beam.paths=new Int16Array(bytes(beam.xy).buffer);
-    beam.stride=beam.paths.length/(beam.max+1);
-    for(const part of all.filter(p=>p.role==='Spiral spring')){
-      part.bind=new Uint16Array(bytes(beam.bind[part.side]).buffer);
-      part.rest=part.p.slice();part.norm=part.n.slice();part.deg=0;
-    }
-    function flex(part,deg){
-      if(part.deg===deg)return;
-      part.deg=deg;
-      const {paths,stride,max}=beam,tip=stride/2+1;
-      const lo=Math.floor(deg),hi=Math.min(lo+1,max);
-      const xy=new Float64Array(stride),co=new Float64Array(tip+1),si=new Float64Array(tip+1);
-      for(let i=0;i<stride;i++)xy[i]=interpolate(paths[lo*stride+i],paths[hi*stride+i],deg-lo);
-      for(let i=0,k=1;i<stride;i+=2,k++){
-        const d=tangent(xy,i,stride)-tangent(paths,i,stride);
-        co[k]=Math.cos(d);si[k]=Math.sin(d);
-      }
-      co[tip]=Math.cos(-deg*rad);si[tip]=Math.sin(-deg*rad);
-      for(let i=0,k=0;i<part.p.length;i+=3,k++){
-        const slot=part.bind[k];if(!slot)continue;
-        const j=2*(slot-1),c=co[slot],s=si[slot],unit=slot===tip?0:.001;
-        const x=part.rest[i]*part.side-(unit?paths[j]*unit:0);
-        const y=part.rest[i+1]-(unit?paths[j+1]*unit:0);
-        const nx=part.norm[i]*part.side,ny=part.norm[i+1];
-        part.p[i]=part.side*((unit?xy[j]*unit:0)+x*c-y*s);
-        part.p[i+1]=(unit?xy[j+1]*unit:0)+x*s+y*c;
-        part.n[i]=part.side*(nx*c-ny*s);part.n[i+1]=nx*s+ny*c;
-      }
-    }
     function allocate(w,h){
       if(W===w && H===h)return;
       W=work.width=w;H=work.height=h;
@@ -370,9 +386,11 @@
       for(let j=Math.max(0,Math.ceil(y));j<Math.min(H,Math.ceil(v));j++)
         (rows[j]||(rows[j]=[])).push(x+(j-y)*slope);
     }
-    function raster(part,cut){
+    function raster(part,cut,split){
       const m=part.tmp, idx=part.f, id=part.id+1;
       const rows=cut&&cut.z>1e-5?[]:null;
+      const xMin=split&&!part.isSingle?Math.floor(W/2):0,xMax=split&&part.isSingle?Math.floor(W/2):W;
+      const originX=zeroX-(split&&part.isSingle?W/2:0);
       for(let i=0;i<idx.length;i+=3){
         const a=idx[i]*6,b=idx[i+1]*6,c=idx[i+2]*6;
         const negA=m[a+5]<=0,negB=m[b+5]<=0,negC=m[c+5]<=0;
@@ -404,7 +422,7 @@
           if((by<=j && cy>j)||(cy<=j && by>j)){
             const x=bx+(j-by)*(cx-bx)/(cy-by);left=Math.min(left,x);right=Math.max(right,x);
           }
-          const x0=Math.max(0,Math.ceil(left-1e-6)),x1=Math.min(W-1,Math.floor(right+1e-6));
+          const x0=Math.max(xMin,Math.ceil(left-1e-6)),x1=Math.min(xMax-1,Math.floor(right+1e-6));
           let u=(x0-ax)*du+(j-ay)*uy,v=(x0-ax)*dv+(j-ay)*vy;
           for(let x=x0,pos=j*W+x;x<=x1;x++,pos++,u+=du,v+=dv){
             if(cutThis && wx+wx1*u+wx2*v>0)continue;
@@ -419,9 +437,9 @@
         const row=rows[j];if(!row)continue;
         row.sort((a,b)=>a-b);
         for(let u=0;u+1<row.length;u+=2){
-          const end=Math.min(W,Math.ceil(row[u+1]));
-          for(let x=Math.max(0,Math.ceil(row[u]));x<end;x++){
-            const at=j*W+x,z=(cut.offset*scale-cut.x*(x-zeroX)+cut.y*(j-zeroY))/cut.z;
+          const end=Math.min(xMax,Math.ceil(row[u+1]));
+          for(let x=Math.max(xMin,Math.ceil(row[u]));x<end;x++){
+            const at=j*W+x,z=(cut.offset*scale-cut.x*(x-originX)+cut.y*(j-zeroY))/cut.z;
             if(z<=depth[at])continue;
             depth[at]=z;ids[at]=id+32;
           }
@@ -470,7 +488,7 @@
     }
     function inView(part){
       if((state.mode!=='inside'&&state.mode!=='compare')||part.side<0)return true;
-      if(!part.prior&&part.role==='Inner lobe')return true;
+      if(part.role==='Inner lobe')return true;
       return !drivenBy(part)&&part.role!=='Round-head screw'&&part.role!=='Axle half';
     }
     function dimLine(x,y,angle,pixels,mm){
@@ -505,21 +523,18 @@
       const sizing=state.mode==='end'&&!state.solo;
       const measure=sizing&&Math.abs(1-cs)<1e-7&&Math.abs(sp)<1e-7&&state.zoom===1&&state.panX===0&&state.panY===0;
       const compare=state.mode==='compare'&&!state.solo;
-      // Slice the O-ring design just above the cord. This keeps both working
-      // peg sections, the support rails and the bottom of the axle groove.
+      // Section each assembly immediately above its return element. This
+      // reveals the rubber seats or the spring's drive fork at the same scale.
       const inside=(state.mode==='inside'||compare)&&!state.solo;
       const ringPlane={x:-sn,y:-cs*sp,z:cs*cp,offset:motion.ring.z+motion.ring.cord/2};
+      const springPlane={...ringPlane,offset:motion.spring.cut};
       const axlePlane={x:rxX,y:ryX,z:rzX,offset:.001};
-      let oldMin=Infinity,oldMax=-Infinity;
       const visible=state.solo?[parts[state.pick]]:(compare?all:parts).filter(inView);
-      updateRing(state.left,state.right);
+      updateReturns();
       for(const part of visible){
-        if(part.bind)flex(part,state.left+state.right);
-        const slicing=inside&&!part.prior;
-        const frontInner=slicing&&part.role==='Inner lobe'&&part.side>0;
-        // Rotate the complete deformed spring by +left. Its hub follows the
-        // left grip, while the outer tab ends up at left-(left+right)=-right.
-        const drive=part.bind?'L':drivenBy(part);
+        const plane=part.isSingle?springPlane:ringPlane;
+        const frontInner=inside&&part.role==='Inner lobe'&&part.side>0;
+        const drive=part===spring?'L':drivenBy(part);
         const angle=rad*(drive==='L'?state.left:drive==='R'?-state.right:0);
         const c=Math.cos(angle),s=Math.sin(angle),p=part.p,n=part.n,m=part.tmp;
         for(let i=0,a=0;i<p.length;i+=3,a+=6){
@@ -530,49 +545,57 @@
           }
           const right=cs*x-sn*z,front=sn*x+cs*z,up=cp*y-sp*front,dep=sp*y+cp*front;
           m[a]=right;m[a+1]=up;m[a+2]=dep;
-          m[a+5]=slicing?z-ringPlane.offset:x-axlePlane.offset;
+          m[a+5]=inside?z-plane.offset:x-axlePlane.offset;
           // Suppress the detached front paddle below the two contact regions.
           if(frontInner&&p[i+1]<-11)m[a+5]=1;
           const nx=n[i]*c-n[i+1]*s,ny=n[i]*s+n[i+1]*c,nz=n[i+2];
           m[a+3]=127*(cs*nx-sn*nz);m[a+4]=127*(cp*ny-sp*(sn*nx+cs*nz));
-          if(slicing&&m[a+5]>0)continue;
+          if(inside&&m[a+5]>0)continue;
           const xr=state.solo?right:cs*p[i]-sn*z;
           const yr=state.solo?up:cp*p[i+1]-sp*(sn*p[i]+cs*z);
-          if(part.prior){oldMin=Math.min(oldMin,xr);oldMax=Math.max(oldMax,xr)}
-          else{xmin=Math.min(xmin,xr);xmax=Math.max(xmax,xr)}
+          xmin=Math.min(xmin,xr);xmax=Math.max(xmax,xr);
           ymin=Math.min(ymin,yr);ymax=Math.max(ymax,yr);
         }
       }
       if(cut){xmin=-11;xmax=11;ymin=-15;ymax=15}
-      // Match the pivot height and preserve both models' physical scale.
-      const shift=compare?xmin-oldMax-9:0,newCenter=(xmin+xmax)/2;
-      if(compare)xmin=oldMin+shift;
-      const xspan=xmax-xmin,yspan=ymax-ymin;
-      const margin=(compare?36:sizing?20:0)*ratio;
+      if(inside){const half=motion.isSingle?16:13;xmin=-half;xmax=half;ymin=-half;ymax=half}
+      const xspan=xmax-xmin,yspan=ymax-ymin,margin=sizing?20*ratio:0;
       scale=Math.min((W-(sizing?60:20)*ratio)*.92/xspan,(H-18*ratio-margin*2)*.91/yspan)*state.zoom;
       zeroX=(.5+state.panX)*W-(xmin+xmax)*.5*scale;
       zeroY=(.5+state.panY)*H+(ymin+ymax)*.5*scale;
-      const oldTag=q('.version.old'),newTag=q('.version.new');
-      oldTag.hidden=newTag.hidden=!compare||state.zoom>1.05||Math.abs(state.panX)>.03||Math.abs(state.panY)>.03;
+      // The two cutaways share a scale, a pivot height and one orbit transform.
+      // Keep a clear border for labels outside the circular inspection views.
+      const radius=Math.min(W*.226,H*.5-64*ratio);
+      springTag.hidden=ringTag.hidden=!compare;
       if(compare){
-        oldTag.style.left=(zeroX+((oldMin+oldMax)*.5+shift)*scale)/ratio+'px';
-        newTag.style.left=(zeroX+newCenter*scale)/ratio+'px';
+        scale=radius/15.3*state.zoom;
+        zeroX=(.75+state.panX)*W;
+        zeroY=(.5+state.panY)*H;
       }
       depth.fill(-1e8);ids.fill(0);
       for(const part of visible){
         const m=part.tmp;
         for(let i=0;i<m.length;i+=6){
-          m[i]=zeroX+(m[i]+(part.prior?shift:0))*scale;m[i+1]=zeroY-m[i+1]*scale;m[i+2]*=scale;
+          m[i]=zeroX+m[i]*scale-(compare&&part.isSingle?W/2:0);m[i+1]=zeroY-m[i+1]*scale;m[i+2]*=scale;
         }
-        raster(part,cut?axlePlane:inside&&!part.prior?ringPlane:null);
+        raster(part,cut?axlePlane:inside?(part.isSingle?springPlane:ringPlane):null,compare);
       }
       shade(fast);
       back.putImageData(frame,0,0);
       ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.clearRect(0,0,w,h);
       const px=scale/ratio;
       ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+      ctx.save();
+      if(compare){
+        ctx.beginPath();
+        for(const x of [w*.25,w*.75]){
+          ctx.moveTo(x+radius/ratio,h/2);ctx.arc(x,h/2,radius/ratio,0,Math.PI*2);
+        }
+        ctx.clip();
+      }
       ctx.drawImage(work,0,0,w,h);
-      q('.scale').hidden=measure;
+      ctx.restore();
+      q('.scale').hidden=measure||compare;
       if(measure){
         const centerX=zeroX/ratio+(edgeL+edgeR)*px*.5;
         const centerY=zeroY/ratio-(edgeTop+edgeBottom)*px*.5;
@@ -593,23 +616,26 @@
     function ui(){
       const p=parts[state.pick],section=state.mode==='section';
       const mean=(state.left+state.right)/2;
+      const center=q('[data-hold=Both]'),label=canRelease()?'Release both':'Squeeze both';
+      if(center.textContent!==label)center.textContent=label;
       turn.value=Math.round(100*mean/motion.max);
-      q('output[for=alpOringangle]').textContent=turn.value+'%';
-      q('#alpOringactions').hidden=!p;
+      q('output[for=__ROOT__angle]').textContent=turn.value+'%';
+      q('#__ROOT__actions').hidden=!p;
       q('[data-action=solo]').textContent=state.solo?'Show all':'Isolate';
       q('.leg i').hidden=!p;
       if(p)q('.leg i').style.backgroundColor='rgb('+p.base.join(',')+')';
       for(const b of buttons)b.setAttribute('aria-pressed',String(!state.solo&&state.mode===b.dataset.pose));
       const span=reach(state.left)+reach(state.right);
       const angles='Left '+Math.round(state.left)+'° · Right '+Math.round(state.right)+'°';
-      updateRing(state.left,state.right);
-      const stretch='O-ring stretch '+(100*ring.stretch).toFixed(1)+'%';
-      const detail=p?[p===ring?stretch:p.name.replace(' - ',' · '),descriptions[p.role]]:section?
+      updateReturns();
+      const stretch='Mean stretch '+(100*ring.stretch).toFixed(1)+'%';
+      const twist='Spring travel '+Math.round(state.left+state.right)+'°';
+      const detail=p?[p===ring?stretch:p===spring?twist:p.name.replace(' - ',' · '),descriptions[p.role]]:section?
         ['Axle section','Single screw · recessed nut']:
-        state.mode==='compare'?[stretch,'Same scale · '+angles]:
+        state.mode==='compare'?['Same scale',angles]:
         state.mode==='edge'?['__THICKNESS__ mm thick',angles]:
         state.mode==='end'?['Lobe span '+span.toFixed(2)+' mm',angles]:
-        [stretch,angles];
+        [motion.isSingle?twist:stretch,angles];
       if(q('.leg strong').textContent!==detail[0])q('.leg strong').textContent=detail[0];
       if(q('.leg span').textContent!==detail[1])q('.leg span').textContent=detail[1];
       if(partMenu)for(const b of partMenu.querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.piece)===state.pick));
@@ -629,10 +655,11 @@
     function restore(value){
       const m=value?.modelContent||{},v=value?.privateContent||{};
       const num=(value,d,lo,hi)=>Number.isFinite(value)?clamp(value,lo,hi):d;
-      const mode=Object.hasOwn(pose,m.mode)?m.mode:(partMenu?'assembly':'inside'), p=pose[mode];
+      const saved=Object.hasOwn(pose,m.mode),initial=partMenu||saved?0:motion.max;
+      const mode=saved?m.mode:(partMenu?'assembly':'compare'),p=pose[mode];
       const pick=parts.findIndex(part=>part.name===m.selected);
       Object.assign(state,{mode,pick,solo:pick>=0&&!!m.solo,
-         left:num(m.left,0,0,motion.max),right:num(m.right,0,0,motion.max),
+         left:num(m.left,initial,0,motion.max),right:num(m.right,initial,0,motion.max),
          yaw:num(v.yaw,p[0],-360,360),pitch:num(v.pitch,p[1],-90,90),
          zoom:num(v.zoom,1,.5,6),panX:num(v.panX,0,-3,3),panY:num(v.panY,0,-3,3)});
       update(false);
@@ -676,8 +703,12 @@
       }
       motionFrame=requestAnimationFrame(tick);
     }
+    function canRelease(){
+      return !held.size&&state.left===motion.max&&state.right===motion.max;
+    }
     function press(key,which){
       stop();clearTimeout(saveTimer);
+      if(which==='Both'&&canRelease()){actuate();return}
       clearTimeout(tapTimers.get(key));tapTimers.delete(key);heldAt.set(key,performance.now());
       if(state.solo)fit();
       hideSolo();held.set(key,which);actuate();
@@ -792,9 +823,9 @@
     window.addEventListener('openai:set_globals',event=>{
       const g=event.detail?.globals;if(g&&'widgetState' in g&&!pointers.size&&!animation&&!held.size&&!motionFrame)restore(g.widgetState);
     });
-    const partMenu=document.getElementById('alpOringparts');
+    const partMenu=document.getElementById('__ROOT__parts');
     if(partMenu){
-      for(const role of ['Frame','O-ring','Inner lobe','Outer lobe','Axle half','Hex nut','Round-head screw']){
+      for(const role of ['Frame','Spiral spring','O-ring','Inner lobe','Outer lobe','Axle half','Hex nut','Round-head screw']){
         const row=document.createElement('div'),group=parts.filter(p=>p.role===role);
         if(!group.length)continue;
         const dot=document.createElement('i');dot.style.backgroundColor='rgb('+group[0].base.join(',')+')';
@@ -808,7 +839,7 @@
             stop();
             if(state.pick===p.id){hideSolo();fit()}
             else if(state.solo){state.pick=p.id;fit()}
-            else if(role==='O-ring')return preset('inside',p.id);
+            else if(role==='O-ring'||role==='Spiral spring')return preset('inside',p.id);
             else if(role==='Hex nut')return preset('section',p.id);
             else if(state.mode==='compare'||!inView(p))return preset('assembly',p.id);
             else state.pick=p.id;
@@ -843,10 +874,10 @@
 </div>
 
   </main>
-  <footer><span>Bench prototype only · O-ring return needs physical testing · Never use for climbing or load support</span><span>__THICKNESS__ mm overall thickness · One rubber O-ring</span></footer>
+  <footer><span>Bench prototype only · Return needs physical testing · Never use for climbing or load support</span><span>__THICKNESS__ mm overall thickness · __RETURN__</span></footer>
   <script>
   (()=>{
-    const host=document.getElementById('alpOringinspect'),panel=document.getElementById('inspector');
+    const host=document.getElementById('__ROOT__inspect'),panel=document.getElementById('inspector');
     panel.insertBefore(host.querySelector('.sliders'),panel.querySelectorAll('h2')[1]);
     panel.append(host.querySelector('.inspectrow'));
     host.append(panel);
@@ -854,9 +885,9 @@
     faces.className='text-small text-muted';
     faces.style.marginBlock='10px 0';
     faces.textContent='F / B = front / back';
-    document.getElementById('alpOringparts').after(faces);
+    document.getElementById('__ROOT__parts').after(faces);
     const hint=document.createElement('span');hint.textContent='Shift-drag to pan';
-    host.querySelector('.alpOringlegend').append(hint);
+    host.querySelector('.__ROOT__legend').append(hint);
   })();
   </script>
 </body>

@@ -1,4 +1,4 @@
-"""Small, synchronous binary payload for the Poppy CAD viewer.
+"""Small, synchronous binary payload for the Alpine CAD viewers.
 
 The source GLB uses identity transforms and tightly packed, indexed triangles.
 Coordinates stay on one global micrometre grid. Per-mesh integer origins let
@@ -20,7 +20,7 @@ def _le(values):
 
 
 def compact(glb_bytes: bytes, skip=()) -> bytes:
-    """Pack a checked, untextured Poppy GLB for the inspection renderer."""
+    """Pack a checked, untextured GLB for the inspection renderer."""
     magic, version, length, header_size, kind = struct.unpack_from(
         "<4sIII4s", glb_bytes
     )

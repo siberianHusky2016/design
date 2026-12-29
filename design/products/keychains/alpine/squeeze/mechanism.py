@@ -14,7 +14,7 @@ from shapely.affinity import rotate, scale, translate
 from shapely.ops import unary_union
 
 from design.core.geometry import circle, mesh_of, post, prism
-from design.products.keychains.poppy_square import pivot
+from design.products.keychains.alpine.shared import pivot
 
 from ..pull import fan, leaf
 from ..pull import mechanism as pull

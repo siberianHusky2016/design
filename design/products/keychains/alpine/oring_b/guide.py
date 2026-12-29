@@ -1,4 +1,4 @@
-"""Draw the A1 layout, O-ring path and assembly order from the Alpine O-ring CAD."""
+"""Draw the A1 layout, O-ring path and assembly order from the Alpine O-ring B CAD."""
 
 import matplotlib as mpl
 import numpy as np
@@ -202,7 +202,7 @@ def parts(pdf):
     text(
         11,
         38,
-        "A1 full plate   43 min 32 s   ·   4.62 g PETG       Upgrade   Replace 01, 04 and 05 together   ·   26 min 44 s   ·   2.22 g",
+        "A1 estimates     Full kit   43 min 32 s   ·   4.62 g PETG       Spares 01, 04 and 05   26 min 44 s   ·   2.22 g PETG",
         9,
         False,
         sub,

@@ -8,8 +8,8 @@ import numpy as np
 import trimesh as tm
 
 from design.core.geometry import mesh
-from design.products.keychains.poppy_square.compact import compact
-from design.products.keychains.poppy_square.rocker import finish_tree
+from design.products.keychains.alpine.shared.compact import compact
+from design.products.keychains.alpine.shared.finish import finish_tree
 
 from . import leaf, mechanism
 

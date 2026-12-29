@@ -3,22 +3,27 @@
 from functools import lru_cache
 from pathlib import Path
 
-from shapely import LineString, Polygon, box
+import numpy as np
+from shapely import LineString, Point, Polygon, box
+from shapely.affinity import scale
 
 from design.core.geometry import circle, post, prism
 from design.products.toytem.interfaces import TRIGGER_SCREW
 from design.products.toytem.parts.axle import fastener
-from design.products.toytem.parts.geometry import hex_post
+from design.products.toytem.parts.geometry import hex_post, rot
 from design.products.toytem.parts.spring import sector
 
-from ..open import mechanism as previous
+from ..compact import mechanism as compact
+from ..pull import fan
+from ..shared import pivot
 from . import spiral
 
 HERE = Path(__file__).resolve().parent
-LIMIT, FAN = previous.LIMIT, previous.FAN
-P, POST_R, STOP_R = previous.P, previous.POST_R, previous.STOP_R
-EYE_Y, KEY_OPEN, WIDTH = previous.EYE_Y, previous.KEY_OPEN, previous.WIDTH
-GX, GY, pad, mirror = previous.GX, previous.GY, previous.pad, previous.mirror
+LIMIT, FAN = 28, 1.60
+P = np.array([12.80, -10.50])
+POST_R, STOP_R = 1.80, 1.50
+EYE_Y, KEY_OPEN, WIDTH = compact.EYE_Y, compact.KEY_OPEN, compact.WIDTH
+GX, GY, pad, mirror = compact.GX, compact.GY, compact.pad, compact.mirror
 HALF, FLANGE, D, HUB = 6.80, 1.00, 11.40, 11.80
 FLANGE_D, BORE, PORT = 14.40, 4.10, 4.00
 HEAD, NUT_SEAT, JOINT = 3.20, 3.00, 1.20
@@ -33,14 +38,46 @@ FORK_Z = INNER_R - FORK_H
 def frame():
     # The two posts locate the stops. The entire frame can pivot on the
     # same barrel as the lobes, clear of the spring between the inner pair.
-    plan = Polygon(previous.frame_outline().exterior)
-    return prism(plan - circle(HUB) - circle(KEY_OPEN, 0, EYE_Y), FAN, FRAME_Z)
+    plan = circle(15.5) | box(-1.78, EYE_Y, 1.78, -5) | circle(10, 0, EYE_Y)
+    for angle, direction in [(0, -1), (LIMIT, 1)]:
+        p = rot(-angle) @ P
+        radial = p / np.linalg.norm(p)
+        start = p + direction * (rot(-90) @ radial) * (POST_R + STOP_R)
+        join = (4.8, -3.8) if not angle else (0, -11.6)
+        arm = LineString([start, start - 4.6 * radial, join]).buffer(
+            STOP_R, quad_segs=32
+        )
+        plan |= arm | mirror(arm)
+    plan = plan.buffer(0.8, quad_segs=16).buffer(-0.8, quad_segs=16)
+    hub, eye = circle(HUB), circle(KEY_OPEN, 0, EYE_Y)
+    # Keep the original two-pass contour order. The first vertex affects
+    # prism's simplification and the exact triangles in the released STL.
+    outline = Polygon((plan - hub - eye).exterior)
+    return prism(outline - hub - eye, FAN, FRAME_Z)
 
 
 @lru_cache(None)
 def crown():
-    # Leave a full bearing band beneath the recessed flange and hub keys.
-    plan = previous.crown() | circle(14.90) | circle(6.40, *P)
+    # Enlarge the tread and four windows. Replace the follower with the
+    # arm that carries the post through the opposite inner lobe.
+    source = fan.profile()
+
+    def grow(p):
+        return scale(p, 1.24, 1.24, origin=(0, 0))
+
+    face = grow(Polygon(source.exterior.coords) & box(-20, -5.53, 20, 20))
+    face |= LineString([(4.1, -3.40), (8.4, -6.64), P]).buffer(2.02)
+    face |= circle(5.62, *P)
+    face = face.buffer(0.60).buffer(-0.60)
+    for loop in source.interiors:
+        window = Polygon(loop)
+        if not (window.contains(Point(0, 0)) or window.contains(Point(fan.FOLLOWER))):
+            face -= grow(window)
+    # Retain the fan's bore pass to preserve the window vertex order for
+    # both lobe sets, then widen the bearing band for the recessed flange.
+    plan = face.simplify(0.004) - circle(pivot.HUB)
+    plan |= circle(14.90)
+    plan |= circle(6.40, *P)
     return plan - circle(HUB)
 
 

@@ -9,9 +9,7 @@ from design.components.hardware import screw
 from design.core.geometry import mesh_of
 from design.products.toytem.parts.geometry import rot
 
-from ..compact.check import disjoint
-from ..open import mechanism as previous
-from ..open.check import dimensions
+from ..shared.checks import dimensions, disjoint
 from . import mechanism as m
 from . import spiral
 
@@ -134,15 +132,10 @@ def check():
     static_fit()
     motion()
     return_margin()
-    before, after = dimensions(previous), dimensions(m)
-    assert np.allclose(before[:2], after[:2], atol=0.01)
-    assert abs(after[2] - 2 * m.HALF) < 1e-5
-    print(
-        "Dimensions at rest",
-        after.round(3),
-        "mm, thickness reduced by",
-        f"{1 - after[2] / before[2]:.1%}",
-    )
+    size = dimensions(m)
+    assert abs(size[0] - m.WIDTH) < 0.005
+    assert abs(size[2] - 2 * m.HALF) < 1e-5
+    print("Dimensions at rest", size.round(3), "mm")
     print("Dimensions fully squeezed", dimensions(m, m.LIMIT).round(3), "mm")
 
 

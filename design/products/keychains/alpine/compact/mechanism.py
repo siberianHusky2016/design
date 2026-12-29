@@ -8,7 +8,7 @@ import numpy as np
 from shapely import LineString, Polygon, box
 
 from design.core.geometry import circle, post, prism
-from design.products.keychains.poppy_square import pivot
+from design.products.keychains.alpine.shared import pivot
 
 from ..pull import fan
 from ..pull import mechanism as pull

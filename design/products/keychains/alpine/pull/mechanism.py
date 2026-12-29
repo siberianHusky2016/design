@@ -14,7 +14,7 @@ from shapely import LineString, Polygon, box
 from shapely.affinity import scale
 
 from design.core.geometry import mesh_of, post, prism
-from design.products.keychains.poppy_square import pivot
+from design.products.keychains.alpine.shared import pivot
 
 from . import fan, leaf
 

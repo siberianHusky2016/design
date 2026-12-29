@@ -12,20 +12,13 @@ from shapely.affinity import rotate
 
 from design.components.hardware import screw
 from design.core.geometry import mesh_of, prism
-from design.products.keychains.poppy_square import pivot
+from design.products.keychains.alpine.shared import pivot
 
 from .. import model
 from ..pull import fan
+from ..shared.checks import disjoint
 from . import leaf
 from . import mechanism as m
-
-
-def disjoint(p, q, info):
-    a, b = p.bounding_box(), q.bounding_box()
-    if any(a[i + 3] <= b[i] or b[i + 3] <= a[i] for i in range(3)):
-        return
-    overlap = abs((p ^ q).volume())
-    assert overlap < 1.0e-5, (info, overlap)
 
 
 def gravity(sign, poses):

@@ -5,6 +5,7 @@ and uniform extension give a round section at each position. This geometry
 does not predict local strain, friction, material aging or return force.
 """
 
+from dataclasses import dataclass
 from functools import lru_cache
 from math import acos, pi, radians, sin, sqrt
 
@@ -12,16 +13,19 @@ import manifold3d as md
 import numpy as np
 import trimesh as tm
 
-from ..oring import band as original
-
-ID, CORD, Z = original.ID, original.CORD, original.Z
-AXLE_R, PEG_R, ARM = 4.60, original.PEG_R, 8.50
-CLOCK, FREE = original.CLOCK, original.FREE
-Path, section, unit = original.Path, original.section, original.unit
+ID, CORD = 11.0, 1.0
+Z = 0.80
+AXLE_R, PEG_R, ARM = 4.60, 1.10, 8.50
+CLOCK = 12.0
+FREE = pi * (ID + CORD)
 GAMMA = acos((AXLE_R - PEG_R) / ARM)
 SIDE = sqrt(ARM**2 - (AXLE_R - PEG_R) ** 2)
 ARC_STEPS = (48, 48, 128)
 SECTION = 16
+
+
+def unit(angle):
+    return np.stack((np.cos(angle), np.sin(angle)), axis=-1)
 
 
 def peg(sign, angle):
@@ -37,6 +41,22 @@ def length_base(total):
         + 2 * PEG_R * (GAMMA + half)
         + 2 * AXLE_R * (pi - GAMMA - half)
     )
+
+
+def section(base):
+    radius = CORD / 2
+    for _ in range(14):
+        length = base + 2 * pi * radius
+        radius = CORD / 2 * sqrt(FREE / length)
+    return radius, length / FREE - 1
+
+
+@dataclass(frozen=True)
+class Path:
+    points: np.ndarray
+    normals: np.ndarray
+    radius: float
+    strain: float
 
 
 @lru_cache(maxsize=128)

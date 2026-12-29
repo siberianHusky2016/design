@@ -9,10 +9,7 @@ from shapely import LineString, Point
 from design.components.hardware import screw
 from design.core.geometry import mesh_of
 
-from ..compact.check import disjoint
-from ..open.check import dimensions
-from ..oring import band as old_band
-from ..oring import mechanism as original
+from ..shared.checks import dimensions, disjoint
 from ..single.check import first_moment
 from . import band
 from . import mechanism as m
@@ -127,38 +124,25 @@ def motion():
     )
 
 
-def compare():
-    """Verify the design change using the same illustrative rubber for both."""
-    # Uniform incompressible neo-Hookean extension. This excludes slip,
-    # bending around the pegs, local friction, creep and hysteresis.
+def energy():
+    """Estimate ideal return using uniform, incompressible rubber extension."""
+    # This excludes slip, bending around the pegs, friction, creep and hysteresis.
     total = np.linspace(0, 2 * m.LIMIT, 225)
     modulus = 5.0  # illustrative Young's modulus in MPa
-    results = []
-    for loop in (old_band, band):
-        stretch = np.array([1 + loop.pose(0, t).strain for t in total])
-        volume = np.pi * (loop.CORD / 2) ** 2 * loop.FREE
-        energy = volume * modulus / 6 * (stretch**2 + 2 / stretch - 3)
-        torque = np.gradient(energy, np.radians(total), edge_order=2)
-        results.append(
-            (
-                stretch[0],
-                (stretch[-1] - stretch[0]) * loop.FREE,
-                energy[-1] - energy[0],
-                torque[-1],
-            )
-        )
-    old, new = results
-    assert abs(new[0] - old[0]) < 0.005
-    assert new[1] > old[1] and new[2] > old[2] and new[3] > old[3]
-    print(f"Additional extension {old[1]:.3f} to {new[1]:.3f} mm")
+    stretch = np.array([1 + band.pose(0, t).strain for t in total])
+    volume = np.pi * (band.CORD / 2) ** 2 * band.FREE
+    stored = volume * modulus / 6 * (stretch**2 + 2 / stretch - 3)
+    torque = np.gradient(stored, np.radians(total), edge_order=2)
+    assert np.all(torque > 0)
+    print(f"Additional extension {(stretch[-1] - stretch[0]) * band.FREE:.3f} mm")
     print(
-        f"Ideal energy added {old[2]:.3f} to {new[2]:.3f} mJ at assumed E = {modulus:g} MPa"
+        f"Ideal energy added {stored[-1] - stored[0]:.3f} mJ at assumed E = {modulus:g} MPa"
     )
-    print(f"Full-squeeze torque {old[3]:.3f} to {new[3]:.3f} N mm per grip")
+    print(f"Full-squeeze torque {torque[-1]:.3f} N mm per grip")
 
 
 def check():
-    compare()
+    energy()
     assert len(m.assembly()) == 10 and len(m.printable()) == 7
     for body in m.printable().values():
         mesh_of(body)
@@ -170,7 +154,7 @@ def check():
     return_path()
     motion()
     size = dimensions(m)
-    np.testing.assert_allclose(size, dimensions(original), atol=0.01)
+    np.testing.assert_allclose(size, [38.175, 41.807, 13.6], atol=0.01)
     print(
         "Body XYZ released / squeezed",
         size.round(3),

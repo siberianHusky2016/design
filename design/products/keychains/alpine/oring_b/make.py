@@ -1,35 +1,30 @@
-"""Build both the complete Alpine O-ring B kit and the three-part upgrade."""
+"""Export complete and spare-parts plates for Alpine O-ring B."""
 
 from zipfile import ZipFile
 
-from ..oring import mechanism as original
 from ..pull import plate
 from . import mechanism as m
 
-REPLACE = {"01", "04", "05"}
 KIT = m.HERE / "Alpine-oring-B-A1.3mf"
-UPGRADE = m.HERE / "Alpine-oring-B-parts-01-04-05.3mf"
+SPARES = m.HERE / "Alpine-oring-B-parts-01-04-05.3mf"
+SPARE_IDS = {"01", "04", "05"}
 
 
 def build():
     parts = m.printable()
     kit = plate.export(parts, KIT, name_on_plate="Alpine O-ring B - 9.2 mm groove")
-    replacements = {name: p for name, p in parts.items() if name[:2] in REPLACE}
-    plate.export(
-        replacements, UPGRADE, name_on_plate="O-ring B - swap 01 04 05 together"
-    )
+    spares = {name: part for name, part in parts.items() if name[:2] in SPARE_IDS}
+    plate.export(spares, SPARES, name_on_plate="Alpine O-ring B - spares 01 04 05")
+
+    # The two layouts must deliver the same bed-oriented parts.
     with (
-        ZipFile(original.HERE / "Alpine-oring-A1.zip") as before,
-        ZipFile(KIT.with_suffix(".zip")) as after,
-        ZipFile(UPGRADE.with_suffix(".zip")) as upgrade,
+        ZipFile(KIT.with_suffix(".zip")) as full,
+        ZipFile(SPARES.with_suffix(".zip")) as subset,
     ):
-        assert set(before.namelist()) == set(after.namelist())
-        changed = {
-            name for name in after.namelist() if after.read(name) != before.read(name)
-        }
-        assert {name[:2] for name in changed} == REPLACE
-        assert set(upgrade.namelist()) == changed
-        assert all(upgrade.read(name) == after.read(name) for name in changed)
+        expected = {name for name in full.namelist() if name[:2] in SPARE_IDS}
+        assert {name[:2] for name in expected} == SPARE_IDS
+        assert set(subset.namelist()) == expected
+        assert all(subset.read(name) == full.read(name) for name in expected)
     return kit
 
 

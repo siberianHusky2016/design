@@ -6,8 +6,7 @@ from shapely.ops import unary_union
 from design.components.hardware import screw
 from design.core.geometry import post, prism
 
-from ..compact.check import disjoint
-from ..enclosed.insertion import axial_sweep
+from ..shared.checks import axial_sweep, disjoint
 from . import band
 from . import mechanism as m
 

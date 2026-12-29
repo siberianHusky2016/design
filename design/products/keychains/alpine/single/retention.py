@@ -11,7 +11,7 @@ import numpy as np
 from design.core.geometry import post, prism
 
 from .. import model
-from ..enclosed.insertion import axial_sweep
+from ..shared.checks import axial_sweep
 from . import mechanism as m
 from . import spiral
 

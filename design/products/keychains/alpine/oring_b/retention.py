@@ -14,7 +14,7 @@ from design.products.toytem.parts.geometry import rot
 from design.products.toytem.parts.spring import sector
 
 from .. import model
-from ..enclosed.insertion import axial_sweep
+from ..shared.checks import axial_sweep
 from ..single.retention import bearing_height
 from . import band
 from . import mechanism as m
@@ -175,7 +175,7 @@ def check_ring():
 
 
 def groove_fit(limits):
-    """Check the revised sleeve wall and the shortest rear bearing contact."""
+    """Check the sleeve wall and the shortest rear bearing contact."""
     sleeve = m.sleeve(False)
     # The pilot bore overlaps the last 0.30 mm of the groove floor.
     cross = sleeve.slice(band.Z + 0.30)

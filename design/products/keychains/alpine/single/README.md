@@ -15,22 +15,14 @@ Both grips share the same return torque. Pressing the second grip increases the 
 The frame sits between the two rear lobes. One short screw clamps the two axle halves together.
 The screw head and nut sit inside the axle, below the flanges. The lobes turn on the outside of the axle.
 
-| With the grips released | [Alpine Open](../open/README.md) | Alpine Single |
-| --- | ---: | ---: |
-| Width across grips | 38.2 mm | 38.2 mm |
-| Height without ring | 41.8 mm | 41.8 mm |
-| Overall thickness | 25.3 mm | 13.6 mm |
-| Screws and matching nuts | 2 pairs | 1 pair |
-| Printed parts | 10 | 8 |
-| PETG estimate for one A1 plate | 6.18 g | 4.82 g |
-| Estimated print time | 57 min | 45 min |
+The released body measures **38.2 × 41.8 × 13.6 mm** without the keyring.
+The A1 trial slice estimated about 45 minutes and 4.82 g of PETG for all eight parts.
 
 ## Inspect the design
 
-Select **Compare** to see both versions edge-on at the same scale.
+Select **Compare** to see the printed spring and [O-ring B](../oring_b/README.md) at the same scale.
 Select **Inside** to see the spring. Hold **Left** or **Right** separately, then hold **Squeeze both**.
 Select **Axle cut** to see the nut, screw and two axle halves.
-The comparison requires a browser with built-in stream decompression.
 
 ## First print
 
@@ -60,7 +52,7 @@ A centered 20 mm ring with 1.1 mm wire clears the grips by at least 0.77 mm in t
 ## Rebuild
 
 Use Python 3.12 with the [cam dependencies](../../../../../shared/cams/requirements.txt).
-The comparison uses the [Open model](../open/Alpine-open.glb). Run these commands from the repository root.
+The viewer builds both mechanisms from their CAD files. Run these commands from the repository root.
 
 ```sh
 python -m design.products.keychains.alpine.single.spiral

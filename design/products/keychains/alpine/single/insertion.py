@@ -7,8 +7,7 @@ import numpy as np
 from design.components.hardware import screw
 from design.core.geometry import post
 
-from ..compact.check import disjoint
-from ..enclosed.insertion import axial_sweep
+from ..shared.checks import axial_sweep, disjoint
 from . import mechanism as m
 from . import spiral
 

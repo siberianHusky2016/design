@@ -9,6 +9,7 @@ This elastica estimates in-plane bending only. It excludes friction, hub
 play, local attachment stresses, print variation, fatigue and creep.
 """
 
+from dataclasses import dataclass
 from functools import lru_cache
 from math import cos, pi, radians, sin
 
@@ -20,8 +21,6 @@ from shapely import LineString
 from design.core.geometry import circle, mesh_of, prism
 from design.products.toytem.parts.geometry import rot
 from design.products.toytem.parts.spring import sector
-
-from ..enclosed.spiral import Contact
 
 MAX = 56
 PRELOAD = 12.0
@@ -56,6 +55,14 @@ def _radial(q):
 R, SLOPE = _radial(Q)
 SPEED = np.hypot(R, SLOPE)
 LENGTH = float(np.trapezoid(SPEED, Q))
+
+
+@dataclass(frozen=True)
+class Contact:
+    points: np.ndarray
+    torque_nmm: float
+    strain: float
+    energy_nmm: float
 
 
 def _ode(q, state):
