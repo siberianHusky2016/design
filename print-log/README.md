@@ -12,6 +12,7 @@ Times and weights come from the slicer unless the entry records an actual result
 
 | Date | Print | Outcome | Main finding |
 |---|---|---|---|
+| 28 Dec | [Toytem Blue 1.25, 44.5° spring pair](2026-12-28-toytem-blue-1.25/README.md#spring-print-result) | Finished | The A1 completed all 27 layers. Both springs were visible on the bed. Fit and return remain untested. |
 | 28 Dec | [Toytem Blue 1.25, print and assembly](2026-12-28-toytem-blue-1.25/README.md) | Partial return | The trigger works. Blue needs more return near the open stop. The frame left a stubborn fringe. |
 | 27 Dec | [Toytem V5.3 Orange, print and assembly](2026-12-27-toytem-v5.3-orange/README.md) | Works with damage | Smooth spring and axle fit. One internal trigger tab broke. [Blue 1.25 plan](2026-12-27-toytem-v5.3-orange/BLUE-PLAN.md) |
 | 27 Dec | [MildCountry V2.5 Red #1, print and assembly](2026-12-26-mildcountry-v2.5-red-1/README.md) | Works | Smooth return ring and axle fit. One end plate tilts. [V2.7 axle printing and bridge cover](2026-12-26-mildcountry-v2.5-red-1/README.md#v27-follow-up) |
