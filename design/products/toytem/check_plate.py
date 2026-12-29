@@ -632,13 +632,12 @@ def check_lobe(number, rows, clock_deg, spring_spec=None):
     )
 
 
-def check_keys(white, clock_deg=0):
+def check_keys(white, clock_deg, preload):
     """Compare toolpaths of the printed mating sectors in the open pose.
 
     Project every engaged layer into XY. This checks lateral fit only. The
     physical tip socket may lose depth to sag at the first bridge layer.
     """
-    from .parts.spring import PRELOAD
 
     def gap(plug, socket):
         a = sh.linestrings(plug[:, :4].reshape(-1, 2, 2))
@@ -664,7 +663,7 @@ def check_keys(white, clock_deg=0):
         # Align the free spring tip with the inner lobe's bed-facing pocket.
         # The first twelve 0.20 mm layers are open. The next one closes it.
         tip = spring[spring[:, 4] > 3.6].copy()
-        tip[:, :4] = (tip[:, :4].reshape(-1, 2) @ rot(-PRELOAD).T).reshape(-1, 4)
+        tip[:, :4] = (tip[:, :4].reshape(-1, 2) @ rot(-preload).T).reshape(-1, 4)
         tips.append(gap(tip, inner[inner[:, 4] <= 2.4]))
     assert min(hubs + tips) > 0, (hubs, tips)
     print(f"Projected key clearance in mm: hub {min(hubs):.3f}, tip {min(tips):.3f}")
@@ -672,30 +671,33 @@ def check_keys(white, clock_deg=0):
 
 def check_frame_brims(data, part, spec):
     """Studio reports custom adhesion contours as ordinary model walls."""
-    from .export import FRAME_BRIM_GAP
-
     pose = spec.frame().rotate((0, -90, 0)).translate(spec.frame_origin(part))
-    feet = pose.slice(0.1).to_polygons()
-    assert len(feet) == 3
     ids = np.flatnonzero(data[:, 4] == 0.2)
     rows = data[ids]
     mid = (rows[:, :2] + rows[:, 2:4]) / 2
-    fills = []
-    for ring in feet:
-        foot = sh.Polygon(ring)
-        brim = foot.buffer(FRAME_BRIM_GAP + spec.black_brim_width) - foot.buffer(
-            FRAME_BRIM_GAP
-        )
+    # A brim clear of layer one can still fuse along the flared second layer.
+    second = data[data[:, 4] == 0.4]
+    segments = sh.linestrings(second[:, :4].reshape(-1, 2, 2))
+    fills, overlaps = [], []
+    for foot, brim in spec.frame_brims(pose, spec.black_brim_width):
         pick = sh.contains_xy(brim, *mid.T)
         assert pick.any() and np.all(rows[pick, 7] == 1)
         beads = sh.linestrings(rows[pick, :4].reshape(-1, 2, 2))
         actual = sh.union_all(sh.buffer(beads, rows[pick, 5] / 2))
         fills.append(actual.intersection(brim).area / brim.area)
         assert actual.distance(foot) > 0.05, "Frame brim merged with the part"
+        nearby = sh.dwithin(segments, brim, 1)
+        surface = sh.union_all(sh.buffer(segments[nearby], second[nearby, 5] / 2))
+        overlaps.append(surface.intersection(actual).area)
         # The eye and clearance checks distinguish model from adhesion lines.
         data[ids[pick], 6] = 1
-    assert min(fills) > 0.90, ("Incomplete frame brim", fills)
-    print(f"Three frame brims · minimum first-layer coverage {min(fills):.1%}.")
+    assert len(fills) == 3 and min(fills) > 0.90, ("Incomplete frame brim", fills)
+    if spec.numbers == {1}:
+        assert all(0.1 < a < 3.5 for a in overlaps), ("Check breakaway pads", overlaps)
+    print(
+        f"Three frame brims · minimum first-layer coverage {min(fills):.1%}, "
+        f"layer-two overlap {sum(overlaps):.2f} mm²."
+    )
 
 
 def check_grip_brims(data, group):
@@ -727,10 +729,14 @@ def check_clean_edge(rows):
     print(f"Cap · {coverage:.1%} of the outer 0.42 mm of layer two lands on layer one.")
 
 
-def check_logo(cover, ink, black, depth, grip):
+def check_logo(cover, ink, black, depth, grip, *, front=False):
     """Check the actual white paths, the dot center and the next black layer."""
 
-    carrier, emblem, orient = logo_geometry(grip, depth)
+    carrier, emblem, orient = logo_geometry(grip, depth, front=front)
+
+    def layer(distance):
+        # Center the first probe half a layer from the visible surface.
+        return round(dims.FACE_DEPTH + 0.2 - distance if front else distance, 2)
 
     def material(rows):
         segments = sh.linestrings(rows[:, :4].reshape(-1, 2, 2))
@@ -739,11 +745,14 @@ def check_logo(cover, ink, black, depth, grip):
     offset = cover.body.bounds[0] - orient(carrier).bounding_box()[:3]
     placed = orient(emblem).translate(offset)
     glyphs = sorted(
-        (sh.Polygon(r) for r in placed.slice(0.1).to_polygons()), key=lambda p: p.area
+        (sh.Polygon(r) for r in placed.slice(layer(0.2) - 0.1).to_polygons()),
+        key=lambda p: p.area,
     )
     assert len(glyphs) == 3, "Expected the dot and two arcs"
     levels = np.arange(0.2, depth + 0.01, 0.2)
-    assert len(ink) and np.array_equal(np.unique(ink[:, 4]), np.round(levels, 2))
+    assert len(ink) and np.array_equal(
+        np.unique(ink[:, 4]), sorted(layer(d) for d in levels)
+    )
     # Studio charges the A1 startup test lines to the first spool. Separate
     # them from the small amount of white actually placed inside the cover.
     grams = ink[:, 8].sum() * np.pi * (1.75 / 2) ** 2 * 1.25 / 1000
@@ -751,11 +760,12 @@ def check_logo(cover, ink, black, depth, grip):
     center = sh.Point(offset[0] - grip.LOGO_CENTER_Y, offset[1])
     field = center.buffer(grip.LOGO_R, quad_segs=64)
     previous = None
-    for z in levels:
+    for distance in levels:
+        z = layer(distance)
         white = material(ink[np.isclose(ink[:, 4], z)])
-        layer = black[np.isclose(black[:, 4], z)]
-        base = material(layer)
-        if z <= grip.LOGO_RECESS:
+        rows = black[np.isclose(black[:, 4], z)]
+        base = material(rows)
+        if distance <= grip.LOGO_RECESS:
             radius = center.distance(base)
             assert abs(radius - grip.LOGO_R) < 0.12, ("Logo recess", radius)
             assert field.contains(white)
@@ -763,16 +773,16 @@ def check_logo(cover, ink, black, depth, grip):
             # 0.42 mm on the next layer. A fixed 0.45 mm probe can land in
             # the seam between walls. Check a continuous band inside the
             # actual perimeter, allowing 0.05 mm at either edge.
-            paths = sh.linestrings(layer[:, :4].reshape(-1, 2, 2))
-            inner = sh.distance(center, paths) - layer[:, 5] / 2
-            widths = layer[np.abs(inner - grip.LOGO_R) < 0.10, 5]
+            paths = sh.linestrings(rows[:, :4].reshape(-1, 2, 2))
+            inner = sh.distance(center, paths) - rows[:, 5] / 2
+            widths = rows[np.abs(inner - grip.LOGO_R) < 0.10, 5]
             assert len(widths), ("Missing logo perimeter", z)
             width = np.median(widths)
             assert width >= 0.40, ("Thin logo perimeter", z, width)
             band = field.buffer(width - 0.05) - field.buffer(0.05)
             assert base.covers(band), ("Broken circular rim", z)
             print(f"Logo rim at Z{z:g} · continuous {width - 0.10:.2f} mm band.")
-        elif np.isclose(z, grip.LOGO_RECESS + 0.20):
+        elif np.isclose(distance, grip.LOGO_RECESS + 0.20):
             fill_fraction = (base.union(white) & field).area / field.area
             assert fill_fraction > 0.96, ("Logo floor", fill_fraction)
             print(f"Recess floor at Z{z:g} · coverage {fill_fraction:.1%}.")
@@ -790,7 +800,7 @@ def check_logo(cover, ink, black, depth, grip):
             f"White at Z{z:g} · dot {fill[0]:.1%}, arcs {fill[1]:.1%} and {fill[2]:.1%}"
         )
 
-    for z in [depth + 0.2, depth + 0.4]:
+    for z in [layer(depth + 0.2), layer(depth + 0.4)]:
         backing = material(black[np.isclose(black[:, 4], z)])
         fill = [glyph.intersection(backing).area / glyph.area for glyph in glyphs]
         assert min(fill) > 0.98, ("missing black backing", z, fill)
@@ -966,6 +976,12 @@ def check_support(frame, paths, spec):
     windows = fork_windows(spec)
     for side, _ in dims.SIDE:
         halves = xys[:, 0, 0] * side > 0
+        if spec.numbers == {1}:
+            rail = halves & (xys[:, 0, 1] > -70) & (xys[:, 0, 1] < -50)
+            gap = dims.RAIL_BED - paths[rail, 4].max()
+            expected = float(dict(spec.print_overrides)["support_top_z_distance"])
+            assert np.isclose(gap, expected), ("Wrong rail support gap", side, gap)
+            print(f"Rail {side:+d} · sliced support gap {gap:.2f} mm.")
         for a, b in [
             (dims.TRIM_LOW, dims.TRIM_HIGH),
             (dims.PIVOT_Y - dims.STROKE, dims.PIVOT_Y),
@@ -987,7 +1003,7 @@ def check(folder, parts, *, spec):
         [2] if small else [list(spec.spools).index(color) + 1 for color in spec.groups]
     )
     depth = spec.logo_depth
-    frame = not small and 1 in spec.numbers
+    frame = 1 in spec.numbers
     swaps = [0, 1] if spec.logo_part in spec.numbers else []
     if spec.logo_part in spec.numbers and depth > 0.4:
         swaps.extend([0, 1])
@@ -1112,13 +1128,13 @@ def check(folder, parts, *, spec):
     bounds, white, axle = [], {}, {}
     for i, group in zip(groups, zones.values(), strict=True):
         data = np.array(paths[i])
+        if i == 2 and spec.has_frame_brims:
+            check_frame_brims(data, group[0], spec)
         if i == 2 and 16 in spec.numbers:
-            if frame:
-                check_frame_brims(data, group[0], spec)
             check_grip_brims(data, group)
         z, w, brim, tool = data[:, 4:8].T
         assert bool(brim.any()) == (
-            not small and (i == 2 or (i == 1 and 4 in spec.numbers))
+            (i == 2 and (not small or frame)) or (i == 1 and 4 in spec.numbers)
         )
         lo = np.minimum(data[:, :2], data[:, 2:4]) - w[:, None] / 2
         hi = np.maximum(data[:, :2], data[:, 2:4]) + w[:, None] / 2
@@ -1155,7 +1171,14 @@ def check(folder, parts, *, spec):
                     "white leaked outside the emblem carrier"
                 )
                 black = data[inside & (brim == 0) & (tool == 1)]
-                check_logo(p, data[tool == 0], black, depth, spec.grip)
+                check_logo(
+                    p,
+                    data[tool == 0],
+                    black,
+                    depth,
+                    spec.grip,
+                    front=spec.logo_part == 2,
+                )
             elif p.label.startswith("16 "):
                 assert not np.any(inside & (brim > 0)), "Brim touching plain cap"
                 assert np.all(tool[inside] == i - 1)
@@ -1202,7 +1225,7 @@ def check(folder, parts, *, spec):
     if axle:
         check_axle_stack(axle, spec.axle_spec)
     if 6 in white and 8 in white:
-        check_keys(white, spec.clock_deg)
+        check_keys(white, spec.clock_deg, spec.spring_spec.preload)
     # Include brims. The spring and white groups share X and are separated
     # along Y. Both remain to the left of the frame.
     gap = min(

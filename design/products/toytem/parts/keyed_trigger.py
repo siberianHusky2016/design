@@ -181,20 +181,21 @@ class ScrewPlug:
 CAP = ScrewPlug()
 
 
-def _nut_cutout():
+def _nut_cutout(*, logo_up=False):
     # The nut slides from the thumb side toward the axle until its two
     # leading facets meet the closed V. A solid cheek retains it on −X.
     slot = box(-NUT_POCKET_AF / 2, -99, NUT_POCKET_AF / 2, BOLT_Y)
     pocket = hex_post(NUT_POCKET_AF, SHORT_SEAT, NUT_SLOT_END)
     tool = pocket.translate((0, BOLT_Y, 0)) + cut(slot, SHORT_SEAT, NUT_SLOT_END)
     # Close the access channel in short bridges before forming the bore.
+    # When the logo prints up, the roof is on the far side of the nut.
     r = SCREW_BORE_R
     for half, height in [(NUT_POCKET_AF / 2, 0.2), (r, 0.4)]:
-        tool += cut(
-            box(-half, BOLT_Y - r, half, BOLT_Y + r),
-            SHORT_SEAT - height,
-            SHORT_SEAT + 0.1,
-        )
+        region = box(-half, BOLT_Y - r, half, BOLT_Y + r)
+        if logo_up:
+            tool += cut(region, NUT_SLOT_END - 0.1, NUT_SLOT_END + height)
+        else:
+            tool += cut(region, SHORT_SEAT - height, SHORT_SEAT + 0.1)
     return tool + post(r, -1, BLIND_DEPTH, 0, BOLT_Y)
 
 
@@ -210,6 +211,18 @@ def _span(half):
     return yz(cut(box(-half, -100, half, -70), -1, FACE_DEPTH + 1))
 
 
+def _keyed_blank(cutout):
+    """Keep the entire tips, key shoulders and wire paths on body 03."""
+    back = trigger.wing_blank(bed_face=True) - cutout
+    for side, _ in SIDE:
+        back = trigger.rail_and_pin_relief(back, side)
+    bar = trigger.wire_and_pad_features(back, trigger.wing_profile()).mirror((1, 0, 0))
+    bar += _front_blank() - _span(KEEPER_HALF + TIP_GAP)
+    for side, _ in SIDE:
+        bar += yz(SHOULDER.peg(side))
+    return bar
+
+
 @lru_cache(None)
 def wing(front):
     """Keeper 02 or logo body 03. Both tips are integral with 03."""
@@ -221,15 +234,7 @@ def wing(front):
             mask += SHOULDER.pocket(side)
         bar = (_front_blank() ^ _span(KEEPER_HALF)) - yz(mask)
     else:
-        back = trigger.wing_blank(bed_face=True) - _nut_cutout()
-        for side, _ in SIDE:
-            back = trigger.rail_and_pin_relief(back, side)
-        bar = trigger.wire_and_pad_features(back, trigger.wing_profile()).mirror(
-            (1, 0, 0)
-        )
-        bar += _front_blank() - _span(KEEPER_HALF + TIP_GAP)
-        for side, _ in SIDE:
-            bar += yz(SHOULDER.peg(side))
+        bar = _keyed_blank(_nut_cutout())
         # Cut only the black field. The white mark starts on the print bed
         # with the outer rim and continues one layer into the recess floor.
         field = post(

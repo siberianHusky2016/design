@@ -6,7 +6,7 @@ stack and spring blanks are invariant. Span values are visual references.
 
 from dataclasses import dataclass
 
-VERSION = "5.4.2"
+VERSION = "5.4.3"
 
 # Service numbers 12 and 13 identified duplicate springs in early kits.
 # Keep the original numbers for the two pins and screw plug.
@@ -40,19 +40,22 @@ class Size:
 
 
 # Define each working arc from its widest point to the heel.
+# On Red the two curves meet 2.2 mm below the axle, between Blue and
+# Orange. The upper arc keeps the original closed span and spring inset.
 RED = Size(
     "1.50",
     "Red",
     "#D92E34",
     (31.6, 52.2),
     (
-        (-26.1, -10.3),
-        (-25.68, -6.2),
-        (-24.3, -1.45),
-        (-21.8, 3.4),
-        (-18.0, 7.65),
-        (-13.1, 11.52),
-        (-7.45, 13.78),
+        (-26.1, -2.20),
+        (-25.95, -0.60),
+        (-25.40, 1.72),
+        (-24.0, 4.45),
+        (-21.65, 6.90),
+        (-18.20, 9.05),
+        (-13.1, 11.57),
+        (-7.45, 13.93),
         (-2.5, 14.15),
         (1.7, 13.28),
     ),
@@ -68,9 +71,12 @@ RED = Size(
         (4.5, -12.15),
         (-2.0, -10.55),
         (-10, -10.6),
-        (-22.0, -11.62),
-        (-25.3, -11.4),
-        (-26.1, -10.3),
+        (-17.4, -10.45),
+        (-20.6, -9.75),
+        (-23.4, -8.16),
+        (-25.25, -5.55),
+        (-25.95, -3.70),
+        (-26.1, -2.20),
     ),
     (-16.6, -13.5, -4.0, 3.05),
     ((-7.7, 6.65, 3.22), (9.7, 4.1, 2.54)),

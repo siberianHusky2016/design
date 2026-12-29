@@ -23,7 +23,7 @@ The logo is clearer than on [Red V4.1](../2026-12-26-toytem-v4.1-red/README.md).
 | 4 | With the cam flat, one trigger face curves inward. The other looks square. | Keeper 02 tapers near the wings. Body 03 has a flat back for printing. | Curve both broad faces toward the tips. Keep a flat area under the logo. | **Not enough** curvature on the logo side. |
 | 5 | Both unwired lobe pairs need manual alignment. | Each spring connects two lobes. Both lobes can rotate together relative to the frame. | Use the full-size outline for Blue. The proposed cradle is deferred. | **Came back** despite the smoother spring fit. |
 
-The [Blue plan](BLUE-PLAN.md) gives the proposed dimensions and pass criteria. V5.4 includes the trigger changes. The next physical test is still open.
+The [Blue plan](BLUE-PLAN.md) gives the proposed dimensions and pass criteria. V5.4 includes the trigger changes. The [Blue print](../2026-12-28-toytem-blue-1.25/README.md) worked at the trigger but sometimes stalled near the open stop.
 
 ### Additional observations from the photos
 
@@ -49,7 +49,7 @@ The Bambu Lab A1 used a 0.4 mm nozzle and textured PEI for both jobs. Times use 
 | Finish | The frame printed in black. The finished rails have orange paint. The visible orange springs match the PLA pair. The builder did not specify the installed material or which sleeve went into the cam. |
 | Inspection | Photos on 27 Dec 2026 at 14:50–14:51. Feedback at 14:59. |
 | Source chat | Dev VM · `01a2b984-165c-7e13-9322-9afd281118b2` “Plan orange totem cam iteration” |
-| Next print | [Blue 1.25](BLUE-PLAN.md) · Not printed yet |
+| Next print | [Blue 1.25 print and assembly](../2026-12-28-toytem-blue-1.25/README.md) · [Original plan](BLUE-PLAN.md) |
 
 <details>
 <summary>Job records and local copies of the two projects</summary>

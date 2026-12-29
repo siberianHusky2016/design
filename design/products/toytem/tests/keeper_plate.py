@@ -96,6 +96,18 @@ def _shoulders(keeper, male, key):
 
 def _plug(keeper, cap, key):
     """Measure both catches at three stations across each printed tab."""
+    # On the logo-up trial the seat and the plug both start on the bed.
+    # Verify that the first-layer lip leaves room for the whole disk.
+    center = sh.Point(0, BOLT_Y)
+    rim_gaps = []
+    for layer in range(1, round(COVER_SKIN / LAYER) + 1):
+        d = layer * LAYER
+        seat = keeper[np.isclose(keeper[:, 4], FACE_DEPTH + LAYER - d)]
+        disk = cap[np.isclose(cap[:, 4], d)]
+        edges = sh.linestrings(seat[:, :4].reshape(-1, 2, 2))
+        radius = np.linalg.norm(disk[:, :2] - [0, BOLT_Y], axis=1) + disk[:, 5] / 2
+        rim_gaps.append(min(sh.distance(center, edges) - seat[:, 5] / 2) - max(radius))
+    assert min(rim_gaps) > 0.05, ("Screw plug disk blocked", rim_gaps)
     # The shoulder check crosses Y. Swap axes here to probe the radial slots.
     front, plug = (rows[:, [1, 0, 3, 2, 4, 5]] for rows in (keeper, cap))
     overlaps, gaps = [], []
@@ -126,7 +138,8 @@ def _plug(keeper, cap, key):
             overlaps.append(overlap)
             gaps.append(gap)
     print(
-        f"Plug · two hooks, overlap {min(overlaps):.3f}–{max(overlaps):.3f} mm, minimum seated clearance {min(gaps):.3f} mm."
+        f"Plug · two hooks, overlap {min(overlaps):.3f}–{max(overlaps):.3f} mm, "
+        f"minimum seated clearance {min(gaps):.3f} mm, rim gap {min(rim_gaps):.3f} mm."
     )
 
 
@@ -191,6 +204,11 @@ def _seat(front, back, grip):
 def check_keeper(data, group, spec):
     """Check printed parts 02, 03 and 16 in the same assembly frame."""
     front, back, cap = _sections(data, group, spec.grip)
-    _seat(front, back, spec.grip)
     _shoulders(front, back, spec.grip.SHOULDER)
+    if spec.logo_part == 2:
+        # The shoulder joint stays put. Only the screw, nut and cap reverse.
+        front, back = back, front
+        for rows in (front, back):
+            rows[:, 4] = FACE_DEPTH + LAYER - rows[:, 4]
+    _seat(front, back, spec.grip)
     _plug(front, cap, spec.grip.CAP)

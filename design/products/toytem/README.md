@@ -1,26 +1,34 @@
-# Toytem V5.4.2
+# Toytem V5.4.3
 
-[Print projects and guides](../../../releases/toytem/v5.4.2/index.html) · [3D assembly](../../../releases/toytem/v5.4.2/family.html) · [Curved trigger profile](../../../releases/toytem/v5.4.2/family.html#trigger/profile) · [Black screw plug](../../../releases/toytem/v5.4.2/family.html#trigger/grip) · [Lobe travel](../../../releases/toytem/v5.4.2/family.html#heads) · [Shared parts](../../../releases/toytem/v5.4.2/family.html#parts)
+[Print projects and guides](../../../releases/toytem/v5.4.3/index.html) · [3D assembly](../../../releases/toytem/v5.4.3/family.html) · [Curved trigger profile](../../../releases/toytem/v5.4.3/family.html#trigger/profile) · [Black screw plug](../../../releases/toytem/v5.4.3/family.html#trigger/grip) · [Lobe travel](../../../releases/toytem/v5.4.3/family.html#heads) · [Shared parts](../../../releases/toytem/v5.4.3/family.html#parts)
 
 **Tabletop toys only. Never use for climbing, placement practice or load support.** Keep the toys separate from real equipment. Wear eye protection during assembly and spring tests.
 
-[![Blue, Red and Orange Toytem assemblies at the same scale](../../../releases/toytem/v5.4.2/lineup.png)](../../../releases/toytem/v5.4.2/family.html)
+[![Blue, Red and Orange Toytem assemblies at the same scale](../../../releases/toytem/v5.4.3/lineup.png)](../../../releases/toytem/v5.4.3/family.html)
+
+## Rounded Red lobes
+
+[Compare the outlines](../../../print-log/2026-12-28-toytem-blue-1.25/Rounded-Red.png) · [Inspect all three heads](../../../releases/toytem/v5.4.3/family.html#heads)
+
+V5.4.3 changes only Red lobes 08–11. The widest point now sits 2.20 mm below the axle, between Blue and Orange. At half pull, Red measures 45.21 mm across the lobes, up from 40.37 mm. The open and closed spans stay the same to 0.01 mm.
+
+The axle, cable holes and V5 spring seats stay in place. Use all four rounded lobes together. The V4.1 spring tabs differ from the V5 tabs. Use matching V5 springs for a new Red head. The rounded set passed CAD and slicer checks. Physical fit is pending.
 
 ## Choose the kit
 
 | Size | Spring fit | Full A1 project | CAD span, pulled to open | Bench guide |
 | --- | --- | --- | ---: | --- |
-| Blue 1.25 | [25 min](../../../releases/toytem/v5.4.2/1.25-blue/Toytem%20Blue%201.25%20V5.4.2%20Spring%20fit%20A1.3mf) | [3 h 00 min](../../../releases/toytem/v5.4.2/1.25-blue/Toytem%20Blue%201.25%20V5.4.2%20A1.3mf) | 28.28–42.30 mm | [Blue](../../../releases/toytem/v5.4.2/1.25-blue/bench.pdf) |
-| Red 1.50 | [21 min](../../../releases/toytem/v5.4.2/1.50-red/Toytem%20Red%201.50%20V5.4.2%20Spring%20fit%20A1.3mf) | [3 h 11 min](../../../releases/toytem/v5.4.2/1.50-red/Toytem%20Red%201.50%20V5.4.2%20A1.3mf) | 31.94–52.20 mm | [Red](../../../releases/toytem/v5.4.2/1.50-red/bench.pdf) |
-| Orange 1.80 | [22 min](../../../releases/toytem/v5.4.2/1.80-orange/Toytem%20Orange%201.80%20V5.4.2%20Spring%20fit%20A1.3mf) | [3 h 27 min](../../../releases/toytem/v5.4.2/1.80-orange/Toytem%20Orange%201.80%20V5.4.2%20A1.3mf) | 39.86–64.20 mm | [Orange](../../../releases/toytem/v5.4.2/1.80-orange/bench.pdf) |
+| Blue 1.25 | [25 min](../../../releases/toytem/v5.4.3/1.25-blue/Toytem%20Blue%201.25%20V5.4.3%20Spring%20fit%20A1.3mf) | [3 h 00 min](../../../releases/toytem/v5.4.3/1.25-blue/Toytem%20Blue%201.25%20V5.4.3%20A1.3mf) | 28.28–42.30 mm | [Blue](../../../releases/toytem/v5.4.3/1.25-blue/bench.pdf) |
+| Red 1.50 | [21 min](../../../releases/toytem/v5.4.3/1.50-red/Toytem%20Red%201.50%20V5.4.3%20Spring%20fit%20A1.3mf) | [3 h 10 min](../../../releases/toytem/v5.4.3/1.50-red/Toytem%20Red%201.50%20V5.4.3%20A1.3mf) | 31.94–52.20 mm | [Red](../../../releases/toytem/v5.4.3/1.50-red/bench.pdf) |
+| Orange 1.80 | [22 min](../../../releases/toytem/v5.4.3/1.80-orange/Toytem%20Orange%201.80%20V5.4.3%20Spring%20fit%20A1.3mf) | [3 h 27 min](../../../releases/toytem/v5.4.3/1.80-orange/Toytem%20Orange%201.80%20V5.4.3%20A1.3mf) | 39.86–64.20 mm | [Orange](../../../releases/toytem/v5.4.3/1.80-orange/bench.pdf) |
 
-Bambu Studio 2.9.2.65 supplied the estimates. All kits include a black screw plug. The standard kits use two white springs. For two red springs, use [Red 1.50 with red springs](../../../releases/toytem/v5.4.2/1.50-red/Toytem%20Red%201.50%20V5.4.2%20Red%20springs%20A1.3mf). The estimate is 3 h 13 min 59 s and 47.12 g. The [plate map](../../../releases/toytem/v5.4.2/1.50-red/red-springs.png) shows both spring positions.
+Bambu Studio 2.9.2.65 supplied the estimates. All kits include a black screw plug. The standard kits use two white springs. For two red springs, use [Red 1.50 with red springs](../../../releases/toytem/v5.4.3/1.50-red/Toytem%20Red%201.50%20V5.4.3%20Red%20springs%20A1.3mf). The estimate is 3 h 13 min 14 s and 47.21 g. The [plate map](../../../releases/toytem/v5.4.3/1.50-red/red-springs.png) shows both spring positions.
 
 For a full kit, keep **By object**, the support painting and the saved arrangement. Use white PETG in slot 1, black in 2 and the size color in 3. Disable timelapse. Keep the white group with the tall axle sleeve last. Keep support under the raised rails and thumb arch. Watch for lifting and loose strands.
 
 **Each full kit prints exactly 14 parts.** It includes one spring 06 and one spring 07. Parts 12 and 13 are retired. Pins 14–15 and plug 16 keep their original numbers.
 
-For separate batches, combine [9 shared prints](../../../releases/toytem/v5.4.2/Toytem%20V5.4.2%20Shared%20A1.3mf) with one five-part size set. Frame 01 goes with its stripe color. Only lobes 08–11 change shape. Use the matching guide for the spring orientation. Blue rotates both seats together by 108.5° clockwise from the screw end. Preload stays at 26°.
+For separate batches, combine [9 shared prints](../../../releases/toytem/v5.4.3/Toytem%20V5.4.3%20Shared%20A1.3mf) with one five-part size set. Frame 01 goes with its stripe color. Only lobes 08–11 change shape. Use the matching guide for the spring orientation. Blue rotates both seats together by 108.5° clockwise from the screw end. Preload stays at 26°.
 
 ## Optional spring fit check
 
@@ -38,11 +46,11 @@ Both springs are usable. The partial lobes serve only as fit samples. Check both
 
 ### Springs
 
-For a replacement, select only the required spring in the [shared STL archive](../../../releases/toytem/v5.4.2/Toytem%20V5.4.2%20Shared%20STLs.zip). Use 06 at the screw end and 07 at the nut end. Keep the tab up and the spring turns free of brim.
+For a replacement, select only the required spring in the [shared STL archive](../../../releases/toytem/v5.4.3/Toytem%20V5.4.3%20Shared%20STLs.zip). Use 06 at the screw end and 07 at the nut end. Keep the tab up and the spring turns free of brim.
 
 ### Axle
 
-[Print 04 and 05 together](../../../releases/toytem/v5.4.2/Toytem%20V5.4.2%20Axle%20upgrade%20A1.3mf) · [Inspect the stack in 3D](../../../releases/toytem/v5.4.2/family.html#axle)
+[Print 04 and 05 together](../../../releases/toytem/v5.4.3/Toytem%20V5.4.3%20Axle%20upgrade%20A1.3mf) · [Inspect the stack in 3D](../../../releases/toytem/v5.4.3/family.html#axle)
 
 The sleeve and nut cap fit all three sizes. The 53.45 mm assembly has a 44.00 mm bearing span and 0.80 mm total axial play. The Ø7.00 mm sleeve fits a Ø7.42 mm frame bore and Ø7.52 mm rotating bores. The CAD recesses match the nominal screw head and nut at 2.65 mm and 2.90 mm.
 
@@ -55,7 +63,7 @@ The A1 slice uses 0.20 mm layers. The 2.60 mm and 3.00 mm sliced recesses leave 
 
 ### Trigger
 
-[Print the three-piece trigger](../../../releases/toytem/v5.4.2/Toytem%20V5.4.2%20Trigger%20A1.3mf) · [See the fitted plug](../../../releases/toytem/v5.4.2/family.html#trigger/grip) · [Explode the trigger](../../../releases/toytem/v5.4.2/family.html#trigger) · [Inspect the rear logo in 3D](../../../releases/toytem/v5.4.2/family.html#trigger/rear)
+[Print the three-piece trigger](../../../releases/toytem/v5.4.3/Toytem%20V5.4.3%20Trigger%20A1.3mf) · [See the fitted plug](../../../releases/toytem/v5.4.3/family.html#trigger/grip) · [Explode the trigger](../../../releases/toytem/v5.4.3/family.html#trigger) · [Inspect the rear logo in 3D](../../../releases/toytem/v5.4.3/family.html#trigger/rear)
 
 This project includes keeper 02, body 03 and black snap plug 16 for all three sizes. Use 02 and 03 from the same revision. The V5.3 shoulder pockets differ from the V5.4 series. Reuse pins 14 and 15, the short screw and the nut. Allow about 56 minutes and 9.58 g of PETG.
 
@@ -90,7 +98,7 @@ Keep the trigger released during storage. Check plug 16 after ten inversions and
 
 ## CAD limits
 
-The [spiral springs](../../../releases/toytem/v5.4.2/family.html#springs) have a 1.00 × 3.40 mm section and 26° preload. At a modulus of 1.7 GPa, the ideal center pull is 0.45, 1.35 and 2.95 N at 0, 9 and 18 mm. The model excludes friction, weight, creep and print variation.
+The [spiral springs](../../../releases/toytem/v5.4.3/family.html#springs) have a 1.00 × 3.40 mm section and 26° preload. At a modulus of 1.7 GPa, the ideal center pull is 0.45, 1.35 and 2.95 N at 0, 9 and 18 mm. The model excludes friction, weight, creep and print variation.
 
 Peak strain reaches 1.178%. The minimum gap measures 0.681 mm between turns and 0.330 mm at the end. Check the 0.20 mm inner-face clearance for rubbing. The trigger travels 18 mm and tilts up to ±11.5° at mid-stroke. The physical spring response, plug retention and axle fit still need bench tests.
 
@@ -111,6 +119,24 @@ Peak strain reaches 1.178%. The minimum gap measures 0.681 mm between turns and 
 
 The shared hardware catalog supplies the wire diameter, crimp envelope and #6 screw dimensions. Toytem keeps its own cable path, spring seats and rocker. Each size uses the same [spring specification](parts/spring.py) for the spring and its pocket.
 
+## Blue print trials
+
+The [Blue print log](../../../print-log/2026-12-28-toytem-blue-1.25/README.md) compares the three lobe outlines and records the return and cleanup problems. The following trials remain separate from the V5.4.3 kits. Each passed an offline A1 slice. Physical results are pending.
+
+| Trial | Bambu Studio estimate | Use |
+| --- | --- | --- |
+| [Springs 06 and 07](spring_trial.py) | 12 min 26 s · 1.65 g | Blue PETG in slot 1. Use the new pair with the original Blue lobes. Follow the 44.5° setup PDF. Never wind the original springs farther. |
+| [Logo-up trigger](trigger_trial.py) | 54 min 56 s · 9.38 g | White PETG in slot 1 and black in 2. Use the two new halves together. The nut goes in logo keeper 02. The screw and plug go in keyed body 03. |
+| [Frame 01](stem_trial.py) | 1 h 03 min · 15.79 g | Black PETG in slot 2 and blue in 3. Keep the support painting and the three brims. Check both feet for lift and the rails for sag. |
+
+Run each command independently from the repository root. Each writes its project to `build/toytem-blue-trials/`. The spring command also writes the two-page A4 guide. To check a slice, append `--check-slice` and the Bambu Studio output directory to the same command.
+
+```sh
+python -m design.products.toytem.spring_trial
+python -m design.products.toytem.trigger_trial
+python -m design.products.toytem.stem_trial
+```
+
 ## Build and verify
 
 Run from the repository root with the Python 3.12 dependencies in [requirements.txt](../../../shared/cams/requirements.txt). The CLI starts each export in a clean process. For reproducible meshes, avoid running unrelated CAD operations in the same interpreter before export. They can change the triangulation of flat faces.
@@ -128,7 +154,7 @@ python -m design check-plate toytem --size 1.80 --kind kit /path/to/orange-slice
 python -m design check-plate toytem --size red --kind red-springs /path/to/red-spring-slice
 ```
 
-Open `build/toytem/v5.4.2/index.html`. The shared, axle-only and trigger-only projects sit at the top level. Each size folder contains the complete A1 kit, spring check, five-piece project, STLs, bed map, setup PDF and `kit.json`. Red also includes the alternate spring project and its map. Use `sized` and `shared` for the two split jobs. Use the slicer’s output directory with `result.json` and `plate_1.gcode`. Pass `--project` with a 3MF to check its geometry and filament assignments.
+Open `build/toytem/v5.4.3/index.html`. The shared, axle-only and trigger-only projects sit at the top level. Each size folder contains the complete A1 kit, spring check, five-piece project, STLs, bed map, setup PDF and `kit.json`. Red also includes the alternate spring project and its map. Use `sized` and `shared` for the two split jobs. Use the slicer’s output directory with `result.json` and `plate_1.gcode`. Pass `--project` with a 3MF to check its geometry and filament assignments.
 
 The [family tests](tests/family.py) compare the triangulated solids, orientations and print memberships. They change a window on Blue in memory and check that only its four lobes change. The [motion tests](tests/motion.py) check the lobe outline, spring inset, guide clearance, key fit and pull length. They also check for collisions through the full tilt range and with axial play. The full run samples 533 motion states, 241 collision poses and 357 finger positions per size.
 
@@ -137,7 +163,7 @@ For a new release, set `VERSION` in [specs.py](specs.py) and run `python -m desi
 To render the three preview images, install Playwright Core and set `CHROMIUM` to your browser executable. Run this command after building all sizes.
 
 ```sh
-node design/products/toytem/render.cjs build/toytem/v5.4.2/family.html build/toytem/v5.4.2
+node design/products/toytem/render.cjs build/toytem/v5.4.3/family.html build/toytem/v5.4.3
 ```
 
 For a new release, render the previews into its folder before committing it. Replace `VERSION` with the release number. Update the README links to the same version.

@@ -22,7 +22,7 @@ from .printing import plate_spec
 CENTERS = {6: (103, 106), 7: (153, 106), 8: (103, 147), 10: (153, 147)}
 
 
-def _layout(cam):
+def _layout(cam, pair_only=False):
     prints = cam.print_parts()
     # Leave the real bore, tread and complete pocket surround. On Blue the
     # pocket is in the heel, so the second strip follows its rotated seat.
@@ -35,6 +35,8 @@ def _layout(cam):
     assert keep.contains(socket.buffer(1.15))
     parts = {}
     for n, center in CENTERS.items():
+        if pair_only and n not in (6, 7):
+            continue
         name, color, body, support = prints[n]
         assert color == "white" and not support
         if n in (8, 10):
@@ -53,23 +55,27 @@ def _layout(cam):
 
 
 def _files(cam, parts):
-    # Keep the common PETG settings but print all four objects together. The
-    # solid samples add cooling time between the last small layers of each tab.
+    # The optional solid samples add cooling time between the small tab layers.
     cfg = a1.profile(spec=plate_spec(cam, "shared"))
     cfg.update(
         print_sequence="by layer", first_layer_print_sequence=["1", "2"], brim_width="0"
     )
     jobs = [(part.label, part.body) for part in parts.values()]
-    title = f"{cam.title} - Spring fit"
+    if parts.keys() == {6, 7}:
+        title = cam.title
+        for key in ("filament_colour", "default_filament_colour"):
+            cfg[key] = [cam.spec.color, *cfg[key][1:]]
+    else:
+        title = f"{cam.title} - Spring fit"
     return bambu.project_files(
         [(title, cfg["filament_colour"][0], jobs)], title, profile=cfg
     )
 
 
-def build(cam, path):
+def build(cam, path, *, pair_only=False):
     """Write a project, never machine instructions. Use PETG in slot one."""
     path = Path(path)
-    bambu.archive(path, _files(cam, _layout(cam)))
+    bambu.archive(path, _files(cam, _layout(cam, pair_only)))
     return path
 
 
@@ -127,28 +133,34 @@ def _seat(cam, paths, number):
             h.contains(socket.centroid) and 0.6 < h.area / socket.area < 1.5
             for h in holes
         ), (number, z, "Broken rim or closed socket")
+    tab = _tab(cam, paths, number)
+    gap = tab.distance(_beads(seat))
+    assert gap > 0, (number, "Tab touches seat wall")
+    print(f"{number:02} · closed pocket, projected tab clearance {gap:.3f} mm.")
+
+
+def _tab(cam, paths, number):
+    """Also check every printed tab layer against CAD for a replacement pair."""
+    spec = cam.spring_spec
+    socket = affinity.rotate(spring.tip_socket(spec), cam.clock_deg, origin=(0, 0))
     n = 6 if number == 8 else 7
     tab = paths[n][paths[n][:, 4] > spring.HUB_DEPTH].copy()
     tab[:, :4] = (
-        tab[:, :4].reshape(-1, 2) @ rot(cam.clock_deg - spring.PRELOAD).T
+        tab[:, :4].reshape(-1, 2) @ rot(cam.clock_deg - spec.preload).T
     ).reshape(-1, 4)
-    wall = _beads(seat)
+    assert len(tab), (n, "Missing tab")
     for z in np.unique(tab[:, 4]):
         section = _beads(tab[tab[:, 4] == z])
         assert section.geom_type == "Polygon" and socket.contains(section), (n, z)
         assert section.area > 0.5 * spring.tip_key(spec).area, (n, z, "Missing pilot")
-    gap = _beads(tab).distance(wall)
-    assert gap > 0, (n, number, "Tab touches seat wall")
-    print(
-        f"{n:02} and {number:02} · closed pocket, projected tab clearance {gap:.3f} mm."
-    )
+    return _beads(tab)
 
 
-def check(cam, slice_dir, project=None):
+def check(cam, slice_dir, project=None, *, pair_only=False):
     """Check the saved project and offline slice before the finger-fit test."""
     if not __debug__:
         raise RuntimeError("Fit checks require assertions. Run Python without -O.")
-    parts = _layout(cam)
+    parts = _layout(cam, pair_only)
     if project is not None:
         expected = _files(cam, parts)
         with ZipFile(project) as archive:
@@ -186,4 +198,7 @@ def check(cam, slice_dir, project=None):
         if n in (6, 8):
             row[:, [1, 3]] *= -1
     for n in (8, 10):
-        _seat(cam, paths, n)
+        if n in parts:
+            _seat(cam, paths, n)
+        else:
+            _tab(cam, paths, n)

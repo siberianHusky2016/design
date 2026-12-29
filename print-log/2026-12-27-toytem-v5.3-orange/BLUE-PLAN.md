@@ -4,7 +4,7 @@
 
 **V5.4.1 implements four changes.** Two solid keys replace the split tabs. Both faces curve toward the wing tips. A shallow black circle frames the white logo. The frame brims stay off the grip. The spring seats, axle fit and wire routing remain unchanged. The kit uses the original alignment method without a cradle.
 
-The CAD and slicer checks passed. The physical print and assembly checks are still open.
+The CAD and slicer checks passed. [Blue print results](../2026-12-28-toytem-blue-1.25/README.md) cover the working trigger, weak return and frame cleanup.
 
 ## 1. Make the trigger easy to close
 

@@ -9,7 +9,6 @@ from shapely import LineString
 from .. import interfaces as dims
 from ..motion import differential
 from ..parts import lines as l
-from ..parts import spring as sp
 from ..parts.frame import fork_center
 from ..parts.trigger import rail_relief, wing_profile
 
@@ -149,13 +148,13 @@ def grip_clearance(cam):
 
 def spring_fit(cam):
     """Verify both driving keys from insertion through the installed angle."""
-    # Test insertion at zero preload. The inner lobe starts 26 degrees
+    # Test insertion at zero preload. The inner lobe starts one preload angle
     # ahead of its open angle. Neither key should require a snap or force.
-    for d in np.linspace(0, sp.PRELOAD, 14):
+    for d in np.linspace(0, cam.spring_spec.preload, 14):
         spring = cam.spring(d)
         inner = (
             cam.lobe(-1)
-            .rotate((0, 0, sp.PRELOAD - d))
+            .rotate((0, 0, cam.spring_spec.preload - d))
             .translate((0, 0, -dims.THICK - 0.1))
         )
         outer = cam.lobe(1).translate((0, 0, dims.RING + 0.1))

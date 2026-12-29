@@ -1,0 +1,27 @@
+Toytem Blue 1.25  |  44.5° return trial
+
+Two springs only  ·  12 min 26 s estimated  ·  1.65 g total
+A1  ·  0.4 mm nozzle  ·  0.20 mm layers  ·  Textured PEI  ·  Blue PETG
+
+Print one plate
+1. For this exact A1 setup, open Toytem-Blue-44.5-A1.gcode.3mf in Bambu Studio.
+   To edit or slice again, use Toytem-Blue-44.5-A1.3mf instead. Both contain the same pair.
+2. Match project filament 1 to blue PETG Basic. Filament 2 stays unused.
+   Turn off bed leveling, flow calibration and timelapse for this trial.
+   Keep 100% scale, the saved orientation and By layer.
+3. Check the first layer against First-layer.png. The turns must stay separate.
+   There is no brim, support or color change. Let the plate cool before removal.
+4. Keep 06 on the left for the axle screw and 07 on the right for the axle nut.
+
+Fit and compare
+Wear eye protection. Use Blue V5.4.1–V5.4.3 lobes and both new springs.
+Use page 2 of Toytem-Blue-44.5-setup.pdf. Seat the tabs by hand.
+The new shape sets the 44.5° preload at the normal open position.
+Never wind the original springs farther. Stop at any crack, bind or slip.
+
+Release from 2, 9 and 18 mm five times each, upright and inverted.
+Both pairs must return fully without help. Check again after 100 unloaded
+pulls and an overnight rest with the trigger released. Check for permanent set.
+
+This prototype passed CAD and slice checks. Physical return remains untested.
+Tabletop toy only. Never use it for climbing or to support weight.
