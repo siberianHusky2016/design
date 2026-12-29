@@ -1,6 +1,6 @@
 # Toytem Blue 1.25, print and assembly
 
-**The trigger works. The lobes sometimes stop short of fully open.** The builder was happy with the earlier fixes. The next test is a pair of PETG springs for the existing Blue head.
+**The trigger works. The lobes sometimes stop short of fully open.** The builder was happy with the earlier fixes. The [44.5° trial](#spring-return) tests a replacement pair on the existing Blue head.
 
 | [![Blue from the plug side](photos/IMG_2894.jpg)](photos/IMG_2894.jpg) | [![Blue from the logo side](photos/IMG_2895.jpg)](photos/IMG_2895.jpg) | [![Nut end of the axle and edge of the frame](photos/IMG_2896.jpg)](photos/IMG_2896.jpg) |
 |:---:|:---:|:---:|
@@ -33,7 +33,13 @@ The [model](../../design/products/toytem/parts/spring.py) assumes 1.7 GPa and tw
 
 The trial passed 533 motion checks and 241 collision poses. The spring stayed at least 0.596 mm inside the lobe span. Against the released Blue toolpaths, the projected clearances were 0.220 mm at the hub and 0.227 mm at the tab.
 
-**Bench test · Not printed yet**
+### Spring print result
+
+**Finished · 28 Dec 2026, 18:00:49 MST.** The A1 reported 27 of 27 layers and no errors. The camera showed both blue springs on the bed. Fit and return remain untested.
+
+The Mac sent one copy of the [verified slice](https://github.com/siberianHusky2016/design/blob/ee27b9d81815911861279cac803bb7669284372f/print-log/2026-12-28-toytem-blue-1.25/trials/blue-44.5/Toytem-Blue-44.5-A1.gcode.3mf) at 17:49 MST. The first layer started at 17:55 MST. The A1 used navy blue PETG Basic from A3. Bed leveling, flow calibration and timelapse were off.
+
+**Bench test · Pending**
 
 1. Wear eye protection. Check each lead for slack, sharp tails and contact with a spring or guide.
 2. Check that both trigger pins reach the upper stops. Check for drag at the axle, rails and slots.
@@ -71,7 +77,7 @@ At 18 mm of centered travel, the [cable model](../../design/products/toytem/moti
 
 ### V5.4.3 follow-up
 
-**Not printed yet.** The [four Red lobes](trials/Toytem%20Red%201.50%20V5.4.3%20-%204%20rounded%20lobes%20A1.3mf) now have a rounded nose. Use matching V5 springs. Its widest point moved from 10.30 to 2.20 mm below the axle. The gray line shows the old contour.
+**Not printed yet.** The [four Red lobes](trials/Toytem%20Red%201.50%20V5.4.3%20-%204%20rounded%20lobes%20A1.3mf) now have a rounded nose. The widest point moved from 10.30 to 2.20 mm below the axle. Use matching V5 springs. The gray line shows the old contour.
 
 [![Blue, rounded Red and Orange at the same scale. The old Red corner extends below the new curve.](Rounded-Red.png)](Rounded-Red.png)
 
@@ -91,9 +97,12 @@ The 44.5° Blue experiment uses one pair on a separate plate. The logo-up trigge
 |---|---|
 | Inspection | 28 Dec 2026, Mountain time. The builder supplied nine photos and identified the spring material as PETG. |
 | References | [Blue V5.4.1 handoff](https://github.com/siberianHusky2016/design/blob/6115e58adaf6f113a94a6d82de628791a64ef53f/releases/toytem/v5.4.1/1.25-blue/Toytem%20Blue%201.25%20V5.4.1%20A1.3mf) and [V5.4.2 release](https://github.com/siberianHusky2016/design/blob/87d193bb4d00d72a40515bdfe350180661e13e0f/releases/toytem/v5.4.2/1.25-blue/Toytem%20Blue%201.25%20V5.4.2%20A1.3mf). Both have the same installed geometry. V5.4.2 omits the two spare springs. |
-| Actual plate | Unconfirmed. The springs appear blue. Both standard kits assign them to white. Actual time, material use and any local changes are unknown. |
+| Original kit | The Mac launched the Blue V5.4.1 kit at 16:02 MST on 27 Dec. The kit assigned the springs to white. |
+| First blue pair | The Mac launched 06 and 07 separately in navy blue PETG at 11:35 MST on 28 Dec. These were the original 26° V5.4.1 springs. |
+| New blue pair | The [44.5° pair](#spring-print-result) finished on 28 Dec. The bench check is pending. |
 | Source chat | Dev VM · `01a2bf17-5047-7842-b63a-abea592f55f1` “Improve spring reset and stem cleanup” |
-| Next print | [Three separate A1 trials](../../design/products/toytem/README.md#blue-print-trials). Start with springs 06 and 07. |
+| Printer history | Mac · `01a2b4ff-f934-7d80-993a-b78580deb6f7` “Check printer connection” |
+| Other trials | The [logo-up trigger and frame](../../design/products/toytem/README.md#blue-print-trials) remain separate from the spring job. |
 
 **Tabletop toy only. Never use for climbing or load support.**
 
