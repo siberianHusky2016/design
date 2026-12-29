@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BlockDiamond B4 · Compact family · Live CAD study</title>
+<!-- /* LICENSE */ -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f8f5;color:#162d40;font:15px/1.45 Arial,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(396px,38vw,610px);min-height:100svh}
+#stage{position:sticky;top:0;align-self:start;height:100vh;height:100svh;min-width:0;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 46% 40%,#fcfdfe,#dae5ec);border-right:1px solid #cbd7de}
+canvas{position:absolute;display:block;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+aside{padding:clamp(22px,3vw,52px) clamp(22px,3.15vw,55px);margin:auto;width:100%;min-width:0}
+button,summary,input{cursor:pointer}button{font:600 13px/1.2 Arial,sans-serif;color:#15364e;background:#ffffffd9;border:1px solid #bdcdd9;border-radius:22px;padding:9px 13px}
+button:hover{border-color:#297194}button[aria-pressed=true],#cycle{color:white;background:#153d5d;border-color:#153d5d}
+button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid #e08535;outline-offset:1px}
+nav,#foot,#labels{position:absolute;left:17px;right:17px;display:flex;gap:5px;align-items:center}
+nav{top:16px;flex-wrap:wrap}#foot{bottom:15px;justify-content:space-between;pointer-events:none}
+#foot div{display:flex;gap:5px;pointer-events:auto}#foot span{font-size:12px;color:#3f596a;background:#eff4f7d9;padding:3px 6px;border-radius:4px}
+#labels{top:83px;left:0;right:0;gap:0;justify-content:space-around;pointer-events:none}
+#labels button{white-space:nowrap;font-size:13px;border:none;border-radius:6px;color:#253d51;padding:5px 8px;background:#f7fafcce;pointer-events:auto;position:absolute;transform:translateX(-50%)}
+#labels small{display:block;font-weight:400;font-size:12px;color:#485e71;font-variant-numeric:tabular-nums;margin-top:3px}
+.brand{font:700 12px/1.5 monospace;letter-spacing:1.4px;color:#16628c;text-transform:uppercase}
+h1{font-size:clamp(31px,3.45vw,53px);line-height:1.04;letter-spacing:-.04em;margin:14px 0 10px}
+p{color:#405a6d;margin:8px 0 17px}
+.group,.row,.tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.row{justify-content:space-between}.row label,.heading{font-weight:700}
+.group{margin:10px 0 17px}.group button{flex:1 0 auto;padding:9px 10px}
+i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:var(--tone)}
+input{accent-color:#18557d;margin:0}
+#angle{width:100%;margin:13px 0 15px}#percent,#width{font-variant-numeric:tabular-nums;color:#16628c}
+#percent{padding-left:6px;font-weight:500}
+.tools{font-size:13px;margin:0 0 13px;gap:8px 14px}
+.tools label,#paint{display:flex;align-items:center;gap:7px}
+.tools button{padding:6px 10px}
+table{width:100%;border-collapse:collapse;margin:0 0 14px;font-variant-numeric:tabular-nums}
+th,td{font-size:14px;white-space:nowrap;padding:8px 0;border-bottom:1px solid #d3dce1;text-align:right}
+thead th{font-size:12px;font-weight:500;color:#4d6676}th:first-child{text-align:left}
+tr.active td,tr.active th{color:#124f73;font-weight:bold}
+#facts,#note,#width,details,#paint{font-size:13px}#facts{margin-top:-4px;color:#435e6f}
+#note{margin:-8px 0 14px}details{margin-top:15px;border-top:1px solid #c6d3db;padding-top:12px}
+summary{font-weight:bold}footer{font-size:12px;color:#495f6e;margin-top:14px}
+[hidden]{display:none!important}
+@media (max-height:730px){aside{padding:18px 23px}h1{font-size:34px;margin:9px 0}p{margin:6px 0 12px}.group{margin:7px 0 12px}td,th{padding:6px 0}#angle{margin:9px 0 11px}details,footer{margin-top:10px}}
+@media(max-width:980px){nav{left:10px;right:10px;gap:4px}nav button{padding:9px;font-size:12px}#foot{left:10px;right:10px}aside{padding-inline:21px}}
+@media(max-width:820px){main{display:block}#stage{position:relative;height:57svh;min-height:420px;border-right:none;border-bottom:1px solid #cfdae2}aside{max-width:620px;padding:21px 18px}h1{font-size:34px}nav{top:10px}#foot{bottom:10px}#foot span{max-width:145px;font-size:11px}#labels{top:70px}}
+@media(max-width:460px){button{font-size:12px;padding:8px 10px}nav{left:6px;right:6px;gap:3px}nav button{padding:8px 7px;font-size:11px}.group button{padding:9px 7px}#labels button{font-size:12px;padding:4px 6px}#labels small{font-size:11px}th,td{font-size:13px}}
+@media(max-width:360px){nav button{padding:7px 5px;font-size:10px}.group{gap:4px}.group button{padding:8px 5px;font-size:11px}aside{padding-inline:14px}}
+</style>
+</head>
+<body><main>
+<section id="stage" aria-label="Interactive three-dimensional cam comparison">
+<nav aria-label="View"><button id="whole">Whole</button><button id="ring">Heads</button><button id="sleeve">Spiral</button><button id="cable">Cables</button><button id="pin">Pin</button><button id="head">Thumb</button></nav>
+<div id="labels"></div>
+<div id="foot"><span>Drag to rotate · Scroll to zoom</span><div><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="reset">Reset view</button></div></div>
+</section>
+<aside>
+<div class="brand">BlockDiamond &nbsp; / &nbsp; B4 · Study 11</div>
+<h1 id="title">Compact family</h1><p id="copy"></p>
+<div id="sizes" class="group" role="group" aria-label="Size"><button data-id="-1">All three</button></div>
+<div class="row"><label for="angle">Trigger pull <span id="percent">0%</span></label><button id="cycle">Pull and release</button></div>
+<input id="angle" type="range" min="0" max="46" value="0" step="1">
+<div class="tools" id="tools">
+<label id="revealRow"><input type="checkbox" id="reveal"><span id="revealText"></span></label>
+<label id="traceRow"><input type="checkbox" id="trace">Highlight outer O-rings</label>
+<button id="opposite">Nut side</button>
+<label id="uncoverRow"><input type="checkbox" id="uncover">Remove spiral</label>
+<label id="anchorsRow"><input type="checkbox" id="anchors">Under the grip</label>
+</div>
+<table aria-label="Live size comparison"><thead><tr><th>Size</th><th>Lobe span</th><th>Travel</th><th>Ring stretch</th></tr></thead><tbody id="metrics"></tbody></table>
+<p id="facts"></p>
+<div class="row"><span class="heading">Axle screws</span><span id="width"></span></div>
+<div class="group" id="screws" role="group" aria-label="Axle screw length"><button id="short">1½ in · Compact</button><button id="long">2 in · Existing</button></div>
+<p id="note"></p>
+<label id="paint"><input type="checkbox" id="ink" checked>Preview white paint on the markings</label>
+<details><summary>Assembly and motion checks</summary>
+<p>Use the matched pair of caps for your screw length. Route the four leads through the pinned guide and square spiral. Each pair ends in one crimp beneath the trigger. Test the wires before bonding the two spiral cuffs to their seats.</p>
+<p>Each stud stretches its own O-ring around the opposite axle. Check that all four rings stay seated. Stop for rubbing, a loose crimp or an incomplete return.</p>
+<p>The slider follows 47 CAD positions per size. Wire bends and ring stretch are geometric estimates. Printed friction, spring force and fatigue still need a bench test.</p>
+</details>
+<footer>Unprinted souvenir prototype. Never for climbing or load support.</footer>
+</aside></main>
+<script>/* LIBRARY */</script>
+<script>
+const study=/* STUDY */;
+const T=THREE,$=id=>document.getElementById(id),V=(...xyz)=>new T.Vector3(...xyz);
+const pages={
+ whole:['Compact family','Compare the three sizes at one scale. All share the slim stem and 48 mm trigger. Pick a size to inspect it on its own.'],
+ ring:['Double axles','Each head has four lobes and four O-rings. Hide the caps to follow the return mechanism. Drag sideways to inspect the axle width.'],
+ sleeve:['Square spiral','The upper cuff stays on the pinned guide. The lower cuff follows the trigger while the gaps between the turns open.'],
+ cable:['Four direct cables','The colored dots move with the strands through the fixed guide. Two crimps underneath the trigger pull all four leads.'],
+ pin:['Fixed guide','The transverse pin holds the guide on the stem. Pull the trigger and watch the cables slide through the stationary guide.'],
+ head:['Thumb loop','The size reads upright with the loop above the head. Switch faces to see the recessed size mark and split diamond.']
+};
+const stage=$('stage'),r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),canvas=r.domElement;
+stage.prepend(canvas);canvas.tabIndex=0;canvas.setAttribute('aria-label','Arrow keys rotate the camera. Home resets the view.');
+const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,1700);
+r.setPixelRatio(Math.min(devicePixelRatio,2));cam.position.set(0,0,600);
+scene.add(new T.HemisphereLight(0xfffcf6,0xcbd8ea,1.2));
+for(const [x,y,z,k]of [[5,8,7,2.35],[-4,1,6,1.1],[-3,4,-6,2],[2,-5,1,.47]]){const l=new T.DirectionalLight(0xffffff,k);l.position.set(x,y,z);scene.add(l)}
+function bytes(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer}
+function geo(pair){
+ const o=new T.BufferGeometry();
+ o.setAttribute('position',new T.BufferAttribute(new Float32Array(bytes(pair[0])),3));
+ o.setIndex(new T.BufferAttribute(new Uint16Array(bytes(pair[1])),1));o.computeVertexNormals();return o
+}
+const meshes=study.library.map(geo);
+function loadStudy(data,n){
+ const base=new T.Group(),body=new T.Group();scene.add(base);base.add(body);
+ const items=data.parts.map(([name,hex,kind,side,sign,raw,alt])=>{
+  const shape=raw!==null?(kind==='helix'?meshes[raw].clone():meshes[raw]):kind==='tube'?new T.CylinderGeometry(1.2,1.2,2.6,26):new T.BufferGeometry();
+  const o=new T.Mesh(shape,new T.MeshStandardMaterial({color:hex,metalness:hex==='#939FA9'?.33:.07,roughness:.43,flatShading:true,side:T.DoubleSide}));
+  body.add(o);return {o,id:Number(name.slice(0,2)),name,hex,kind,side,sign,raw,alt}
+ });
+ const guard=items.find(item=>item.kind==='helix').o.geometry;
+ const rest=guard.attributes.position.array.slice(),weights=new Float32Array(bytes(data.weights)),leads=[];
+ for(const side of [-1,1])for(const sign of [-1,1]){
+  const o=new T.Mesh(new T.BufferGeometry(),new T.MeshStandardMaterial({color:'#859099',roughness:.38}));body.add(o);
+  const dot=new T.Mesh(new T.SphereGeometry(.94,18,12),new T.MeshBasicMaterial({color:0x113441}));body.add(dot);
+  leads.push({o,side,sign,dot})
+ }
+ const name='<i style="--tone:'+data.color+'"></i>'+data.name;
+ const tag=document.createElement('button');tag.innerHTML=name+'<small></small>';tag.onclick=()=>choose(n);$('labels').append(tag);
+ const b=document.createElement('button');b.dataset.id=n;b.innerHTML=name;$('sizes').append(b);
+ const row=document.createElement('tr');row.innerHTML='<th>'+name+'</th><td></td><td></td><td></td>';$('metrics').append(row);
+ return {data,n,base,body,items,guard,rest,weights,leads,tag,row,ringMeshes:[],last:-1}
+}
+const models=study.designs.map(loadStudy),tones=['#0b56a5','#dc7305','#008475','#ac366b'];
+const prefers=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let view='whole',selected=-1,long=false,nut=false,yaw,pitch,roll,zoom=1,anim=0;
+function tube(pts,radius){
+ const path=new T.CurvePath();
+ for(let i=1;i<pts.length;i++)path.add(new T.LineCurve3(pts[i-1],pts[i]));
+ return new T.TubeGeometry(path,210,radius,8,false)
+}
+function pose(model,i){
+ const {data,items,guard,rest,weights,leads,last,ringMeshes}=model;
+ const d=data.frames[i],a=d.angle*Math.PI/180;
+ const pin=view==='pin',wire=view==='cable',cut=view==='ring',show=$('reveal').checked;
+ for(const {o,id,name,kind,side,sign,hex,raw,alt}of items){
+  o.position.set(0,0,0);o.rotation.set(0,0,0);o.visible=true;
+  if(alt!==null)o.geometry=meshes[long?alt:raw];
+  const peg=pin&&name==='04_guide_pin';
+  const ghost=(wire&&show&&id!==16)||(pin&&show&&!peg);
+  if(id===18)o.visible=$('ink').checked&&!ghost;
+  if(kind==='helix'&&i!==last){
+    const coords=guard.attributes.position;
+    for(let n=0;n<weights.length;n++)coords.array[3*n+1]=rest[3*n+1]-d.travel*weights[n];
+    coords.needsUpdate=true;guard.computeVertexNormals();guard.computeBoundingSphere()
+  }
+  if(o.material.transparent!==ghost)o.material.needsUpdate=true;
+  o.material.transparent=ghost;o.material.depthWrite=!ghost;
+  o.material.opacity=ghost?(id===13?.13:id===3?.12:id===5?.18:kind==='fan'?.18:.08):1;
+  o.material.side=ghost?T.FrontSide:T.DoubleSide;o.renderOrder=ghost?1:0;
+  const highlight=kind==='ring'&&sign===1&&$('trace').checked;
+  o.material.color.set(peg&&show?'#ed931b':highlight?'#26d4c7':hex);
+  if(kind==='ring'){
+    o.geometry=ringMeshes[i]??=geo(d.hoop);
+    o.scale.x=sign;o.position.z=side*study.ringZ[sign]-study.ringZ[1]
+  }else if(kind==='fan'){
+    const px=-sign*study.half;
+    o.rotation.z=-sign*a;o.position.set(px*(1-Math.cos(a)),-px*Math.sin(-sign*a),0)
+  }else if(kind==='tube'){
+    const [p,v]=d.lead[sign][1];
+    o.position.fromArray(p);o.position.z*=side;
+    o.quaternion.setFromUnitVectors(V(0,1,0),V(v[0],v[1],side*v[2]).normalize());
+  }else if(kind==='trigger')o.position.y=-d.travel;
+  if(cut&&show&&(id===11||id===12||id===14||id===15))o.visible=false;
+  if(id===13&&((wire&&$('uncover').checked)||(view==='sleeve'&&show)))o.visible=false;
+ }
+ for(const [j,{o,side,sign,dot}] of leads.entries()){
+  dot.visible=wire&&show&&!$('anchors').checked;
+  dot.position.fromArray(d.lead[sign][2]);dot.position.z*=side;
+  dot.material.color.set(tones[j]);
+  if(last!==i||o.userData.tracing!==(wire||pin)){o.userData.tracing=wire||pin;o.geometry.dispose();o.geometry=tube(d.lead[sign][0].map(([x,y,z])=>V(x,y,z*side)),wire||pin?.435:.305)}
+  o.material.color.set(wire||pin?tones[j]:'#758491');
+  o.material.emissive.set(wire||pin?tones[j]:'#000000');o.material.emissiveIntensity=.24;
+  o.renderOrder=wire&&show?2:0;
+ }
+ model.last=i
+}
+function draw(){
+ const W=stage.clientWidth,H=stage.clientHeight,wide=W/H,i=+$('angle').value;
+ const multi=selected===-1,focus=view==='cable'&&$('anchors').checked;
+ const size={whole:219,ring:64,cable:focus?35:127,pin:50,sleeve:83,head:104}[view];
+ const width={whole:74,ring:multi?61:68,cable:focus?57:68,pin:61,sleeve:61,head:65}[view];
+ const pad=multi?156:115;
+ const hh=Math.max(size*H/Math.max(160,H-pad),(multi?3:1)*width/wide)/2/zoom;
+ const dy=multi?20*2*hh/H:0;
+ cam.left=-hh*wide;cam.right=hh*wide;cam.top=hh+dy;cam.bottom=-hh+dy;cam.updateProjectionMatrix();
+ const pitchX=2*hh*wide/3;
+ $('labels').hidden=!multi;
+ for(const model of models){
+  const {data,base,body,n,row,tag}=model,d=data.frames[i];
+  const span=d.span.toFixed(2)+' mm';
+  tag.querySelector('small').textContent=span;
+  tag.style.left=(100*(n+.5)/3)+'%';
+  row.classList.toggle('active',n===selected);
+  row.cells[1].textContent=span;row.cells[2].textContent=d.travel.toFixed(2)+' mm';row.cells[3].textContent=d.stretch.toFixed(1)+'%';
+  base.visible=multi||selected===n;if(!base.visible)continue;
+  pose(model,i);
+  body.position.y=({whole:84,pin:29,head:142,cable:focus?74+d.travel:39,sleeve:57,ring:multi?Math.max(6,hh*.46-4):6})[view];
+  base.position.x=multi?(n-1)*pitchX:0;base.rotation.set(pitch,-yaw,roll,'ZXY');
+ }
+ // A zoomed comparison keeps three independent columns, even on phones.
+ if(multi&&zoom>1){
+  r.setScissorTest(true);
+  for(let n=0;n<3;n++){
+   for(const m of models)m.base.visible=m.n===n;
+   const x=Math.round(n*W/3);
+   r.setScissor(x,0,Math.round((n+1)*W/3)-x,H);
+   r.render(scene,cam)
+  }
+  for(const m of models)m.base.visible=true;
+  r.setScissorTest(false)
+ }else r.render(scene,cam);
+ $('percent').textContent=Math.round(i*100/46)+'%';
+ $('angle').setAttribute('aria-valuetext',$('percent').textContent);
+ $('opposite').textContent=nut?'Screw side':'Nut side';
+ $('width').textContent=study.widths[+long].toFixed(2)+' mm across caps';
+ const d=models[selected<0?2:selected].data.frames[i];
+ const sizes=models.map(m=>(study.free+m.data.frames[i].travel).toFixed(2)).join(' / ');
+ $('facts').textContent=multi?'Spiral lengths in size order · '+sizes+' mm':models[selected].data.name+'  ·  '+d.angle.toFixed(1)+'° rotation  ·  '+(study.free+d.travel).toFixed(2)+' mm spiral';
+ if(models[0].data.frames[i].span<study.barSpan&&(selected<=0))$('facts').textContent+='  ·  Red caps span '+study.barSpan.toFixed(2)+' mm.';
+}
+function options(){
+ const ring=view==='ring',wire=view==='cable';
+ $('tools').hidden=view==='whole';$('opposite').hidden=$('traceRow').hidden=!ring;
+ $('uncoverRow').hidden=$('anchorsRow').hidden=!wire;
+ $('revealText').textContent=({pin:'Reveal pin and cables',head:'Show size face',sleeve:'Remove spiral',cable:'See through the body',ring:'Hide caps and fasteners'})[view]||'';
+ $('title').textContent=selected<0?pages[view][0]:models[selected].data.name+' · '+(view==='whole'?'B4':$(view).textContent);
+ $('copy').textContent=wire&&$('anchors').checked?'Each silver crimp joins the two leads from one cap side. Pulling the trigger tensions those wires directly.':pages[view][1];
+ $('note').textContent=long?'The longer caps add 6.35 mm on each side. Lobe positions, cable lengths and travel stay the same.':'The short caps save 12.70 mm across the head. Both options use two #6-32 screws and the same hex nuts.';
+ for(const b of document.querySelectorAll('#sizes button'))b.setAttribute('aria-pressed',+b.dataset.id===selected);
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.id===view);
+ $('short').setAttribute('aria-pressed',!long);$('long').setAttribute('aria-pressed',long);
+}
+function select(v){
+ view=v;zoom=1;nut=false;
+ [yaw,pitch,roll]={whole:[.88,.105,-.045],pin:[-1.05,.14,0],head:[-1.45,.035,Math.PI],cable:[1.16,.07,0],sleeve:[1.22,0,0],ring:[.24,.11,0]}[v];
+ $('reveal').checked=v==='cable'||v==='pin';
+ $('uncover').checked=$('trace').checked=$('anchors').checked=false;
+ options();draw()
+}
+function choose(id){selected=id;options();draw()}
+for(const b of document.querySelectorAll('#sizes button'))b.onclick=()=>choose(+b.dataset.id);
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>select(b.id);
+for(const id of ['short','long'])$(id).onclick=()=>{long=id==='long';options();draw()};
+$('ink').onchange=$('trace').onchange=$('uncover').onchange=draw;
+$('anchors').onchange=()=>{
+ [yaw,pitch,roll]=$('anchors').checked?[.97,-1.02,.02]:[1.16,.07,0];zoom=1;
+ options();draw()
+};
+$('opposite').onclick=()=>{nut=!nut;[yaw,pitch,roll]=[nut?Math.PI:0,0,0];draw()};
+$('reveal').onchange=()=>{if(view==='head')yaw=$('reveal').checked?Math.PI/2:-Math.PI/2;draw()};
+function stop(){cancelAnimationFrame(anim);anim=0;$('cycle').textContent=prefers?(+$('angle').value<23?'Pull':'Release'):'Pull and release'}
+$('cycle').onclick=()=>{
+ if(anim){stop();return}
+ if(prefers){$('angle').value=+$('angle').value<23?46:0;draw();stop();return}
+ const start=performance.now(),initial=+$('angle').value;$('cycle').textContent='Pause';
+ function tick(now){const t=(now-start)/1500;const ease=u=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,u)));
+ $('angle').value=Math.round(t<1?initial+(46-initial)*ease(t):46*(1-ease(t-1.45)));draw();
+ if(t>=2.45)stop();else anim=requestAnimationFrame(tick)}
+ anim=requestAnimationFrame(tick)
+};
+$('angle').oninput=()=>{stop();draw()};
+function scale(k){zoom=Math.max(.5,Math.min(4,zoom*k));draw()}
+$('in').onclick=()=>scale(1.2);$('out').onclick=()=>scale(1/1.2);$('reset').onclick=()=>select(view);
+let drag;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+canvas.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.011;pitch+=(e.clientY-drag[1])*.011;drag=[e.clientX,e.clientY];draw()};
+canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};
+canvas.onkeydown=e=>{const h={Home:()=>select(view),ArrowRight:()=>yaw+=.15,ArrowLeft:()=>yaw-=.15,ArrowUp:()=>pitch-=.12,ArrowDown:()=>pitch+=.12};if(h[e.key]){e.preventDefault();h[e.key]();draw()}};
+function resize(){r.setSize(stage.clientWidth,stage.clientHeight,false);draw()}
+const query=new URLSearchParams(location.search);
+selected=models.findIndex(m=>m.data.key===query.get('size'));long=query.get('screws')==='2';
+select(({whole:'whole',back:'head',caps:'ring',marks:'head',stem:'sleeve',pin:'pin',ring:'ring',heads:'ring',cable:'cable',head:'head',sleeve:'sleeve'})[location.hash.slice(1)]||'whole');
+stop();resize();new ResizeObserver(resize).observe(stage);window.ready=true;
+</script></body></html>

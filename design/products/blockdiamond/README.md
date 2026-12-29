@@ -1,10 +1,12 @@
-# BlockDiamond B4 · Blue .3
+# BlockDiamond B4 · Compact family
 
-**Current design — [Study 09 · Rounded-square spiral](square/).** The square ribs fit the existing round seats. Use the [Study 09 print and assembly instructions](square/README.md) for the current prototype.
+**Current draft — [Study 11 · Red .1, Orange .2 and Blue .3](compact/).** The three heads open to 27, 31.5 and 36 mm. Two axle bar options fit 1½-inch or 2-inch #6-32 screws. Each size keeps the slim stem, expanding square spiral and four O-ring returns.
 
-[Compare the coils](../../../build/blockdiamond/square/index.html) · [Assembly guide](../../../build/blockdiamond/square/bench.pdf) · [Complete A1 projects](../../../build/blockdiamond/square/B4-09-A1.zip)
+[Compare six heads at one scale](../../../build/blockdiamond/compact/art/ranges.png) · [3D viewer](../../../build/blockdiamond/compact/index.html) · [Bench guide](../../../build/blockdiamond/compact/bench.pdf) · [Complete A1 projects](../../../build/blockdiamond/compact/B4-family-A1.zip)
 
-[Study 08](bars/) has the same body and a round spiral. [Study 07](isosceles/) has triangular guards. [Study 06](sculpt/) introduced the compact guide and ribbed spiral. [Study 05](extend/) introduced the fixed guide and extending spiral. [Study 04](direct/) has the rigid liner. [Study 03](rings/) has the earlier moving collar.
+[Study 10](fit/) introduced the slim hand position on the larger head. [Study 09](square/) used a square coil with round seats.
+
+[Study 08](bars/) uses the Study 09 body with a round spiral. [Study 07](isosceles/) has triangular guards. [Study 06](sculpt/) introduced the compact guide and ribbed spiral. [Study 05](extend/) introduced the fixed guide and extending spiral. [Study 04](direct/) has the rigid liner. [Study 03](rings/) has the earlier moving collar.
 
 ## Study 01 archive
 

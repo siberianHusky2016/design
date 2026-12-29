@@ -68,7 +68,7 @@ Choose a complete kit for [Red](releases/mildcountry/v2.7/1-red/), [Gold](releas
 
 ## Cam prototypes
 
-[BlockDiamond B4 · Blue .3](design/products/blockdiamond/square/) uses the **Study 09 rounded-square spiral**. Four cables run through the pinned blue guide and down to the trigger. Two short bars hold the #6-32 × 2 in axles. One O-ring opens each lobe. The A1 projects passed trial slicing. Physical fit and return are untested.
+[BlockDiamond B4 · Study 11](design/products/blockdiamond/compact/) has three compact heads. Red .1, Orange .2 and Blue .3 open to 27, 31.5 and 36 mm. The smallest MildCountry opens to 52.1 mm. All three use the slim trigger, square spiral and O-ring returns. The A1 projects passed trial slicing. Physical fit and return are untested.
 
 ## Repository layout
 
