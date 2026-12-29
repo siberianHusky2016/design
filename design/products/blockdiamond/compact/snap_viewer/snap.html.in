@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blue .3 · Printed axles</title>
+<style>
+:root{--ink:#122f45;--sub:#456177;--rule:#cbd9e2;--blue:#135ba7;--tint:#e8f2fc;--paper:#fcfdfd;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{max-width:1500px;margin:auto;padding:clamp(16px,3vw,43px)}
+header,.row,.legend,nav,.group,footer,.name{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.row,footer,.name{justify-content:space-between}
+header{margin-bottom:26px}.eyebrow,.brand{font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.15em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:9px}.brand svg{width:22px;height:22px}.meta{font:13px/1.5 var(--mono);color:var(--sub);text-align:right}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,3vw,44px);line-height:1.16;letter-spacing:-.04em;margin-top:10px}h1 b{color:var(--blue);font-weight:inherit}
+h2{font-size:clamp(22px,2vw,30px);letter-spacing:-.035em;line-height:1.15;margin:9px 0 14px}
+button,input,select{font:inherit;accent-color:var(--blue);cursor:pointer;touch-action:manipulation}
+button{background:#fff;border:1px solid var(--rule);border-radius:8px;padding:8px 14px;min-height:39px;font-size:14px;color:var(--ink);font-weight:550}
+button:hover{background:#eef4f8}button:focus-visible,input:focus-visible{outline:3px solid #2687dd;outline-offset:3px}
+button[aria-pressed=true]{background:var(--tint);border-color:#b6d3ef;color:var(--blue)}
+.primary{background:var(--blue);color:white;border-color:var(--blue);min-width:115px}.primary:hover{background:#124982}
+.zoom{font-size:19px;line-height:1;min-width:37px;padding:6px}
+.tools{margin-bottom:13px}.quiet{font-size:13px;color:var(--sub)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(276px,25%);gap:clamp(20px,2.4vw,36px)}
+.frame{position:relative;min-width:0;height:clamp(372px,54vh,662px);border-radius:13px;overflow:hidden;background:radial-gradient(ellipse at 45% 42%,#f9fbfc,#e6eef4)}
+#model,#tags{display:block;position:absolute;width:100%;height:100%;inset:0}#model{touch-action:none;cursor:grab}#model:active{cursor:grabbing}#tags{pointer-events:none}#tags text{font:600 14px Arial,sans-serif;fill:#1d3a4f;stroke:#eef4f7;stroke-width:4;stroke-linejoin:round;paint-order:stroke}
+#tags .measure{font:600 15px var(--mono);fill:#15599e}#tags .marker{stroke-width:1.35;stroke:#527082;fill:none}#tags .target{stroke:white;stroke-width:1.5;fill:#145b9e}
+#tags .divider{stroke:#ccdce6}#tags .line{stroke:#5c84a5;stroke-dasharray:4 5;fill:none}
+.visual{min-width:0}
+.under{margin-top:11px}.legend{font-size:13px;color:var(--sub);gap:8px 17px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+input[type=range]{width:100%;margin:18px 0 14px}.caption{color:var(--blue);font:600 13px var(--mono)}
+aside{padding-top:4px}.copy{font-size:15px;line-height:1.54;color:var(--sub)}
+.steps{display:grid;gap:4px;margin:20px 0}
+.steps button{text-align:left;border:none;background:transparent;display:flex;align-items:center;gap:13px;padding:10px 12px;font-size:15px}
+.steps button[aria-pressed=true]{background:var(--tint)}.steps button:hover{background:#edf3f7}.steps span{font:12px var(--mono);color:var(--sub)}
+.note{font-size:14px;line-height:1.47;color:var(--sub);border-top:1px solid var(--rule);padding-top:15px;margin-top:18px}.note b{color:var(--ink)}
+footer{margin-top:25px;border-top:1px solid var(--rule);padding-top:17px;font-size:13px;color:var(--sub)}
+[hidden]{display:none!important}
+@media(max-width:950px){.layout{grid-template-columns:1fr;gap:18px}.frame{height:clamp(335px,51vw,478px)}.meta,.under .quiet{display:none}.steps{display:flex;flex-wrap:wrap;gap:5px;margin:14px 0}.steps button{padding:8px 10px;border:1px solid var(--rule);font-size:13px;gap:7px}aside{border-top:1px solid var(--rule);padding-top:15px}.copy{font-size:15px}h2{margin:7px 0 9px}}
+@media(max-width:560px){header{margin-bottom:15px}.tools .group,nav{gap:5px}.tools button,button{padding:6px 10px;font-size:13px}.tools .zoom{font-size:17px}.frame{height:306px}.compare .frame{height:500px}.legend{font-size:12px;gap:6px 12px}#tags text{font-size:11.5px}#tags .measure{font-size:12px}.primary{min-width:100px}.caption{font-size:12px}.steps{display:grid;grid-template-columns:1fr 1fr}.note{font-size:13px}.steps button{gap:6px;padding:8px;font-size:12.5px}footer{font-size:12px}}
+@media(pointer:coarse){button{min-height:44px}input[type=range]{height:30px}}
+</style>
+</head>
+<body><main id="shell" class="compare">
+<header><div><div class="brand"><svg aria-hidden="true" viewBox="0 0 30 30"><path fill="currentColor" d="M1 15 15 1l14 14-14 14-5-5 9-9-4-4-9 9Z"/></svg> BlockDiamond &nbsp; / &nbsp; B4</div>
+<h1>Printed axles <b>Blue .3</b></h1></div>
+<div class="meta">COMPACT SERIES &nbsp; / &nbsp; PROTOTYPE<br>Two printed axles &nbsp; · &nbsp; Two matching plates</div></header>
+<div class="layout">
+<section class="visual" aria-label="3D assembly viewer">
+<div class="row tools">
+<nav id="views" aria-label="Model view"><button data-mode="compare" aria-pressed="true">Compare</button><button data-mode="build" aria-pressed="false">Assembly</button><button data-mode="snap" aria-pressed="false">Snap detail</button></nav>
+<div class="group"><button class="zoom" id="out" aria-label="Zoom out">−</button><button class="zoom" id="in" aria-label="Zoom in">+</button><button id="home">Reset view</button></div></div>
+<div class="frame" id="stage"><canvas id="model" role="img" aria-label="Two Blue .3 heads at the same scale. Drag to turn the view."></canvas><svg id="tags" aria-hidden="true"></svg></div>
+<div class="row under"><div class="legend" id="legend"></div><div class="quiet">Drag to rotate &nbsp; · &nbsp; Scroll to zoom</div></div>
+<input type="range" id="progress" min="0" max="1000" step="1" value="0" aria-label="Rotate the two cam heads">
+<div class="row"><div class="group"><button id="play" class="primary">Play assembly</button><button id="second">Snap close-up</button><button id="toggle">Width view</button></div><span class="caption" id="caption"></span></div>
+</section>
+<aside><div id="chapter" class="eyebrow"></div><h2 id="heading" aria-live="polite"></h2><p class="copy" id="copy"></p><div class="steps" id="steps"></div><div class="note" id="note"></div></aside>
+</div><footer><span>CAD motion study &nbsp; · &nbsp; Physical fit and retention need a print test.</span><span>Tabletop souvenir only. Never use for climbing or load support.</span></footer>
+</main><script type="application/json" id="geometry">__MODEL__</script><script>
+/*ENGINE*/
+</script></body></html>

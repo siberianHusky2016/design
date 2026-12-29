@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blue .3 · Thumb-loop latch</title>
+<style>
+:root{--ink:#122f45;--sub:#456177;--rule:#ccdae3;--blue:#0d59a8;--tint:#e8f2fc;--steel:#f1f5f8;--orange:#bd4f0d;--teal:#067166;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fbfcfc;font:16px/1.46 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{max-width:1520px;margin:0 auto;padding:clamp(16px,3.2vw,48px)}
+h1,h2,p{margin:0}h1{font-size:clamp(29px,3.1vw,44px);font-weight:660;letter-spacing:-.045em;line-height:1.13;margin-top:8px}h1 b{color:var(--blue);font-weight:inherit}
+h2{font-size:clamp(22px,2.2vw,30px);letter-spacing:-.028em;line-height:1.13;margin:8px 0 11px}
+header,.row,.playback,.group,.legend,footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header,.row,.playback,footer{justify-content:space-between}
+header{margin-bottom:clamp(18px,2.5vw,29px)}
+.brand,.eyebrow{font-size:12px;color:var(--blue);font-weight:700;letter-spacing:.15em;text-transform:uppercase;display:flex;align-items:center;gap:11px}
+.brand svg{width:22px;height:22px}.meta,.count{font:12px/1.45 var(--mono);color:var(--sub);font-variant-numeric:tabular-nums}.meta{text-align:right}.meta b{letter-spacing:.04em;color:var(--ink)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,25.5%);gap:clamp(22px,2.7vw,42px)}
+.visual{min-width:0}
+.tools{margin-bottom:11px}
+button,select,input{font:inherit;color:inherit;accent-color:var(--blue);cursor:pointer;touch-action:manipulation}
+button,select{border-radius:8px;border:1px solid var(--rule);background:white;padding:8px 13px;min-height:38px;font-size:14px;line-height:1.22;font-weight:550}button:hover,select:hover{background:var(--steel)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #519df5;outline-offset:3px}
+button[aria-pressed=true]{color:var(--blue);background:var(--tint);border-color:#bed2e8}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff;min-width:122px}
+.primary:hover{background:#0a4686}
+.controls{gap:6px}
+.zoom{font-size:19px;padding:2px 9px;min-width:36px}
+.stage{height:clamp(370px,52vh,640px);position:relative;isolation:isolate;border-radius:13px;background:radial-gradient(ellipse at 48% 51%,#fbfcfd,#e5eef4);overflow:hidden}
+.stage canvas,.stage svg{width:100%;height:100%;display:block;position:absolute;inset:0}
+.stage canvas{touch-action:none;cursor:grab}.stage canvas:active{cursor:grabbing}
+.stage svg{pointer-events:none}.stage text{font-size:14px;font-weight:600;fill:#173b55;paint-order:stroke;stroke:#ecf3f7;stroke-width:5;stroke-linejoin:round}
+.leader{fill:none;stroke:#5a7489;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.target{fill:#115b9f;stroke:white;stroke-width:1.8}
+.legend{gap:9px 16px;color:var(--sub);font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;display:inline-block;border-radius:3px}
+.under{margin-top:13px}
+.under small{font-size:13px;color:var(--sub)}
+#progress{width:100%;margin:19px 0 12px}
+aside{min-width:0;padding-top:7px}
+#detail{color:var(--sub);font-size:16px;line-height:1.47;min-height:114px}
+.stepList{display:grid;gap:5px;margin-top:17px}
+.stepList button{display:flex;align-items:center;gap:14px;text-align:left;padding:11px 14px;background:transparent;border:none;border-radius:8px;font-size:15px}
+.stepList button[aria-pressed=true]{background:var(--tint)}.stepList button:hover{background:#e9f0f6}
+.stepList button span{font:13px var(--mono);color:var(--sub)}
+#stepSelect{display:none}
+.tips{border-top:1px solid var(--rule);margin-top:21px;padding-top:16px;font-size:14px;color:var(--sub)}.tips b{color:var(--ink)}
+footer{margin-top:28px;border-top:1px solid var(--rule);padding-top:15px;color:var(--sub);font-size:13px}
+.textbtn{background:transparent;color:var(--blue);border:0;min-height:36px}
+.status{font:550 13px/1.5 var(--mono);color:var(--blue)}
+@media(max-width:980px){.layout{grid-template-columns:1fr;gap:16px}.visual{min-width:0}.stage{height:clamp(340px,54vw,460px)}aside{border-top:1px solid var(--rule);padding-top:16px}.stepList,.meta,.under small{display:none}#stepSelect{display:inline-block;margin-top:10px}#detail{min-height:0}.tips{margin-top:13px;padding-top:13px}footer{margin-top:15px}}
+@media(max-width:570px){.stage{height:clamp(280px,76vw,350px)}.stage text{font-size:11.5px}.tools .group{gap:4px}.tools button{padding:7px 10px}.legend{gap:6px 10px;font-size:12px}.primary{min-width:0}.playback .group{gap:5px}.playback button{padding:8px}.status{font-size:12px}.tools{gap:7px}.tools .zoom{min-width:36px}.under{margin-top:10px}#progress{margin:14px 0 7px}.meta{display:none}footer{gap:7px}#detail{font-size:15px}header{margin-bottom:16px}}
+@media(pointer:coarse){button,select{min-height:44px}input[type=range]{height:32px}}
+</style></head>
+<body>
+<main>
+<header>
+<div><div class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" d="M1 15 15 1l14 14-14 14-5-5 9-9-4-4-9 9Z"/></svg>BlockDiamond &nbsp; / &nbsp; B4</div>
+<h1>Thumb-loop latch <b>Blue .3</b></h1></div>
+<div class="meta"><b>COMPACT SERIES &nbsp; / &nbsp; PROTOTYPE</b><br>Original stem &nbsp; · &nbsp; Replaceable spring</div>
+</header>
+<div class="layout">
+<section class="visual" aria-label="Interactive latch model">
+<div class="row tools"><div class="group controls" id="views"><button data-view="cut" aria-pressed="true">Cutaway</button><button data-view="rear" aria-pressed="false">Back</button><button data-view="whole" aria-pressed="false">Whole loop</button></div>
+<div class="group controls"><button id="out" class="zoom" aria-label="Zoom out">−</button><button id="in" class="zoom" aria-label="Zoom in">+</button><button id="home" class="textbtn">Reset view</button></div></div>
+<div class="stage" id="stage"><canvas id="model" role="img" aria-label="The stem enters the thumb-loop socket. The orange spring bends and its tooth seats in the hole."></canvas><svg id="tags" aria-hidden="true"></svg></div>
+<div class="row under"><div class="legend"><span><i style="background:#344b5e"></i>Thumb loop</span><span><i style="background:#548cb9"></i>Stem</span><span><i style="background:#da681c"></i>Spring</span><span><i style="background:#108b7d"></i>Key</span></div><small>Drag to rotate &nbsp; · &nbsp; Scroll to zoom</small></div>
+<input type="range" id="progress" min="0" max="2000" value="1250" step="1" aria-label="Assembly and release sequence">
+<div class="playback"><div class="group"><button class="primary" id="play">Play assembly</button><button id="insert">Insert stem</button><button id="release">Lift and release</button></div><span id="readout" class="status"></span></div>
+</section>
+<aside>
+<div class="eyebrow" id="chapter"></div>
+<h2 id="heading" aria-live="polite"></h2>
+<p id="detail"></p>
+<nav id="steps" class="stepList" aria-label="Inspect a step"></nav>
+<select aria-label="Inspect a step" id="stepSelect"></select>
+<div class="tips"><b>To change the spring</b><br>Remove the stem. Use the spare guide pin to press the key out from its narrow end. Lift the spring heel out of its pocket.</div>
+</aside>
+</div>
+<footer><span>CAD motion study &nbsp; · &nbsp; Colors identify the parts. The cutaway removes half the socket and stem.</span><span>Souvenir only. Never use for climbing or load support.</span></footer>
+</main>
+<script type="application/json" id="geometry">__MODEL__</script>
+<script type="application/json" id="trajectory">__TRAJECTORY__</script>
+<script>
+/*ENGINE*/
+</script>
+</body></html>

@@ -116,6 +116,142 @@ Print the two A4 sheets for your size at 100%. Verify each 50 mm line. Keep all 
 4. Watch each lobe. A returning trigger can hide a slack cable. If a lobe lags, inspect its wire, slot and ring.
 5. Stop for a lifted bond, a shifted mark, a slipping ring or a damaged stud. Inspect again after 100 unloaded cycles and an overnight rest.
 
+## Optional Blue .3 printed axles
+
+[Assembly and fit checks](screwless.md) · [Screwless kit](../../../../build/blockdiamond/printed-axles/B4-Blue-03-Screwless-A1.zip) · [Axles and plates only](../../../../build/blockdiamond/printed-axles/B4-Snap-axles-A1-black.3mf) · [Snap animation](../../../../build/blockdiamond/printed-axles/Blue-03-snap.html)
+
+This unprinted variant uses two 3.60 mm PETG shafts with a split snap at each end. The 3 mm end plates produce a 37.70 mm head width. Keep the same K01 bridge, K03 lobes and K05 bushings. Use the snap project in place of K06 or K06-long. The hardware and assembly instructions above apply to the screw version.
+
+The complete kit also includes the click-release loop below. To regenerate it, first build the standard compact projects and the click-release files. Then run these commands in the same CAD environment.
+
+```sh
+python -m design.products.blockdiamond.compact.print_axle --slice-env "$BAMBU_ENV"
+python -m design.products.blockdiamond.compact.snap_checks
+python -m design.products.blockdiamond.compact.snap_viewer.build
+python -m design.products.blockdiamond.compact.snap_kit --slice-env "$BAMBU_ENV"
+```
+
+## One plate for the screwless Blue .3
+
+[One-plate A1 project](../../../../build/blockdiamond/one-plate/B4-Blue-03-Screwless-One-Plate-A1.3mf) · [Plate layout](../../../../build/blockdiamond/one-plate/art/Blue-03-one-plate.pdf) · [Assembly kit](../../../../build/blockdiamond/one-plate/B4-Blue-03-One-Plate-Kit.zip)
+
+Open the project on an A1 with a 0.4 mm nozzle and textured PEI. Keep **By object** and the saved order. The 29 pieces print in five groups. Map slot 1 to blue PETG, slot 2 to black and slot 3 to white. The 121.35 mm rail prints last. Do not rearrange the groups.
+
+The 0.09 mm black group keeps the axle splits open. The 0.095 mm white group preserves the 2.86 mm spacers. Only the trigger wings use supports. The trigger and spiral print without a brim. Watch both parts for lift. After cooling, clear the four axle splits.
+
+Build the seven-project kit first. The following commands merge it and check the actual sliced paths against all seven inputs.
+
+```sh
+python -m design.products.blockdiamond.compact.one_plate --slice-env "$BAMBU_ENV"
+D=build/blockdiamond/one-plate
+python -m design.products.blockdiamond.compact.one_plate_checks "$D/B4-Blue-03-Screwless-One-Plate-A1.3mf" "$D"
+```
+
+## Blue .3 with a removable split-tip guide pin
+
+[Pin assembly and service](snap-guide.md) · [Moving section](../../../../build/blockdiamond/snap-guide/viewer/Blue-03-guide.html) · [Fit sample](../../../../build/blockdiamond/snap-guide/fit/B4-Snap-Guide-Fit-A1.3mf) · [Full plate](../../../../build/blockdiamond/snap-guide/full/B4-Blue-03-Snap-Guide-A1.3mf)
+
+Use the matched 01, 03 and 04 with the screw-and-wedge thumb loop. Both hooks open inside the front pocket. Never glue this pin. Install one pin and retain the spare.
+
+Build the draw-lock plate first. Use the native Bambu Studio wrapper for the two exports. It accepts a project path and an output folder. Run the assembly checks in the CAD environment.
+
+```sh
+D=build/blockdiamond/snap-guide
+python -m design.products.blockdiamond.compact.snap_guide
+python -m design.products.blockdiamond.compact.pin_checks
+python -m design.products.blockdiamond.compact.pin_plate --slicer "$SLICER" --keep "$D/slices/full"
+python -m design.products.blockdiamond.compact.pin_sample --slicer "$SLICER" --keep "$D/slices/fit"
+for plate in full fit; do
+    python -m design.products.blockdiamond.compact.pin_paths "$D/slices/$plate" --output "$D/checks/$plate-pin-paths.json"
+done
+python -m design.products.blockdiamond.compact.pin_viewer.build "$INLINE" "$RENDERER"
+```
+
+## Blue .3 with a screw and wedge
+
+[Assembly guide](draw-lock.md) · [Interactive cross-section](../../../../build/blockdiamond/draw-lock/viewer/Blue-03-draw.html) · [Test the fit](../../../../build/blockdiamond/draw-lock/B4-Draw-lock-fit-A1.3mf) · [Upgrade parts](../../../../build/blockdiamond/draw-lock/B4-Blue-03-Draw-lock-upgrade-A1.3mf) · [Full A1 plate](../../../../build/blockdiamond/draw-lock/full/B4-Blue-03-Draw-Lock-One-Plate-A1.3mf)
+
+Use the matching stem 01, loop 02 and wedge 26. The #6-32 × ⅜ in screw pulls a plain nut against the wedge. The wedge pushes the stem against the stop. Use a hand driver. Stop as soon as the stem feels snug.
+
+Build the printed-axle kit first for the full plate. The sample, upgrade and viewer also work separately.
+
+```sh
+python -m design.products.blockdiamond.compact.draw_lock
+python -m design.products.blockdiamond.compact.draw_checks
+python -m design.products.blockdiamond.compact.draw_jobs --slice-env "$BAMBU_ENV"
+python -m design.products.blockdiamond.compact.draw_viewer.build_view
+python -m design.products.blockdiamond.compact.draw_plate --slice-env "$BAMBU_ENV"
+```
+
+## Blue .3 with a direct screw lock and printed axles
+
+[Assembly guide](direct-lock.md) · [Interactive sections](../../../../build/blockdiamond/direct-lock/viewer/Blue-03-lock.html) · [Fit sample](../../../../build/blockdiamond/direct-lock/B4-Direct-lock-fit-A1.3mf) · [Matched stem and loop](../../../../build/blockdiamond/direct-lock/B4-Blue-03-Direct-lock-pair-A1.3mf) · [Full A1 plate](../../../../build/blockdiamond/direct-lock/full/B4-Blue-03-Direct-Lock-One-Plate-A1.3mf)
+
+Use the new 01 and 02 together. One #6-32 × ⅜ in round-head screw passes across a notch in the stem. A plain nut sits beside the .3 mark. Remove the screw to release the stem. The original stem ends before the screw and cannot lock in this loop.
+
+Build the printed-axle kit first for the full plate. The fit sample, pair and viewer also work separately.
+
+```sh
+python -m design.products.blockdiamond.compact.direct_lock
+python -m design.products.blockdiamond.compact.lock_checks
+python -m design.products.blockdiamond.compact.lock_jobs --slice-env "$BAMBU_ENV"
+python -m design.products.blockdiamond.compact.lock_viewer.build_view
+python -m design.products.blockdiamond.compact.lock_plate --slice-env "$BAMBU_ENV"
+```
+
+## Optional cross-screw for the Blue .3 thumb loop
+
+[Hardware and assembly](bolt-loop.md) · [Interactive cutaways](../../../../build/blockdiamond/bolt-loop/viewer/Blue-03-bolt.html) · [Fit sample](../../../../build/blockdiamond/bolt-loop/B4-Bolt-fit-A1-black.3mf) · [Replacement loop](../../../../build/blockdiamond/bolt-loop/B4-Bolt-Blue-03-A1-black.3mf) · [Full A1 plate](../../../../build/blockdiamond/bolt-loop/full/B4-Blue-03-Bolt-Loop-One-Plate-A1.3mf)
+
+This experimental variant keeps the printed axles and original solid rail. One #6-32 × ⅜ in round-head machine screw and one hex nut retain the spring. They replace key 21. Use the new loop and spring together.
+
+Build the standard screwless kit first for the combined plate. The fit sample, replacement and viewer can also run independently.
+
+```sh
+python -m design.products.blockdiamond.compact.bolt_loop
+python -m design.products.blockdiamond.compact.bolt_checks
+python -m design.products.blockdiamond.compact.bolt_jobs --slice-env "$BAMBU_ENV"
+python -m design.products.blockdiamond.compact.bolt_viewer.build_view
+python -m design.products.blockdiamond.compact.bolt_plate --slice-env "$BAMBU_ENV"
+```
+
+## Optional Blue .3 click-release thumb loop
+
+[See the assembly](../../../../build/blockdiamond/click/viewer/Blue-03-latch.html) · [Full loop](../../../../build/blockdiamond/click/B4-Click-Blue-03-A1-black.3mf) · [Fit sample with a short rail](../../../../build/blockdiamond/click/B4-Click-fit-A1-black.3mf)
+
+[Print just the new key](../../../../build/blockdiamond/click/B4-Click-key-A1-black.3mf) to update an existing click-release loop. Both key ends follow the loop profile. Each end sits 1.35 mm inside the outline at the nominal position.
+
+The latch uses the original hole in rail 01. The spring replaces the rear diamond and the lower pin. Keep the upper guide pin. The front face still has the .3 mark. The viewer highlights the spring in orange and its tapered key in green. Each project uses one spool of black PETG.
+
+- **If you have rail 01**, print the full loop with its spring and key. On K02, keep trigger 05 and omit the original thumb loop 02.
+- **If you have no rail**, the fit sample includes the same socket, spring, key and a short rail with a handle.
+- Keep the saved orientations, 100% scale and 3 mm outer brims. The projects use an A1 with a 0.4 mm nozzle and textured PEI.
+
+### Fit and release
+
+1. Let the parts cool. Remove the brims. Check the small tooth and the edges of the keyway for residue.
+2. Seat the thick spring heel in the deep pocket. Point the tooth into the socket. The lift tab faces the stem.
+3. Slide the thin end of the key through the heel from side 06 (the original screw-head side). Point the shorter longitudinal edge toward the stem. The flat face points toward the spring.
+4. Seat the key by hand. If it binds, stop. Do not hammer it or force its ends flush.
+5. Align the .3 mark with the guide diamond. Slide the stem to the stop. Check that the tooth drops into the hole.
+6. Pull gently without lifting the tab. If the joint slips, check the alignment of the spring and the key.
+7. To release the stem, lift the tab just enough to clear the hole. Slide the stem out. To replace the spring, use the spare 04 pin to push the key out from its narrow end.
+
+Keep glue away from the latch. On the complete cam, install the loop after all six crimps. Check for key movement, cracks, whitening and incomplete engagement after repeated use. Stop at the first sign of damage.
+
+The CAD sweep checks the approach, release, key insertion and trigger clearance. The animation prescribes spring motion. Physical fit, release force, fatigue and the sound of the click remain untested. Never use this souvenir for climbing or load support.
+
+### Rebuild the latch separately
+
+Run these commands from the repository root with the Study 11 CAD environment. The slice option uses the local Bambu Studio environment file.
+
+```sh
+python -m design.products.blockdiamond.compact.click
+python -m design.products.blockdiamond.compact.click_checks
+python -m design.products.blockdiamond.compact.click_plates --slice-env "$BAMBU_ENV"
+python -m design.products.blockdiamond.compact.click_viewer.build_view
+```
+
 ## Checks and limits
 
 The CAD check uses 47 angles with five axial positions per size. It tests the four wires with both curved and straight approaches. Another 47 positions check the 2-inch option. The single-lobe check holds the other three at either stop.

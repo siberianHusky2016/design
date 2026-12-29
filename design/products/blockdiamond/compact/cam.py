@@ -111,7 +111,8 @@ def axis(spec, t):
 
 
 @lru_cache(None)
-def bridge():
+def bridge(tip=stem.STOP + 16.5, lower_pin=True, *, upper_pin=True):
+    """Print the full rail and optionally leave its lower end solid."""
     crown = m.xy(m.bar([(-H, 0), (H, 0)], 4.25), 2 * stack.BRIDGE, -stack.BRIDGE)
     u = np.linspace(0.0, 1.0, 35)
     neck = stages(
@@ -126,9 +127,12 @@ def bridge():
         ],
     )
     solid = stack.main_holes(
-        crown + neck + m.rail(stem.slide(), 20.90, stem.STOP + 16.5)
+        crown + neck + m.rail(stem.slide(), 20.90, tip)
     )
-    for y in [stem.ANCHOR, stem.CROSS]:
+    stations = [stem.ANCHOR] if upper_pin else []
+    if lower_pin:
+        stations.append(stem.CROSS)
+    for y in stations:
         solid -= post(stem.DOWEL_BORE, 20, -10).rotate((0, 90, 0)).translate((0, -y, 0))
     return solid
 

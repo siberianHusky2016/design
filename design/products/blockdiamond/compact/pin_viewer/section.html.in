@@ -1,0 +1,44 @@
+<div id="b4-guide-snap">
+<style>
+#b4-guide-snap{--gs-paper:var(--background);--gs-ink:var(--foreground);--gs-rule:color-mix(in srgb,var(--foreground) 25%,var(--background));--gs-secondary:color-mix(in srgb,var(--foreground) 74%,var(--background));--gs-guide:color-mix(in srgb,var(--viz-series-1) 24%,var(--background));--gs-edge:color-mix(in srgb,var(--viz-series-1) 60%,var(--foreground));--gs-pin:color-mix(in srgb,var(--viz-series-2) 81%,var(--background));--gs-outline:color-mix(in srgb,var(--viz-series-2) 52%,var(--foreground));--gs-stem:color-mix(in srgb,var(--foreground) 16%,var(--background));--gs-wire:color-mix(in srgb,var(--viz-series-6) 68%,var(--foreground));--gs-contact:color-mix(in srgb,var(--viz-series-3) 63%,var(--foreground));--gs-lens:color-mix(in srgb,var(--foreground) 2.8%,var(--background));container-type:inline-size;font-variant-numeric:tabular-nums}
+#b4-guide-snap .gs-heading{display:flex;align-items:baseline;gap:.6em;flex-wrap:wrap;margin-right:68px}
+#b4-guide-snap .gs-caption{font:500 11px/1.5 var(--font-mono,monospace);letter-spacing:.06em;color:var(--gs-secondary)}
+#b4-guide-snap .gs-key{display:flex;flex-wrap:wrap;align-items:center;gap:5px 16px;margin-top:8px}
+#b4-guide-snap .gs-key span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#b4-guide-snap .gs-key i{display:inline-block;box-sizing:border-box;width:12px;height:10px;background:var(--box);border:1px solid var(--line);border-radius:2px}
+#b4-guide-snap svg.gs-section{display:block;width:100%;margin:8px 0 4px;overflow:hidden}
+#b4-guide-snap .gs-section text{fill:var(--gs-ink);font-family:inherit;font-size:12px;font-weight:500}
+#b4-guide-snap .gs-section .gs-caption{font:500 11px var(--font-mono,monospace);fill:var(--gs-secondary)}
+#b4-guide-snap .gs-section .gs-note{font:500 12px var(--font-mono,monospace);fill:var(--gs-ink)}
+#b4-guide-snap .gs-section path{stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#b4-guide-snap .gs-state{display:flex;align-items:baseline;justify-content:space-between;gap:5px 12px;flex-wrap:wrap}
+#b4-guide-snap .gs-readout{color:var(--gs-secondary);font-weight:400}
+#b4-guide-snap .gs-range{display:block;margin:4px 0 10px}
+#b4-guide-snap .gs-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@container (max-width:400px){#b4-guide-snap .gs-key{column-gap:10px}#b4-guide-snap .gs-key span{font-size:11px}}
+</style>
+<div class="gs-heading"><h3>Guide pin 04</h3><span class="gs-caption">B4 · BLUE .3</span></div>
+<div class="gs-key text-small" aria-label="Section colors">
+  <span><i style="--box:var(--gs-guide);--line:var(--gs-edge)"></i>Guide 03</span>
+  <span><i style="--box:var(--gs-pin);--line:var(--gs-outline)"></i>Pin 04</span>
+  <span><i style="--box:var(--gs-stem);--line:var(--gs-secondary)"></i>Stem 01</span>
+  <span><i style="--box:var(--gs-wire);--line:var(--gs-wire);border-radius:50%;width:9px;height:9px"></i>Cables ×4</span>
+</div>
+<svg class="gs-section" role="img" aria-label="Section through the guide and stem with a magnified view of the two retaining shoulders. The tips flex inward as the pin enters, then open behind the retaining ledge."></svg>
+<label class="gs-range" for="b4-guide-progress">
+  <span class="gs-state"><span aria-live="polite" data-step>Locked</span><span class="gs-readout text-small" data-value></span></span>
+  <input id="b4-guide-progress" class="form-range" type="range" min="0" max="1000" step="1" value="500" aria-label="Insertion, locking, pull check and removal">
+</label>
+<div class="gs-actions">
+  <div class="viz-row">
+    <button type="button" class="btn btn-primary" data-action="fit">Insert pin</button>
+    <button type="button" class="btn" data-action="pull">Pull test</button>
+    <button type="button" class="btn" data-action="remove">Remove</button>
+  </div>
+  <label class="form-check"><input type="checkbox" class="form-check-input" data-across><span class="form-check-label">Cable section</span></label>
+</div>
+<script type="application/json" data-geometry>__SECTION_DATA__</script>
+<script>
+/*__ENGINE__*/
+</script>
+</div>

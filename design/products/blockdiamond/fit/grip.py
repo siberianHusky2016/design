@@ -104,7 +104,7 @@ def trigger_blank():
     ).simplify(0.0008)
 
 
-def _boot():
+def _boot(front_rise=0.0, back=BACK):
     # The taper matches the molded thumb fork. Widen the narrowest station
     # to leave material around the keyed socket and transverse pin.
     s = np.array(
@@ -131,8 +131,13 @@ def _boot():
     radius = np.maximum(0.0, r**2 - (v - e) ** 2)
     q = r - np.sqrt(radius)
     a, b, f = PchipInterpolator(s[:, 0], s[:, 1:])(e).T
-    ring = _round_rect((b - BACK) / 2 - q, a - q, f - q, 14)
-    x = ring[:, :, 0] + ((b + BACK) / 2)[:, None]
+    if front_rise:
+        # Optional cross-screw cheek. Keep the rear bed face and the
+        # thumb-loop section fixed. Blend into the stock socket mouth.
+        u = np.clip((e - 101.0) / 12.0, 0, 1)
+        b += front_rise * u * u * (3 - 2 * u)
+    ring = _round_rect((b - back) / 2 - q, a - q, f - q, 14)
+    x = ring[:, :, 0] + ((b + back) / 2)[:, None]
     z = ring[:, :, 1]
     y = -np.broadcast_to(v[:, None], x.shape)
     neck, seat = _loft(np.stack((x, y, z), axis=-1)).split_by_plane((0, 1, 0), -131.48)

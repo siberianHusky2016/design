@@ -579,7 +579,11 @@ def lobe(paths, obj, spec, hand, first):
 
 
 def inspect(job, d, parts):
-    rows = controls(job, d)
+    return inspect_rows(job, controls(job, d), parts)
+
+
+def inspect_rows(job, rows, parts):
+    """Probe a kit group in its original print coordinates after slicing."""
     combined = legacy.Paths(rows)
     checks = job["checks"] = {}
     pins = []

@@ -128,13 +128,26 @@ def guide_blank():
 
 
 @lru_cache(None)
-def guide():
+def guide_core():
+    """The cable guide, spiral seat and slide before the cross hole."""
     g = guide_blank() + m.rail(
         cover.outline(1.10) - cover.outline(0.25), TOP - 0.08, TOP + 1.2
     )
     g -= m.rail(slide(0.2), ENTRY - 1.0, TOP + 1)
+    return g
+
+
+@lru_cache(None)
+def guide():
+    g = guide_core()
     for dia, end in [(DOWEL_BORE, 4.55), (4.66, -3.30)]:
         g -= m.post(dia, end + 10, -10).rotate((0, 90, 0)).translate((0, -ANCHOR, 0))
+    return g - guide_channels() - mark(1.95)
+
+
+@lru_cache(None)
+def guide_channels():
+    """All four original wire routes, flared inlets and exits."""
     c = fan_curve()
     angle = np.arctan(TILT_Z)
     path = np.vstack((c[0] + [TILT_X, 1, TILT_Z], c, c[-1] - [0, 1, 0]))
@@ -156,7 +169,7 @@ def guide():
         .rotate((-90, 0, 0))
         .translate((LANE_X, -TOP - 0.04, LANE_Z))
     )
-    return g - mirrored(tool) - mark(1.95)
+    return mirrored(tool)
 
 
 @lru_cache(None)
