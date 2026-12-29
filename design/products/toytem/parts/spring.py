@@ -1,7 +1,7 @@
 """Replaceable printed spiral for one pair of opposed Toytem lobes.
 
-The 2.5-turn strip UNWINDS on a pull. In the open position each pair is
-already biased by PRELOAD. X/Y match the screw-end view. The sleeve is on Z.
+The strip unwinds on a pull. Its printed shape sets the open preload.
+X/Y match the screw-end view. The sleeve is on Z.
 This is a first-order motion and bending screen, not a material qualification.
 """
 
@@ -10,6 +10,7 @@ from functools import lru_cache
 
 import numpy as np
 from scipy.integrate import solve_bvp
+from scipy.interpolate import CubicSpline
 from shapely import LineString, Point, Polygon
 from shapely.ops import unary_union
 
@@ -47,15 +48,36 @@ class SpringSpec:
     projection: float
     lead: float
     lead_height: float
+    key_inner: float = 10.70
+    preload: float = PRELOAD
+    turns: float = TURNS
+    # Radial corrections (mm) at evenly spaced interior polar angles.
+    offsets: tuple[float, ...] = ()
 
     @property
     def slope(self):
-        return (self.r1 - self.r0) / (2 * np.pi * TURNS)
+        return (self.r1 - self.r0) / (2 * np.pi * self.turns)
 
     @property
-    def key_inner(self):
-        # The straight tab starts on the rigid end of the strip.
-        return self.r1 - self.width / 2
+    def root(self):
+        return TIP + self.preload - 360 * self.turns
+
+    @property
+    def q(self):
+        return np.linspace(0, 2 * np.pi * self.turns, 401)
+
+    def radius(self, q):
+        r = self.r0 + self.slope * q
+        if not self.offsets:
+            return r, self.slope
+        shape = _correction(self)
+        return r + shape(q), self.slope + shape(q, 1)
+
+
+@lru_cache(None)
+def _correction(spec):
+    knots = np.linspace(0, 2 * np.pi * spec.turns, len(spec.offsets) + 2)
+    return CubicSpline(knots, (0, *spec.offsets, 0), bc_type="natural")
 
 
 STRONG = SpringSpec(
@@ -71,9 +93,7 @@ STRONG = SpringSpec(
     lead_height=0.60,
 )
 TIP = 72.0
-ROOT = TIP + PRELOAD - 360 * TURNS
 HUB = 5.75
-Q = np.linspace(0, 2 * np.pi * TURNS, 401)
 
 
 def _beam(q, state, spring_spec=STRONG):
@@ -81,8 +101,7 @@ def _beam(q, state, spring_spec=STRONG):
     # A is the change in tangent angle, K the change in curvature. F and G are
     # constant end reactions divided by EI. Arc length is the independent
     # coordinate for the physics, with ds/dq = hypot(r,dr/dq).
-    slope = spring_spec.slope
-    r = spring_spec.r0 + slope * q
+    r, slope = spring_spec.radius(q)
     _, _, a, k, f, g = state
     theta = q + np.arctan2(r, slope) + a
     c, s = np.cos(theta), np.sin(theta)
@@ -92,10 +111,11 @@ def _beam(q, state, spring_spec=STRONG):
 @lru_cache(maxsize=256)
 def profile(deg, spring_spec=STRONG):
     """Follow the physical branch from the unloaded print in small steps."""
+    Q = spring_spec.q
     if deg == 0:
-        r = spring_spec.r0 + Q * spring_spec.slope
+        r, _ = spring_spec.radius(Q)
         return np.vstack((r * np.cos(Q), r * np.sin(Q), np.zeros((4, len(Q)))))
-    assert 0 < deg < 180
+    assert 0 < deg <= spring_spec.preload + SCREEN_TWIST
     previous = 15 * int(np.ceil(deg / 15) - 1)
     state = profile(previous, spring_spec)
     a = -np.radians(deg)
@@ -115,18 +135,19 @@ def profile(deg, spring_spec=STRONG):
 
 def centerline(deg, spring_spec=STRONG):
     """Neutral axis at the specified total end rotation, hub held fixed."""
-    return profile(deg, spring_spec)[:2].T @ rot(ROOT).T
+    return profile(deg, spring_spec)[:2].T @ rot(spring_spec.root).T
 
 
 def speed(spring_spec):
     """Free arc length per radian at each material sample."""
-    return np.hypot(spring_spec.r0 + Q * spring_spec.slope, spring_spec.slope)
+    return np.hypot(*spring_spec.radius(spring_spec.q))
 
 
 @lru_cache(None)
 def energy_curve(spring_spec):
     """Bending energy divided by EI over the full operating envelope."""
-    rotations = np.linspace(0, PRELOAD + SCREEN_TWIST, 81)
+    rotations = np.linspace(0, spring_spec.preload + SCREEN_TWIST, 81)
+    Q = spring_spec.q
     ds = speed(spring_spec)
     energy = np.array(
         [np.trapezoid(profile(d, spring_spec)[3] ** 2 * ds, Q) / 2 for d in rotations]
@@ -142,7 +163,7 @@ def _force_curve(spring_spec):
     rotations, energy = energy_curve(spring_spec)
     torque = np.gradient(energy, np.radians(rotations), edge_order=2)
     t = np.linspace(0, 1, 121)
-    bend = PRELOAD + 2 * np.array([angle(x) for x in t])
+    bend = spring_spec.preload + 2 * np.array([angle(x) for x in t])
     travel = t * STROKE
     # Two springs. Both ends of each spiral turn as the trigger moves.
     factor = (
@@ -238,9 +259,9 @@ def lobe_driver(inner, spring_spec=STRONG):
 
 
 def end_rim(deg, spring_spec):
-    tip_angle = TIP + PRELOAD - deg
+    tip_angle = TIP + spring_spec.preload - deg
     return sector(
-        spring_spec.r1 - spring_spec.width / 2,
+        min(spring_spec.key_inner, spring_spec.r1 - spring_spec.width / 2),
         12.42,
         tip_angle - 0.55,
         tip_angle + 28.5,
@@ -248,7 +269,8 @@ def end_rim(deg, spring_spec):
 
 
 def root_rim(spring_spec):
-    return sector(5.35, spring_spec.r0 + spring_spec.width / 2, ROOT - 32, ROOT + 0.5)
+    root = spring_spec.root
+    return sector(5.35, spring_spec.r0 + spring_spec.width / 2, root - 32, root + 0.5)
 
 
 @lru_cache(maxsize=150)
@@ -275,7 +297,7 @@ def spring(deg, spring_spec=STRONG):
     # A residual 0.04 mm lip at the bore would disappear in the slicer.
     socket = sector(3.40, 5.98, 114, 185).buffer(0.22)
     blank -= cut(socket, -0.2, 3.8)
-    key = _tip(spring_spec).rotate((0, 0, PRELOAD - deg))
+    key = _tip(spring_spec).rotate((0, 0, spring_spec.preload - deg))
     return blank + key
 
 
@@ -284,7 +306,7 @@ def free_outline(spring_spec=STRONG):
 
 
 def installed(angle, spring_spec=STRONG):
-    return spring(PRELOAD + 2 * angle, spring_spec).rotate((0, 0, angle))
+    return spring(spring_spec.preload + 2 * angle, spring_spec).rotate((0, 0, angle))
 
 
 def printable(side, spring_spec=STRONG):

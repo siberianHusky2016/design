@@ -15,12 +15,14 @@ from .parts.frame import cable_guide
 from .parts.geometry import cut, rot
 
 
-def build(cam, destination):
-    """Draw four A4 bench cards for the chosen size."""
+def build(cam, destination, *, head_only=False):
+    """Draw the A4 head setup sheets and, optionally, the trigger sheets."""
     label_text = cam.title.removeprefix("Toytem ").upper()
+    pages = 2 if head_only else 4
+    preload = cam.spring_spec.preload
     phase = cam.spec.clock_deg
     grip = cam.grip
-    screw_label = "Trigger screw"
+    screw_label = "Keeper 02" if head_only else "Trigger screw"
 
     fig = Figure(figsize=(210 / 25.4, 297 / 25.4))
     ax = fig.add_axes((0, 0, 1, 1))
@@ -49,7 +51,7 @@ def build(cam, destination):
     label(
         13,
         13,
-        f"TOYTEM    /    {label_text}                                      CABLE SETUP    /    1 OF 4",
+        f"TOYTEM    /    {label_text}                                      CABLE SETUP    /    1 OF {pages}",
         8,
         RED,
         True,
@@ -195,7 +197,13 @@ def build(cam, destination):
             line(x, y - 3, x, y + 3, RED, 0.7)
         label(92, y, f"{spacing:.1f} mm", 9, INK, True)
         label(117, y, name, 8.5, RED, True)
-        label(156, y, ("Screw side 02", "Back 03")[j], 8.5, GRAY)
+        label(
+            156,
+            y,
+            (("Keeper 02" if head_only else "Screw side 02"), "Back 03")[j],
+            8.5,
+            GRAY,
+        )
     line(13, 275, 197, 275)
     label(
         13,
@@ -219,7 +227,7 @@ def build(cam, destination):
         label(
             13,
             13,
-            f"TOYTEM    /    {label_text}                       SPRING ASSEMBLY     /     2 OF 4",
+            f"TOYTEM    /    {label_text}                       SPRING ASSEMBLY     /     2 OF {pages}",
             8,
             RED,
             True,
@@ -229,7 +237,9 @@ def build(cam, destination):
             13,
             34,
             (
-                f"Use the matching {cam.spring_spec.width:.2f} × {cam.spring_spec.depth:.2f} mm springs and V{cam.version} lobes. Replace any cracked lobe."
+                f"Use both {preload:g}° trial springs with Blue V5.4.1 or V5.4.2 lobes. Replace any cracked lobe."
+                if head_only
+                else f"Use the matching {cam.spring_spec.width:.2f} × {cam.spring_spec.depth:.2f} mm springs and V{cam.version} lobes. Replace any cracked lobe."
             ),
             9,
             GRAY,
@@ -279,13 +289,15 @@ def build(cam, destination):
             13,
             114,
             (
-                "Look from the axle screw toward the nut. Match the key positions below. Only the lobe seats change."
+                "Look from the axle screw toward the nut. Use the new pair together. Do not wind the original springs farther."
+                if head_only
+                else "Look from the axle screw toward the nut. Match the key positions below. Only the lobe seats change."
                 if phase
                 else "Look from the axle screw toward the nut. Both pairs have the same orientation from this end."
             ),
             9,
         )
-        for i, deg in enumerate([0, sp.PRELOAD]):
+        for i, deg in enumerate([0, preload]):
             xx, yy, scale = 58 + 94 * i, 153, 2.25
             spring = cam.spring(deg)
             draw(xx, yy, spring.slice(1.65), scale, INK)
@@ -297,7 +309,7 @@ def build(cam, destination):
                 TEAL,
             )
             draw(xx, yy, spring.slice(-1), scale, RED)
-            center = np.radians(sp.TIP + 14 + phase + sp.PRELOAD - deg)
+            center = np.radians(sp.TIP + 14 + phase + preload - deg)
             line(
                 xx + 4 * np.cos(center),
                 yy - 4 * np.sin(center),
@@ -310,13 +322,13 @@ def build(cam, destination):
             label(
                 xx,
                 189,
-                "FREE   /   FIT FIRST" if not i else "OPEN   /   26° PRELOAD",
+                "FREE   /   FIT FIRST" if not i else f"OPEN   /   {preload:g}° PRELOAD",
                 9,
                 INK,
                 True,
                 "center",
             )
-        label(105, 148, "26°", 10, RED, True, "center")
+        label(105, 148, f"{preload:g}°", 10, RED, True, "center")
         ax.annotate(
             "",
             (114, 155),
@@ -335,7 +347,7 @@ def build(cam, destination):
         label(
             13,
             215,
-            "Then turn the inner lobe clockwise 26° to the open outline on page 1. The spring now pushes back.",
+            f"Then turn the inner lobe clockwise {preload:g}° to the open outline on page 1. The spring now pushes back.",
             9,
         )
         line(13, 223, 197, 223)
@@ -364,6 +376,8 @@ def build(cam, destination):
             True,
         )
         pdf.savefig(fig)
+        if head_only:
+            return
 
         ax.clear()
         ax.set(xlim=(0, 210), ylim=(297, 0))

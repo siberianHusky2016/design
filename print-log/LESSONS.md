@@ -11,13 +11,14 @@ Read this before starting a design or preparing a plate. Each lesson links to th
 - **Lettering on the plate side needs contrast.** On textured PEI, [red on red is unreadable](2026-12-23-cam-d-22n-red/README.md) and [black on blue is clear](2026-12-23-mildcountry-v2-blue-3/README.md). The current clip uses 0.64 mm strokes. A 0.40 mm logo on the Toytem cover was [barely visible](2026-12-26-toytem-v4.1-red/README.md).
 - **Loose covers need a real catch.** Friction posts with 0.07 mm of grip [fall out](2026-12-26-toytem-v4.1-red/README.md).
 - **Fit the spring tab by hand.** Hammering the tab into the [Red inner lobe](2026-12-26-toytem-v4.1-red/README.md) cracked the pocket wall. Replace a damaged lobe.
-- **Printed PETG springs work.** A 0.90 mm strip [returns the Toytem trigger fully](2026-12-26-toytem-v4.1-red/README.md). How long it lasts is unknown.
+- **Check the last 2 mm of return.** A 0.90 mm strip [returned Red fully](2026-12-26-toytem-v4.1-red/README.md). [Blue sometimes stalls](2026-12-28-toytem-blue-1.25/README.md#spring-return) near the open stop. Check each pair and the wire paths separately.
 - **Check the trigger joint before wiring.** One of the four [Orange shoulder tabs](2026-12-27-toytem-v5.3-orange/README.md#findings-and-plan) broke during assembly. The plug has its own hooks. Check each wing separately with the plug off.
 - **Align each lobe pair to the frame.** On [Orange](2026-12-27-toytem-v5.3-orange/README.md), the spring fit smoothly but the unwired pair could turn as a unit. Compare the wire holes and the open outline at both ends of the axle.
 
 ## Slicing and printing
 
 - **Check the brim in the sliced axle paths.** After two reported failures, the [axle B reprint](2026-12-27-toytem-v5.3-orange/README.md#print-history) used a 3 mm brim and wider tip supports. V2.7 applies those settings to both MildCountry axles. Check adhesion on the first print.
+- **Check the second layer above each brim.** The wider [Blue frame](2026-12-28-toytem-blue-1.25/README.md#trigger-and-frame) overlaps the brim despite a clear first layer.
 - **Check the brim on each group.** The [small white parts](2026-12-24-mildcountry-v2.1-blue-3-first-stem/README.md) inherited a 6 mm brim from the upright stem. The fringe was hard to remove.
 - **Check both the support base and the release gap.** [Black Oxide](2026-12-22-toytem-red-oxide/README.md) supports were hard to remove. After the [Gold failure](2026-12-25-mildcountry-v2.2-gold-2-first-plate/README.md), a [retry](2026-12-25-mildcountry-v2.2-gold-2-retry/README.md) with wider, denser bases and the same 0.25 mm top gap finished.
 - **Save the exact project sent to the printer.** The combined Blue #3 plate [lost its black lettering](2026-12-24-mildcountry-v2.1-blue-3-first-stem/README.md). The Toytem plate [packed parts 1.6 mm apart and lost three of them](2026-12-26-toytem-v4.1-red-overnight/README.md).
@@ -41,8 +42,8 @@ Check these on the next print.
 | MildCountry | Do the lobes lean without the pads? Do all four rings stay in their grooves after 100 pulls and overnight rest? | [Red #1](2026-12-26-mildcountry-v2.5-red-1/README.md#what-to-check) |
 | MildCountry | Do both collars seat by hand without sanding? Do the end plates sit square with all eight hooks open? | [Axle checks](2026-12-26-mildcountry-v2.5-red-1/V2.6-PLAN.md#2-find-the-cause-of-the-tilt) |
 | MildCountry | Do both trigger faces feel curved? Do both fingers clear the wire tails through the full pull? | [Trigger trial](2026-12-26-mildcountry-v2.5-red-1/V2.6-PLAN.md#1-curve-both-trigger-faces) |
-| Toytem | Can both solid keys seat by hand and keep the wings closed under one-sided pulls? | [Orange V5.3](2026-12-27-toytem-v5.3-orange/BLUE-PLAN.md#1-make-the-trigger-easy-to-close) |
+| Toytem | Does the logo-up keeper match the preferred texture and still close by hand? | [Blue trigger](2026-12-28-toytem-blue-1.25/README.md#trigger-and-frame) |
 | Toytem | Do both lobe pairs stay aligned after crimping against the open outline? | [Blue alignment trial](2026-12-27-toytem-v5.3-orange/BLUE-PLAN.md#3-hold-the-lobes-while-attaching-the-wires) |
-| Toytem | Orange fit smoothly. Do both Blue spring tabs seat by hand without sanding? | [Red V4.1](2026-12-26-toytem-v4.1-red/README.md) · [Orange V5.3](2026-12-27-toytem-v5.3-orange/README.md) |
-| Toytem | Do the V5 1.00 × 3.40 mm springs feel stronger and still return after rest with the same material? | [Red V4.1](2026-12-26-toytem-v4.1-red/README.md) · [Blue bench check](2026-12-27-toytem-v5.3-orange/BLUE-PLAN.md#4-decide-when-to-print-the-full-kit) |
+| Toytem | Do the three small sets of brim pads hold the frame flat and separate cleanly? | [Blue frame](2026-12-28-toytem-blue-1.25/README.md#trigger-and-frame) |
+| Toytem | Does the 44.5° pair seat by hand and reopen from 2 mm after 100 cycles and overnight rest? | [Blue spring return](2026-12-28-toytem-blue-1.25/README.md#spring-return) |
 | Cam D | Do the 0.64 mm letters match the front? | [Orange clip](2026-12-25-cam-d-orange-white/README.md) · [Red retry](2026-12-26-toytem-v4.1-red-springs/README.md) |

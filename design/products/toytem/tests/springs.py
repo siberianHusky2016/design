@@ -13,7 +13,7 @@ from ..parts.geometry import rot
 
 def _pilot(spec):
     # Slice the manufactured key. At the open angle it shares the socket axes.
-    key = sp.spring(sp.PRELOAD, spec)
+    key = sp.spring(spec.preload, spec)
     socket = sp.tip_socket(spec)
     straight = spec.projection - spec.lead_height
     assert straight - 8 * GAP >= 0.40 - 1e-6, "Key can disengage at full stack play"
@@ -43,8 +43,8 @@ def screen(spec):
     _pilot(spec)
     rotations, energy = sp.energy_curve(spec)
     assert np.all(np.diff(energy) > 0)
-    length = np.trapezoid(sp.speed(spec), sp.Q)
-    far = np.abs(sp.Q[None, :] - sp.Q[:, None]) >= np.pi
+    length = np.trapezoid(sp.speed(spec), spec.q)
+    far = np.abs(spec.q[None, :] - spec.q[:, None]) >= np.pi
     gap = rim = root_gap = np.inf
     strain = 0.0
     root = sp.root_rim(spec)
@@ -55,7 +55,7 @@ def screen(spec):
             np.linalg.norm(np.diff(p, axis=0), axis=1).sum(), length, atol=0.03
         )
         assert np.allclose(
-            p[-1], rot(sp.TIP + sp.PRELOAD - deg) @ [spec.r1, 0], atol=1e-5
+            p[-1], rot(sp.TIP + spec.preload - deg) @ [spec.r1, 0], atol=1e-5
         )
         assert np.isclose(state[2, -1], -np.radians(deg))
         gap = min(gap, cdist(p, p)[far].min() - spec.width)
@@ -74,7 +74,7 @@ def screen(spec):
     assert np.all(force > 0)
     assert np.min(force) > 0.45 and force[-1] > 2.95
     print(
-        f"Spiral {spec.width:.2f} × {spec.depth:.2f} mm · {len(rotations)} positions. "
+        f"Spiral {spec.width:.3f} × {spec.depth:.2f} mm · {len(rotations)} positions. "
         f"Turn gap {gap:.3f} mm, tab gap {rim:.3f} mm, peak strain {strain:.4%}. "
         f"Ideal centered force at 1.7 GPa (N), open/half/full {force[::60].round(3)}.",
         flush=True,

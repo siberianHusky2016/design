@@ -172,6 +172,20 @@ def _lip_width():
     raise AssertionError("Insufficient overlap at the lip went undetected.")
 
 
+def _rounded_noses(members):
+    """Check the cut contours, including the heel between the tread and base."""
+    offsets = []
+    for size in ("1.25", "1.50", "1.80"):
+        outline = np.asarray(members[size].lobe_profile().exterior.coords)
+        nose = outline[np.argmin(outline[:, 0])]
+        offsets.append(-nose[1])
+    # The old Red heel extended to the full width 10.3 mm below the axle.
+    assert 0 < offsets[2] < offsets[1] < offsets[0] < 3.0, offsets
+    red = members["1.50"]
+    spans = [red.pair_span(t, 0, 1) for t in (0, 1)]
+    assert np.allclose(spans, (52.20, 31.94), atol=0.01, rtol=0), spans
+
+
 def check(cams):
     # A single-size run still checks compatibility with its two live neighbors.
     members = {k: Toytem(s) for k, s in SIZES.items()}
@@ -179,6 +193,7 @@ def check(cams):
     for cam in cams:
         assert members[cam.spec.size].spec.name == cam.spec.name
         members[cam.spec.size] = cam
+    _rounded_noses(members)
     fingerprints = {}
     for size, cam in members.items():
         _plates(cam)

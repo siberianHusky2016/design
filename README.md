@@ -31,26 +31,28 @@ Each CAD render shows the revision in the photo. See [print files](#print-files)
 
 | Design | Print files | Source and instructions |
 | --- | --- | --- |
-| Toytem V5.4.2 | [Blue 1.25, Red 1.50 and Orange 1.80](releases/toytem/v5.4.2/) | [Build, assembly and spring checks](design/products/toytem/README.md) |
+| Toytem V5.4.3 | [Blue 1.25, Red 1.50 and Orange 1.80](releases/toytem/v5.4.3/) | [Build, assembly and spring checks](design/products/toytem/README.md) |
 | MildCountry V2.7 | [Red #1, Gold #2 and Blue #3](releases/mildcountry/v2.7/) | [Build and fit checks](design/README.md) · [Bench guide](releases/mildcountry/v2.7/bench.pdf) |
 | BlockDiamond | [Three full-size frames and the Universal Gate](carabiners/BlockDiamond/prints/) | [Print and edit the clips](carabiners/BlockDiamond/README.md) |
 | Cam D | [Small clip with its own gate](carabiners/CamD/prints/) | [Choose a color and fit the gate](carabiners/CamD/README.md) |
 
 Each cam family has one offline 3D viewer. On GitHub, download the linked `family.html` and open it in a browser. To use the local print links in a workshop, keep the release folder together.
 
-## Toytem V5.4.2
+## Toytem V5.4.3
 
-[3D viewer](releases/toytem/v5.4.2/family.html) · [Trigger profile](releases/toytem/v5.4.2/family.html#trigger/profile) · [Black screw plug](releases/toytem/v5.4.2/family.html#trigger/grip) · [Axle](releases/toytem/v5.4.2/family.html#axle) · [Rear logo](releases/toytem/v5.4.2/family.html#trigger/rear) · [Shared parts](releases/toytem/v5.4.2/family.html#parts) · [Workshop](releases/toytem/v5.4.2/index.html)
+[3D viewer](releases/toytem/v5.4.3/family.html) · [Trigger profile](releases/toytem/v5.4.3/family.html#trigger/profile) · [Black screw plug](releases/toytem/v5.4.3/family.html#trigger/grip) · [Axle](releases/toytem/v5.4.3/family.html#axle) · [Rear logo](releases/toytem/v5.4.3/family.html#trigger/rear) · [Shared parts](releases/toytem/v5.4.3/family.html#parts) · [Workshop](releases/toytem/v5.4.3/index.html)
 
-[![Blue, Red and Orange Toytem cams at the same scale](releases/toytem/v5.4.2/lineup.png)](releases/toytem/v5.4.2/family.html)
+[![Blue, Red and Orange Toytem cams at the same scale](releases/toytem/v5.4.3/lineup.png)](releases/toytem/v5.4.3/family.html)
+
+Red 1.50 now has the same rounded nose style as Blue and Orange. [Compare the old and new Red outlines](print-log/2026-12-28-toytem-blue-1.25/Rounded-Red.png). The open and closed spans remain 52.20 and 31.94 mm.
 
 Two solid keys guide the keeper onto the curved trigger. The center screw clamps the halves. Only the black screw plug snaps into place. The white logo rises 0.40 mm above the circular recess floor and stays flush with the rim.
 
 Each full kit prints 14 parts, including one front spring and one rear spring. Press both spring tabs into the matching pockets by hand. If a tab binds, stop and check the fit. Discard cracked parts.
 
-For Blue 1.25, use the [full Blue kit](releases/toytem/v5.4.2/1.25-blue/Toytem%20Blue%201.25%20V5.4.2%20A1.3mf) and [assembly guide](releases/toytem/v5.4.2/1.25-blue/bench.pdf). For Red 1.50, you can also use the [kit with red springs](releases/toytem/v5.4.2/1.50-red/Toytem%20Red%201.50%20V5.4.2%20Red%20springs%20A1.3mf) and [Red guide](releases/toytem/v5.4.2/1.50-red/bench.pdf).
+For Blue 1.25, use the [full Blue kit](releases/toytem/v5.4.3/1.25-blue/Toytem%20Blue%201.25%20V5.4.3%20A1.3mf) and [assembly guide](releases/toytem/v5.4.3/1.25-blue/bench.pdf). For Red 1.50, you can also use the [kit with red springs](releases/toytem/v5.4.3/1.50-red/Toytem%20Red%201.50%20V5.4.3%20Red%20springs%20A1.3mf) and [Red guide](releases/toytem/v5.4.3/1.50-red/bench.pdf).
 
-The [Blue fit test](releases/toytem/v5.4.2/1.25-blue/Toytem%20Blue%201.25%20V5.4.2%20Spring%20fit%20A1.3mf) and [Red fit test](releases/toytem/v5.4.2/1.50-red/Toytem%20Red%201.50%20V5.4.2%20Spring%20fit%20A1.3mf) are optional. Each prints two usable springs. The [axle pair](releases/toytem/v5.4.2/Toytem%20V5.4.2%20Axle%20upgrade%20A1.3mf) and [trigger](releases/toytem/v5.4.2/Toytem%20V5.4.2%20Trigger%20A1.3mf) fit all three sizes.
+The [Blue fit test](releases/toytem/v5.4.3/1.25-blue/Toytem%20Blue%201.25%20V5.4.3%20Spring%20fit%20A1.3mf) and [Red fit test](releases/toytem/v5.4.3/1.50-red/Toytem%20Red%201.50%20V5.4.3%20Spring%20fit%20A1.3mf) are optional. Each prints two usable springs. The [axle pair](releases/toytem/v5.4.3/Toytem%20V5.4.3%20Axle%20upgrade%20A1.3mf) and [trigger](releases/toytem/v5.4.3/Toytem%20V5.4.3%20Trigger%20A1.3mf) fit all three sizes.
 
 ## MildCountry V2.7
 

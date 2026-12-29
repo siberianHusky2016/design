@@ -57,7 +57,7 @@ def kit_data(cam):
         },
         "travel_mm": cam.STROKE,
         "tilt_deg": cam.MAX_TILT,
-        "preload_deg": spring.PRELOAD,
+        "preload_deg": cam.spring_spec.preload,
         "spring": asdict(cam.spring_spec),
         "force_model": {
             "modulus_mpa": 1700,

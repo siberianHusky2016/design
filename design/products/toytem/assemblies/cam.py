@@ -168,8 +168,6 @@ class Toytem:
         return tuple(out)
 
     def rigid(self, t, gaps=(GAP,) * 8, tilt=0):
-        from ..parts.spring import PRELOAD
-
         # Eight running gaps share 0.8 mm. The complete sleeve can float across
         # the frame when gravity collects all play at a single interface.
         assert len(gaps) == 8 and min(gaps) >= 0 and np.isclose(sum(gaps), 8 * GAP)
@@ -191,7 +189,9 @@ class Toytem:
             a, b, c, _ = gaps[4 * idx : 4 * idx + 4]
             v = BASE + a + THICK + b
             pair = angles(t, tilt, side)
-            spiral = self.spring(PRELOAD + sum(pair)).rotate((0, 0, pair[1]))
+            spiral = self.spring(self.spring_spec.preload + sum(pair)).rotate(
+                (0, 0, pair[1])
+            )
             parts.append(
                 (
                     "Spring · " + label,

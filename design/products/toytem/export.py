@@ -1,7 +1,7 @@
 """Build registered Toytem A1 projects, matching STLs and numbered bed maps."""
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from io import BytesIO
 from itertools import combinations
@@ -38,6 +38,16 @@ FRAME_BRIM_GAP = 0.15
 WHITE_GROUP = "2 - White parts"
 
 
+def kit_brims(posed, width):
+    """Pair each of the three frame contact patches with its adhesion contour."""
+    feet = posed.slice(0.1).to_polygons()
+    assert len(feet) == 3
+    for ring in feet:
+        foot = Polygon(ring)
+        inner = foot.buffer(FRAME_BRIM_GAP)
+        yield foot, foot.buffer(FRAME_BRIM_GAP + width) - inner
+
+
 @dataclass(frozen=True)
 class PlateSpec:
     """The active parts and print overrides for one family plate."""
@@ -61,11 +71,19 @@ class PlateSpec:
     black_brim: str = "outer_only"
     black_brim_width: float = BRIM
     print_overrides: tuple[tuple[str, str], ...] = ()
+    frame_brims: Callable[[Manifold, float], Iterator[tuple[Polygon, Polygon]]] = (
+        kit_brims
+    )
 
     @property
     def spring_turn(self):
         """Keep the full and shared plate orientations independent of color."""
         return 90 if 1 in self.numbers else 0
+
+    @property
+    def has_frame_brims(self):
+        """The size-only plate uses Studio's outer brim instead."""
+        return 1 in self.numbers and self.black_brim != "outer_only"
 
     @property
     def logo_depth(self):
@@ -78,7 +96,7 @@ class PlateSpec:
     @property
     def groups(self):
         """Sequential objects in print order, keyed by their primary filament."""
-        if self.numbers == {2, 3, 16}:
+        if self.numbers in ({2, 3, 16}, {1}):
             return {"black": self.mixed_name}
         if self.accent_ids:
             return {
@@ -287,18 +305,20 @@ def frame_volumes(base, layers, *, spec):
     return [*black, *accents]
 
 
-def logo_geometry(grip, depth):
-    """Register all white regions to the rear body before XY placement."""
+def logo_geometry(grip, depth, *, front=False):
+    """Register all white regions to the marked cheek before XY placement."""
 
     def orient(solid):
         return solid.rotate((0, -90, 0)).rotate((0, 0, 90))
 
-    return grip.wing(False), grip.rear_inlay(depth), orient
+    inlay = grip.logo_inlay(depth) if front else grip.rear_inlay(depth)
+    return grip.wing(front), inlay, orient
 
 
 def logo_volumes(base, spec):
     depth = spec.logo_depth
-    solid, inlay, placed = logo_geometry(spec.grip, depth)
+    front = spec.logo_part == 2
+    solid, inlay, placed = logo_geometry(spec.grip, depth, front=front)
     origin = base.body.bounds[0] - np.asarray(placed(solid).bounding_box()[:3])
     core = solid - inlay
     regions = sorted(inlay.decompose(), key=lambda a: a.bounding_box()[1])
@@ -307,7 +327,7 @@ def logo_volumes(base, spec):
     assert (solid - (core + inlay)).volume() < 1e-5
     parts = [
         Part(
-            "03 Trigger back",
+            "02 Logo keeper" if front else "03 Trigger back",
             "black",
             mesh_of(placed(core)).apply_translation(origin),
             False,
@@ -315,7 +335,8 @@ def logo_volumes(base, spec):
     ]
     for i, region in enumerate(regions, 1):
         body = mesh_of(placed(region)).apply_translation(origin)
-        assert np.allclose(body.bounds[:, 2], [0, depth], atol=1e-5)
+        heights = [dims.FACE_DEPTH - depth, dims.FACE_DEPTH] if front else [0, depth]
+        assert np.allclose(body.bounds[:, 2], heights, atol=1e-5)
         parts.append(Part(f"{spec.logo_part:02} White inlay {i}", "white", body, False))
     assert all(p.body.is_volume and p.body.body_count == 1 for p in parts)
     assert abs(sum(p.body.volume for p in parts) - base.body.volume) < 0.001
@@ -335,15 +356,10 @@ def color_zones(zones, layers=dims.TRIM_LAYERS, *, spec):
     # A group-wide outer brim also enters the recessed logo and grip.
     # Leave the pins on auto brim. Only the three feet of frame 01 need
     # explicit adhesion contours. They belong to the 3MF, never the STLs.
-    if {1, 3} <= spec.numbers:
+    if spec.has_frame_brims:
         origin = spec.frame_origin(zones["black"][0])
         posed = spec.frame().rotate((0, -90, 0)).translate(origin)
-        feet = posed.slice(0.1).to_polygons()
-        assert len(feet) == 3
-        for i, ring in enumerate(feet, 1):
-            foot = Polygon(ring)
-            inner = foot.buffer(FRAME_BRIM_GAP)
-            rim = foot.buffer(FRAME_BRIM_GAP + spec.black_brim_width) - inner
+        for i, (_, rim) in enumerate(spec.frame_brims(posed, spec.black_brim_width), 1):
             mesh = mesh_of(cut(rim, 0, 0.20))
             assert mesh.is_volume and mesh.body_count == 1
             assembled.append(Part(f"Discard - frame brim {i}", "black", mesh, False))
@@ -524,7 +540,7 @@ def verify_project(project, printed, *, spec):
         plate.findall("model_instance"),
         strict=True,
     )
-    if "white" in printed and 1 in spec.numbers:
+    if 1 in spec.numbers:
         frame_origin = spec.frame_origin(printed["black"][0])
     for (color, group), item, meta, inst in groups:
         slot = list(spec.spools).index(color) + 1
