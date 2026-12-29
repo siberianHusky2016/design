@@ -15,6 +15,8 @@ You can [print your own at home](#print-files).\* Just add wire, crimps and a fe
 
 To try **Squeeze** and **Separate parts**, download the [MildCountry 3D viewer](releases/mildcountry/v2.7/family.html). Open it in a browser and select **Blue #3**.
 
+[Keychain mechanisms](#alpine-keychains) · [Toytem close-ups](#inside-toytem-blue-125) · [Cam head sizes](#cam-prototypes)
+
 ## Printed examples
 
 Each CAD render shows the revision in the photo. See [print files](#print-files) for the latest designs.
@@ -33,10 +35,19 @@ Each CAD render shows the revision in the photo. See [print files](#print-files)
 | --- | --- | --- |
 | Toytem V5.4.3 | [Blue 1.25, Red 1.50 and Orange 1.80](releases/toytem/v5.4.3/) | [Build, assembly and spring checks](design/products/toytem/README.md) |
 | MildCountry V2.7 | [Red #1, Gold #2 and Blue #3](releases/mildcountry/v2.7/) | [Build and fit checks](design/README.md) · [Bench guide](releases/mildcountry/v2.7/bench.pdf) |
+| [Alpine keychains](#alpine-keychains) | A1 plates · [Single](design/products/keychains/alpine/single/Alpine-single-A1.3mf) · [O-ring B](design/products/keychains/alpine/oring_b/Alpine-oring-B-A1.3mf) | Assembly guides · [Single](design/products/keychains/alpine/single/Alpine-single-assembly.pdf) · [O-ring B](design/products/keychains/alpine/oring_b/Alpine-oring-B-assembly.pdf) |
 | BlockDiamond | [Three full-size frames and the Universal Gate](carabiners/BlockDiamond/prints/) | [Print and edit the clips](carabiners/BlockDiamond/README.md) |
 | Cam D | [Small clip with its own gate](carabiners/CamD/prints/) | [Choose a color and fit the gate](carabiners/CamD/README.md) |
 
-Each cam family has one offline 3D viewer. On GitHub, download the linked `family.html` and open it in a browser. To use the local print links in a workshop, keep the release folder together.
+To use a 3D viewer, download the HTML file and open it in a browser. For the workshop print links, keep the release folder together.
+
+## Alpine keychains
+
+[![Each grip turns 28°. The cutaways show 56° of added spiral twist and an increase in O-ring stretch from 9.9% to 20.1%.](assets/alpine-returns.gif)](design/products/keychains/alpine/oring_b/Alpine-oring-B.html)
+
+Squeeze the grips to close the lobes. A printed PETG spiral reopens [Single](design/products/keychains/alpine/single/). A rubber O-ring reopens [O-ring B](design/products/keychains/alpine/oring_b/).
+
+Both prototypes measure **38.2 × 41.8 × 13.6 mm** without the keyring. The [3D comparison](design/products/keychains/alpine/oring_b/Alpine-oring-B.html) shows the modeled motion. Both mechanisms still need physical tests.
 
 ## Toytem V5.4.3
 
@@ -54,6 +65,18 @@ For Blue 1.25, use the [full Blue kit](releases/toytem/v5.4.3/1.25-blue/Toytem%2
 
 The [Blue fit test](releases/toytem/v5.4.3/1.25-blue/Toytem%20Blue%201.25%20V5.4.3%20Spring%20fit%20A1.3mf) and [Red fit test](releases/toytem/v5.4.3/1.50-red/Toytem%20Red%201.50%20V5.4.3%20Spring%20fit%20A1.3mf) are optional. Each prints two usable springs. The [axle pair](releases/toytem/v5.4.3/Toytem%20V5.4.3%20Axle%20upgrade%20A1.3mf) and [trigger](releases/toytem/v5.4.3/Toytem%20V5.4.3%20Trigger%20A1.3mf) fit all three sizes.
 
+### Inside Toytem Blue 1.25
+
+<p align="center">
+  <a href="print-log/2026-12-28-toytem-blue-1.25/photos/IMG_2895.jpg"><img width="32%" src="print-log/2026-12-28-toytem-blue-1.25/photos/IMG_2895.jpg" alt="Assembled Blue 1.25 with a black trigger, blue rails and four white lobes"></a>
+  <a href="print-log/2026-12-28-toytem-blue-1.25/photos/IMG_2898.jpg"><img width="32%" src="print-log/2026-12-28-toytem-blue-1.25/photos/IMG_2898.jpg" alt="View across the head with a blue PETG spring inside each pair of white lobes"></a>
+  <a href="print-log/2026-12-28-toytem-blue-1.25/photos/IMG_2899.jpg"><img width="32%" src="print-log/2026-12-28-toytem-blue-1.25/photos/IMG_2899.jpg" alt="A metal crimp on the trigger cable beside a blue spring"></a>
+</p>
+
+Each pair of white lobes shares a blue spring. The close-up shows the cable crimp beside one spring.
+
+On this [V5.4.1 print](print-log/2026-12-28-toytem-blue-1.25/), the lobes sometimes stopped short of fully open. The [trial springs](print-log/2026-12-28-toytem-blue-1.25/#spring-return) increase the preload from 26° to 44.5°.
+
 ## MildCountry V2.7
 
 [3D viewer](releases/mildcountry/v2.7/family.html) · [Head travel](releases/mildcountry/v2.7/family.html#compare/head) · [Finger clearance](releases/mildcountry/v2.7/family.html#2/fingers) · [Workshop](releases/mildcountry/v2.7/index.html)
@@ -68,7 +91,15 @@ Choose a complete kit for [Red](releases/mildcountry/v2.7/1-red/), [Gold](releas
 
 ## Cam prototypes
 
-[BlockDiamond B4 · Study 11](design/products/blockdiamond/compact/) has three compact heads. Red .1, Orange .2 and Blue .3 open to 27, 31.5 and 36 mm. The smallest MildCountry opens to 52.1 mm. All three use the slim trigger, square spiral and O-ring returns. The A1 projects passed trial slicing. Physical fit and return are untested.
+[BlockDiamond B4 · Study 11](design/products/blockdiamond/compact/) uses three compact heads on the same stem. Each size has a slim trigger, a square spiral and four O-rings.
+
+[![CAD models of BlockDiamond B4 Red .1, Orange .2 and Blue .3, from top to bottom. The heads grow larger while the stems stay the same size.](assets/blockdiamond-b4.jpg)](design/products/blockdiamond/compact/)
+
+**How small are the heads?** The largest B4 opens to 36 mm. The smallest MildCountry opens to 52.1 mm.
+
+![At the same scale, the open lobes span 27 mm on Red .1, 31.5 mm on Orange .2, 36 mm on Blue .3 and 52.07 mm on MildCountry Red #1.](assets/b4-mildcountry-heads.png)
+
+The B4 A1 projects passed trial slicing. Physical fit and return are untested.
 
 ## Repository layout
 
