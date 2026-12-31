@@ -4,7 +4,7 @@
 
 Idk. My guess? He anchored off one of **Yuze’s 3D-printed PETG cams**.
 
-Santa’s rack had **MildCountry Fwends**, a **BlockDiamond Scamalot** prototype, and even a **TOyTEM sCAM**. All three are rated for **zero Santas**.
+Santa’s rack had **MildCountry Fwends**, a **BlockDiamond Scamalot**, and even a **TOyTEM sCAM**. All three are rated for **22N**, which might not have supported Santa's fat ass.
 
 You can [print your own at home](#print-files).\* Just add wire, crimps and a few bits of hardware.
 
