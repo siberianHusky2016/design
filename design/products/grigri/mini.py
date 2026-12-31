@@ -16,8 +16,13 @@ from design.products.toytem.parts.geometry import loft, smooth
 from . import model as m
 from . import rear, reference
 
+# Heights are relative to the flat back of the plate. Keep the compact
+# option on its original bed pads. On the projecting version the folded
+# handle, rear plate, cam and cover follow the reference in depth as well.
 BASE, SEAT, FACE = 3.8, 6.2, 8.2
+SCALE_BASE, SCALE_SEAT = 1.0, 7.0
 BRIDGE, RIM = 10.6, 13.4
+SCALE_RIM = 44 * m.S - rear.PROJECTION
 RING_CENTER = 4.6
 
 # The swept left edge and cast heel are visible even with the lever folded.
@@ -57,6 +62,8 @@ PLATE = m.fit(
     56,
     97.6,
 )
+# Leave room for the dark handle on the outside of the rolled lip.
+SCALE_PLATE = m.fit(PLATE, 5.6, 1.15, 54.4, 97.6)
 CAST = m.outline(
     [
         (11, 4.3),
@@ -182,16 +189,16 @@ def _bore():
     )
 
 
-def _rim():
+def _rim(plate, top):
     """Sweep the curled edge into the nose. Flare its return near the heel."""
     rings = []
     for y in np.linspace(14.4, 93.5, 132):
-        left = (PLATE & LineString([(-2, y), (61, y)])).bounds[0] + 0.24
+        left = (plate & LineString([(-2, y), (61, y)])).bounds[0] + 0.24
         high = reference._ease((93.5 - y) / 18.5)
         toe = reference._ease((y - 14.4) / 3.8)
         flare = reference._ease((39 - y) / 6.5)
         w = (1.48 + 1.04 * high + 0.82 * flare) * (0.65 + 0.35 * toe)
-        h = 0.02 + (RIM - FACE - 0.02) * high * (0.84 + 0.16 * toe)
+        h = 0.02 + (top - FACE - 0.02) * high * (0.84 + 0.16 * toe)
         # The return overhang grows gradually above a nozzle-wide root.
         # As the sweep flattens, close the undercut before it becomes a shelf.
         lean = 0.39 * high
@@ -234,7 +241,7 @@ def _rim():
     return loft(rings).rotate((-90, 0, 0))
 
 
-def _bridge():
+def _bridge(seat, plate):
     # Project the two ramps along the same diagonal as the word. Widen the
     # land toward the slot to accommodate six individually printable letters.
     y = np.linspace(39, 72, 96)
@@ -252,10 +259,10 @@ def _bridge():
     )
     edge = LineString(np.c_[reference._cut(y) - 2.19, y])
     plan = Polygon([*edge.coords, (32, 83), (65, 83), (65, 36), (35, 36)])
-    land = m.slab(m.small(plan & PLATE.buffer(-0.14)), FACE - 0.46, BRIDGE, 0.38)
+    land = m.slab(m.small(plan & plate.buffer(-0.14)), FACE - 0.46, BRIDGE, 0.38)
     opening = LineString([m.C, (38, 55)]).buffer(4.4, quad_segs=32) - plan
     # The bridge has a visible cut edge all the way to the ends of the slot.
-    slot = m.slab(m.small(opening | WINDOW), SEAT - 0.2, BRIDGE + 0.2)
+    slot = m.slab(m.small(opening | WINDOW), seat - 0.2, BRIDGE + 0.2)
     seam_edge = LineString([p for p in edge.coords if p[1] <= 70])
     seam = m.slab(
         m.small(seam_edge).buffer(0.46) - m.small(plan), FACE - 0.5, FACE + 0.02
@@ -263,10 +270,10 @@ def _bridge():
     return land ^ ramp, slot + seam
 
 
-def _cover():
-    bridge, slot = _bridge()
-    cover = m.slab(m.small(PLATE), SEAT, FACE, 0.28, 0.52)
-    cover += _rim() + bridge + _collar()
+def _cover(plate, seat, rim):
+    bridge, slot = _bridge(seat, plate)
+    cover = m.slab(m.small(plate), seat, FACE, 0.28, 0.52)
+    cover += _rim(plate, rim) + bridge + _collar()
     cover -= slot
     cover -= m.cylinder(np.array([28.7, 94.3]) * m.S, 1.62, FACE - 0.4, FACE + 0.1)
     return m.engrave(cover, "mini")
@@ -301,12 +308,9 @@ def badge():
     return translate(rotate(word, 105, origin=(0, 0)), 8.01, 19.7).simplify(0.005)
 
 
-def _core(projecting):
-    # Carry the face right to the edge on a black spine. Only the metal cam
-    # and the short strip beneath the upper pivot should show in silver.
-    middle = m.small(PLATE | CAST).buffer(0.9).buffer(-0.9)
+def _compact_back():
     # Draw the two edges in at the top so that the hook folds over the nose.
-    rear_plate = m.BACK & m.outline(
+    return m.BACK & m.outline(
         [
             (26, 100),
             (34, 100.3),
@@ -321,35 +325,61 @@ def _core(projecting):
             (10, 77),
         ]
     )
-    plan = (middle | m.small(rear_plate | HANDLE)).buffer(1.05).buffer(-1.05)
-    plan = m.fit(plan, 0, 0, 60 * m.S, 103 * m.S)
-    base = rear.detail(m.slab(plan, 0, BASE, 0.38, 0.65), projecting)
-    mid = m.slab(middle, BASE, SEAT, 0.24, 0.54)
+
+
+def _core(projecting, plate, seat):
+    base_top = SCALE_BASE if projecting else BASE
+    # Carry the face right to the edge on a black spine. Only the metal cam
+    # and the short strip beneath the upper pivot should show in silver.
+    cast = reference.casting_plan() if projecting else CAST
+    middle = m.small(plate | cast).buffer(0.9).buffer(-0.9)
+    if projecting:
+        rear_plate = reference.rear_plan()
+        lever = reference.lever_plan().buffer(-1.4) & box(-1, 0, 41, 96)
+    else:
+        rear_plate, lever = _compact_back(), HANDLE
+    plan = (middle | m.small(rear_plate | lever)).buffer(1.05).buffer(-1.05)
+    if projecting:
+        # Let the folded grip set the overall length at the nose.
+        plan = m.fit(plan, 0.25, 0, 60 * m.S - 0.25, 99.6 * m.S)
+    else:
+        plan = m.fit(plan, 0, 0, 60 * m.S, 103 * m.S)
+    base = rear.detail(
+        m.slab(plan, 0, base_top, 0.32 if projecting else 0.38, 0.65), projecting
+    )
+    mid = m.slab(middle, base_top, seat, 0.24, 0.54)
     strip = LineString(smooth([(26, 58), (29, 76), (31, 88)])).buffer(4.8)
-    silver = m.small(CAST.buffer(3.4) | strip)
+    silver = m.small(cast.buffer(1.0 if projecting else 3.4) | strip)
+    if projecting:
+        # Carry the silver saddle out to the visible edge above the cam.
+        saddle = Polygon([(8, 76), (35, 76), (55, 80), (55, 96), (12, 96)])
+        shoulder = box(0, 52, 23, 69.4)
+        silver |= m.small(saddle | shoulder)
     # Expose the dark backing in the far end of the cam slot.
     silver -= m.small(Polygon([(34.85, 48), (32.8, 61), (48, 61), (48, 48)]))
-    metal = mid ^ m.slab(silver, BASE - 0.1, SEAT + 0.1)
+    metal = mid ^ m.slab(silver, base_top - 0.1, seat + 0.1)
     back = base + (mid - metal)
     # Stop the flute before it goes under the first orange perimeter.
     flute = LineString(
         smooth([(5.15, 32), (2.8, 36.6), (2.55, 42.7), (2.86, 48), (3.22, 51.0)])
     )
-    metal -= m.slab(m.small(flute).buffer(0.33), SEAT - 0.52, SEAT + 0.1)
+    metal -= m.slab(m.small(flute).buffer(0.33), seat - 0.52, seat + 0.1)
     rib = LineString(smooth([(7.9, 9.5), (7.35, 12.2), (7.4, 14.3), (8.0, 15.1)]))
-    metal += m.slab(m.small(rib).buffer(0.47), SEAT - 0.2, SEAT + 0.6, 0.29)
-    metal -= m.slab(badge(), SEAT - 0.4, SEAT + 0.1)
+    if projecting:
+        rib = translate(rib, 1.8, 1.0)
+    metal += m.slab(m.small(rib).buffer(0.47), seat - 0.2, seat + 0.6, 0.29)
+    metal -= m.slab(badge(), seat - 0.4, seat + 0.1)
     # Two layers of silver follow the rear face of each pivot.
     # The groove around each one is present in the monochrome mesh as well.
     pins = rear.pivots(back, projecting)
     return back - pins, metal + pins
 
 
-def _rivet(p):
+def _rivet(p, seat):
     cap = turn(
         [
-            (0, SEAT),
-            (2.10, SEAT),
+            (0, seat),
+            (2.10, seat),
             (2.10, FACE + 0.08),
             (2.075, FACE + 0.21),
             (2.00, FACE + 0.34),
@@ -364,13 +394,15 @@ def _rivet(p):
 
 
 def parts(*, projecting=False):
-    back, metal = _core(projecting)
-    cover = _cover()
+    seat = SCALE_SEAT if projecting else SEAT
+    plate = SCALE_PLATE if projecting else PLATE
+    back, metal = _core(projecting, plate, seat)
+    cover = _cover(plate, seat, SCALE_RIM if projecting else RIM)
     hole = _bore()
     back -= hole
     cover -= hole
     for p in (m.P, m.C):
-        rivet = _rivet(p)
+        rivet = _rivet(p, seat)
         cover -= rivet
         metal += rivet
     return [

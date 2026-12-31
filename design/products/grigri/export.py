@@ -1,4 +1,4 @@
-"""Export the independent photo study as a named, real-scale glTF assembly."""
+"""Export the photo study and the three-color keychain in glTF metres."""
 
 from io import BytesIO
 
@@ -17,9 +17,42 @@ FINISH = {
 
 
 def reference_glb(output, records):
-    scene = tm.Scene(base_frame="GRIGRI D014BA02 • visual study")
+    assert all(p["group"] == "reference" for p in records)
+    _write_glb(
+        output / "Reference.glb",
+        records,
+        "GRIGRI D014BA02 • visual study",
+        [30.0, 51.5, 22.0],
+        {
+            "description": "Photo-based exterior study of the blue GRIGRI. Approximate geometry for visual comparison only.",
+            "reference": "Petzl D014BA02 and Vertical Museum specimen 2743",
+            "units": "metres",
+            "use": "No fabrication, belaying or load support.",
+        },
+    )
+
+
+def miniature_glb(output, records):
+    """Export only the fused print volumes. The split ring is separate hardware."""
+    assert len(records) == 3 and all(p["group"] == "mini" for p in records)
+    bounds = np.array([p["mesh"].bounds for p in records])
+    center = (bounds[:, 0].min(0) + bounds[:, 1].max(0)) / 2
+    _write_glb(
+        output / "Mini-projecting.glb",
+        records,
+        "GRIGRI Mini",
+        center,
+        {
+            "description": "Decorative one-piece GRIGRI Mini keychain. Separate split ring omitted.",
+            "units": "metres",
+            "use": "Never use for climbing or load support.",
+        },
+    )
+
+
+def _write_glb(path, records, frame, center, extras):
+    scene = tm.Scene(base_frame=frame)
     for part in records:
-        assert part["group"] == "reference"
         name = part["name"]
         material = part.get("material", "plastic")
         metallic, roughness = FINISH[material]
@@ -29,7 +62,7 @@ def reference_glb(output, records):
         shade.remove_unreferenced_vertices()
         shade.metadata.clear()
         # glTF distances are metres. +Y stays up. Center the model on all axes.
-        shade.apply_translation([-30.0, -51.5, -22.0])
+        shade.apply_translation(-np.asarray(center))
         shade.apply_scale(0.001)
         assert (
             np.isfinite(shade.vertices).all()
@@ -68,12 +101,7 @@ def reference_glb(output, records):
                 srgb <= 0.04045, srgb / 12.92, ((srgb + 0.055) / 1.055) ** 2.4
             )
             pbr["baseColorFactor"] = [*linear.tolist(), 1.0]
-        doc["scenes"][0]["extras"] = {
-            "description": "Photo-based exterior study of the blue GRIGRI. Approximate geometry for visual comparison only.",
-            "reference": "Petzl D014BA02 and Vertical Museum specimen 2743",
-            "units": "metres",
-            "use": "No fabrication, belaying or load support.",
-        }
+        doc["scenes"][0]["extras"] = extras
 
     data = tm.exchange.gltf.export_glb(
         scene, include_normals=True, tree_postprocessor=finish
@@ -81,5 +109,5 @@ def reference_glb(output, records):
     restored = tm.load_scene(BytesIO(data), file_type="glb", process=False)
     np.testing.assert_allclose(restored.bounds, scene.bounds, atol=1.0e-7)
     assert len(restored.geometry) == len(records)
-    print(f"Reference.glb · {len(records)} components · {1000 * restored.extents} mm")
-    (output / "Reference.glb").write_bytes(data)
+    print(f"{path.name} · {len(records)} components · {1000 * restored.extents} mm")
+    path.write_bytes(data)

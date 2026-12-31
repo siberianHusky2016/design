@@ -69,7 +69,7 @@ Use PETG, a 0.4 mm nozzle and textured PEI. Keep the saved orientations and laye
 | --- | --- | --- | ---: | ---: |
 | Desk model · 103 × 60 × 44 mm | [Three plates](../../../releases/grigri/v3/Desk-A1.3mf) | [Nine parts and fitting pin](../../../releases/grigri/v3/Desk-STL.zip) | 4 h 32 min | 58.3 g |
 | Replacement cam · flush PRETZL mark | [Silver and gray](../../../releases/grigri/v3/06%20Cam-PRETZL-A1.3mf) | [Engraved version](../../../releases/grigri/v3/06%20Cam.stl) | 59 min | 11.8 g |
-| Keychain · projecting grip · 16.6 mm thick | [Three colors with supports](../../../releases/grigri/v3/Mini-projecting-A1.3mf) | [One solid](../../../releases/grigri/v3/Mini-projecting.stl) | 2 h 07 min | 25.3 g |
+| Keychain · projecting grip · 18.92 mm thick | [Three colors with supports](../../../releases/grigri/v3/Mini-projecting-A1.3mf) | [One solid](../../../releases/grigri/v3/Mini-projecting.stl) | 2 h 44 min | 33.0 g |
 | Keychain · compact grip · 13.4 mm thick | [Three colors](../../../releases/grigri/v3/Mini-A1.3mf) | [One solid](../../../releases/grigri/v3/Mini.stl) | 1 h 51 min | 21.4 g |
 | Keychain · compact grip · 13.4 mm thick | [One color](../../../releases/grigri/v3/Mini-single-A1.3mf) | [One solid](../../../releases/grigri/v3/Mini.stl) | 42 min | 5.5 g |
 
@@ -79,16 +79,22 @@ Bambu Studio 02.09.02.65 sliced all seven plates. Times include startup. Materia
 
 ### Print the keychain
 
+For an orange and white PLA front with a black PETG back, use the [two-piece sliding lock](mini_lock/). The [assembly viewer](../../../releases/grigri/v3/Orange-lock/Assembly.html) shows the three studs and the catch. The one-piece versions below use PETG throughout.
+
 [Inspect both grips and the sliced layers in 3D](../../../releases/grigri/v3/Mini-3D.html) · [Download the projecting grip GLB](../../../releases/grigri/v3/Mini-projecting.glb)
 
-Both versions measure 44.3 × 25.8 mm. They share the [orange front plate](mini.py), the PRETZL engraving and the same eye. The [grip](rear.py) stays fixed.
+**The projecting grip version measures 44.29 × 25.80 × 18.92 mm without the ring.** Each dimension is 43% of the [103 × 60 × 44 mm reference](#compare-the-three-models). The compact version keeps the same length and width.
 
-- **Projecting grip.** The handle extends 3.2 mm behind the rear plate and 2 mm past the cam housing. The A1 project includes removable supports.
+[![Side views of the earlier 16.60 mm Mini, the revised 18.92 mm Mini and the reference at 43% scale.](../../../releases/grigri/v3/mini-proportions.png)](../../../releases/grigri/v3/grigri.html#wipe-mini)
+
+- **Projecting grip.** The black handle extends 5.4 mm behind the rear plate and 1.2 mm past the cam housing. The silver cam spans 6.0 mm between the two plates. The flat section of the orange cover is 1.2 mm thick.
 - **Compact grip.** The handle rises 2.6 mm above a recessed plate. The grip and the other rear pads rest on the bed. This version needs no supports.
+
+The [color comparison](../../../releases/grigri/v3/mini-colors.png) shows the front, back and both sides at the same scale. Each color covers a similar share of each view, within 1.3 percentage points of the digital reference. The comparison groups the markings with the parts beneath them.
 
 [![Two views of the projecting grip, its channel and the three silver pivots.](../../../releases/grigri/v3/mini-handle.png)](../../../releases/grigri/v3/Mini-projecting.glb)
 
-The projects use 0.20 mm layers through 12 mm for the projecting grip and 8.8 mm for the compact grip. The last 46 layers use 0.10 mm. The STL files contain only the geometry. The family viewer shows the compact version.
+The projecting grip uses 71 layers at 0.20 mm and 47 layers at 0.10 mm. The compact grip uses 44 layers at 0.20 mm and 46 layers at 0.10 mm. Both grips are fixed. Each STL contains one solid.
 
 1. Clean the plate. Keep the grip on the bed.
 2. For three colors, keep the graphite, silver and orange PETG volumes together.

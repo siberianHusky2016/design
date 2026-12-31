@@ -101,14 +101,16 @@ def desk(directory):
     )
 
 
-def _mini_layers(offset=0.0):
+def _mini_layers(*, projecting=False):
     """Keep the last silver layer at 0.20 mm and halve the upper step."""
-    from .mini import RIM
+    from . import mini, rear
 
     # The build item index starts at one and is independent of its object ID.
-    change = 8.8 + offset
+    offset = rear.PROJECTION if projecting else 0.0
+    top = mini.SCALE_RIM if projecting else mini.RIM
+    change = mini.FACE + 0.6 + offset
     return (
-        f"object_id=1|0;0.2;{change - 0.001:.3f};0.2;{change:.1f};0.1;{RIM + offset:.1f};0.1\n"
+        f"object_id=1|0;0.2;{change - 0.001:.3f};0.2;{change:.1f};0.1;{top + offset:g};0.1\n"
     ).encode()
 
 
@@ -145,8 +147,6 @@ def keychain(directory):
 
 def projecting_keychain(directory):
     """Three-color Mini with the full grip standing proud of the rear plate."""
-    from . import rear
-
     parts = m.miniature(projecting=True)
     bodies = [(p.name, mesh(p.body)) for p in parts]
     full = mesh_of(Manifold.batch_boolean([p.body for p in parts], OpType.Add))
@@ -168,7 +168,7 @@ def projecting_keychain(directory):
         support_base_pattern_spacing="1.8",
         support_remove_small_overhang="0",
     )
-    heights = _mini_layers(rear.PROJECTION)
+    heights = _mini_layers(projecting=True)
     color_part(
         directory / "Mini-projecting-A1.3mf",
         full,

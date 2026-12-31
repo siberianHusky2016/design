@@ -169,19 +169,35 @@ def cam_text(kit=None, window=m.KIDNEY, letters=None):
 
 def miniature():
     """Test the complete print, its color boundaries and its engraved surfaces."""
+    for projecting in (False, True):
+        parts = m.miniature(projecting=projecting)
+        for p, q in combinations(parts, 2):
+            clear(p.body, q.body, (p.name, q.name))
+        assert [len(p.body.decompose()) for p in parts] == [1, 4, 1]
+        solid = m.md.Manifold.batch_boolean([p.body for p in parts], m.md.OpType.Add)
+        geo = mesh_of(solid)
+        expected = np.array([60, 103, 44]) * m.S
+        if not projecting:
+            expected[2] = 13.4
+        np.testing.assert_allclose(geo.extents, expected, atol=0.005)
+        clearance = solid.min_gap(m.split_ring(), 3.0)
+        assert clearance > 1.0, clearance
+        bottom, top = geo.bounds[:, 2]
+        clear(
+            solid, m.cylinder(m.E * m.S, 6.6, bottom - 1, top + 1), "centered eye gauge"
+        )
+        if projecting:
+            raised_handle(solid, parts)
+        engraving(solid, projecting)
+        label = "Projecting" if projecting else "Compact"
+        print(f"{label} grip, {clearance:.2f} mm centered split ring clearance.")
+
+
+def engraving(solid, projecting):
     from . import markings, mini
 
-    parts = m.miniature()
-    for p, q in combinations(parts, 2):
-        clear(p.body, q.body, (p.name, q.name))
-    assert [len(p.body.decompose()) for p in parts] == [1, 4, 1]
-    solid = m.md.Manifold.batch_boolean([p.body for p in parts], m.md.OpType.Add)
-    geo = mesh_of(solid)
-    np.testing.assert_allclose(geo.extents, [25.8, 44.29, 13.4], atol=0.01)
-    clearance = solid.min_gap(m.split_ring(), 3.0)
-    assert clearance > 1.0, clearance
-    clear(solid, m.cylinder(m.E * m.S, 6.6, -1, 14), "centered eye gauge")
-
+    seat = mini.SCALE_SEAT if projecting else mini.SEAT
+    plate = mini.SCALE_PLATE if projecting else mini.PLATE
     art = {k: m.small(v) for k, v in markings.artwork("mini").items()}
     letters = art["name"].geoms
     assert len(letters) == 6 and sum(len(p.interiors) for p in letters) == 2
@@ -189,7 +205,7 @@ def miniature():
     assert all(art["rope"].distance(art[k]) > 0.5 for k in ("name", "hand", "climber"))
     # Leave a printable perimeter at both ends of the word. The last fine
     # layer engages the radius at the outer edge of the thumb rest.
-    bridge, slot = mini._bridge()
+    bridge, slot = mini._bridge(seat, plate)
     assert slot.min_gap(m.slab(art["hand"], 7, 9), 1) > 0.5
     land_solid = bridge - slot
     for i in range(6):
@@ -204,32 +220,35 @@ def miniature():
         ("hand", art["hand"], mini.FACE, 0.6),
         ("climber", art["climber"], mini.FACE, 0.6),
         ("GRIGRI", art["name"], mini.BRIDGE, 0.6),
-        ("PRETZL", mini.badge(), mini.SEAT, 0.4),
+        ("PRETZL", mini.badge(), seat, 0.4),
     ]:
         floor = top - depth
         clear(solid, m.slab(drawing, floor + 0.01, top + 0.01), label)
         assert (m.slab(drawing, floor - 0.2, floor - 0.01) - solid).volume() < 1e-5
     assert m.small(mini.WINDOW).contains(mini.badge())
-    print(f"Compact grip, {clearance:.2f} mm centered split ring clearance.")
-    raised_handle(solid)
 
 
-def raised_handle(compact):
-    """Both grip options must fuse and retain the same face and eye."""
-    from . import rear
+def raised_handle(solid, parts):
+    """Check the colored stack against the reference from the back of the grip."""
+    from . import mini, rear
 
-    parts = m.miniature(projecting=True)
-    for p, q in combinations(parts, 2):
-        clear(p.body, q.body, (p.name, q.name))
-    solid = m.md.Manifold.batch_boolean([p.body for p in parts], m.md.OpType.Add)
-    np.testing.assert_allclose(mesh_of(solid).extents, [25.8, 44.29, 16.6], atol=0.01)
-    clearance = solid.min_gap(m.split_ring(), 3)
-    assert clearance > 1.0
-    clear(solid, m.cylinder(m.E * m.S, 6.6, -4, 14), "projecting grip eye")
-    # Above the rear plate both versions share the same visible shape.
-    front = m.md.Manifold.cube((32, 50, 14)).translate((-2, -2, 3.0))
-    assert ((compact - solid) ^ front).volume() < 1e-5
-    assert ((solid - compact) ^ front).volume() < 1e-5
+    # Sample through the exposed cam and plain cover, away from the artwork.
+    # The scaled reference puts the two plate faces at 12.6 and 31.9 mm,
+    # with the casting between 15.3 and 29.15 mm in the full-size frame.
+    depth = rear.PROJECTION
+    np.testing.assert_allclose(
+        [depth, depth + mini.SCALE_BASE, depth + mini.SCALE_SEAT, depth + mini.FACE],
+        np.array([12.6, 15.3, 29.15, 31.9]) * m.S,
+        atol=0.20,
+    )
+    for part, point, low, high in [
+        (parts[0], (8, 16), 0, mini.SCALE_BASE),
+        (parts[1], (6, 16), mini.SCALE_BASE, mini.SCALE_SEAT),
+        (parts[1], (13, 37), mini.SCALE_BASE, mini.SCALE_SEAT),
+        (parts[2], (20, 13), mini.SCALE_SEAT, mini.FACE),
+    ]:
+        gauge = m.cylinder(point, 0.3, low + 0.01, high - 0.01)
+        assert (gauge - part.body).volume() < 1e-5, (part.name, point)
     # Check the two grip rails beside the channel and the stepped rear bosses.
     for point, level in [
         (m.H * m.S, -rear.PROJECTION),
@@ -240,8 +259,7 @@ def raised_handle(compact):
     ]:
         gauge = m.cylinder(point, 0.3, level, level + 0.4)
         assert (gauge - solid).volume() < 1e-5, point
-        clear(solid, m.cylinder(point, 0.3, -4, level - 0.01), point)
-    print(f"Projecting grip, {clearance:.2f} mm centered split ring clearance.")
+        clear(solid, m.cylinder(point, 0.3, -depth - 1, level - 0.01), point)
 
 
 if __name__ == "__main__":

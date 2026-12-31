@@ -1,0 +1,143 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GRIGRI Mini · Sliding lock</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#202f37}
+main{display:grid;grid-template-columns:minmax(0,1fr) 345px;height:100vh;height:100dvh}
+#stage{min-height:0;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 33%,#fff,#e7e6e1)}
+#canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#canvas:active{cursor:grabbing}
+aside{border-left:1px solid #dddeda;padding:32px 25px;overflow:auto}
+h1{font-size:32px;line-height:1.15;letter-spacing:-1.1px;margin:7px 0 4px}
+small,.sub,footer,#hint{font-size:13px;color:#57646b}
+strong{font-size:11px;letter-spacing:1.8px;color:#b34512}
+label,h2{display:block;font-size:13px;font-weight:680;margin:23px 0 9px}
+section{display:flex;gap:5px}
+button{padding:10px 8px;border:1px solid #d5d9d7;background:white;border-radius:9px;color:inherit;font:600 13px system-ui;cursor:pointer;flex:1;white-space:nowrap}
+button:hover{background:#faecdf}
+button[aria-pressed=true]{background:#233942;color:white;border-color:#233942}
+#go{width:100%;margin-top:12px;background:#ad400b;border-color:#ad400b;color:white;padding:12px;font-size:14px}
+#go:hover{background:#913605}
+#controls{position:absolute;right:16px;bottom:16px;display:flex;gap:5px}
+#controls button{min-width:38px;flex:0 0 auto}
+#hint{position:absolute;left:20px;bottom:26px;pointer-events:none}
+#state{position:absolute;top:18px;left:18px;font-size:13px;font-weight:650;letter-spacing:.1px;background:#ffffffda;padding:7px 13px;border-radius:8px;color:#174f56;pointer-events:none}
+#text{min-height:90px;color:#40515c;margin:14px 0}
+output{float:right;color:#ae440f;font-weight:600;font-variant-numeric:tabular-nums}
+input{width:100%;accent-color:#bd510d;margin:4px 0 10px}
+footer{border-top:1px solid #dededa;padding-top:15px;margin-top:22px}
+#notice{position:absolute;top:42%;left:12%}
+@media(max-width:820px){
+main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+aside{padding:12px 16px;max-height:48dvh;border:0;border-top:1px solid #ddd}
+h1{font-size:21px;display:inline-block;margin:2px 8px 1px 0}
+strong,#hint{display:none}h2,label{margin:10px 0 5px}
+footer{margin-top:10px;padding-top:8px;font-size:11px}
+#text{font-size:13px;min-height:0;margin:9px 0}button{padding:8px 6px}#go{margin-top:7px;padding:8px}#controls{bottom:8px;right:8px}#state{top:8px;left:8px;font-size:12px}
+}
+</style>
+<main><div id=stage><canvas id=canvas tabindex=0 aria-label="Drag to rotate, scroll to zoom, or use the arrow keys."></canvas>
+<div id=state></div><div id=hint>Drag to rotate · Scroll to zoom</div>
+<div id=controls><button id=minus aria-label="Zoom out">−</button><button id=plus aria-label="Zoom in">+</button><button id=reset>Reset view</button></div>
+<p id=notice hidden>Open this file in a browser with WebGL enabled.</p></div>
+<aside><strong>43% SCALE &nbsp; / &nbsp; SLIDING LOCK</strong><h1>GRIGRI Mini</h1>
+<small>44.29 × 25.80 × 18.92 mm</small>
+<h2>View</h2><section><button data-mode="whole">Assembly</button><button data-mode="inside">Mating faces</button><button data-mode="cut">Catch</button></section>
+<div id=motion><label for=slide>Assembly step <output id=readout></output></label>
+<input type=range min=0 max=1000 value=0 id=slide>
+<section><button data-step=0>Align</button><button data-step=400>Seat</button><button data-step=950>Lock</button><button data-step=1000>Ring</button></section>
+<button id=go>Play assembly</button></div>
+<div id=text></div>
+<p class=sub>__PLATES__</p>
+<footer>CAD motion preview. Fit and retention need a physical test. Decorative keychain only. Never use for climbing.</footer>
+</aside></main>
+__LIB__
+<script>
+"use strict";
+const data=__DATA__, $=id=>document.getElementById(id);
+__SCENE__
+const all=data.parts.map(makePart),[rear,core,face,ring,section,pins,leaf]=all.map(p=>p.model);
+const attr=leaf.geometry.attributes.position,basePos=attr.array.slice();
+let mode='whole',a=0,b=0,zoom=1,drag=null,playing=false,last=0,frame=0,travel=0;
+const range=$("slide"),clamp=(t,lo=0,hi=1)=>Math.min(hi,Math.max(lo,t));
+function request(){if(!frame)frame=requestAnimationFrame(draw)}
+function stop(){playing=false;$("go").textContent=mode==="cut"?"Replay slide":"Play assembly"}
+function reset(){a=mode==="cut"?0:mode==="inside"?-13:52;b=mode==="cut"?0:10;zoom=1;request()}
+function pose(){
+ const inside=mode==="inside",cut=mode==="cut",v=+range.value;
+ const along=clamp((v-400)/550),lift=inside||cut?0:18*clamp((400-v)/400);
+ travel=inside?0:data.travel*(1-along);
+ const offset=inside?43:0;
+ for(const part of all){const mesh=part.model;mesh.rotation.set(0,0,0);mesh.position.set(0,0,0);mesh.visible=false}
+ for(const obj of [core,face,leaf,section]){
+   obj.visible=obj===leaf|| (cut?obj===section:obj!==section);
+   obj.position.set(offset,-travel,lift);
+   if(inside)obj.rotation.y=Math.PI;
+ }
+ if(inside)rear.position.x=-18;
+ rear.visible=!cut; pins.visible=cut; ring.visible=!inside&&!cut&&v===1000;
+ leaf.material.color.set(cut||inside?"#008b82":"#e3e4e5");
+ const flex=data.bends[Math.round(390*travel/data.travel)];
+ for(let i=0;i<attr.count;i++){
+   const t=Math.max(0,(basePos[3*i+1]-data.root)/data.arm);
+   attr.array[3*i]=basePos[3*i]+flex*(t<1?t*t*(3-t)/2:1+1.5*(t-1));
+ }
+ attr.needsUpdate=true;
+ $("state").textContent=inside?"Black studs  /  White sockets":cut?"Section through the stems · Catch in teal":v===1000?"4   Fit the split ring":v>=950?"3   Locked position":v>=400?"2   Slide toward the nose":"1   Align and lower";
+ $("readout").textContent=v===1000?"Ring fitted":v<400?lift.toFixed(1)+" mm apart":(data.travel*along).toFixed(1)+" / 7.8 mm";
+ $("text").textContent=inside?"Turn both inside faces toward you. Match the triangle of black studs to the three large openings. The teal catch is part of the white print.":
+ cut?"The teal tongue bends as the upper black stem passes. It springs back behind the stem. The section hides the wide heads so you can see the catch.":
+ v<400?"Hold the black back with the studs up and the eye at the bottom. Start with the front eye 7.8 mm below the back eye. Lower the front onto all three studs.":
+ v<950?"Keep the halves flat. Slide the orange front upward until the eyes line up. The stud heads move behind the white lips. Stop if the slide binds.":
+ v<1000?"The catch resists reverse sliding. Check that the halves sit flush and stay together under a gentle pull. Select Catch to inspect the lock.":
+ "Thread a 20 mm split ring through both eyes. The ring limits reverse travel. This view shows the ring in place.";
+ for(const item of document.querySelectorAll('[data-step]'))item.setAttribute("aria-pressed",+item.dataset.step===v);
+}
+function draw(time){
+ frame=0;
+ if(playing){
+  const dt=Math.min(90,time-last);last=time;
+  const next=+range.value+dt*(+range.value<400 ? .17 : .125);
+  range.value=Math.round(next);
+  if(+range.value>=(mode==="cut"?950:1000)){range.value=mode==="cut"?950:1000;stop()}
+  else request();
+ }
+ pose();
+ const w=stage.clientWidth,h=stage.clientHeight,dpr=Math.min(2,devicePixelRatio);
+ if(!w||!h)return;
+ const W=Math.round(w*dpr),H=Math.round(h*dpr);if(canvas.width!==W||canvas.height!==H)renderer.setSize(W,H,false);
+ group.rotation.set(b*rad,a*rad,0,"XYZ");
+ const box=new T.Box3(),pt=new V();
+ for(const p of all)if(p.model.visible){
+   p.model.updateMatrix();
+   for(let i=0;i<p.hull.length;i+=3)box.expandByPoint(pt.fromArray(p.hull,i).applyMatrix4(p.model.matrix).applyEuler(group.rotation));
+ }
+ const size=box.getSize(new V()),aspect=w/h;
+ const hh=Math.max(size.y,size.x/aspect)*(w<600?1.28:1.22)/zoom;
+ group.position.copy(box.getCenter(new V())).negate();
+ Object.assign(camera,{top:hh/2,bottom:-hh/2,left:-hh*aspect/2,right:hh*aspect/2});camera.updateProjectionMatrix();
+ Object.assign(sun.shadow.camera,{left:-65,right:65,top:65,bottom:-65,near:10,far:700});sun.shadow.camera.updateProjectionMatrix();
+ if(depth){depth.setSize(W,H);depthScale.value.set(1/W,1/H,hh/H,2.6);renderer.setRenderTarget(depth);renderer.shadowMap.enabled=false;scene.overrideMaterial=depthMaterial;renderer.render(scene,camera);scene.overrideMaterial=null;renderer.setRenderTarget(null)}
+ renderer.shadowMap.enabled=true;renderer.render(scene,camera)
+}
+function select(name){
+ mode=name;stop();$("motion").hidden=mode==="inside";
+ for(const item of document.querySelectorAll('[data-mode]'))item.setAttribute("aria-pressed",item.dataset.mode===mode);
+ range.min=mode==="cut"?400:0;range.max=mode==="cut"?950:1000;
+ range.value=mode==="cut"?829:0;
+ for(const item of document.querySelectorAll('[data-step]'))item.hidden=+item.dataset.step<+range.min||+item.dataset.step>+range.max;
+ reset();
+}
+for(const item of document.querySelectorAll('[data-mode]'))item.onclick=()=>select(item.dataset.mode);
+for(const item of document.querySelectorAll('[data-step]'))item.onclick=()=>{stop();range.value=item.dataset.step;request()};
+range.oninput=()=>{stop();request()};
+$("go").onclick=()=>{if(playing){stop();return}if(+range.value>=+range.max||mode==="cut"&&$("go").textContent==="Replay slide"&&+range.value===829)range.value=range.min;playing=true;$("go").textContent="Pause";last=performance.now();request()};
+function magnify(k){zoom=clamp(zoom*k,.65,4);request()}
+$("plus").onclick=()=>magnify(1.22);$("minus").onclick=()=>magnify(.82);$("reset").onclick=reset;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+canvas.onpointermove=e=>{if(drag){a+=(e.clientX-drag[0])*.42;b+=(e.clientY-drag[1])*.42;drag=[e.clientX,e.clientY];request()}};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>drag=null;
+canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0015))};
+canvas.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();a+=({ArrowRight:10,ArrowLeft:-10}[e.key]||0);b+=({ArrowDown:10,ArrowUp:-10}[e.key]||0);request()}else if(e.key==='Home')reset()};
+new ResizeObserver(request).observe(stage);select('whole');
+</script></html>

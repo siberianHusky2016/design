@@ -54,7 +54,7 @@ article:nth-child(2) .step{grid-template-columns:39mm auto;padding:2.4mm 0} arti
 <h2>Before assembly</h2>
 <p>Use a 2 mm hex key for the button heads. Check the pegs and the spring for rough edges. Remove loose strands from the slots and spring turns. Replace any cracked part.</p>
 <aside><img src="@mini@"><div><h2>Keychain &nbsp; <em>44.3 × 25.8 mm</em></h2>
-<p>For the 16.6 mm version, use <b>Mini-projecting-A1.3mf</b>. Leave supports on. For the 13.4 mm version, use <b>Mini-A1.3mf</b> or <b>Mini-single-A1.3mf</b> without supports.</p>
+<p>For the 18.92 mm version, use <b>Mini-projecting-A1.3mf</b>. Leave supports on. For the 13.4 mm version, use <b>Mini-A1.3mf</b> or <b>Mini-single-A1.3mf</b> without supports.</p>
 <p>Clear the grip channel and the 8.0 × 6.9 mm eye of support material. Fit a 20 mm split ring with 1.25 mm wire.</p></div></aside>
 <footer>Desk model &nbsp; · &nbsp; 103 × 60 × 44 mm closed<span>Part views use different scales.</span></footer>
 </article>
@@ -110,11 +110,11 @@ article:nth-child(2) .step{grid-template-columns:39mm auto;padding:2.4mm 0} arti
 <p>The opening measures <b>17.7 × 15.3 mm</b>. With a centered 10 mm bar, the cover can turn about 2.4° before contact. Actual play depends on the clip.</p>
 <p>In the viewer, select <b>Desk model</b> and <b>Clip cover</b>. The example clip is a visual gauge. It is separate from the print files.</p></div></div>
 <h2>Compare the front plates</h2>
-<p>All three views below use the same height to show the markings. The keychain measures 43% of the desk model’s height.</p>
+<p>All three views below use the same height to show the markings. The projecting keychain matches the reference at 43% scale.</p>
 <div class="faces">
 <figure><img src="@original@"><em>Photo-based reference</em>Curved metal plate</figure>
 <figure><img src="@desk@"><em>Desk model</em>Oval PRETZL mark</figure>
-<figure><img src="@small@"><em>Keychain</em>Compact grip and tapered lip</figure>
+<figure><img src="@small@"><em>Keychain</em>Projecting grip and tapered lip</figure>
 </div>
 <div class="check"><p>Select <b>Compare</b> in the viewer. Choose the desk model or keychain. Select <b>Wipe</b> and drag the divider to compare the face and outline. Rotate both views to inspect the folded lip and the attachment holes.</p></div>
 <footer>Reference.glb &nbsp; · &nbsp; Visual comparison only<span>Printed fit remains untested.</span></footer>

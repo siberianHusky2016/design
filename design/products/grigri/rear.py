@@ -14,17 +14,26 @@ from design.core.geometry import circle
 from design.products.toytem.parts.geometry import loft, smooth
 
 from . import model as m
+from . import reference
 
 RISE = 2.6
-PROJECTION = 3.2
-FAIRING_HEIGHT = 1.2
+# The rear sheet is 12.6 mm above the handle on the full-size reference.
+# Register both flat faces on 0.2 mm layers, including the silver inlays.
+PROJECTION = 5.4
+FAIRING_HEIGHT = PROJECTION - 1.2
 PIVOTS = [(m.H, 6.9), (m.C, 5.25), (m.P, 3.4)]
 GROOVE = 0.76
+# The outer diameter includes the recessed border on both sides.
+SCALE_PIVOTS = [
+    (p, d * m.S + 2 * GROOVE) for p, d in [(m.H, 13.68), (m.C, 11.18), (m.P, 6.24)]
+]
 
 
 def _seats(projecting):
     levels = (-PROJECTION, -FAIRING_HEIGHT, 0) if projecting else (0, 0, 0)
-    for (p, diameter), z in zip(PIVOTS, levels, strict=True):
+    for (p, diameter), z in zip(
+        SCALE_PIVOTS if projecting else PIVOTS, levels, strict=True
+    ):
         yield p * m.S, diameter, z
 
 
@@ -86,14 +95,20 @@ def _foot(plan, slope=0.93, start=0.0):
 
 def detail(body, projecting=False):
     """Keep the handle edge distinct from the sloped pads on the housing."""
-    arm = _grip()
-    if projecting:
-        # Bring the edge of the free-standing wall inside the 25.8 mm body.
-        arm = translate(arm, 0.08)
+    arm = m.small(reference.lever_plan()) if projecting else _grip()
     # A broad heel grows into the long, rounded grip. The center channel
     # stays shallow enough to leave a solid rib between the two rails.
     bottom = -PROJECTION if projecting else 0
-    handle = m.slab(arm, bottom, 0.4 if projecting else RISE + 0.1, foot=1.08)
+    if projecting:
+        # Leave a printable dark perimeter outside the heel pivot groove.
+        heel = circle(9.35, *(m.H * m.S))
+        arm = (arm | heel).buffer(0.8).buffer(-0.8)
+        # The shallow parting line distinguishes the grip from the thin
+        # rear plate while a continuous inset rib fuses the two parts.
+        handle = m.slab(arm, bottom, -0.6, 0.48, 0.8)
+        handle += m.slab(arm.buffer(-0.6), -1.4, 0.4)
+    else:
+        handle = m.slab(arm, bottom, RISE + 0.1, foot=1.08)
     well = m.small(
         LineString(
             smooth(
@@ -110,6 +125,29 @@ def detail(body, projecting=False):
         )
     ).buffer(0.81)
     handle -= m.slab(well, bottom - 0.2, bottom + 1.0, 0.43)
+    if projecting:
+        # Only the handle reaches the bed. Remove the support under the
+        # plate and housing, including the thin strip in the grip channel.
+        casing = m.small(reference.housing_plan())
+        housing = m.slab(casing, -FAIRING_HEIGHT + 0.6, 0.35, 0.36, 0.68)
+        housing += m.slab(
+            casing.buffer(-0.84), -FAIRING_HEIGHT, -FAIRING_HEIGHT + 1.0, foot=0.48
+        )
+        body += handle + housing
+    else:
+        body ^= handle + _backing(arm)
+
+    driver = LineString([(-0.88, 0), (0.88, 0)]).buffer(0.35)
+    screw = translate(rotate(driver | rotate(driver, 90), -20), 48.5 * m.S, 34 * m.S)
+    for center, diameter, z in _seats(projecting):
+        rim = circle(diameter, *center)
+        body -= m.slab(rim - rim.buffer(-GROOVE), z - 0.2, z + 0.6, 0.18)
+    z = -FAIRING_HEIGHT if projecting else 0
+    return body - m.slab(screw | circle(1.15, *(m.C * m.S)), z - 0.2, z + 0.4)
+
+
+def _backing(arm):
+    """Sloping pads fill the gaps below the plate on the support-free version."""
     # The teardrop surrounds the cam pivot and the small cross-head screw.
     fairing = m.small(
         m.outline(
@@ -129,24 +167,6 @@ def detail(body, projecting=False):
             ]
         )
     )
-    if projecting:
-        # Only the handle reaches the bed. Remove the support under the
-        # plate and housing, including the thin strip in the grip channel.
-        body += handle + m.slab(fairing, -FAIRING_HEIGHT, 0.35, foot=0.9)
-    else:
-        body ^= handle + _backing(arm, fairing)
-
-    driver = LineString([(-0.88, 0), (0.88, 0)]).buffer(0.35)
-    screw = translate(rotate(driver | rotate(driver, 90), -20), 48.5 * m.S, 34 * m.S)
-    for center, diameter, z in _seats(projecting):
-        rim = circle(diameter, *center)
-        body -= m.slab(rim - rim.buffer(-GROOVE), z - 0.2, z + 0.6, 0.18)
-    z = -FAIRING_HEIGHT if projecting else 0
-    return body - m.slab(screw | circle(1.15, *(m.C * m.S)), z - 0.2, z + 0.4)
-
-
-def _backing(arm, fairing):
-    """Sloping pads fill the gaps below the plate on the support-free version."""
     nose = m.small(
         m.outline(
             [

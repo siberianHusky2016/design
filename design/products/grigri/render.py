@@ -10,7 +10,6 @@ from pathlib import Path
 import mitsuba as mi
 import numpy as np
 import trimesh as tm
-from scipy.optimize import brentq
 
 from design.core.geometry import mesh, mesh_of
 
@@ -124,20 +123,13 @@ def mechanism(opened):
 
 
 def keychain():
-    """Rest the keychain on its upper edge and the two coils of the split ring."""
-    parts = [item(p, mesh(p.body)) for p in m.miniature()]
+    """The projecting grip and the 20 mm split ring share a resting plane."""
+    parts = [item(p, mesh(p.body)) for p in m.miniature(projecting=True)]
     wire = mesh_of(m.split_ring())
-    back = np.vstack([p["mesh"].vertices for p in parts])
-
-    def height_gap(a):
-        z = np.array([0, np.sin(a), np.cos(a)])
-        return (back @ z).min() - (wire.vertices @ z).min()
-
-    tilt = brentq(height_gap, -0.5, 0)
+    assert abs(bounds(parts)[0, 2] - wire.bounds[0, 2]) < 0.01
     parts.append(
         {"name": "20 mm split ring", "mesh": wire, "color": m.STEEL, "group": "ring"}
     )
-    move(parts, tm.transformations.rotation_matrix(tilt, [1, 0, 0]))
     return parts
 
 
@@ -218,7 +210,7 @@ def studio(items, width, height, spp, view):
             "reference": [-0.046, -0.115, 1],
             "clipped": [-0.05, -0.16, 1],
             "open": [-0.30, -0.21, 1],
-            "mini": [-0.17, -0.29, 1],
+            "mini": [-0.56, -0.27, 1],
         }[view]
     )
     eye = eye / np.linalg.norm(eye)

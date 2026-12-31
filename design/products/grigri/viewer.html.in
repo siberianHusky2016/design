@@ -255,7 +255,7 @@ input::-moz-range-thumb{width:8px;height:8px;background:white;border:4.5px solid
     <div id="print">
       <a download id="project"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>A1 project</a>
       <a href="bench.pdf" id="bench" target="_blank">Bench guide</a>
-      <a download href="Mini-single-A1.3mf" id="mono">One color</a>
+      <a download href="Mini-single-A1.3mf" id="mono">Compact · one color</a>
       <a download id="camProject" href="06%20Cam-PRETZL-A1.3mf">Two-color cam</a>
       <a download id="stl"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>STLs</span></a>
     </div>
@@ -749,8 +749,8 @@ function controls() {
   $("ringButton").querySelector("span").textContent=view.ring?"Hide keyring":"Show keyring";
   $("print").hidden=!isDesk&&!isMini;
   $("camProject").hidden=!isDesk; $("bench").hidden=!isDesk; $("mono").hidden=!isMini;
-  $("project").href=isDesk?"Desk-A1.3mf":"Mini-A1.3mf";
-  $("stl").href=isDesk?"Desk-STL.zip":"Mini.stl";
+  $("project").href=isDesk?"Desk-A1.3mf":"Mini-projecting-A1.3mf";
+  $("stl").href=isDesk?"Desk-STL.zip":"Mini-projecting.stl";
   $("stl").querySelector("span").textContent=isDesk?"STL pack":"STL";
   $("inspect").setAttribute("aria-pressed",view.inside);
   $("inspect").querySelector("span").textContent=view.inside?"Full model":"O-ring";
@@ -759,7 +759,7 @@ function controls() {
   $("mode").textContent=isDesk?"Moving parts":isMini?"One piece":"Shared scale";
   $("title").textContent=isDesk?(view.inside?"O-ring return":"Desk model"):isMini?"Keychain":"Side by side";
   $("size").textContent=view.inside?"11 mm inside diameter × 1 mm section":isDesk?dims(desk):isMini?dims(mini)+" · without ring":"Both models at the same scale";
-  $("about").textContent=view.inside?"Turn the cam to stretch the O-ring. The silver peg moves with the cam. The black peg stays on the frame.":isDesk?"Turn the cam with the handle folded. Then open the handle to push the cam back. Physical return is untested.":isMini?"The plate and folded lever form a single solid print. Rotate it to inspect the relief and the keyring opening.":"Rotate both models together to compare their outlines and thickness.";
+  $("about").textContent=view.inside?"Turn the cam to stretch the O-ring. The silver peg moves with the cam. The black peg stays on the frame.":isDesk?"Turn the cam with the handle folded. Then open the handle to push the cam back. Physical return is untested.":isMini?"The keychain measures 43% of the reference in all three dimensions. Leave the supports on for the projecting grip.":"Rotate both models together to compare their outlines and thickness.";
   if(view.release) {
     $("title").textContent="Handle release";
     $("size").textContent="Rear cutaway";

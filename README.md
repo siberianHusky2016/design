@@ -33,7 +33,7 @@ Each CAD render shows the revision in the photo. See [print files](#print-files)
 
 | Design | Print files | Source and instructions |
 | --- | --- | --- |
-| GRIGRI keychain V3 | A1 · [Projecting grip](releases/grigri/v3/Mini-projecting-A1.3mf) · [Compact grip](releases/grigri/v3/Mini-A1.3mf) · [One color](releases/grigri/v3/Mini-single-A1.3mf) | [Raised handle in 3D](releases/grigri/v3/Mini-projecting.glb) · [Print files and instructions](design/products/grigri/#print-the-keychain) |
+| GRIGRI keychain V3 | A1 · [43% scale](releases/grigri/v3/Mini-projecting-A1.3mf) · [Compact grip](releases/grigri/v3/Mini-A1.3mf) · [Compact in one color](releases/grigri/v3/Mini-single-A1.3mf) | [Keychain in 3D](releases/grigri/v3/Mini-3D.html) · [Compare proportions](releases/grigri/v3/mini-proportions.png) · [Print files and instructions](design/products/grigri/#print-the-keychain) |
 | GRIGRI desk model V4.1 | [Full A1 kit](releases/grigri/v4/Desk-A1.3mf) · [Elastic test](releases/grigri/v4/Elastic-test-A1.3mf) · [Plate layouts](releases/grigri/v4/Plates.png) | [3D viewer](releases/grigri/v4/Desk.html) · [Assembly guide](releases/grigri/v4/Bench.pdf) · [Parts and hardware](design/products/grigri/v4/) |
 | GRIGRI desk model V3 | [Full A1 kit](releases/grigri/v3/Desk-A1.3mf) · [V2 upgrade](releases/grigri/v3/Desk-V2-upgrade.zip) | [3D comparison](releases/grigri/v3/grigri.html#compare) · [Reference GLB](releases/grigri/v3/Reference.glb) · [Assembly guide](releases/grigri/v3/bench.pdf) |
 | Toytem V5.4.3 | [Blue 1.25, Red 1.50 and Orange 1.80](releases/toytem/v5.4.3/) | [Build, assembly and spring checks](design/products/toytem/README.md) |

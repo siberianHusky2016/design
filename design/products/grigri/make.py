@@ -22,7 +22,7 @@ def scene(include_reference=True):
         *m.kit(),
         m.cam_letters(),
         *m.hardware(),
-        *m.miniature(),
+        *m.miniature(projecting=True),
         m.Part("20 mm split ring", m.split_ring(), m.STEEL, "ring"),
     ]:
         geom = mesh(p.body) if p.group == "mini" else mesh_of(p.body)
@@ -44,7 +44,7 @@ def scene(include_reference=True):
 
 
 if __name__ == "__main__":
-    from .export import reference_glb
+    from .export import miniature_glb, reference_glb
     from .printing import desk, keychain
     from .viewer import write_viewer
 
@@ -54,4 +54,5 @@ if __name__ == "__main__":
 
     parts, pivots, paths = scene()
     reference_glb(OUTPUT, [p for p in parts if p["group"] == "reference"])
+    miniature_glb(OUTPUT, [p for p in parts if p["group"] == "mini"])
     write_viewer(OUTPUT, parts, pivots, paths)

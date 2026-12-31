@@ -330,8 +330,8 @@ def _sweep(rings):
     return result
 
 
-def _rear_plate():
-    plan = fit(
+def rear_plan():
+    return fit(
         outline(
             [
                 (31.5, 99.3),
@@ -360,7 +360,10 @@ def _rear_plate():
         49.4,
         99.6,
     )
-    return _sheet(plan - EYE, _back, spacing=0.9)
+
+
+def _rear_plate():
+    return _sheet(rear_plan() - EYE, _back, spacing=0.9)
 
 
 def _spine():
@@ -398,8 +401,8 @@ def _spine():
     return wall
 
 
-def _lever():
-    plan = fit(
+def lever_plan():
+    return fit(
         outline(
             [
                 (35.9, 102.9),
@@ -432,6 +435,9 @@ def _lever():
         39.45,
         98.9,
     )
+
+
+def _lever():
     well = outline(
         [
             (33.7, 99.0),
@@ -450,7 +456,7 @@ def _lever():
             (31.0, 94.5),
         ]
     )
-    handle = _round(plan, 0.05, 10.35, 1.45, 1.68)
+    handle = _round(lever_plan(), 0.05, 10.35, 1.45, 1.68)
     well = well.buffer(-0.95).buffer(0.95)
     handle -= _round(well, -1.0, 2.05, 0.60, 0)
     handle -= _round(well, 8.35, 11.0, 0, 0.65)
@@ -471,8 +477,8 @@ def _lever():
     return handle
 
 
-def _housing():
-    casing = outline(
+def housing_plan():
+    return outline(
         [
             (53.5, 23.5),
             (56.9, 25.0),
@@ -490,7 +496,10 @@ def _housing():
             (44.0, 28.0),
         ]
     )
-    base = _round(casing, 4.75, 12.83, 1.1, 1.75)
+
+
+def _housing():
+    base = _round(housing_plan(), 4.75, 12.83, 1.1, 1.75)
     relief = outline(
         [
             (51.5, 26.6),
@@ -514,8 +523,8 @@ def _housing():
     return base
 
 
-def _casting():
-    cam = fit(
+def casting_plan():
+    return fit(
         outline(
             [
                 (9.0, 7.0),
@@ -546,6 +555,9 @@ def _casting():
         44.0,
         63.0,
     )
+
+
+def _casting():
     plan = outline(
         [
             (5.0, 34.0),
@@ -565,7 +577,7 @@ def _casting():
             (11.0, 30.9),
         ]
     )
-    body = _round(cam, 15.3, 29.15, 1.75, 1.55)
+    body = _round(casting_plan(), 15.3, 29.15, 1.75, 1.55)
 
     # A broad concavity catches the reflected highlight between the flanges.
     def groove(v):
