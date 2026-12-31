@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRETZL · GRIGRI desk model · V4.1</title>
+<style>
+:root{--ink:#212623;--paper:#f8f7f2;--rule:#dcded6;--muted:#616861;--orange:#ea591c;--teal:#006c60}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.4 "Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+header,.brand,.warn,.row,.tools,.bottom,.eyebrow,button,.caption{display:flex;align-items:center}
+header{height:74px;justify-content:space-between;padding-inline:clamp(20px,3vw,56px);border-bottom:1px solid var(--rule);gap:20px}
+.brand{font-weight:850;letter-spacing:-1.2px;font-size:23px;gap:13px;white-space:nowrap}
+.brand span{font-size:16px;letter-spacing:-.3px;font-weight:500;border-left:1px solid #c8ccc2;padding-left:15px;color:#495248}
+.brand b{color:#ad4214;font:700 13px/1.2 ui-monospace,monospace;letter-spacing:0}
+svg{height:20px;width:20px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+.brand svg{width:36px;height:40px}.warn{font-size:13px;gap:8px;color:#4b534e}.warn svg{color:#b04a1c;width:18px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(306px,27vw,398px);min-height:calc(100svh - 74px)}
+#stage{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(#c9c7bb99 .75px,transparent .9px) center/25px 25px,radial-gradient(ellipse at 40% 36%,#fbfaf6 0,#efeee6 95%)}
+#canvas{width:100%;height:100%;inset:0;position:absolute;touch-action:none;cursor:grab;filter:drop-shadow(3px 10px 7px #3026181c) drop-shadow(3px 20px 21px #30241422)}
+#canvas:active{cursor:grabbing}
+#intro,.bottom{position:absolute;left:clamp(22px,3vw,56px);right:clamp(22px,3vw,56px);pointer-events:none}
+#intro{top:clamp(21px,4vh,45px);width:fit-content;max-width:min(35%,310px)}
+.eyebrow{font:600 11px/1.3 ui-monospace,"SFMono-Regular",Consolas,monospace;color:var(--teal);letter-spacing:.12em;text-transform:uppercase;gap:10px}
+#intro .eyebrow:before{content:"";width:25px;height:2px;background:var(--orange)}
+h1{margin:9px 0 8px;font-size:clamp(30px,3vw,50px);font-weight:650;letter-spacing:-.053em;line-height:1.06}
+p{margin:0;color:#505a51;font-size:15px;line-height:1.45;max-width:29ch;text-wrap:pretty}
+.bottom{bottom:clamp(16px,3vh,40px);justify-content:space-between;gap:8px}
+.tools{pointer-events:auto;border-radius:9px;box-shadow:0 1px 2px #14231d0f;border:1px solid #d0d3ca;overflow:hidden;background:#fcfbf6}
+button,input{cursor:pointer;appearance:none;color:inherit;font:inherit;margin:0}
+button{padding:0;background:none;border:0;gap:10px;justify-content:center;font-weight:600}
+button:focus-visible,input:focus-visible,#canvas:focus-visible{outline:3px solid #27a698;outline-offset:-3px}
+button:disabled,input:disabled{opacity:.45;cursor:default}
+.tools button{width:41px;height:38px}
+.tools button+button{border-left:1px solid var(--rule)}
+.tools button:hover,.view:hover{background:#e9ebe4}
+.caption{font-size:13px;font-weight:500;gap:8px;color:#4b514d}
+#picked{border-radius:5px;padding:7px 12px;background:#212824ed;color:white;position:absolute;top:18px;right:20px;font-weight:600;font-size:13px;pointer-events:none}
+#legend{font-size:13px;gap:7px;margin-top:11px;color:var(--teal);font-weight:600}
+#legend i{width:17px;height:10px;border-radius:10px;transform:rotate(-28deg);border:2.5px solid #008777}
+aside{display:flex;align-items:center;justify-content:center;border-left:1px solid var(--rule);padding:30px clamp(22px,2.5vw,44px);background:#fcfbf7}
+section{width:100%;max-width:328px}
+nav{display:grid;margin-top:15px;gap:3px}
+.view{justify-content:flex-start;min-height:47px;padding:0 14px;gap:14px;border:1px solid transparent;border-radius:8px;letter-spacing:-.01em}
+.view svg{width:25px;height:25px;stroke-width:1.45;color:#565f57}
+.view[aria-pressed=true]{background:#faeade;color:#9d3911;border-color:#f4d9c7}
+.view[aria-pressed=true] svg{color:#b54514}
+.view[aria-pressed=true]:after{content:"";margin-left:auto;background:var(--orange);width:8px;height:8px;border-radius:50%}
+#mechanism{margin-top:25px;padding-top:25px;border-top:1px solid var(--rule)}
+.row{justify-content:space-between;font-size:14px;font-weight:600}
+#sliders{margin:20px 0}
+output{color:var(--teal);font:600 14px/1.4 ui-monospace,monospace}
+input{width:100%;display:block;background:transparent;height:26px;margin:3px 0 12px;--bar:linear-gradient(to right,var(--teal) var(--v),#d6dcd6 var(--v) var(--end,100%),#bbaea2 var(--end,100%))}
+input::-webkit-slider-runnable-track{background:var(--bar);height:4px;border-radius:4px}
+input::-webkit-slider-thumb{appearance:none;width:17px;height:17px;margin-top:-6.5px;border:4px solid var(--teal);background:#fcfbf7;border-radius:50%;box-shadow:0 1px 3px #0002}
+input::-moz-range-track{height:4px;border-radius:4px;background:var(--bar)}
+input::-moz-range-thumb{width:9px;height:9px;border-radius:50%;border:4px solid var(--teal);background:#fcfbf7}
+#play{background:var(--ink);color:#fff;border-radius:8px;min-height:46px;width:100%}
+#play:hover{background:#115749}
+#play svg{height:15px;width:15px;fill:currentColor;stroke-width:1}
+#play[aria-pressed=false] .pause,#play[aria-pressed=true] .start,[hidden]{display:none!important}
+#error{position:absolute;inset:38% 9% auto;background:white;padding:25px;text-align:center}
+@media (min-width:801px) and (max-height:755px){
+ header{height:57px}main{min-height:calc(100svh - 57px)}.brand{font-size:21px}.brand svg{height:32px}
+ aside{padding-block:16px}.view{min-height:39px}nav{margin-top:9px;gap:1px}
+ #mechanism{margin-top:15px;padding-top:15px}#sliders{margin:14px 0}input{margin:0 0 7px}#play{min-height:40px}
+}
+@media(max-width:1100px){p{font-size:14px}.caption{max-width:230px}#intro{max-width:40%}}
+@media(max-width:800px){
+ header{height:59px;padding-inline:16px;gap:10px}.brand{font-size:20px;gap:8px}.brand svg{width:27px;height:31px}.brand span{font-size:14px;padding-left:8px}
+ .warn{font-size:12px;line-height:1.2;gap:5px}.warn svg{width:16px}
+ main{display:block;min-height:0}#stage{height:clamp(355px,52svh,620px)}
+ aside{border-top:1px solid var(--rule);border-left:0;padding:16px 15px 24px}section{max-width:610px}
+ nav{grid-template-columns:repeat(6,1fr);margin:0;gap:2px}#views-label,.view[aria-pressed=true]:after{display:none}
+ .view{padding:7px 2px;justify-content:center;flex-direction:column;gap:4px;font-size:12px;line-height:1.15;letter-spacing:-.25px}
+ .view svg{width:22px;height:22px}
+ #mechanism{margin-top:14px;padding-top:15px}#sliders{margin:13px 0}.row{font-size:14px}input{margin:0 0 8px}
+ #intro{left:16px;right:15px;top:15px;max-width:100%;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 10px}
+ #intro .eyebrow,.caption svg{display:none}h1{font-size:25px;margin:0}p{font-size:13px;grid-row:2;grid-column:1/-1;max-width:none}
+ #legend{margin-top:0;justify-self:end}.bottom{left:16px;right:16px;bottom:12px}.caption{font-size:12px;max-width:190px}
+ .tools button{width:36px;height:33px}#picked{top:auto;bottom:55px;right:15px}
+}
+@media(max-width:540px){.brand span{display:none}.warn{max-width:175px}.view{font-size:11px}.brand{font-size:18px}.brand b{font-size:12px}}
+@media(max-width:380px){.view{font-size:10px}.caption{max-width:140px}#legend{font-size:12px}}
+#marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:none;overflow:hidden}
+#marks text{fill:#fff;font-size:13px;font-weight:600}
+#marks circle{stroke-width:2.3px;stroke:white}
+#marks line{stroke-width:1.6px;stroke:#168a79}
+#stage.enlarged #intro,#stage.enlarged .bottom>.caption{background:#faf9f3ef;border-radius:9px;padding:8px 12px}
+@media(max-width:800px){#marks text{font-size:11px}}
+#lid{justify-content:space-between;border-top:1px solid var(--rule);padding:13px 0 15px;width:100%;margin-top:-9px;font-size:14px}
+#lid i{display:flex;border-radius:18px;background:#bdc6bf;padding:3px;width:33px}
+#lid i:before{content:"";width:13px;height:13px;background:white;border-radius:50%;box-shadow:0 1px 3px #1226192a}
+#lid[aria-pressed=true] i{justify-content:flex-end;background:var(--teal)}
+@media(max-width:490px){
+ nav{grid-template-columns:repeat(3,1fr);gap:3px}
+ .view{flex-direction:row;justify-content:flex-start;min-height:36px;padding:4px 5px;font-size:12px}
+ .view svg{height:18px;width:18px}
+ #mechanism{margin-top:10px;padding-top:12px}
+}
+@media(max-width:370px){.view{font-size:11px}.view svg{width:16px;height:16px}.warn{max-width:148px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 36 42" aria-hidden="true">
+      <path fill="#e85a20" stroke="none" d="M17 1C10 1 1 17 1 29c0 9 7 12 17 12s17-3 17-12C35 17 26 1 17 1Z"/>
+      <circle cx="17.5" cy="11" r="3.5" fill="#fbf9f3" stroke="none"/>
+      <path d="M11 20a16 16 0 0 0-2 8m8 0c0 6 10 6 10 0s-10-6-10 0" stroke="#fbf9f3" stroke-width="3"/>
+    </svg>
+    GRIGRI <b>V4.1</b><span>PRETZL desk model</span>
+  </div>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M10.4 4a1.8 1.8 0 0 1 3.2 0l8.2 14a1.8 1.8 0 0 1-1.6 2.7H3.8A1.8 1.8 0 0 1 2.2 18Z"/><path d="M12 9v5m0 3v.2"/></svg>Display only. Never use for climbing.</div>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="canvas" tabindex="0" aria-label="Interactive desk model. Drag or use arrow keys to rotate. Scroll or pinch to zoom. Press Home to reset."></canvas>
+    <svg id="marks" hidden aria-hidden="true">
+      <circle id="rim" cx="0" cy="0" r="1" style="stroke:#59696277;stroke-width:1;fill:none"/>
+      <g id="fixed"><line/><circle r="4" fill="#008574"/><rect height="26" rx="5" fill="#006c60"/><text text-anchor="middle">Fixed lip</text></g>
+      <g id="moving"><line/><circle r="4" fill="#008574"/><rect height="26" rx="5" fill="#006c60"/><text text-anchor="middle">Moving lip</text></g>
+    </svg>
+    <div id="intro">
+      <div class="eyebrow" id="index"></div><h1 id="title"></h1><p id="summary"></p>
+      <div id="legend" class="caption" hidden><i></i>Elastic loop</div>
+    </div>
+    <div id="picked" role="status" hidden></div>
+    <div class="bottom">
+      <div class="caption"><svg viewBox="0 0 24 24"><path d="M5 8C2 9 1 10.6 1 12c0 3 5 5 11 5s11-2 11-5c0-1.7-2-3-5-4M3 5l3 3-3 3M12 2v20" stroke-dasharray="24 2"/></svg>Drag to rotate · Select a part to identify it</div>
+      <div class="tools">
+        <button id="minus" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button id="plus" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button id="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .5 6"/></svg></button>
+      </div>
+    </div>
+    <div id="error" hidden>This viewer needs WebGL. Open this file in a browser with hardware acceleration enabled.</div>
+  </div>
+  <aside><section>
+    <div class="eyebrow" id="views-label">Model views</div>
+    <nav aria-label="Model views">
+      <button class="view" data-view="assembled"><svg viewBox="0 0 28 28"><path d="M7 12C10 4 12 2 15 2s6 5 8 11c3 9 1 13-7 13-9 0-12-4-9-14Z"/><circle cx="14.7" cy="7.2" r="1.6"/><circle cx="17.8" cy="20" r="2.7"/><path d="M12 11q-2 3-2 7"/></svg>Assembled</button>
+      <button class="view" data-view="open"><svg viewBox="0 0 28 28"><path d="M10 7c-3 2-8 8-8 14 0 5 8 6 12 3 3-3 1-13-2-16M11 7c2-4 10-7 14-1s-1 10-6 9l-5-3"/><circle cx="11" cy="8" r="2"/><circle cx="21" cy="8" r="2.5"/><path d="M6 17q2-4 5-2t1 5"/></svg>Open</button>
+      <button class="view" data-view="cam"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"/><path d="M7 15c-2-7 13-12 14-5 2 8-11 14-14 5Z"/><circle cx="11" cy="15" r="1.7"/><circle cx="17" cy="10" r="1.7"/></svg>Cam elastic</button>
+      <button class="view" data-view="handle"><svg viewBox="0 0 28 28"><path d="M8 24C1 15 7 3 12 2c1 4-2 6 2 8 13 3 9 16 2 16-3 0-6 0-8-2Z"/><circle cx="15" cy="18" r="5"/><circle cx="15" cy="18" r="1.55"/></svg>Handle elastic</button>
+      <button class="view" data-view="explode"><svg viewBox="0 0 28 28"><path d="m2 8 12-6 12 6-12 6L2 8Zm0 6 12 6 12-6M2 20l12 6 12-6"/></svg>Explode</button>
+      <button class="view" data-view="test"><svg viewBox="0 0 28 28"><path d="M11 7V4a3 3 0 0 1 6 0v3a7.6 7.6 0 0 1 0 14v3a3 3 0 0 1-6 0v-3a7.6 7.6 0 0 1 0-14Z"/><circle cx="14" cy="14" r="2"/><path d="M14 19a5 5 0 0 0 4.8-6.4"/></svg>Elastic test</button>
+    </nav>
+    <div id="mechanism">
+      <div class="eyebrow">Motion</div>
+      <div id="sliders"></div>
+      <div id="strain" class="row" style="margin:-9px 0 23px" hidden>Modelled loop stretch<output id="stretch"></output></div>
+      <button id="lid" aria-pressed="false" hidden><span>Lid D and hardware</span><i></i></button>
+      <button id="play" aria-pressed="false">
+        <svg class="start" viewBox="0 0 20 20"><path d="M4 2 17 10 4 18Z"/></svg>
+        <svg class="pause" viewBox="0 0 20 20"><path d="M4 3h4v14H4Zm8 0h4v14h-4Z"/></svg>
+        <span>Play motion</span>
+      </button>
+    </div>
+  </section></aside>
+</main>
+__THREE__
+<script>
+"use strict";
+const data=__MODEL__;
+const T=THREE, $=s=>document.getElementById(s), canvas=$("canvas"), rad=Math.PI/180;
+const views={
+  assembled:["Front","The orange cover swings on the upper pivot.",-16,-9,0,0,0,0],
+  open:["Inside","The handle pivots on the white cam. Pull it to see the cam return.",-16,-8,108,40,0,0],
+  cam:["Rear detail","Insert the post at 20°. Turn the cam to 0° and fit the loop under both lips.",-138,24,0,0,0,0],
+  handle:["Front detail","Insert the short post at 30°. Fold to 0° and fit the loop under both lips.",23,-43,0,0,0,0],
+  explode:["Parts","Move the parts apart along the three screw axes.",58,-15,0,0,0,100],
+  test:["Bench check","Pass the tip through the wide opening at 30°. Return to 0° and fit the loop.",20,-46,0,0,0,0]
+};
+const scene=new T.Scene(), world=new T.Group(), camera=new T.OrthographicCamera(-1,1,1,-1,.1,1600);
+scene.add(world);
+camera.position.z=800;
+let renderer;
+try{
+  renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
+}catch(error){$("error").hidden=false;throw error}
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=T.PCFSoftShadowMap;
+scene.add(new T.HemisphereLight(0xfffbf5,0xcbd8dd,1.30));
+function lamp(x,y,z,color,power){
+  const source=new T.DirectionalLight(color,power);
+  source.position.set(x,y,z);scene.add(source,source.target);return source;
+}
+const sun=lamp(-200,245,430,0xfff7ec,1.96);
+sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);
+sun.shadow.normalBias=.045;sun.shadow.bias=-.00012;
+lamp(310,85,150,0xe7f5ff,.84);lamp(85,140,-255,0xf3f7ff,2.6);
+
+// Sample a depth prepass for the soft contact shade in the recesses and between plates.
+// The orthographic camera has the same physical pixel pitch at every depth.
+const depth=renderer.capabilities.isWebGL2?new T.WebGLRenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1)}):null;
+const depthMaterial=new T.MeshBasicMaterial({colorWrite:false});
+const depthScale={value:new T.Vector4()};
+function contactShade(material){
+  if(depth)material.onBeforeCompile=shader=>{
+    shader.uniforms.sceneDepth={value:depth.depthTexture};
+    shader.uniforms.depthScale=depthScale;
+    shader.fragmentShader="uniform sampler2D sceneDepth; uniform vec4 depthScale;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
+      vec2 uvScreen=gl_FragCoord.xy*depthScale.xy;
+      float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005838))));
+      float a=6.283185*grain;
+      vec2 d=vec2(cos(a),sin(a));
+      float shade=0.;
+      for(int i=0;i<12;i++) {
+        d=mat2(-.737369,.67549,-.67549,-.737369)*d;
+        float stepSize=(float(i)+.5)/12.;
+        vec2 xy=d*max(depthScale.z*1.1,depthScale.w*stepSize*stepSize);
+        vec2 q=uvScreen+xy*depthScale.xy/depthScale.z;
+        float dz=(gl_FragCoord.z-texture2D(sceneDepth,q).r)*1599.9;
+        vec3 v=vec3(xy,dz);
+        float atten=1.-smoothstep(0.,depthScale.w*1.6,length(v));
+        shade+=max(0.,dot(normalize(v),normal)-.14)*atten;
+      }
+      outgoingLight*=1.-min(.65,shade*.125)+.021*(grain-.5);
+      #include <opaque_fragment>
+    `);
+  };
+}
+function decode(text,Type=Float32Array){
+  const bytes=atob(text),array=new Uint8Array(bytes.length);
+  for(let i=0;i<bytes.length;i++)array[i]=bytes.charCodeAt(i);
+  return new Type(array.buffer);
+}
+function attach(name,group,geo,color,metal=false,elastic=false){
+  const material=new T.MeshPhongMaterial({color,specular:metal?0x9d9b93:elastic?0x203632:0x222323,shininess:metal?50:26});
+  contactShade(material);
+  const obj=new T.Mesh(geo,material);obj.name=name;
+  obj.castShadow=obj.receiveShadow=true;world.add(obj);
+  return {obj,group,key:name.slice(0,2)};
+}
+const allParts=data.parts.map(p=>{
+  const geo=new T.BufferGeometry();
+  geo.setAttribute("position",new T.BufferAttribute(decode(p.vertices),3));
+  geo.setAttribute("normal",new T.BufferAttribute(decode(p.normals,Int8Array),3,true));
+  geo.setIndex(new T.BufferAttribute(decode(p.faces,p.large?Uint32Array:Uint16Array),1));
+  const metal=/ (screw|nut)$/i.test(p.name);
+  const color=metal?"#90999c":["#faf9f6","#ffffff"].includes(p.color)?"#dededb":p.color;
+  return {...attach(p.name,p.group,geo,color,metal),hull:decode(p.hull)};
+});
+function band(key,name,group){
+  const spec=key==="test"?{...data.handle,...data.test}:data[key],geo=new T.BufferGeometry(),frames=decode(spec.frames,Int16Array);
+  const points=new Float32Array(3*spec.count);
+  geo.setAttribute("position",new T.BufferAttribute(points,3));
+  geo.setIndex(new T.BufferAttribute(decode(spec.faces,Uint16Array),1));
+  let last=-1;
+  function update(angle){
+    if(angle===last)return;
+    last=angle;
+    const frame=angle/2,lo=Math.floor(frame),hi=Math.ceil(frame),f=frame-lo;
+    for(let i=0;i<points.length;i++){
+      const a=frames[lo*points.length+i],b=frames[hi*points.length+i];
+      points[i]=spec.origin[i%3]+(a+(b-a)*f)/1000;
+    }
+    geo.attributes.position.needsUpdate=true;
+    geo.computeVertexNormals();geo.computeBoundingSphere();
+  }
+  const part=attach(name,group,geo,"#00ab93",false,true);allParts.push(part);return update;
+}
+const updateCam=band("cam","Cam elastic","fixed"),updateHandle=band("handle","Handle elastic","rotor");
+const updateTest=band("test","Test elastic","test");
+// The bench guide takes its own frames with separate test pieces. Keep
+// these interactive paddles outside the desk assembly and its print views.
+const isTest=group=>["test","paddle","lid"].includes(group);
+const parts=allParts.filter(p=>!isTest(p.group));
+const state={zoom:1},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const controls={cover:["Cover",135],cam:["Cam",40],handle:["Handle",120],spread:["Separation",100],test:["Paddle B",120]};
+const buttons=Array.from(document.querySelectorAll("[data-view]"));
+for(const [key,[label,max]] of Object.entries(controls)){
+  const block=document.createElement("div");block.id=key+"Block";
+  block.innerHTML='<div class="row"><label for="'+key+'">'+label+'</label><output for="'+key+'" id="'+key+'Value"></output></div><input id="'+key+'" type="range" min="0" max="'+max+'" step="any">';
+  $("sliders").append(block);
+  $(key).oninput=()=>{pause();state[key]=Number($(key).value);draw()};
+}
+function limit(){
+  const k=state.handle*4,i=Math.floor(k),a=data.limits[i];
+  return a+(data.limits[Math.ceil(k)]-a)*(k-i);
+}
+function sync(){
+  const maximum=limit();
+  state.cam=Math.min(maximum,state.cam);
+  for(const [key,[,max]] of Object.entries(controls)){
+    $(key).value=state[key];
+    $(key).style.setProperty("--v",100*state[key]/max+"%");
+    $(key+"Value").textContent=Math.round(state[key])+(key==="spread"?"%":"°");
+    $(key+"Block").hidden=state.view==="explode"?key!=="spread":
+      ["handle","cam","test"].includes(state.view)?key!==state.view:key==="spread"||key==="test";
+  }
+  $("cam").style.setProperty("--end",100*maximum/40+"%");
+  const elastic=["handle","cam","test"].includes(state.view);
+  $("strain").hidden=!elastic;
+  if(elastic){
+    const pos=state[state.view],lo=Math.floor(pos),pct=data[state.view].strain;
+    const value=pct[lo]+(pos-lo)*(pct[Math.ceil(pos)]-pct[lo]);
+    $("stretch").textContent=value.toFixed(1)+"%";
+  }
+}
+const shift={
+  "01":0,"02":-62,"03":-78,"04":-40,"05":18,"06":40,"07":61,"08":115,"09":132,"11":-47,"12":25,
+  "Cam elastic":-23,"Handle elastic":-19,"Cam screw":93,"Cam nut":-71,
+  "Cover screw":165,"Cover nut":-18,"Handle screw":-115,"Handle nut":57
+};
+function transform(obj,pivot,angle){
+  const c=Math.cos(rad*angle),s=Math.sin(rad*angle);
+  const x=obj.position.x-pivot[0],y=obj.position.y-pivot[1];
+  obj.position.x=pivot[0]+c*x-s*y;obj.position.y=pivot[1]+s*x+c*y;obj.rotation.z+=rad*angle;
+}
+function pose(){
+  if(state.view==="test")updateTest(state.test);
+  else{updateCam(state.cam);updateHandle(state.handle)}
+  for(const {obj,key,group} of allParts){
+    const fixture=isTest(group);
+    if(fixture){
+      if(state.view==="test"&&!obj.parent)world.add(obj);
+      if(state.view!=="test"&&obj.parent)world.remove(obj);
+    }
+    obj.visible=state.view==="test"?fixture&&(group!=="lid"||state.lid):fixture?false:
+      state.view==="handle"?["02","03","04"].includes(key)||obj.name==="Handle elastic":
+      state.view==="cam"?["01","05","06","07"].includes(key)||obj.name==="Cam elastic":true;
+    if(!obj.visible)continue;
+    obj.position.set(0,0,state.spread*(shift[obj.name]??shift[key]??0)/100);obj.rotation.z=0;
+    if(group==="paddle")transform(obj,data.test.origin,state.test);
+    if(group==="handle")transform(obj,data.handle.origin,state.handle);
+    if(group==="handle"||group==="rotor")transform(obj,data.cam.origin,-state.cam);
+    if(group==="cover")transform(obj,data.cover,-state.cover);
+  }
+}
+// Project both labels from vertices on the outer edges of the CAD lips. Hide them when
+// the user rotates the model away from the exposed face or zooms past it.
+function annotate(x,y,r,mobile){
+  const spec=data[state.view],cam=state.view==="cam",test=state.view==="test";
+  const center=spec.origin,pose=state[state.view]*(cam?-1:1)*rad;
+  const a=Math.cos(pose),b=Math.sin(pose);
+  const attributes=(elem,values)=>{for(const key in values)elem.setAttribute(key,values[key])};
+  $("rim").style.display=test?"none":"";
+  attributes($("rim"),{cx:x,cy:y,r:r+3});
+  for(const key of ["fixed","moving"]){
+    const group=$(key),moving=key==="moving";
+    const dx=spec[key][0]-center[0],dy=spec[key][1]-center[1];
+    const point=new T.Vector3(center[0]+(moving?a*dx-b*dy:dx),center[1]+(moving?b*dx+a*dy:dy),spec[key][2]);
+    point.applyMatrix4(world.matrixWorld).project(camera);
+    const px=(point.x+1)*canvas.clientWidth/2,py=(1-point.y)*canvas.clientHeight/2;
+    const visible=Math.cos(state.yaw*rad)*Math.cos(state.pitch*rad)*(cam?-1:1)>.34;
+    group.style.display=visible&&(test||Math.hypot(px-x,py-y)<r*.91)&&px>0&&px<canvas.clientWidth&&py>0&&py<canvas.clientHeight?"":"none";
+    const width=(moving?88:76)*(mobile ? .86 : 1);
+    const lx=clamp(x+r*(cam||!moving?-.84:.84),width/2+7,canvas.clientWidth-width/2-7);
+    const ly=clamp(y+r*(cam&&!moving?-.54:.58),20,canvas.clientHeight-62);
+    attributes(group.querySelector("line"),{x1:px,y1:py,x2:lx,y2:ly});
+    attributes(group.querySelector("circle"),{cx:px,cy:py});
+    attributes(group.querySelector("rect"),{x:lx-width/2,y:ly-13,width});
+    attributes(group.querySelector("text"),{x:lx,y:ly+4});
+  }
+}
+function frame(){
+  const w=canvas.clientWidth,h=canvas.clientHeight,mobile=window.innerWidth<=800;
+  const detail=state.view==="cam"||state.view==="handle";
+  const extent=new T.Box3(),point=new T.Vector3();
+  world.rotation.set(state.pitch*rad,state.yaw*rad,0,"XYZ");
+  world.updateMatrixWorld(true);
+  if(detail){
+    const center=point.fromArray(data[state.view].origin).applyMatrix4(world.matrixWorld);
+    extent.setFromCenterAndSize(center,new T.Vector3(39,39,39));
+  }else{
+    for(const {obj,hull} of allParts){
+      if(!obj.visible||!hull)continue;
+      for(let i=0;i<hull.length;i+=3)extent.expandByPoint(point.fromArray(hull,i).applyMatrix4(obj.matrixWorld));
+    }
+  }
+  const center=extent.getCenter(new T.Vector3()),size=extent.getSize(new T.Vector3());
+  // Keep the part clear of the heading and navigation on narrow windows.
+  const title=$("intro").getBoundingClientRect(),footer=document.querySelector(".bottom").getBoundingClientRect();
+  const offset=canvas.getBoundingClientRect(),bottom=offset.bottom-footer.top+14;
+  const indent=mobile?0:Math.max(0,Math.min(w*.19,title.right-offset.left-35));
+  const full=mobile||w<710||state.view==="explode"||(!detail&&w<885);
+  const top=full?title.bottom-offset.top+16:Math.max(38,h*.074);
+  const pad=mobile?17:30,availW=w-2*pad-(full?0:indent),availH=h-top-bottom;
+  const radius=Math.min(availW,availH)*.477;
+  const pitch=(detail?16.8/radius:Math.max(size.x/availW,size.y/availH))/state.zoom;
+  const cx=center.x-(full?0:indent)*pitch/2,cy=center.y+(top-bottom)*pitch/2;
+  camera.left=cx-w*pitch/2;camera.right=cx+w*pitch/2;
+  camera.bottom=cy-h*pitch/2;camera.top=cy+h*pitch/2;
+  camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  const mx=w/2+(full?0:indent)/2,my=h/2+(top-bottom)/2;
+  $("stage").classList.toggle("enlarged",!detail&&(state.zoom>1.04||(!full&&size.x/size.y>1.13)));
+  canvas.style.clipPath=detail?"circle("+radius+"px at "+mx+"px "+my+"px)":"none";
+  const openTest=state.view==="test"&&!state.lid;
+  $("marks").toggleAttribute("hidden",!detail&&!openTest);
+  if(detail)annotate(mx,my,radius,mobile);
+  if(openTest){
+    const pivot=point.fromArray(data.test.origin).applyMatrix4(world.matrixWorld).project(camera);
+    annotate((pivot.x+1)*w/2,(1-pivot.y)*h/2,Math.min(radius,23/pitch),mobile);
+  }
+  // Center the shadow projection on the active assembly or elastic detail.
+  const r=detail?37:Math.max(82,size.x*.65,size.z*.65);
+  sun.position.copy(center).add(new T.Vector3(-200,245,430));sun.target.position.copy(center);
+  Object.assign(sun.shadow.camera,{left:-r,right:r,bottom:-r,top:r,near:150,far:900});
+  sun.shadow.camera.updateProjectionMatrix();
+}
+function draw(){
+  sync();pose();frame();
+  if(depth){
+    const mm=(camera.right-camera.left)/canvas.width;
+    depthScale.value.set(1/canvas.width,1/canvas.height,mm,2.6);
+    renderer.setRenderTarget(depth);scene.overrideMaterial=depthMaterial;
+    renderer.shadowMap.enabled=false;
+    renderer.render(scene,camera);
+    renderer.shadowMap.enabled=true;
+    scene.overrideMaterial=null;renderer.setRenderTarget(null);
+  }
+  renderer.render(scene,camera);
+}
+function resize(){
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+  if(depth)depth.setSize(canvas.width,canvas.height);
+  draw();
+}
+let playing=false,start=0,clock=0;
+function pause(){
+  playing=false;clock=0;
+  $("play").setAttribute("aria-pressed","false");$("play").querySelector("span").textContent="Play motion";
+}
+function choose(name){
+  pause();
+  const [label,summary,yaw,pitch,cover,cam,handle,spread]=views[name];
+  Object.assign(state,{view:name,yaw,pitch,cover,cam,handle,spread,zoom:1,test:0,lid:false});
+  const i=buttons.findIndex(b=>b.dataset.view===name);
+  for(const b of buttons)b.setAttribute("aria-pressed",String(b===buttons[i]));
+  $("index").textContent="0"+(i+1)+" / 06  ·  "+label;
+  $("title").textContent=buttons[i].textContent.trim();
+  $("summary").textContent=summary;
+  $("legend").hidden=!["cam","handle","test"].includes(name);
+  $("lid").hidden=name!=="test";
+  $("lid").setAttribute("aria-pressed","false");
+  $("picked").hidden=true;
+  draw();
+}
+function tick(now){
+  if(!playing)return;
+  const unit=state.view==="assembled"||state.view==="open",duration=unit?10200:4900;
+  clock=clamp((now-start)/duration,0,1);
+  const ease=(a,b)=>.5-.5*Math.cos(Math.PI*clamp((clock-a)/(b-a),0,1));
+  if(unit){
+    if(state.view==="assembled")state.cover=110*(ease(0,.17)-ease(.84,1));
+    state.handle=120*(ease(.34,.6)-ease(.68,.84));
+    state.cam=40*(ease(.17,.34)-ease(.59,.69));
+  }else{
+    const f=ease(0,.43)-ease(.54,.97);
+    if(state.view==="cam")state.cam=40*f;
+    if(state.view==="handle"||state.view==="test")state[state.view]=120*f;
+    if(state.view==="explode")state.spread=100*(1-f);
+  }
+  draw();
+  if(clock<1)requestAnimationFrame(tick);else pause();
+}
+$("lid").onclick=()=>{
+  state.lid=!state.lid;
+  $("lid").setAttribute("aria-pressed",String(state.lid));
+  $("legend").hidden=state.lid;
+  $("picked").hidden=true;
+  $("summary").textContent=state.lid?"Lid D keeps the nut clear of the loop. The screw enters through sleeve A.":views.test[1];
+  draw();
+};
+$("play").onclick=()=>{
+  if(playing){playing=false;$("play").setAttribute("aria-pressed","false");$("play").querySelector("span").textContent="Resume motion";return}
+  playing=true;
+  start=performance.now()-clock*(state.view==="assembled"||state.view==="open"?10200:4900);
+  $("play").setAttribute("aria-pressed","true");$("play").querySelector("span").textContent="Pause motion";
+  requestAnimationFrame(tick);
+};
+for(const b of buttons)b.onclick=()=>{
+  if(location.hash==="#"+b.dataset.view)choose(b.dataset.view);
+  else location.hash=b.dataset.view;
+};
+function route(){
+  const key=location.hash.slice(1);
+  choose(Object.hasOwn(views,key)?key:"assembled");
+}
+window.addEventListener("hashchange",route);
+$("reset").onclick=()=>choose(state.view);
+function zoom(scale){state.zoom=clamp(state.zoom*scale,.46,4.4);draw()}
+$("plus").onclick=()=>zoom(1.2);$("minus").onclick=()=>zoom(1/1.2);
+canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.deltaMode ? .05 : .0013)))},{passive:false});
+const pointers=new Map(),ray=new T.Raycaster();
+let travel=0;
+const distance=()=>{
+  const [a,b]=pointers.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
+};
+function orbit(dx,dy){
+  state.yaw+=dx;state.pitch=clamp(state.pitch+dy,-89,89);draw();
+}
+canvas.onpointerdown=e=>{
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});travel=pointers.size>1?10:0;
+};
+canvas.onpointermove=e=>{
+  const prev=pointers.get(e.pointerId);if(!prev)return;
+  const dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+  const before=pointers.size===2?distance():1;
+  travel+=Math.hypot(dx,dy);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2)zoom(distance()/before);
+  else if(travel>3)orbit(dx*.42,dy*.42);
+};
+canvas.onpointerup=e=>{
+  pointers.delete(e.pointerId);
+  if(travel>3||pointers.size)return;
+  const box=canvas.getBoundingClientRect();
+  ray.setFromCamera(new T.Vector2((e.clientX-box.left)/box.width*2-1,1-(e.clientY-box.top)/box.height*2),camera);
+  const hit=ray.intersectObjects(world.children.filter(p=>p.visible),false)[0];
+  $("picked").hidden=!hit;
+  if(hit)$("picked").textContent=hit.object.name;
+};
+canvas.onlostpointercapture=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
+canvas.onkeydown=e=>{
+  const action={ArrowLeft:()=>orbit(-10,0),ArrowRight:()=>orbit(10,0),ArrowUp:()=>orbit(0,-10),ArrowDown:()=>orbit(0,10),Home:()=>choose(state.view),"+":()=>zoom(1.2),"-":()=>zoom(1/1.2)}[e.key];
+  if(action){e.preventDefault();action()}
+};
+route();resize();
+new ResizeObserver(resize).observe($("stage"));
+</script>
+</body>
+</html>

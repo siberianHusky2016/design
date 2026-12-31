@@ -134,9 +134,12 @@ def records():
     ]
 
 
-def check():
+def check(kit=None, hardware=None, *, unfold=m.UNFOLD, cam_limit=m.cam_limit):
     """Check both plates, the entire example clip and cover retention."""
-    chassis, _, _, _, _, _, _, cover, _ = m.kit()
+    if kit is None:
+        kit = m.kit()
+    chassis, cover = kit[0], kit[7]
+    assembly = [*kit, *(m.hardware() if hardware is None else hardware)]
     gauge = m.cylinder(m.E, 12.0, -3, 47)
     gap = min(gauge.min_gap(p.body, 3) for p in [chassis, cover])
     assert gap > 0.80
@@ -147,20 +150,20 @@ def check():
     path = np.c_[20 * np.sin(theta), 20 * (1 - np.cos(theta)) - 2.75]
     hook = tube(path, np.full(len(theta), BAR / 2))
     hook = hook.translate(-ORIGIN).rotate((0, 0, 69)).translate(ORIGIN)
-    bend_gap = min(hook.min_gap(p.body, 3) for p in [*m.kit(), *m.hardware()])
+    bend_gap = min(hook.min_gap(p.body, 3) for p in assembly)
     assert bend_gap > 0.6, bend_gap
     clip_clearance = 10.0
     for element in parts():
         mesh_of(element.body)
-        for part in [*m.kit(), *m.hardware()]:
+        for part in assembly:
             clip_clearance = min(clip_clearance, element.body.min_gap(part.body, 10))
     assert clip_clearance > 0.6, clip_clearance
     # Exercise the lever in both frames while the example clip stays fixed.
     # Other moving components travel with the cam around the main axle.
-    handle = m.kit()[1].body
-    for h in np.linspace(0, m.UNFOLD, 30):
+    handle = kit[1].body
+    for h in np.linspace(0, unfold, 30):
         arm = handle.translate((*-m.H, 0)).rotate((0, 0, h)).translate((*m.H, 0))
-        for a in (0, m.cam_limit(h) / 2, m.cam_limit(h)):
+        for a in (0, cam_limit(h) / 2, cam_limit(h)):
             placed = arm.translate((*-m.C, 0)).rotate((0, 0, -a)).translate((*m.C, 0))
             for element in parts():
                 assert (placed ^ element.body).volume() < 1e-5

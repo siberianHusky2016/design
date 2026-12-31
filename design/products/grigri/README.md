@@ -1,5 +1,7 @@
 # GRIGRI · Reference, desk model and keychain · V3
 
+**For the current orange desk model, use [V4.1](v4/).** It uses two elastic returns and three #6-32 × 1 in screws. [Print kit](../../../releases/grigri/v4/) · [Assembly guide](../../../releases/grigri/v4/Bench.pdf)
+
 [Compare in 3D](../../../releases/grigri/v3/grigri.html#compare) · [Reference GLB](../../../releases/grigri/v3/Reference.glb) · [Clip check](../../../releases/grigri/v3/grigri.html#clipped) · [Assembly guide](../../../releases/grigri/v3/bench.pdf) · [Print files](../../../releases/grigri/v3/)
 
 **Never use either print for climbing, belaying, rappelling or load support.** The display clip holds the cover shut. A solid web blocks the rope path.

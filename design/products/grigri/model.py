@@ -439,11 +439,11 @@ def cam_letters():
     return Part("06 PRETZL", slab(pretzl(), 24.8, 25.4), CAM_INK, "rotor", 24)
 
 
-def cam():
+def cam(plan=CAM):
     from .markings import pretzl
 
     # Face down on the bed, with the stops, ring peg and handle axle upward.
-    body = slab(CAM, 17.4, 25.4, 1.0, 1.5)
+    body = slab(plan, 17.4, 25.4, 1.0, 1.5)
     body -= cylinder(C, 9.7, 17, 26)
     body += cylinder(C + band.peg(1, 0), 2.2, 16.0, 17.6)
     body += cylinder(xy(C, PIN_RADIUS, PIN_ANGLE), PIN_D, 13.0, 17.6)
@@ -452,7 +452,7 @@ def cam():
     body -= cylinder(H, 3.55, 9.0, 26.0)
     body -= hexagon(5.95, 3.0, 22.8).translate((*H, 0))
     body -= slab(pretzl(), 24.8, 25.6)
-    outline_groove = CAM.buffer(-2.7) - CAM.buffer(-3.8)
+    outline_groove = plan.buffer(-2.7) - plan.buffer(-3.8)
     body -= slab(outline_groove, 24.8, 26)
     body -= slab(LineString([(7.1, 23), (8.1, 18.8), (14, 17)]).buffer(1.3), 24.5, 26)
     return body
@@ -533,11 +533,11 @@ def guide_pin():
     return Part("10 O-ring fitting pin - remove after assembly", pin, BLUE)
 
 
-def hardware():
+def hardware(*, rear_housing=False):
     """M3 button head screws and plain nuts. Threads shown at major diameter."""
     for name, p, seat, length, sign, nut_z, lift in [
         ("Cover", P, 35.2, 25, 1, 12.0, 86),
-        ("Cam", C, 27.0, 16, 1, 12.0, 47),
+        ("Cam", C, 27.0, 25 if rear_housing else 16, 1, 3.0 if rear_housing else 12.0, 47),
         ("Handle", H, 1.8, 25, -1, 22.8, -84),
     ]:
         head = turn(
@@ -565,7 +565,7 @@ def hardware():
             nut.translate((*p, 0)),
             STEEL,
             group,
-            lift=38 if name == "Handle" else -12,
+            lift=38 if name == "Handle" else (-46 if rear_housing and name == "Cam" else -12),
         )
 
 

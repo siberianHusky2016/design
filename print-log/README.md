@@ -12,6 +12,7 @@ Times and weights come from the slicer unless the entry records an actual result
 
 | Date | Print | Outcome | Main finding |
 |---|---|---|---|
+| 31 Dec | [PRETZL GRIGRI desk model, Contour Face-Up](2026-12-31-grigri-pretzl/README.md) | Assembly failed | The orange cover and white cam looked good. Support removal damaged the black posts. The orange fitting pin broke under tension. [V4.1 update](../design/products/grigri/v4/README.md) |
 | 30 Dec | [BlockDiamond B4 Blue .3, Study 11](2026-12-30-blockdiamond-b4-blue-03/README.md) | Assembly stopped | The cover tangled, the stem tip needed sanding and the guide rocked. [Study 12 plan](../design/products/blockdiamond/compact/revision/README.md) |
 | 28 Dec | [Toytem Blue 1.25, 44.5° spring pair](2026-12-28-toytem-blue-1.25/README.md#spring-print-result) | Finished | The A1 completed all 27 layers. Both springs were visible on the bed. Fit and return remain untested. |
 | 28 Dec | [Toytem Blue 1.25, print and assembly](2026-12-28-toytem-blue-1.25/README.md) | Partial return | The trigger works. Blue needs more return near the open stop. The frame left a stubborn fringe. |
@@ -40,6 +41,7 @@ Times and weights come from the slicer unless the entry records an actual result
 
 | Print | What is still missing |
 |---|---|
+| [PRETZL GRIGRI](2026-12-31-grigri-pretzl/README.md#print-history) | Outcome of the four-part recovery print and whether the separate posts-up plate ran |
 | [B4 Blue .3](2026-12-30-blockdiamond-b4-blue-03/README.md#spiral-cover-retry) | Final condition of the cover printed alone and whether the two rails trimmed cleanly |
 | [Red #1](2026-12-26-mildcountry-v2.5-red-1/README.md#what-to-check) | Hook engagement, ring and finger clearance, lobe play and return after 100 pulls and overnight rest |
 | [Cam D](2026-12-25-cam-d-orange-white/README.md) | A comparison of the 0.64 mm letters on both faces, on either the orange clip or the [red retry](2026-12-26-toytem-v4.1-red-springs/README.md) |

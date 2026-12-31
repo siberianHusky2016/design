@@ -57,8 +57,10 @@ def pin_path():
     )
 
 
-def stroke():
-    items = [*m.kit(), *m.hardware()]
+def stroke(kit=None, hardware=None):
+    if kit is None:
+        kit = m.kit()
+    items = [*kit, *(m.hardware() if hardware is None else hardware)]
     bounds = np.array([mesh_of(p.body).bounds for p in items])
     np.testing.assert_allclose(
         bounds[:, 1].max(axis=0) - bounds[:, 0].min(axis=0), [60, 103, 44], atol=0.01
@@ -67,7 +69,7 @@ def stroke():
         clear(p.body, q.body, (p.name, q.name))
     fixed = [p for p in items if p.group == "fixed"]
     carried = [p for p in items if p.group == "rotor"]
-    chassis, grip, _, carrier, _, cam, _, cover, _ = m.kit()
+    chassis, grip, _, carrier, _, cam, _, cover, _ = kit[:9]
     # Cover motion is independent of the cam and grip throughout their strokes.
     assert cover.body.bounding_box()[2] > max(
         p.body.bounding_box()[5]
@@ -125,7 +127,7 @@ def stroke():
     print("All six end stops, shoulder contact and fitting pin passed.")
 
 
-def cam_text():
+def cam_text(kit=None, window=m.KIDNEY, letters=None):
     """The oval and all six glyphs clear the window at the cam rest stop."""
     from .markings import pretzl, pretzl_word
 
@@ -140,25 +142,28 @@ def cam_text():
     art = pretzl()
     assert art.geom_type == "Polygon" and len(art.interiors) == 7
     assert min(shapely.Polygon(h).area for h in art.interiors) > 0.49
-    margin = m.KIDNEY.boundary.distance(art)
-    assert m.KIDNEY.contains(art) and margin > 0.55 and art.distance(m.LIP) > 0.45
-    cam = m.kit()[5].body
-    fill = m.cam_letters().body
+    margin = window.boundary.distance(art)
+    assert window.contains(art) and margin > 0.55
+    if kit is None:
+        kit = m.kit()
+    cam, cover = kit[5].body, kit[7].body
+    fill = (m.cam_letters() if letters is None else letters).body
     assert len(fill.decompose()) == 1
     assert np.isclose(fill.volume(), art.area * 0.60, rtol=0.001)
     clear(cam, fill, "cam recesses")
     fused = mesh_of(cam + fill)
     np.testing.assert_allclose(fused.bounds, mesh_of(cam).bounds, atol=1e-5)
-    # Confirm that the bed-facing text has no overlap with the cover lip,
-    # including at the opening's edge in the default desk camera view.
-    for z in (29.2, 32.8):
-        dz = z - 25.4
-        offset = shapely.affinity.translate(
-            art,
-            dz * np.tan(np.deg2rad(5)),
-            -dz * np.tan(np.deg2rad(3)) / np.cos(np.deg2rad(5)),
-        )
-        assert m.KIDNEY.contains(offset) and m.KIDNEY.boundary.distance(offset) > 0.40
+    # Project the actual inlay past the entire cover, including the rolled
+    # rim. Check the front elevation and the default angled desk view.
+    front = fill.bounding_box()[5]
+    sight = m.slab(art, front, 45)
+    assert cover.min_gap(sight, 1) > 0.45
+    dx = np.tan(np.deg2rad(5))
+    dy = -np.tan(np.deg2rad(3)) / np.cos(np.deg2rad(5))
+    angled = sight.transform(
+        [[1, 0, dx, -front * dx], [0, 1, dy, -front * dy], [0, 0, 1, 0]]
+    )
+    assert cover.min_gap(angled, 1) > 0.40
     print(f"PRETZL on part 06, {margin:.2f} mm minimum front-view margin.")
 
 
