@@ -4,6 +4,7 @@ Read this before starting a design or preparing a plate. Each lesson links to th
 
 ## Design
 
+- **Check a pinned guide for rocking.** The [B4 Blue .3 guide](2026-12-30-blockdiamond-b4-blue-03/README.md#head-and-guide) felt loose even with the pin installed. Pin travel alone cannot predict how much the plate will move.
 - **Do not use thin printed snaps in the stem.** They broke twice, first [a leg](2026-12-24-mildcountry-v2.1-blue-3-first-stem/README.md), then [the socket](2026-12-25-mildcountry-v2.1-blue-3-complete/README.md). A solid key with a 2 in screw [worked the first time](2026-12-25-mildcountry-v2.2-gold-2/README.md).
 - **Check axle fit and end plate seating separately.** On [Red #1](2026-12-26-mildcountry-v2.5-red-1/README.md), the axles fit smoothly but one plate tilted. Compare all four projections on the bare bridge. Check both hooks at each tip after assembly.
 - **If a part must touch, design it to touch.** Eight support pads passed every CAD check and [never reached the lobes](2026-12-25-mildcountry-v2.2-gold-2/README.md).
@@ -17,6 +18,7 @@ Read this before starting a design or preparing a plate. Each lesson links to th
 
 ## Slicing and printing
 
+- **Count separate first-layer strips on a spiral.** The [B4 Blue .3 cover](2026-12-30-blockdiamond-b4-blue-03/README.md#spiral-cover-retry) tangled with nine narrow strips on the bed. Two trim rails joined them into one base for the retry. Final adhesion and cleanup remain open.
 - **Check the brim in the sliced axle paths.** After two reported failures, the [axle B reprint](2026-12-27-toytem-v5.3-orange/README.md#print-history) used a 3 mm brim and wider tip supports. V2.7 applies those settings to both MildCountry axles. Check adhesion on the first print.
 - **Check the second layer above each brim.** The wider [Blue frame](2026-12-28-toytem-blue-1.25/README.md#trigger-and-frame) overlaps the brim despite a clear first layer.
 - **Check the brim on each group.** The [small white parts](2026-12-24-mildcountry-v2.1-blue-3-first-stem/README.md) inherited a 6 mm brim from the upright stem. The fringe was hard to remove.
@@ -39,6 +41,7 @@ Check these on the next print.
 
 | Model | Question | From |
 |---|---|---|
+| BlockDiamond | Does the stem seat without sanding? Do both cover ends stay attached, and do the wider lobes move independently after wiring? | [B4 Blue .3](2026-12-30-blockdiamond-b4-blue-03/README.md#findings-and-plan) |
 | MildCountry | Do the lobes lean without the pads? Do all four rings stay in their grooves after 100 pulls and overnight rest? | [Red #1](2026-12-26-mildcountry-v2.5-red-1/README.md#what-to-check) |
 | MildCountry | Do both collars seat by hand without sanding? Do the end plates sit square with all eight hooks open? | [Axle checks](2026-12-26-mildcountry-v2.5-red-1/V2.6-PLAN.md#2-find-the-cause-of-the-tilt) |
 | MildCountry | Do both trigger faces feel curved? Do both fingers clear the wire tails through the full pull? | [Trigger trial](2026-12-26-mildcountry-v2.5-red-1/V2.6-PLAN.md#1-curve-both-trigger-faces) |

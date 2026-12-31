@@ -2,7 +2,7 @@
 
 **[Lessons from the prints](LESSONS.md)** · [Open questions](#missing-feedback) · [Add a print](#add-a-print)
 
-Each entry keeps the original feedback, photos and results. Plate links open the exact files in Git history.
+Each entry keeps the original feedback, photos and results. Plate links point to Git history when available. Entries label local project files separately.
 The cams and clips are tabletop toys. Never use them for climbing.
 
 ## Prints
@@ -12,6 +12,7 @@ Times and weights come from the slicer unless the entry records an actual result
 
 | Date | Print | Outcome | Main finding |
 |---|---|---|---|
+| 30 Dec | [BlockDiamond B4 Blue .3, Study 11](2026-12-30-blockdiamond-b4-blue-03/README.md) | Assembly stopped | The cover tangled, the stem tip needed sanding and the guide rocked. [Study 12 plan](../design/products/blockdiamond/compact/revision/README.md) |
 | 28 Dec | [Toytem Blue 1.25, 44.5° spring pair](2026-12-28-toytem-blue-1.25/README.md#spring-print-result) | Finished | The A1 completed all 27 layers. Both springs were visible on the bed. Fit and return remain untested. |
 | 28 Dec | [Toytem Blue 1.25, print and assembly](2026-12-28-toytem-blue-1.25/README.md) | Partial return | The trigger works. Blue needs more return near the open stop. The frame left a stubborn fringe. |
 | 27 Dec | [Toytem V5.3 Orange, print and assembly](2026-12-27-toytem-v5.3-orange/README.md) | Works with damage | Smooth spring and axle fit. One internal trigger tab broke. [Blue 1.25 plan](2026-12-27-toytem-v5.3-orange/BLUE-PLAN.md) |
@@ -39,6 +40,7 @@ Times and weights come from the slicer unless the entry records an actual result
 
 | Print | What is still missing |
 |---|---|
+| [B4 Blue .3](2026-12-30-blockdiamond-b4-blue-03/README.md#spiral-cover-retry) | Final condition of the cover printed alone and whether the two rails trimmed cleanly |
 | [Red #1](2026-12-26-mildcountry-v2.5-red-1/README.md#what-to-check) | Hook engagement, ring and finger clearance, lobe play and return after 100 pulls and overnight rest |
 | [Cam D](2026-12-25-cam-d-orange-white/README.md) | A comparison of the 0.64 mm letters on both faces, on either the orange clip or the [red retry](2026-12-26-toytem-v4.1-red-springs/README.md) |
 | [Alpine #1](2026-12-21-mildcountry-alpine-1/README.md) and [first red clip](2026-12-21-cam-d-first-red/README.md) | Exact original plates and any test of the revised links or lettering sample |

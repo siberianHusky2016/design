@@ -1,6 +1,8 @@
 # BlockDiamond B4 · Compact family
 
-**Current draft — [Study 11 · Red .1, Orange .2 and Blue .3](compact/).** The three heads open to 27, 31.5 and 36 mm. Two axle bar options fit 1½-inch or 2-inch #6-32 screws. Each size keeps the slim stem, expanding square spiral and four O-ring returns.
+**Blue .3 · [Study 12](compact/revision/)** uses wide lobes, two 2 in axle screws, a fixed guide and a slim glue-in loop. [Print report](../../../print-log/2026-12-30-blockdiamond-b4-blue-03/)
+
+**Three-size family · [Study 11 · Red .1, Orange .2 and Blue .3](compact/).** The three heads open to 27, 31.5 and 36 mm. Two axle bar options fit 1½-inch or 2-inch #6-32 screws. Each size keeps the slim stem, expanding square spiral and four O-ring returns.
 
 [Compare six heads at one scale](../../../build/blockdiamond/compact/art/ranges.png) · [3D viewer](../../../build/blockdiamond/compact/index.html) · [Bench guide](../../../build/blockdiamond/compact/bench.pdf) · [Complete A1 projects](../../../build/blockdiamond/compact/B4-family-A1.zip)
 
