@@ -118,13 +118,25 @@ def main(argv=None):
         sub = commands.add_parser(name)
         sub.add_argument(
             "product",
-            choices=("mildcountry", "toytem"),
+            choices=("mildcountry", "toytem", "blockdiamond"),
             **({"nargs": "?", "default": "mildcountry"} if name == "test" else {}),
         )
+        if name in ("build", "release"):
+            sub.add_argument(
+                "--slicer",
+                type=Path,
+                help="BlockDiamond only: offline Studio wrapper taking PROJECT and OUTPUT_DIR",
+            )
+            sub.add_argument(
+                "--spp",
+                type=int,
+                help="BlockDiamond only: Mitsuba samples per pixel for the guide illustrations",
+            )
         if name in ("build", "test"):
             selection = sub.add_mutually_exclusive_group()
             selection.add_argument(
-                "--size", help="MildCountry number or Toytem color / catalog size"
+                "--size",
+                help="MildCountry number or Toytem / BlockDiamond color or size",
             )
             selection.add_argument(
                 "--all", action="store_true", help="All three sizes (default)"
@@ -167,6 +179,15 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not __debug__:
         parser.error("CAD validation requires assertions. Run Python without -O.")
+    if args.product == "blockdiamond":
+        from design.products.blockdiamond.compact.revision import cli as b4
+
+        return b4.run(args, parser)
+    if (
+        getattr(args, "slicer", None) is not None
+        or getattr(args, "spp", None) is not None
+    ):
+        parser.error("--slicer and --spp apply to BlockDiamond.")
     if args.product == "toytem":
         from design.products.toytem import cli
 

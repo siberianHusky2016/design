@@ -1,8 +1,10 @@
 # BlockDiamond B4 · Compact family
 
-**Blue .3 · [Study 12](compact/revision/)** uses wide lobes, two 2 in axle screws, a fixed guide and a slim glue-in loop. [Print report](../../../print-log/2026-12-30-blockdiamond-b4-blue-03/)
+**[Study 12 · Red .1, Orange .2 and Blue .3](compact/revision/)** shares ten of fourteen printed pieces. Only the four lobes change. Each size uses the same trigger travel, crimp marks, two 2 in axle screws and O-rings.
 
-**Three-size family · [Study 11 · Red .1, Orange .2 and Blue .3](compact/).** The three heads open to 27, 31.5 and 36 mm. Two axle bar options fit 1½-inch or 2-inch #6-32 screws. Each size keeps the slim stem, expanding square spiral and four O-ring returns.
+[Family viewer](../../../build/blockdiamond/study12-family/family.html) · [Shared and size-specific A1 projects](../../../build/blockdiamond/study12-family/B4-Study-12-Family.zip) · [Build and test](compact/revision/#rebuild) · [Blue print report](../../../print-log/2026-12-30-blockdiamond-b4-blue-03/)
+
+**[Study 11 archive](compact/)** has three earlier heads and the original hardware options.
 
 [Compare six heads at one scale](../../../build/blockdiamond/compact/art/ranges.png) · [3D viewer](../../../build/blockdiamond/compact/index.html) · [Bench guide](../../../build/blockdiamond/compact/bench.pdf) · [Complete A1 projects](../../../build/blockdiamond/compact/B4-family-A1.zip)
 

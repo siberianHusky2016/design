@@ -93,13 +93,13 @@ Choose a complete kit for [Red](releases/mildcountry/v2.7/1-red/), [Gold](releas
 
 ## Cam prototypes
 
-[BlockDiamond B4 · Study 11](design/products/blockdiamond/compact/) uses three compact heads on the same stem. Each size has a slim trigger, a square spiral and four O-rings.
+[BlockDiamond B4 · Study 12](design/products/blockdiamond/compact/revision/) shares ten printed pieces across Red .1, Orange .2 and Blue .3. Only the four lobes change. All three use the same wire marks and 11.94 mm trigger travel.
 
-[![CAD models of BlockDiamond B4 Red .1, Orange .2 and Blue .3, from top to bottom. The heads grow larger while the stems stay the same size.](assets/blockdiamond-b4.jpg)](design/products/blockdiamond/compact/)
+[![CAD models of BlockDiamond B4 Red .1, Orange .2 and Blue .3, from top to bottom. The heads grow larger while the stems stay the same size.](assets/blockdiamond-study12.png)](design/products/blockdiamond/compact/revision/)
 
 **How small are the heads?** The largest B4 opens to 36 mm. The smallest MildCountry opens to 52.1 mm.
 
-![At the same scale, the open lobes span 27 mm on Red .1, 31.5 mm on Orange .2, 36 mm on Blue .3 and 52.07 mm on MildCountry Red #1.](assets/b4-mildcountry-heads.png)
+![Earlier Study 11 comparison. The open lobes span 27 mm on Red .1, 31.5 mm on Orange .2, 36 mm on Blue .3 and 52.07 mm on MildCountry Red #1.](assets/b4-mildcountry-heads.png)
 
 The B4 A1 projects passed trial slicing. Physical fit and return are untested.
 

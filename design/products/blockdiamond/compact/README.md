@@ -2,7 +2,7 @@
 
 **Tabletop souvenirs only. Never use them for climbing, protection or load support.**
 
-For Blue .3, use the [Study 12 revision](revision/) after the [partial Study 11 assembly](../../../../print-log/2026-12-30-blockdiamond-b4-blue-03/). The new guide, loop, cover catches, head and wire marks form one matched kit. The instructions below describe Study 11.
+For Red .1, Orange .2 and Blue .3, use the [Study 12 family](revision/) after the [partial Blue assembly](../../../../print-log/2026-12-30-blockdiamond-b4-blue-03/). The new guide, loop, cover catches, head and wire marks form one matched kit. The instructions below describe Study 11.
 
 [Move all three designs](../../../../build/blockdiamond/compact/index.html) · [Watch the pull](../../../../build/blockdiamond/compact/motion.mp4) · [Six heads at one scale](../../../../build/blockdiamond/compact/art/ranges.png) · [A4 actual-size comparison](../../../../build/blockdiamond/compact/art/gauges.pdf)
 
