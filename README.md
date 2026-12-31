@@ -34,6 +34,7 @@ Each CAD render shows the revision in the photo. See [print files](#print-files)
 | Design | Print files | Source and instructions |
 | --- | --- | --- |
 | GRIGRI keychain V3 | A1 · [Three colors](releases/grigri/v3/Mini-A1.3mf) · [One color](releases/grigri/v3/Mini-single-A1.3mf) · [STL](releases/grigri/v3/Mini.stl) | [Render](releases/grigri/v3/mini.png) · [Source and instructions](design/products/grigri/) |
+| GRIGRI desk model V3 | [Full A1 kit](releases/grigri/v3/Desk-A1.3mf) · [V2 upgrade](releases/grigri/v3/Desk-V2-upgrade.zip) | [3D comparison](releases/grigri/v3/grigri.html#compare) · [Reference GLB](releases/grigri/v3/Reference.glb) · [Assembly guide](releases/grigri/v3/bench.pdf) |
 | Toytem V5.4.3 | [Blue 1.25, Red 1.50 and Orange 1.80](releases/toytem/v5.4.3/) | [Build, assembly and spring checks](design/products/toytem/README.md) |
 | MildCountry V2.7 | [Red #1, Gold #2 and Blue #3](releases/mildcountry/v2.7/) | [Build and fit checks](design/README.md) · [Bench guide](releases/mildcountry/v2.7/bench.pdf) |
 | [Alpine keychains](#alpine-keychains) | A1 plates · [Single](design/products/keychains/alpine/single/Alpine-single-A1.3mf) · [O-ring B](design/products/keychains/alpine/oring_b/Alpine-oring-B-A1.3mf) | Assembly guides · [Single](design/products/keychains/alpine/single/Alpine-single-assembly.pdf) · [O-ring B](design/products/keychains/alpine/oring_b/Alpine-oring-B-assembly.pdf) |

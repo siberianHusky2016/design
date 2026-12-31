@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>GRIGRI souvenirs · Bench guide</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font:10.4pt/1.38 Arial,sans-serif;color:#202e34;print-color-adjust:exact}
+article{width:210mm;height:296.8mm;padding:13mm 15mm 12mm;break-after:page}
+article:last-child{break-after:auto}
+header,footer{display:flex;justify-content:space-between;align-items:center}
+header{border-bottom:1.6pt solid #20333b;text-transform:uppercase;letter-spacing:1.55pt;font-size:8.4pt;font-weight:bold;padding-bottom:3mm}
+header span,em,.num{color:#007da6;font-style:normal;font-weight:bold}
+h1{font-size:25pt;letter-spacing:-1pt;line-height:1.07;margin:6mm 0 2mm}h2{font-size:14.5pt;letter-spacing:-.4pt;margin:0 0 1.6mm}
+p{margin:1.6mm 0 2.5mm}.warn{color:#94391b;font-weight:bold;margin-bottom:5mm}
+.inventory{display:grid;grid-template-columns:repeat(5,1fr);gap:3mm;margin:4mm 0 6mm}
+figure{margin:0;text-align:center;font-size:8.4pt;line-height:1.2;font-weight:bold;color:#32434a}
+figure img{display:block;border-radius:2mm;width:100%;background:#f2f4f3;margin:0 0 2mm}
+figure em{display:block;font:700 9pt/1.5 Arial}
+table{border-collapse:collapse;width:100%;font-size:10pt;margin:2mm 0 6mm}td{padding:1.9mm 0;border-bottom:1px solid #ccd3d5}
+td:first-child{width:13mm;color:#007da6;font-weight:bold}td:nth-child(2){width:76mm;font-weight:bold}
+aside,.step{display:grid;align-items:center;gap:6mm}
+aside{grid-template-columns:39mm auto;margin-top:6mm;padding:2mm 4mm;background:#f7f4ef;border-radius:2mm}aside img,.step img{width:100%}
+.step{grid-template-columns:45mm auto;margin:0;padding:3mm 0;border-top:1px solid #ccd3d5}
+.step p{margin:0 0 1.6mm}.step img{border-radius:2mm;background:#f1f4f4}
+.check{padding:4mm 5mm;background:#e9f3f6;border-radius:2mm}.check p{margin:0}
+footer{margin-top:5mm;border-top:1px solid #c6cecd;padding-top:3mm;color:#5b686f;font-size:8.8pt}
+article:nth-child(2) .step{grid-template-columns:39mm auto;padding:2.4mm 0} article:nth-child(3) .step{padding:2.2mm 0} article:nth-child(2) .step p{margin:0 0 1mm}.eyes{display:grid;grid-template-columns:64mm auto;gap:6mm;align-items:center;margin:5mm 0 7mm}
+.eyes img{width:100%;background:#f2f4f3;border-radius:2mm}.faces{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;margin:4mm 0}
+.faces img{height:58mm;object-fit:contain}.faces em{font-size:10pt}.eyes h2{margin-bottom:2mm}.eyes p{margin:0 0 2.5mm}
+</style></head><body>
+<article>
+<header><span>GRIGRI &nbsp; / &nbsp; Souvenirs</span>V3 &nbsp; · &nbsp; Print &nbsp; / &nbsp; 01</header>
+<h1>Print the desk model</h1>
+<p class="warn">Never use either model to belay, lower a person or support a load.</p>
+<p>Use <b>Desk-A1.3mf</b> with PETG, a 0.4 mm nozzle and 0.20 mm layers. Leave supports off. For the gray PRETZL inlay, replace part 06 with <b>06 Cam-PRETZL-A1.3mf</b>. Print it face down as saved. Part 10 is a temporary tool.</p>
+<div class="inventory">
+<figure><img src="@01@"><em>01</em>Chassis</figure>
+<figure><img src="@02@"><em>02</em>Handle</figure>
+<figure><img src="@03@"><em>03</em>Handle sleeve</figure>
+<figure><img src="@04@"><em>04</em>Hub plate</figure>
+<figure><img src="@05@"><em>05</em>Handle spring</figure>
+<figure><img src="@06@"><em>06</em>Cam</figure>
+<figure><img src="@07@"><em>07</em>Cam washer<br>1.4 mm</figure>
+<figure><img src="@08@"><em>08</em>Cover</figure>
+<figure><img src="@09@"><em>09</em>Cover washer<br>2.0 mm</figure>
+<figure><img src="@10@"><em>10</em>Fitting pin</figure>
+</div>
+<h2>Hardware for one desk model</h2>
+<table>
+<tr><td>2 ×</td><td>M3 × 25 mm button head screw</td><td>One each for the handle and cover</td></tr>
+<tr><td>1 ×</td><td>M3 × 16 mm button head screw</td><td>Cam pivot</td></tr>
+<tr><td>3 ×</td><td>M3 plain hex nut</td><td>5.5 mm across flats, 2.4 mm thick</td></tr>
+<tr><td>1 ×</td><td>11 × 1 mm rubber O-ring</td><td>11 mm inside diameter, 1 mm cord</td></tr>
+</table>
+<h2>Before assembly</h2>
+<p>Use a 2 mm hex key for the button heads. Check the pegs and the spring for rough edges. Remove loose strands from the slots and spring turns. Replace any cracked part.</p>
+<aside><img src="@mini@"><div><h2>Keychain &nbsp; <em>44.3 × 25.8 × 9.8 mm</em></h2>
+<p>Use <b>Mini-A1.3mf</b> for three colors. Keep all three volumes together. For one color, use <b>Mini-single-A1.3mf</b> or print <b>Mini.stl</b> with the flat back down.</p>
+<p>Fit a 20 mm split ring through the 6.6 mm hole. The model uses 1.25 mm wire. No glue or screws are necessary.</p></div></aside>
+<footer>Desk model &nbsp; · &nbsp; 103 × 60 × 44 mm closed<span>Part views use different scales.</span></footer>
+</article>
+<article>
+<header><span>GRIGRI &nbsp; / &nbsp; Souvenirs</span>V3 &nbsp; · &nbsp; Assembly &nbsp; / &nbsp; 02</header>
+<h1>Fit the two returns</h1>
+<p class="warn">Use hand pressure only. A forced key can split the printed spring.</p>
+<div class="step"><img src="@loop@"><div><h2><em>1</em> &nbsp; Set the O-ring on the chassis</h2>
+<p>Insert tool 10 from the back of 01 through the small hole beside the black peg. Hold the tool in place. Face the pegs toward you with the narrow end up.</p>
+<p>Place the O-ring around the center axle and the short black peg. Stretch it over the blue tool. Keep the loop inside the circular rim.</p></div></div>
+<div class="step"><img src="@hub@"><div><h2><em>2</em> &nbsp; Seat the cam and remove the tool</h2>
+<p>Point the long end of 06 down and left. Align its large stop pin with the curved slot. Lower 06 so its small peg pushes 10 out.</p>
+<p>Remove 10. Seat a nut behind the center axle. Fit washer 07 and the <b>16 mm</b> screw from the front. Check that the cam swings back after a small push.</p></div></div>
+<div class="step"><img src="@coil@"><div><h2><em>3</em> &nbsp; Put the spring in the handle</h2>
+<p>Insert sleeve 03 from the recessed side of 02. Place 02 on its back with its long end up. Slip 05 over the sleeve. Seat the outer tab in the handle pocket.</p>
+<p>Face the D-shaped pocket of 04 toward you. Align its flat edge toward the handle tip. Hold the long pin against the lower stop. Lower 04 evenly. Its tapered key turns the spring hub as it seats. If the hub lifts or the spring buckles, stop.</p></div></div>
+<div class="step"><img src="@rear@"><div><h2><em>4</em> &nbsp; Attach the handle to the cam</h2>
+<p>Hold the stack together. Fit the D-shaped pocket onto the back of 06. Seat a nut in the front of 06. Insert a <b>25 mm</b> screw from the back through 03.</p>
+<p>Tighten gently against the sleeve. Check that the folded handle follows the cam. If the grip binds, check the spring tab and the sleeve.</p></div></div>
+<div class="step"><img src="@open@"><div><h2><em>5</em> &nbsp; Fit the cover</h2>
+<p>Place 08 over the upper pivot. Fit the small stop pin into the curved slot under 08. Seat the last nut behind 01. Fit washer 09 and the other <b>25 mm</b> screw from the front.</p>
+<p>Check that the cover swings freely through 135°. Close it and align the two lower holes. See page 4 for the clip check.</p></div></div>
+<footer>Desk model &nbsp; · &nbsp; Nine parts plus one temporary tool<span>Use the motion checks on page 3.</span></footer>
+</article>
+<article>
+<header><span>GRIGRI &nbsp; / &nbsp; Souvenirs</span>V3 &nbsp; · &nbsp; Motion &nbsp; / &nbsp; 03</header>
+<h1>Where the handle takes over</h1>
+<p class="warn">Check the motion by hand on a table. Never attach a rope or apply a load.</p>
+<p>These rear views hide the grip. Orange shows the handle pin. Green shows the fixed shoulder. The blue spiral returns the handle. The O-ring under the cam returns the cam independently.</p>
+<div class="step"><img src="@free@"><div><h2><em>1</em> &nbsp; Free swing</h2>
+<p>Hold the model flat. Open the cover. Turn the cam clockwise as seen from the front. Hold it gently against its 40° stop. Use a fingertip to simulate resistance.</p>
+<p>Unfold the handle. Its pivot travels with the cam. At 100° of handle travel, the pin still clears the shoulder.</p></div></div>
+<div class="step"><img src="@contact@"><div><h2><em>2</em> &nbsp; First contact</h2>
+<p>With the cam at 40°, the pin touches the shoulder near 135° of handle travel. Ease your finger pressure as you pull the handle farther.</p>
+<p>The pin slides along the shoulder. The handle pushes the cam back toward rest. This view shows about 148° of handle travel.</p></div></div>
+<div class="step"><img src="@stop@"><div><h2><em>3</em> &nbsp; The handle reaches its stop</h2>
+<p>At 174°, the pin reaches the second wall on the silver hub plate. The cam is now about 14° from rest.</p>
+<p>The handle can no longer turn separately in that direction. Do not force the pin past the wall.</p></div></div>
+<div class="step"><img src="@direct@"><div><h2><em>4</em> &nbsp; Direct drive and return</h2>
+<p>Guide the extended handle and cam back together. The pin leaves the green shoulder. Release the handle and check the last 2 mm of return.</p>
+<p>If either part stalls, inspect the spring and O-ring separately. Check for a trapped turn or tight sleeve.</p></div></div>
+<div class="check"><h2>What the angles mean</h2><p>Handle angles are relative to the cam. Cam angles are relative to the chassis. These values describe this model. The model cannot reproduce braking forces or teach belay technique.</p></div>
+<footer>Offline viewer &nbsp; · &nbsp; Select Release, then Play motion.<span>Physical fit and return remain untested.</span></footer>
+</article>
+<article>
+<header><span>GRIGRI &nbsp; / &nbsp; Souvenirs</span>V3 &nbsp; · &nbsp; Clip and comparison &nbsp; / &nbsp; 04</header>
+<h1>Keep the cover closed</h1>
+<p class="warn">The clip retains the cover for display only. Never attach a rope or load this model.</p>
+<div class="eyes"><img src="@installed@"><div><h2>Check the fit</h2>
+<p><em>1</em> &nbsp; Close the cover. Look through the two lower holes. Their edges must line up.</p>
+<p><em>2</em> &nbsp; Slip an accessory carabiner through both plates. If the nose or gate binds, stop. Do not force the clip.</p>
+<p><em>3</em> &nbsp; Close the gate. Check that the cover stays shut and that the handle still moves. Remove the clip before you open the cover.</p>
+<p>The opening measures <b>17.7 × 15.3 mm</b>. With a centered 10 mm bar, the cover can turn about 2.4° before contact. Actual play depends on the clip.</p>
+<p>In the viewer, select <b>Desk model</b> and <b>Clip cover</b>. The example clip is a visual gauge. It is separate from the print files.</p></div></div>
+<h2>Compare the front plates</h2>
+<p>All three views below use the same height to show the markings. The keychain measures 43% of the desk model’s height.</p>
+<div class="faces">
+<figure><img src="@original@"><em>Photo-based reference</em>Curved metal plate</figure>
+<figure><img src="@desk@"><em>Desk model</em>Oval PRETZL mark</figure>
+<figure><img src="@small@"><em>Keychain</em>Two rows of lettering</figure>
+</div>
+<div class="check"><p>Select <b>Compare</b> in the viewer. Choose the desk model or keychain. Select <b>Wipe</b> and drag the divider to compare the face and outline. Rotate both views to inspect the folded lip and the attachment holes.</p></div>
+<footer>Reference.glb &nbsp; · &nbsp; Visual comparison only<span>Printed fit remains untested.</span></footer>
+</article></body></html>

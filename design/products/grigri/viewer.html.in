@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GRIGRI · Reference, desk model and keychain</title>
+<style>
+:root{--ink:#232925;--muted:#626a64;--rule:#d8dbd4;--paper:#fafaf7;--accent:#245848;--salmon:#da4b27}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{color:inherit;font:inherit;cursor:pointer}
+button{border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #6ba492;outline-offset:3px}
+button:disabled,input:disabled{opacity:.42;cursor:default}
+button:not(:disabled):hover{color:var(--accent)}
+svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+header,.brand,.warn,nav,.tools,.bar,.row,.caption,.tag,.mode{display:flex;align-items:center}
+header{min-height:76px;justify-content:space-between;padding:0 clamp(22px,3.5vw,72px);border-bottom:1px solid var(--rule);gap:12px}
+.brand{font-size:23px;font-weight:900;letter-spacing:-1.25px;gap:11px}
+.brand svg{width:36px;height:36px;color:var(--accent);stroke-width:2.5}
+.warn{color:#585f58;gap:8px;font-size:13px;font-weight:500}
+.warn svg{width:18px;color:#a14429}
+main{display:grid;grid-template-columns:1fr clamp(340px,30vw,425px);min-height:calc(100svh - 76px)}
+#stage{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 44% 37%,#fcfbf7 0,#f3f2eb 65%,#eeede6 100%)}
+#canvas{position:absolute;width:100%;height:100%;inset:0;display:block;touch-action:none;cursor:grab;filter:drop-shadow(3px 11px 9px #3f39331c) drop-shadow(2px 22px 23px #2f3a3220)}
+#canvas:active{cursor:grabbing}
+nav{padding:4px;gap:2px;background:#ecefe9;border-radius:10px}
+nav button{padding:9px 15px;color:#626962;border-radius:7px;font-size:14px;line-height:19px}
+nav button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #24382821,0 0 0 .5px #313d3210;color:#1d2a22}
+nav svg{width:18px;height:18px}
+.bar{position:absolute;bottom:clamp(18px,3.3vh,38px);left:clamp(18px,3vw,52px);right:clamp(18px,3vw,52px);justify-content:space-between;gap:8px;pointer-events:none}
+.tools{pointer-events:auto;border:1px solid #d9dcd4;border-radius:10px;background:#ffffffcc;box-shadow:0 2px 4px #43503b08}
+.tools button{width:39px;height:37px}
+.tools button:hover{background:#233b2c09;border-radius:9px}
+.tools button:nth-child(3){border-left:1px solid #d9dcd4}
+.caption{font-size:13px;gap:8px;color:var(--muted)}
+.tag{position:absolute;top:22px;left:50%;transform:translateX(-50%);border-radius:8px;gap:7px;background:#fffdf9e8;padding:7px 14px;box-shadow:0 1px 5px #0001;font-size:13px;pointer-events:none;white-space:nowrap}
+.tag i{width:10px;height:10px;border-radius:50%;background:var(--salmon)}
+aside{display:flex;align-items:center;justify-content:center;padding:32px clamp(24px,3vw,54px);border-left:1px solid var(--rule)}
+section{width:100%;max-width:345px}
+.mode{gap:9px;text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:1.8px;color:var(--accent)}
+.mode:before{display:block;content:"";width:19px;height:2px;background:var(--accent)}
+h1{margin:10px 0 2px;font-size:clamp(34px,3.1vw,48px);letter-spacing:-.055em;line-height:1.12;font-weight:650}
+#size,output,.data{font-variant-numeric:tabular-nums}
+#size{font-size:15px;color:var(--muted);margin-top:7px}
+p{color:var(--muted);font-size:15px;line-height:1.52;margin:18px 0 0;max-width:36ch}
+.group{border-top:1px solid var(--rule);padding-top:24px;margin-top:24px}
+.row{justify-content:space-between;gap:12px;font-weight:600}
+.row output{font-size:14px;color:var(--accent);font-weight:600}
+input{display:block;appearance:none;width:100%;height:25px;background:transparent;margin:7px 0 17px;--track:linear-gradient(to right,var(--accent) var(--pct),#dce1dc var(--pct) var(--limit,100%),#c0b4a7 var(--limit,100%))}
+input::-webkit-slider-runnable-track{background:var(--track);height:4px;border-radius:5px}
+input::-webkit-slider-thumb{appearance:none;width:17px;height:17px;margin-top:-6.5px;background:white;border:4.5px solid var(--accent);border-radius:20px;box-shadow:0 1px 3px #152b2229}
+input::-moz-range-track{background:var(--track);height:4px;border:0;border-radius:5px}
+input::-moz-range-thumb{width:8px;height:8px;background:white;border:4.5px solid var(--accent);border-radius:20px}
+.actions{display:grid;gap:10px;margin-top:22px}
+#print{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;font-size:13px;margin-top:19px}
+#print a{font-weight:600;color:var(--accent);display:flex;align-items:center;gap:5px;text-decoration:underline;text-decoration-color:#a9b8ac;text-underline-offset:4px}
+#print a:hover{text-decoration-color:currentColor}
+#print svg{width:15px;height:15px}
+#ringButton{margin-top:10px}
+#desk-controls .actions{grid-template-columns:1fr 1fr}
+#cycle{grid-column:1/-1}
+#desk-controls .secondary{padding-inline:6px}
+#desk-controls input{margin:4px 0 12px}
+#motionTag{font-weight:600}
+#motionTag i{background:var(--accent)}
+#motionTag.contact i{background:var(--salmon)}
+#rotorValue.limited{color:#a14429}
+@media (max-height:780px) and (min-width:801px){
+ aside{padding-block:18px}.group{padding-top:16px;margin-top:16px}#desk-controls input{margin:2px 0 7px}
+ .actions{margin-top:14px}#print{margin-top:16px}p{margin-top:12px}h1{margin-top:6px;font-size:35px}
+}
+@media (max-width:800px){#desk-controls input{margin:2px 0 7px}}
+#ringButton[aria-pressed=true] svg{color:var(--accent)}
+#selected{max-width:90%;white-space:normal}
+#stage.cutaway .caption{background:#ffffffd9;border-radius:6px;padding:5px 9px}
+#stage.cutaway #selected{display:none}
+.action{min-height:45px;width:100%;border-radius:9px;background:var(--accent);color:white;border:1px solid var(--accent);padding:5px 12px}
+.action:not(:disabled):hover{background:#184535;color:white}
+.action.secondary{background:transparent;border:1px solid #cdd3cc;color:var(--ink)}
+.action.secondary:not(:disabled):hover,.action.secondary[aria-pressed=true]{background:#ebf2ec;color:var(--accent);border-color:#92ad9d}
+.action.secondary[aria-pressed=true] svg{color:var(--salmon)}
+#measurements{display:grid;gap:22px}
+.data{display:flex;gap:10px;color:var(--muted);font-size:14px;flex-direction:column}
+.data strong{font-size:16px;color:var(--ink)}
+#notice{position:absolute;inset:38% 10% auto;background:white;padding:20px;border-radius:10px;color:var(--ink);text-align:center}
+@media(max-height:720px) and (min-width:801px){
+ header{min-height:62px}main{min-height:calc(100svh - 62px)}aside{padding-block:18px}h1{font-size:34px;margin-top:7px}
+ .group{padding-top:15px;margin-top:15px}p{margin-top:10px;font-size:14px}.actions{margin-top:12px}input{margin:4px 0 11px}.action{min-height:40px}
+}
+@media(max-width:950px){.warn span{max-width:160px;line-height:1.2}nav button{padding:8px 12px}header{padding-inline:18px}.caption{max-width:165px}}
+@media(max-width:800px){
+ header{display:grid;grid-template-columns:auto 1fr;min-height:0;padding:12px 16px;gap:12px}
+ .brand{font-size:20px;gap:7px}.brand svg{width:29px;height:29px}.warn{grid-row:1;grid-column:2;justify-content:end;font-size:12px;gap:5px}.warn span{max-width:none}
+ nav{grid-column:1/-1}nav button{flex:1;padding:8px 4px;font-size:13px;gap:4px}nav svg{width:16px}
+ main{display:block;min-height:0}#stage{height:clamp(290px,44svh,520px)}.bar{inset:auto 15px 12px}.caption{font-size:12px;max-width:none}.caption svg{display:none}
+ .tools button{width:36px;height:34px}.tag{top:12px;padding:4px 10px}#stage.cutaway .caption{visibility:hidden}
+ aside{border-left:0;border-top:1px solid var(--rule);padding:21px 22px 29px}section{max-width:540px}
+ .mode{display:none}h1{font-size:28px;margin:0}#size{margin-top:4px;font-size:14px}p{font-size:14px;max-width:none;line-height:1.4;margin-top:9px}
+ .group{margin-top:15px;padding-top:14px}.row{font-size:14px}input{margin:3px 0 8px}.actions{margin-top:14px;grid-template-columns:1fr 1fr;gap:8px}.action{font-size:13px;min-height:42px;gap:6px}
+}
+@media(max-width:380px){.warn span{max-width:135px}.caption{max-width:145px}.action{padding-inline:5px}nav svg{display:none}}
+#labels{position:absolute;top:clamp(15px,4vh,34px);display:grid;grid-template-columns:1fr 1fr;width:100%;pointer-events:none}
+#labels span{justify-self:center;text-align:center;padding:5px 12px;border-radius:6px;color:#354139;font-weight:600;font-size:14px;background:#ffffffe0;box-shadow:0 1px 4px #3040320e}
+#labels.wiping{z-index:2}
+#labels.wiping span:first-child{justify-self:start;margin-left:5%}
+#labels.wiping span:last-child{justify-self:end;margin-right:5%}
+#divider{cursor:ew-resize;touch-action:none;width:38px;position:absolute;inset:0 auto 0 50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center}
+#divider:before{content:"";width:2px;height:100%;background:white;box-shadow:0 0 0 1px #42534947}
+#divider span{position:absolute;top:9%;transform:translateY(-50%);display:grid;place-items:center;background:white;color:var(--accent);box-shadow:0 2px 8px #132f2940;border:1px solid #aab5ae;border-radius:50%;width:36px;height:36px}
+#divider:focus-visible{outline:none}#divider:focus-visible span{outline:3px solid #6ba492;outline-offset:2px}
+#divider:hover span{background:#eff9ef}
+#referenceLinks a{text-align:center;display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;font-size:14px;font-weight:600}
+#referenceLinks{grid-template-columns:1fr}#referenceLinks a:hover{background:#184535}
+#other .options{display:flex;gap:3px;padding:4px;background:#edf0ea;border-radius:10px;margin-bottom:17px}
+.options button{flex:1;min-height:36px;border-radius:7px;color:#57625b;font-weight:600;font-size:13px}
+.options button[aria-pressed=true]{color:var(--accent);background:#fff;box-shadow:0 1px 4px #24382826}
+.optionLabel{margin:0 0 7px;font-weight:600;font-size:14px}
+.options svg{width:17px;height:17px}
+#other #measurements{display:grid;margin-top:22px;gap:9px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+#measurements div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+#measurements strong{font-size:13px;color:var(--ink);font-weight:600}
+#measurements span{white-space:nowrap}
+#other #ringButton{margin-top:0}
+@media (max-width:1140px) and (min-width:801px){
+ header{padding-inline:16px}nav button{padding:8px 10px;gap:5px;font-size:13px}.warn span{max-width:145px;line-height:1.3}
+}
+@media (min-width:801px) and (max-width:900px){nav svg{display:none}}
+@media (max-width:800px){
+ nav button{gap:4px;font-size:13px;padding:8px 4px}
+ #labels{top:10px}#labels span{font-size:12px;padding:4px 8px}
+ #divider span{width:32px;height:32px}
+ #other .options{margin-bottom:12px}#other #measurements{margin-top:15px}
+ #stage.comparing .caption{font-size:11px;max-width:170px}
+ .optionLabel{font-size:13px;margin-bottom:5px}
+}
+@media (max-width:500px){nav svg{display:none}nav button{font-size:12px;padding:8px 1px}}
+@media (max-width:365px){nav button{font-size:11px;letter-spacing:-.2px}}
+@media (max-height:720px) and (min-width:801px){
+ #other .options{margin-bottom:10px}#other #measurements{margin-top:12px}
+ .optionLabel{margin-bottom:4px}.options button{min-height:31px}
+}
+#clipButton{display:flex;justify-content:flex-start;width:max-content;margin:-3px 0 13px;font-size:13px}
+#clipButton span{background:#d2d9d2;border-radius:18px;padding:3px;width:33px;display:flex}
+#clipButton span:before{content:"";width:13px;height:13px;border-radius:50%;background:white;box-shadow:0 1px 2px #0829192e}
+#clipButton[aria-pressed=true] span{background:var(--accent);justify-content:flex-end}
+@media(max-height:780px){#clipButton{margin:0 0 9px}}
+@media(max-height:680px) and (min-width:801px){
+ aside{padding-block:11px}h1{font-size:30px;margin-top:4px}
+ #size{margin-top:4px}p{margin-top:7px}.group{padding-top:11px;margin-top:11px}
+ #desk-controls input{margin:1px 0 5px}.actions{gap:7px;margin-top:9px}
+ .action{min-height:37px}#print{margin-top:11px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 36 36" aria-hidden="true"><g transform="rotate(32 18 18)"><rect x="6" y="3" width="22" height="30" rx="11"/><path d="M17 9a5 5 0 1 0 5 5h-5"/><circle cx="17" cy="25" r="2.5"/><path d="M29 8v12a5 5 0 0 0 5 5"/></g></svg>
+    GRIGRI
+  </div>
+  <nav aria-label="Models">
+    <button data-mode="reference" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 3h6l1.5 3H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.5z"/><circle cx="12" cy="13" r="4"/></svg>Reference</button>
+    <button data-mode="desk" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>Desk model</button>
+    <button data-mode="mini" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="8" cy="7" r="5"/><path d="m8 7 5 5m-3 4 6-6 6 6-6 6z"/></svg>Keychain</button>
+    <button data-mode="both" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2.5" y="3" width="10" height="18" rx="3"/><rect x="16" y="11" width="6" height="10" rx="2"/></svg>Compare</button>
+  </nav>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M10.3 4a2 2 0 0 1 3.4 0L22 18.2a2 2 0 0 1-1.7 3H3.7a2 2 0 0 1-1.7-3zM12 9v5m0 3v.15"/></svg><span>Display only. Never use for climbing.</span></div>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="canvas" tabindex="0" aria-label="3D model. Drag or use the arrow keys to rotate. Scroll or pinch to zoom. Press Home to reset."></canvas>
+    <div class="tag" id="tag" hidden><i></i>O-ring <span id="length"></span></div>
+    <div class="tag" id="motionTag" hidden><i></i><span></span></div>
+    <div class="tag" id="selected" hidden><i></i><span></span></div>
+    <div id="labels" hidden>
+      <span>Reference</span><span id="rightName"></span>
+    </div>
+    <div id="divider" hidden role="slider" tabindex="0" aria-label="Wipe position" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+      <span><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6"/></svg></span>
+    </div>
+    <div class="bar">
+      <div class="caption"><svg viewBox="0 0 24 24"><path d="M5.5 8.5C2.3 9.3 1 10.7 1 12c0 2.5 5 4.5 11 4.5s11-2 11-4.5c0-1.8-2.4-3.3-6-4.1M4 5l3 3-3 3"/><path d="M12 2v20" stroke-dasharray="2 3"/></svg><span id="hint">Drag to rotate · Scroll or pinch to zoom</span></div>
+      <div class="tools">
+        <button id="out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button id="in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button id="reset" title="Reset view and controls" aria-label="Reset view and controls"><svg viewBox="0 0 24 24"><path d="M3.5 3v6h6M4 9a8.5 8.5 0 1 1 .7 8"/></svg></button>
+      </div>
+    </div>
+    <div id="notice" hidden>Open this file in a browser with WebGL enabled to inspect the models.</div>
+  </div>
+  <aside><section>
+    <div class="mode" id="mode"></div>
+    <h1 id="title"></h1>
+    <div id="size"></div>
+    <p id="about"></p>
+    <div id="desk-controls" class="group">
+      <div class="row"><label for="cover">Side plate</label><output id="coverValue" for="cover"></output></div>
+      <input id="cover" type="range" min="0" max="100" value="0">
+      <button id="clipButton" aria-pressed="false" hidden><span></span>Clip cover</button>
+      <div class="row"><label for="rotor">Cam</label><output id="rotorValue" for="rotor"></output></div>
+      <input id="rotor" type="range" min="0" max="100" step="any" value="0">
+      <div class="row"><label for="handle">Handle on cam</label><output id="handleValue" for="handle"></output></div>
+      <input id="handle" type="range" min="0" max="100" step="any" value="0">
+      <div class="row"><label for="explode">Separate parts</label><output id="explodeValue" for="explode"></output></div>
+      <input id="explode" type="range" min="0" max="100" value="0">
+      <div class="actions">
+        <button id="cycle" class="action">
+          <svg viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z" fill="currentColor"/></svg><span>Play motion</span>
+        </button>
+        <button id="inspect" class="action secondary" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="6.4" transform="rotate(-32 12 12)" stroke-width="2.7"/></svg><span>O-ring</span>
+        </button>
+        <button id="drive" class="action secondary" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3.7"/><circle cx="18" cy="6" r="3.7"/><path d="M3 15 15 3M9 20 21 8M6 17h.08M18 6h.08"/></svg><span>Release</span>
+        </button>
+      </div>
+    </div>
+    <div id="other" class="group" hidden>
+      <div id="compareTools" hidden>
+        <div class="optionLabel">Compare the reference with</div>
+        <div class="options" role="group" aria-label="Compare the reference with">
+          <button data-pair="desk">Desk model</button>
+          <button data-pair="mini">Keychain</button>
+        </div>
+        <div class="optionLabel">View</div>
+        <div class="options" role="group" aria-label="Comparison view">
+          <button data-layout="side"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="1.5"/><rect x="14" y="4" width="8" height="16" rx="1.5"/></svg>Side by side</button>
+          <button data-layout="wipe"><svg viewBox="0 0 24 24"><path d="M12 2v20M7 8l-4 4 4 4m10-8 4 4-4 4"/></svg>Wipe</button>
+        </div>
+        <div id="scaleOption">
+          <div class="optionLabel">Keychain scale</div>
+          <div class="options" role="group" aria-label="Keychain scale">
+            <button data-scale="actual">Same scale</button>
+            <button data-scale="match">Match height</button>
+          </div>
+        </div>
+      </div>
+      <div class="optionLabel">Camera</div>
+      <div class="options camera" role="group" aria-label="Camera angle">
+        <button id="front" data-angle="0">Front</button>
+        <button id="side" data-angle="90">Side</button>
+        <button id="back" data-angle="180">Back</button>
+      </div>
+      <div id="measurements" hidden></div>
+      <div id="referenceLinks" class="actions" hidden>
+        <a class="action" href="Reference.glb" download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download reference GLB</a>
+        <button class="action secondary" id="viewPair">Compare with desk model</button>
+      </div>
+      <button class="action secondary" id="ringButton" aria-pressed="true" hidden>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M18 12a6 6 0 0 1-12 0"/></svg><span>Hide keyring</span>
+      </button>
+    </div>
+    <div id="print">
+      <a download id="project"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>A1 project</a>
+      <a href="bench.pdf" id="bench" target="_blank">Bench guide</a>
+      <a download href="Mini-single-A1.3mf" id="mono">One color</a>
+      <a download id="camProject" href="06%20Cam-PRETZL-A1.3mf">Two-color cam</a>
+      <a download id="stl"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>STLs</span></a>
+    </div>
+  </section></aside>
+</main>
+__THREE__
+<script>
+"use strict";
+const data=__MODEL__;
+const $=id=>document.getElementById(id);
+const T=THREE, V=T.Vector3, rad=Math.PI/180;
+const canvas=$("canvas"), stage=$("stage"), scene=new T.Scene();
+const camera=new T.OrthographicCamera(-1,1,1,-1,.1,2400);
+const group=new T.Group();
+scene.add(group,camera);
+camera.position.z=1000;
+let renderer;
+try {
+  renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
+} catch (error) {
+  $("notice").hidden=false;
+  throw error;
+}
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=T.PCFSoftShadowMap;
+scene.add(new T.HemisphereLight(0xfffdf9,0xd9dde5,1.42));
+function lamp(x,y,z,color,power) {
+  const light=new T.DirectionalLight(color,power);
+  light.position.set(x,y,z);
+  scene.add(light,light.target);
+  return light;
+}
+const sun=lamp(-120,180,290,0xfff6e6,2.0);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1536,1536);
+sun.shadow.bias=-.00012;
+sun.shadow.normalBias=.04;
+lamp(220,40,80,0xe2f0ff,.85);
+lamp(65,150,-245,0xf6f8ff,2.5);
+function read(text,Type=Float32Array) {
+  const bytes=atob(text), buffer=new Uint8Array(bytes.length);
+  for(let i=0;i<buffer.length;i++)buffer[i]=bytes.charCodeAt(i);
+  return new Type(buffer.buffer);
+}
+// Sample a depth prepass for the soft contact shade in the recesses and between plates.
+// The orthographic camera has the same physical pixel pitch at every depth.
+const depth=renderer.capabilities.isWebGL2?new T.WebGLRenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1)}):null;
+const depthMaterial=new T.MeshBasicMaterial({colorWrite:false});
+const depthScale={value:new T.Vector4()};
+const shoulderActive={value:false};
+// Broad studio reflections distinguish anodized surfaces, brushed metal and
+// matte grips without an HDR file, remote imagery or an extra rendering pass.
+let lightMap;
+function studioMap() {
+  if(lightMap)return lightMap;
+  const w=192,h=96, pixels=new Uint8Array(4*w*h);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++) {
+    const latitude=(j/h-.5)*Math.PI, longitude=(i/w-.5)*2*Math.PI;
+    const y=Math.sin(latitude), x=Math.cos(latitude)*Math.cos(longitude);
+    const z=Math.cos(latitude)*Math.sin(longitude);
+    const key=Math.pow(Math.max(0,-.73*x+.46*y+.50*z),12);
+    const edge=Math.pow(Math.max(0,.85*x+.34*y-.4*z),24);
+    const b=255*Math.min(1,.16+.28*(y+1)+.68*key+.54*edge);
+    pixels.set([b,b,Math.min(255,b*1.02),255],4*(j*w+i));
+  }
+  lightMap=new T.DataTexture(pixels,w,h,T.RGBAFormat);
+  lightMap.mapping=T.EquirectangularReflectionMapping;
+  lightMap.needsUpdate=true;
+  return lightMap;
+}
+function surface(params,finish) {
+  const properties=data.finishes[finish];
+  const material=properties?new T.MeshStandardMaterial({
+    color:params.color,metalness:properties[0],roughness:properties[1],
+    envMap:studioMap(),envMapIntensity:.94
+  }):new T.MeshPhongMaterial(params);
+  if(depth)material.onBeforeCompile=shader=>{
+    shader.uniforms.sceneDepth={value:depth.depthTexture};
+    shader.uniforms.depthScale=depthScale;
+    shader.fragmentShader="uniform sampler2D sceneDepth; uniform vec4 depthScale;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
+      vec2 uvScreen=gl_FragCoord.xy*depthScale.xy;
+      float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005838))));
+      float a=6.283185*grain;
+      vec2 d=vec2(cos(a),sin(a));
+      float shade=0.;
+      for(int i=0;i<18;i++) {
+        d=mat2(-.737369,.67549,-.67549,-.737369)*d;
+        float stepSize=(float(i)+.5)/18.;
+        vec2 xy=d*max(depthScale.z*1.1,depthScale.w*stepSize*stepSize);
+        vec2 q=uvScreen+xy*depthScale.xy/depthScale.z;
+        float dz=(gl_FragCoord.z-texture2D(sceneDepth,q).r)*2399.9;
+        vec3 v=vec3(xy,dz);
+        float atten=1.-smoothstep(0.,depthScale.w*1.6,length(v));
+        shade+=max(0.,dot(normalize(v),normal)-.14)*atten;
+      }
+      outgoingLight*=1.-min(.65,shade*.089)+.021*(grain-.5);
+      #include <opaque_fragment>
+    `);
+  };
+  return material;
+}
+function makePart(record) {
+  const g=new T.BufferGeometry();
+  g.setAttribute("position",new T.BufferAttribute(read(record.vertices),3));
+  g.setAttribute("normal",new T.BufferAttribute(read(record.normals,Int8Array),3,true));
+  g.setIndex(new T.BufferAttribute(read(record.faces,record.large?Uint32Array:Uint16Array),1));
+  g.computeBoundingBox();
+  const metal=/screw|nut|washer|steel|split ring/i.test(record.name);
+  const material=surface({color:record.color,specular:metal?0x82857e:0x313134,shininess:metal?54:30},record.material);
+  if(record.material==="ink") {
+    material.polygonOffset=true;
+    material.polygonOffsetFactor=-1;
+    material.polygonOffsetUnits=-1;
+  }
+  if(record.group==="fixed"&&record.name.startsWith("01 ")) {
+    // Tint the chassis itself. A separate circle could obscure the point of contact.
+    const shade=material.onBeforeCompile;
+    material.customProgramCacheKey=()=>"chassis";
+    material.onBeforeCompile=shader=>{
+      shade.call(material,shader);
+      shader.uniforms.shoulderActive=shoulderActive;
+      shader.uniforms.shoulder={value:new V(...data.shoulder)};
+      shader.vertexShader="varying vec2 localXY;\n"+shader.vertexShader.replace(
+        "#include <begin_vertex>","#include <begin_vertex>\nlocalXY=position.xy;");
+      shader.fragmentShader="varying vec2 localXY; uniform vec3 shoulder; uniform bool shoulderActive;\n"+
+        shader.fragmentShader.replace("#include <color_fragment>",`
+          #include <color_fragment>
+          if(shoulderActive && distance(localXY,shoulder.xy)<shoulder.z+.005)
+            diffuseColor.rgb=vec3(.012,.39,.21);
+        `);
+    };
+  }
+  const model=new T.Mesh(g,material);
+  model.castShadow=model.receiveShadow=true;
+  model.name=record.name;
+  model.userData.finish=record.material;
+  group.add(model);
+  return {model,kind:record.group,inside:record.inside,cutaway:record.cutaway,shift:new V(...record.explode),hull:read(record.hull)};
+}
+const parts=data.parts.map(makePart), paths=data.paths.map(x=>read(x));
+// Sweep a flat PETG strip along the solved centerline. The hub stays with
+// the cam, the outer key turns with the handle and the strip winds in between.
+function makeSpiral(spec) {
+  if(!spec)return null;
+  const part=parts.find(item=>item.kind==="spring");
+  const hub=makePart(spec.hub).model, lug=makePart(spec.lug).model;
+  const path=read(spec.profiles,Int16Array), n=path.length/spec.count/2;
+  const strip=new T.BufferGeometry(), vertices=new Float32Array(n*8*3), faces=[];
+  for(let i=0;i<n-1;i++)for(let j=0;j<8;j+=2) {
+    const k=i*8+j;
+    faces.push(k,k+8,k+9,k,k+9,k+1);
+  }
+  strip.setIndex(faces);
+  strip.setAttribute("position",new T.BufferAttribute(vertices,3));
+  // Render the key and hub as children so the same transform and part
+  // visibility also apply to exploded views and the assembly guide.
+  part.model.geometry.dispose();
+  part.model.geometry=strip;
+  part.model.add(hub,lug);
+  hub.material=lug.material=part.model.material;
+  let previous=-1;
+  return ()=>{
+    if(previous===view.handle)return;
+    previous=view.handle;
+    const t=view.handle*.01*(spec.count-1);
+    const a=Math.floor(t), b=Math.min(spec.count-1,a+1), f=t-a;
+    const sample=k=>((1-f)*path[2*n*a+k]+f*path[2*n*b+k])*.001;
+    const [cx,cy]=data.pivots.handle, r=spec.width/2, z=spec.bottom, top=spec.top;
+    for(let i=0;i<n;i++) {
+      const prev=2*Math.max(0,i-1), next=2*Math.min(n-1,i+1);
+      const dx=sample(next)-sample(prev), dy=sample(next+1)-sample(prev+1);
+      const scale=r/Math.hypot(dx,dy), nx=dy*scale,ny=-dx*scale;
+      const x=cx+sample(2*i), y=cy+sample(2*i+1);
+      // Duplicate the four corners to keep a sharp edge on every strip face.
+      vertices.set([x+nx,y+ny,z,   x+nx,y+ny,top,
+                    x+nx,y+ny,top, x-nx,y-ny,top,
+                    x-nx,y-ny,top, x-nx,y-ny,z,
+                    x-nx,y-ny,z,   x+nx,y+ny,z],i*24);
+    }
+    strip.attributes.position.needsUpdate=true;
+    strip.computeVertexNormals();strip.computeBoundingSphere();
+    lug.position.set(0,0,0);lug.rotation.z=0;turn(lug,"handle");
+  };
+}
+const band=new T.Mesh(new T.BufferGeometry(),surface({color:0xf33f20,shininess:16,specular:0x3b2020}));
+band.castShadow=band.receiveShadow=true;
+group.add(band);
+function family(kind) {
+  if(kind==="reference")return "reference";
+  if(kind==="mini"||kind==="ring")return "mini";
+  return "desk";
+}
+function bounds(name) {
+  const box=new T.Box3();
+  for(const p of parts)if(!p.cutaway && !["clip","ring"].includes(p.kind) && family(p.kind)===name)
+    box.union(p.model.geometry.boundingBox);
+  return {center:box.getCenter(new V()),size:box.getSize(new V())};
+}
+const desk=bounds("desk"),mini=bounds("mini"),reference=bounds("reference");
+const hasReference=reference.size.y>0,hasClip=parts.some(p=>p.kind==="clip");
+const names={desk:"Desk model",reference:"Reference",mini:"Keychain"};
+const sizes={desk,mini,reference};
+const wind=makeSpiral(data.spring);
+function dims(spec){return spec.size.toArray().map(x=>+x.toFixed(1)).join(" × ")+" mm"}
+const view={mode:"desk",clip:false,pair:"desk",wipe:false,match:false,split:50,inside:false,release:false,ring:true,cover:0,rotor:0,handle:0,explode:0,yaw:0,tilt:0,zoom:1};
+const camTravel=Math.abs(data.pivots.rotor[2]), handleTravel=Math.abs(data.pivots.handle[2]);
+const pct=x=>Math.max(0,Math.min(100,x));
+const pickupIndex=Math.max(0,data.limits.findIndex(v=>v<camTravel-1e-6)-1);
+const pickup=100*data.handleAngles[pickupIndex]/handleTravel;
+const handleIndex=value=>Math.min(data.limits.length-1,Math.round(pct(value)*handleTravel*.04));
+function limitAt(value) {
+  return pct(100*data.limits[handleIndex(value)]/camTravel);
+}
+function constrain(state) {
+  state.handle=100*data.handleAngles[handleIndex(state.handle)]/handleTravel;
+  state.rotor=Math.min(pct(state.rotor),limitAt(state.handle));
+  state.cover=state.clip?0:pct(state.cover);state.explode=state.clip?0:pct(state.explode);
+  return state;
+}
+// Percentages leave the guide's pose convention independent of the CAD angles.
+function cycleAt(fraction) {
+  const ease=(a,b)=>(1-Math.cos(Math.PI*pct((fraction-a)*100/(b-a))/100))/2;
+  const handle=(pickup*ease(.19,.48)+(100-pickup)*ease(.5,.7))*(1-ease(.85,1));
+  const rotor=limitAt(handle)*ease(0,.16)*(1-ease(.72,.83));
+  return {rotor,handle};
+}
+let ringStep=-1, animation=0, redraw=0;
+const ringBox=new T.Box3();
+function drawRing(step) {
+  if(step===ringStep)return;
+  ringStep=step;
+  // Interpolate the matching arc samples so a fraction of a degree at contact
+  // moves the rubber and peg together instead of snapping to a whole percent.
+  const lo=Math.floor(step), hi=Math.ceil(step), f=step-lo;
+  const path=lo===hi?paths[lo]:paths[lo].map((x,i)=>x+(paths[hi][i]-x)*f), points=[];
+  for(let i=0;i<path.length;i+=3)points.push(new V().fromArray(path,i));
+  let length=0;
+  for(let i=0;i<points.length;i++)length+=points[i].distanceTo(points[(i+1)%points.length]);
+  const stretch=100*(length/(Math.PI*12)-1);
+  const radius=.5/Math.sqrt(1+stretch*.01);
+  $("length").textContent="· "+length.toFixed(1)+" mm path · "+stretch.toFixed(1)+"% stretch";
+  ringBox.setFromPoints(points);
+  band.geometry.dispose();
+  // Preserve the straight tangent spans between anchors. Fitting a spline to
+  // unevenly spaced arc endpoints can make the rubber bow away from a peg.
+  const vertices=[], normals=[], faces=[], count=points.length, n=16;
+  for(let i=0;i<count;i++) {
+    const p=points[i], prev=points[(i+count-1)%count], next=points[(i+1)%count];
+    const t=p.clone().sub(prev).normalize().add(next.clone().sub(p).normalize()).normalize();
+    const r=new V(t.y,-t.x,0).normalize(), up=r.clone().cross(t);
+    for(let j=0;j<n;j++) {
+      const angle=2*Math.PI*j/n;
+      const normal=r.clone().multiplyScalar(Math.cos(angle)).addScaledVector(up,Math.sin(angle));
+      normals.push(...normal.toArray());vertices.push(...p.clone().addScaledVector(normal,radius).toArray());
+      const k=((i+1)%count)*n, l=(j+1)%n;
+      faces.push(i*n+j,k+j,k+l,i*n+j,k+l,i*n+l);
+    }
+  }
+  band.geometry=new T.BufferGeometry();
+  band.geometry.setIndex(faces);
+  band.geometry.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+  band.geometry.setAttribute("normal",new T.Float32BufferAttribute(normals,3));
+}
+function turn(model,kind,state=view) {
+  // Compose planar rotations in world coordinates. A handle point first moves
+  // relative to H, then H itself travels about C with the cam.
+  const [x,y,travel]=data.pivots[kind], a=travel*state[kind]*.01*rad;
+  const dx=model.position.x-x, dy=model.position.y-y;
+  model.position.x=x+dx*Math.cos(a)-dy*Math.sin(a);
+  model.position.y=y+dx*Math.sin(a)+dy*Math.cos(a);
+  model.rotation.z+=a;
+}
+function pose(mode=view.mode) {
+  constrain(view);
+  shoulderActive.value=view.release;
+  group.rotation.set(view.tilt*rad,view.yaw*rad,0,"XYZ");
+  drawRing(view.rotor);
+  if(wind)wind();
+  band.visible=mode==="desk";
+  for(const part of parts) {
+    const {model,kind,shift}=part;
+    model.visible=family(kind)===mode;
+    if(view.inside)model.visible=part.inside;
+    else if(view.release && /^(03 |Handle (screw|nut))/.test(model.name))model.visible=false;
+    else if(view.release && kind==="handle")model.visible=part.cutaway==="release";
+    else if(part.cutaway)model.visible=false;
+    if(kind==="ring" && (!view.ring || view.mode==="both"))model.visible=false;
+    if(kind==="clip")model.visible=view.clip && view.mode==="desk" && !view.release && !view.inside;
+    if(!model.visible)continue;
+    model.position.set(0,0,0);
+    model.rotation.z=0;
+    if(mode==="desk") {
+      if(kind==="cover" || kind==="handle")turn(model,kind);
+      if(kind==="rotor" || kind==="handle" || kind==="spring")turn(model,"rotor");
+      model.position.addScaledVector(shift,view.explode*.01);
+    }
+    model.updateMatrix();
+  }
+}
+// During playback, keep the frame still by fitting a single envelope of the
+// handle and cam travel. Enter and leave this view with the action.
+let sweepKey="", sweepBox;
+function sweepBounds(spin) {
+  const key=view.yaw+"/"+view.tilt;
+  if(sweepKey===key)return sweepBox;
+  sweepKey=key;
+  sweepBox=new T.Box3();
+  const model=new T.Object3D(), transform=new T.Matrix4(), point=new V();
+  for(let i=0;i<=60;i++) {
+    const state=constrain({...cycleAt(i/60),cover:0,explode:0});
+    for(const {kind,hull,cutaway} of parts) {
+      if(cutaway || (kind!=="handle"&&kind!=="rotor"))continue;
+      model.position.set(0,0,0);model.rotation.z=0;
+      if(kind==="handle")turn(model,"handle",state);
+      turn(model,"rotor",state);
+      model.updateMatrix();
+      transform.multiplyMatrices(spin,model.matrix);
+      for(let j=0;j<hull.length;j+=3)sweepBox.expandByPoint(point.fromArray(hull,j).applyMatrix4(transform));
+    }
+  }
+  return sweepBox;
+}
+// Fit the current projected silhouette, including the entire exploded stack.
+function silhouette() {
+  const spin=new T.Matrix4().makeRotationFromEuler(group.rotation), box=new T.Box3();
+  const transform=new T.Matrix4(), point=new V();
+  for(const p of parts)if(p.model.visible) {
+    transform.multiplyMatrices(spin,p.model.matrix);
+    for(let i=0;i<p.hull.length;i+=3)box.expandByPoint(point.fromArray(p.hull,i).applyMatrix4(transform));
+  }
+  return {box,spin};
+}
+function fit(width,height) {
+  const {box,spin}=silhouette();
+  if(elapsed && !view.inside && !view.release) {
+    const sweep=sweepBounds(spin);
+    const t=Math.min(1,elapsed/830,(duration-elapsed)/750);
+    const mix=(1-Math.cos(t*Math.PI))/2;
+    box.min.lerp(sweep.min.clone().min(box.min),mix);
+    box.max.lerp(sweep.max.clone().max(box.max),mix);
+  }
+  const center=box.getCenter(new V()), span=box.getSize(new V());
+  if(view.inside) {
+    // Keep the chassis still throughout the stroke.
+    center.set(...data.pivots.rotor.slice(0,2),ringBox.min.z).applyMatrix4(spin);
+    span.set(29.5,29.5,22);
+  } else if(view.release) {
+    const [x,y]=data.shoulder;
+    center.set(x-4,y-16,8).applyMatrix4(spin);
+    span.set(49,48,24);
+  }
+  const aspect=width/height, extent=Math.max(span.x/aspect,span.y);
+  const margin=1.32;
+  const h=extent*margin/view.zoom, w=h*aspect;
+  group.position.copy(center).negate();
+  camera.left=-w/2;camera.right=w/2;camera.top=h/2;camera.bottom=-h/2;
+  camera.updateProjectionMatrix();
+  const r=Math.max(span.x,span.y,span.z)*.84+3;
+  Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:30,far:690});
+  sun.shadow.camera.updateProjectionMatrix();
+}
+function draw(w=stage.clientWidth,h=stage.clientHeight,pixelScale=Math.min(devicePixelRatio,2)) {
+  if(!w||!h)return;
+  const width=Math.round(w*pixelScale),height=Math.round(h*pixelScale);
+  if(canvas.width!==width || canvas.height!==height)renderer.setSize(width,height,false);
+  if(view.mode==="both") {
+    drawComparison(width,height);
+  } else {
+    pose();fit(w,h);renderPass(width,height,view.mode);
+  }
+}
+function renderPass(width,height,mode) {
+  if(depth) {
+    depth.setSize(width,height);
+    const mm=(camera.top-camera.bottom)/height;
+    depthScale.value.set(1/width,1/height,mm,mode==="mini" || view.inside?2.4:6);
+    renderer.setRenderTarget(depth);
+    renderer.shadowMap.enabled=false;
+    scene.overrideMaterial=depthMaterial;
+    renderer.render(scene,camera);
+    scene.overrideMaterial=null;
+    renderer.shadowMap.enabled=true;
+    renderer.setRenderTarget(null);
+  }
+  renderer.render(scene,camera);
+}
+// Render each comparison half separately. Both cameras share their
+// orientation and physical pixel pitch. The scissor changes only the visible
+// area, so moving the wipe never changes alignment, lighting or scale.
+function drawComparison(width,height) {
+  const left=hasReference?"reference":"desk";
+  const modes=[left,view.pair];
+  const layout=modes.map((mode,i)=>{
+    pose(mode);
+    const {box,spin}=silhouette();
+    const scale=i&&view.match?sizes[left].size.y/sizes[mode].size.y:1;
+    return {mode,scale,box,spin};
+  });
+  // At full size the photo study and the toy already share CAD coordinates.
+  // For a miniature, align the centers of the printed bodies without hardware.
+  const common=layout[0].box.clone().union(layout[1].box);
+  const useCenter=view.pair==="mini";
+  let extent=0;
+  for(const frame of layout) {
+    const {mode,scale,box,spin}=frame;
+    frame.center=useCenter?sizes[mode].center.clone().applyMatrix4(spin):common.getCenter(new V());
+    const a=box.min.clone().sub(frame.center), b=box.max.clone().sub(frame.center);
+    const radiusX=Math.max(-a.x,b.x),radiusY=Math.max(-a.y,b.y);
+    extent=Math.max(extent,2*scale*Math.max(radiusX*height/width*(view.wipe?1:2),radiusY));
+  }
+  const cut=Math.round(width*(view.wipe?view.split*.01:.5));
+  renderer.setScissorTest(false);renderer.clear();
+  for(const [i,frame] of layout.entries()) {
+    const {mode,scale,center}=frame;
+    pose(mode);
+    const h=extent*(height<500?1.43:1.36)/view.zoom/scale,w=h*width/height;
+    const shift=view.wipe?0:(i?1:-1)*w*.25;
+    group.position.copy(center).negate();
+    camera.left=-w/2-shift;camera.right=w/2-shift;
+    camera.top=h/2;camera.bottom=-h/2;
+    camera.updateProjectionMatrix();
+    const r=sizes[mode].size.length()*.69;
+    Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:30,far:690});
+    sun.shadow.camera.updateProjectionMatrix();
+    renderer.setScissor(i?cut:0,0,i?width-cut:cut,height);
+    renderer.setScissorTest(true);
+    renderPass(width,height,mode);
+  }
+  renderer.setScissorTest(false);
+}
+function schedule() {
+  if(redraw)return;
+  redraw=requestAnimationFrame(()=>{redraw=0;draw()});
+}
+function sync() {
+  constrain(view);
+  const limit=limitAt(view.handle), limited=limit<99.999;
+  const angle=(value,travel)=>+(Math.abs(travel)*value/100).toFixed(2)+"°";
+  for(const id of ["cover","rotor","handle","explode"]) {
+    const el=$(id);
+    el.value=view[id];
+    el.disabled=(view.inside||view.release) && (id==="cover" || id==="explode");
+    el.hidden=el.previousElementSibling.hidden=el.disabled;
+    el.disabled=el.disabled || (view.clip && (id==="cover" || id==="explode"));
+    el.style.setProperty("--pct",view[id]+"%");
+    el.style.setProperty("--limit",(id==="rotor"?limit:100)+"%");
+    let unit=id==="explode"?view[id]+"%":angle(view[id],data.pivots[id][2]);
+    if(id==="rotor" && limited)unit+=" of "+angle(limit,camTravel);
+    $(id+"Value").textContent=unit;
+    el.setAttribute("aria-valuetext",unit);
+  }
+  const contact=limited && Math.abs(view.rotor-limit)<.001;
+  $("rotorValue").classList.toggle("limited",limited);
+  const phase=$("motionTag");
+  phase.hidden=!!selection || view.mode!=="desk" || view.inside || !(view.release||animation);
+  phase.classList.toggle("contact",contact);
+  phase.querySelector("span").textContent=view.handle>=99.999?"Handle at stop":
+    contact?"Pin on shoulder":view.handle>.01?"Handle swings freely":
+    view.rotor>.01?"Cam carries the handle":"Handle folded";
+  $("hint").textContent=view.mode==="both"&&view.wipe?"Drag the divider to compare":view.explode?"Tap a part to identify it · Drag to rotate":view.inside?"Drag to rotate":"Drag to rotate · Scroll or pinch to zoom";
+  schedule();
+}
+function controls() {
+  const isDesk=view.mode==="desk", isMini=view.mode==="mini";
+  const comparing=view.mode==="both", isReference=view.mode==="reference";
+  $("clipButton").hidden=!hasClip || view.inside || view.release;
+  $("clipButton").setAttribute("aria-pressed",view.clip);
+  $("labels").hidden=!comparing;
+  $("labels").classList.toggle("wiping",view.wipe);
+  $("labels").firstElementChild.textContent=hasReference?"Reference":"Desk model";
+  $("rightName").textContent=names[view.pair];
+  $("divider").hidden=!comparing || !view.wipe;
+  stage.classList.toggle("comparing",comparing);
+  $("referenceLinks").hidden=!isReference;
+  $("measurements").hidden=!comparing;
+  $("compareTools").hidden=!comparing;
+  $("scaleOption").hidden=view.pair!=="mini";
+  document.querySelector('[data-mode="reference"]').hidden=!hasReference;
+  document.querySelector('[data-pair="desk"]').disabled=!hasReference;
+  for(const button of document.querySelectorAll("[data-pair]"))button.setAttribute("aria-pressed",button.dataset.pair===view.pair);
+  for(const button of document.querySelectorAll("[data-layout]"))button.setAttribute("aria-pressed",(button.dataset.layout==="wipe")===view.wipe);
+  for(const button of document.querySelectorAll("[data-scale]"))button.setAttribute("aria-pressed",(button.dataset.scale==="match")===view.match);
+  moveDivider(view.split);updateCameraButtons();
+  for(const el of document.querySelectorAll("[data-mode]")) el.setAttribute("aria-pressed",el.dataset.mode===view.mode);
+  $("desk-controls").hidden=!isDesk;$("other").hidden=isDesk;
+  clearSelection();
+  $("tag").hidden=!view.inside;
+  stage.classList.toggle("cutaway",view.inside||view.release);
+  $("ringButton").hidden=!isMini || !parts.some(p=>p.kind==="ring");
+  $("ringButton").setAttribute("aria-pressed",view.ring);
+  $("ringButton").querySelector("span").textContent=view.ring?"Hide keyring":"Show keyring";
+  $("print").hidden=!isDesk&&!isMini;
+  $("camProject").hidden=!isDesk; $("bench").hidden=!isDesk; $("mono").hidden=!isMini;
+  $("project").href=isDesk?"Desk-A1.3mf":"Mini-A1.3mf";
+  $("stl").href=isDesk?"Desk-STL.zip":"Mini.stl";
+  $("stl").querySelector("span").textContent=isDesk?"STL pack":"STL";
+  $("inspect").setAttribute("aria-pressed",view.inside);
+  $("inspect").querySelector("span").textContent=view.inside?"Full model":"O-ring";
+  $("drive").setAttribute("aria-pressed",view.release);
+  $("drive").querySelector("span").textContent=view.release?"Full model":"Release";
+  $("mode").textContent=isDesk?"Moving parts":isMini?"One piece":"Shared scale";
+  $("title").textContent=isDesk?(view.inside?"O-ring return":"Desk model"):isMini?"Keychain":"Side by side";
+  $("size").textContent=view.inside?"11 mm inside diameter × 1 mm section":isDesk?dims(desk):isMini?dims(mini)+" · without ring":"Both models at the same scale";
+  $("about").textContent=view.inside?"Turn the cam to stretch the O-ring. The silver peg moves with the cam. The black peg stays on the frame.":isDesk?"Turn the cam with the handle folded. Then open the handle to push the cam back. Physical return is untested.":isMini?"The plate and folded lever form a single solid print. Rotate it to inspect the relief and the keyring opening.":"Rotate both models together to compare their outlines and thickness.";
+  if(view.release) {
+    $("title").textContent="Handle release";
+    $("size").textContent="Rear cutaway";
+    $("about").textContent="The blue spring winds as the handle opens. The orange pin pushes against the green shoulder, then the silver stop.";
+  }
+  if(view.clip && isDesk && !view.inside && !view.release) {
+    $("size").textContent=dims(desk)+" · without clip";
+    $("about").textContent="The 10 mm display clip holds the side plate closed. The cam and handle still move. The clip is a visual gauge only.";
+  }
+  if(isReference) {
+    $("mode").textContent="Photo study";
+    $("title").textContent="Reference";
+    $("size").textContent=dims(reference);
+    $("about").textContent="A static reconstruction of the GRIGRI exterior. Contours and details are approximate. Select a part to inspect its finish.";
+  }
+  if(comparing) {
+    const left=hasReference?"reference":"desk";
+    $("mode").textContent="Compare";
+    $("title").textContent=view.wipe?"Wipe":"Side by side";
+    $("size").textContent=view.match?"Keychain magnified "+(sizes[left].size.y/mini.size.y).toFixed(2)+"×":"Both models at the same scale";
+    $("about").textContent=view.wipe?"Drag the divider to check the outlines. The reference is an estimate from photos.":"Rotate both models together to compare their profiles. The reference is an estimate from photos.";
+    $("measurements").innerHTML=[left,view.pair].map(k=>'<div><strong>'+names[k]+'</strong><span>'+dims(sizes[k])+'</span></div>').join("");
+  }
+  sync();
+}
+const duration=6600;
+let elapsed=0;
+function stop(paused=false) {
+  cancelAnimationFrame(animation);animation=0;
+  if(!paused)elapsed=0;
+  $("cycle").querySelector("span").textContent=paused?"Resume":"Play motion";
+  $("cycle").querySelector("path").setAttribute("d","m7 4 13 8-13 8z");
+}
+function preset(key) {
+  stop();
+  const exploded=key==="exploded",inside=key==="inside",release=key==="release"||key==="linkage";
+  const comparing=["both","compare","compare-mini","wipe","wipe-mini"].includes(key);
+  const mode=comparing?"both":key==="reference"&&hasReference?"reference":key==="mini"?"mini":"desk";
+  Object.assign(view,{ring:true,mode,inside,release,clip:key==="clipped"&&hasClip,
+    pair:!hasReference||key.endsWith("-mini")?"mini":"desk",wipe:key.startsWith("wipe"),
+    match:key==="wipe-mini",split:50,
+    cover:key==="open"?100:0,rotor:0,handle:0,explode:exploded?100:0,
+    yaw:exploded?58:inside||comparing?0:release?180:key==="clipped"?45:mode==="reference"?-18:mode==="desk"?-5:20,
+    tilt:inside||release||comparing?0:exploded?15:mode==="reference"?-6:mode==="desk"?-3:-10,zoom:1});
+  controls();
+}
+function choose(key) {
+  if(location.hash==="#"+key)preset(key);
+  else location.hash=key;
+}
+for(const button of document.querySelectorAll("[data-mode]"))button.onclick=()=>choose(button.dataset.mode==="both"?"compare":button.dataset.mode);
+$("viewPair").onclick=()=>choose("compare");
+$("clipButton").onclick=()=>{
+  stop();view.clip=!view.clip;
+  view.yaw=view.clip?45:-5;view.tilt=view.clip?-10:-3;view.zoom=1;
+  history.replaceState(null,"",view.clip?"#clipped":"#desk");controls();
+};
+function updateCameraButtons() {
+  for(const button of document.querySelectorAll("[data-angle]")) {
+    const d=(view.yaw-Number(button.dataset.angle))%360;
+    button.setAttribute("aria-pressed",Math.abs(d)<.001 && Math.abs(view.tilt%360)<.001);
+  }
+}
+function compareOption(changes) {
+  Object.assign(view,changes);
+  if(view.pair==="desk")view.match=false;
+  const key=(view.wipe?"wipe":"compare")+(view.pair==="mini"?"-mini":"");
+  history.replaceState(null,"","#"+key);controls();
+}
+for(const button of document.querySelectorAll("[data-pair]"))button.onclick=()=>compareOption({pair:button.dataset.pair});
+for(const button of document.querySelectorAll("[data-layout]"))button.onclick=()=>compareOption({wipe:button.dataset.layout==="wipe",split:50});
+for(const button of document.querySelectorAll("[data-scale]"))button.onclick=()=>compareOption({match:button.dataset.scale==="match"});
+function moveDivider(value) {
+  view.split=pct(value);
+  $("divider").style.left=view.split+"%";
+  $("divider").setAttribute("aria-valuenow",Math.round(view.split));
+  schedule();
+}
+function slideDivider(e) {
+  const rect=stage.getBoundingClientRect();
+  moveDivider(100*(e.clientX-rect.left)/rect.width);
+}
+$("divider").onpointerdown=e=>{$("divider").setPointerCapture(e.pointerId);slideDivider(e)};
+$("divider").onpointermove=e=>{if($("divider").hasPointerCapture(e.pointerId))slideDivider(e)};
+$("divider").onkeydown=e=>{
+  const step=e.shiftKey?10:2;
+  const next={ArrowLeft:view.split-step,ArrowRight:view.split+step,Home:0,End:100}[e.key];
+  if(next!==undefined){e.preventDefault();moveDivider(next)}
+};
+for(const id of ["cover","rotor","handle","explode"]) {
+  $(id).oninput=()=>{
+    stop();
+    view[id]=+$(id).value;
+    if(id==="explode") {view.yaw=20+38*view.explode/100;view.tilt=15}
+    sync();
+  };
+}
+let restoreClip=false;
+function inspect(key) {
+  if(!view.inside && !view.release)restoreClip=view.clip;
+  if(key==="desk" && restoreClip)key="clipped";
+  const {rotor,handle,cover}=view;
+  history.pushState(null,"","#"+key);
+  preset(key);Object.assign(view,{rotor,handle,cover});sync();
+}
+$("inspect").onclick=()=>inspect(view.inside?"desk":"inside");
+$("drive").onclick=()=>inspect(view.release?"desk":"release");
+$("cycle").onclick=()=>{
+  if(animation){stop(true);sync();return}
+  if(view.explode){view.explode=0;view.yaw=20}
+  clearSelection();
+  $("cycle").querySelector("span").textContent="Pause";
+  $("cycle").querySelector("path").setAttribute("d","M6 5h4v14H6zm8 0h4v14h-4z");
+  const start=performance.now()-elapsed;
+  function play(time) {
+    elapsed=Math.max(0,time-start);
+    Object.assign(view,cycleAt(Math.min(1,elapsed/duration)));
+    if(elapsed>=duration)stop();else animation=requestAnimationFrame(play);
+    sync();
+  }
+  animation=requestAnimationFrame(play);
+};
+$("ringButton").onclick=()=>{view.ring=!view.ring;controls()};
+for(const button of document.querySelectorAll("[data-angle]"))button.onclick=()=>{
+  view.yaw=Number(button.dataset.angle);view.tilt=0;view.zoom=1;updateCameraButtons();schedule();
+};
+$("reset").onclick=()=>{
+  if(view.mode==="both"){
+    Object.assign(view,{yaw:0,tilt:0,zoom:1,split:50});controls();
+  } else choose(view.mode);
+};
+function zoom(factor){view.zoom=Math.max(.48,Math.min(6,view.zoom*factor));schedule()}
+$("in").onclick=()=>zoom(1.22);$("out").onclick=()=>zoom(1/1.22);
+const touches=new Map(), picker=new T.Raycaster();
+let selection=null, startPoint=null;
+function clearSelection() {
+  if(selection)selection.material.emissive.setHex(0);
+  selection=null;
+  $("selected").hidden=true;
+}
+function selectAt(e) {
+  if(view.inside||view.release||view.mode==="both")return;
+  const box=canvas.getBoundingClientRect();
+  picker.setFromCamera({x:(e.x-box.left)*2/box.width-1,y:1-(e.y-box.top)*2/box.height},camera);
+  const hit=picker.intersectObjects(group.children.filter(obj=>obj.visible),true)[0];
+  const old=selection;
+  clearSelection();
+  if(hit && hit.object.parent!==group)hit.object=hit.object.parent;
+  if(hit && hit.object!==old) {
+    selection=hit.object;
+    selection.material.emissive.setHex(0x23352f);
+    $("selected").hidden=false;
+    $("selected").querySelector("i").style.background="#"+selection.material.color.getHexString();
+    const finish=selection.userData.finish;
+    const finishName={anodized:"anodized finish",steel:"steel",metal:"metal",plastic:"plastic",ink:"ink"}[finish];
+    $("selected").querySelector("span").textContent=selection===band?"O-ring":selection.name+(finishName?" · "+finishName:"");
+  }
+  schedule();
+}
+function distance(){const [a,b]=touches.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);startPoint=touches.size?null:e;touches.set(e.pointerId,e)};
+canvas.onpointermove=e=>{
+  const prev=touches.get(e.pointerId);
+  if(!prev)return;
+  if(touches.size===2) {
+    const before=distance();touches.set(e.pointerId,e);zoom(distance()/before);
+  } else {
+    view.yaw+=(e.x-prev.x)*.4;view.tilt+=(e.y-prev.y)*.4;
+    touches.set(e.pointerId,e);updateCameraButtons();schedule();
+  }
+};
+canvas.onpointerup=e=>{
+  if(startPoint && Math.hypot(e.x-startPoint.x,e.y-startPoint.y)<5)selectAt(e);
+  touches.delete(e.pointerId);startPoint=null;
+};
+canvas.onlostpointercapture=canvas.onpointercancel=e=>{touches.delete(e.pointerId);startPoint=null};
+canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0014))},{passive:false});
+canvas.onkeydown=e=>{
+  if(e.key==="Home")choose(view.mode);
+  else if(e.key==="+"||e.key==="=")zoom(1.2);
+  else if(e.key==="-")zoom(1/1.2);
+  else if(e.key.startsWith("Arrow")) {
+    view.yaw+=({ArrowRight:10,ArrowLeft:-10}[e.key]||0);
+    view.tilt+=({ArrowDown:10,ArrowUp:-10}[e.key]||0);
+  } else return;
+  e.preventDefault();updateCameraButtons();schedule();
+};
+window.onhashchange=()=>preset(location.hash.slice(1));
+new ResizeObserver(schedule).observe(stage);
+preset(location.hash.slice(1));
+window.studio={
+  state:()=>({...view}),cycleAt,
+  capture(w,h,pose={}) {
+    const saved={...view};Object.assign(view,pose);draw(w,h,1);
+    const png=canvas.toDataURL("image/png");
+    Object.assign(view,saved);draw();return png;
+  }
+};
+</script>
+</body>
+</html>
