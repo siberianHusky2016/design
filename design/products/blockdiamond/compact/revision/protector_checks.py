@@ -27,6 +27,7 @@ from ...fit import cam as stem
 from ...fit import cover, cover_print
 from . import body, head
 from . import protector as p
+from .specs import BLUE
 
 ENDS = (p.GUIDE, p.TRIGGER)
 HOOKS = list(product(ENDS, m.SIDES))
@@ -164,11 +165,11 @@ def assembly():
     }
 
 
-def travel():
+def travel(spec=BLUE, quick=False):
     gaps, wire_gaps = [], []
-    poses = np.linspace(0.0, 1.0, 47)
+    poses = np.linspace(0.0, 1.0, 3 if quick else 47)
     for t in poses:
-        pull = head.travel(t)
+        pull = head.travel(t, spec=spec)
         sleeve = p.sleeve(pull)
         trigger = p.trigger().translate((0, -pull, 0))
         mesh_of(sleeve)
@@ -182,10 +183,10 @@ def travel():
             # Pulling away from either cuff must still be blocked at extension.
             assert (finger.translate((0, -0.50 * end, 0)) ^ sleeve).volume() > 0.20
         for side, sign in product(m.SIDES, repeat=2):
-            path = head.lead(t, side, sign)[0]
+            path = head.lead(t, side, sign, spec=spec)[0]
             # Start at the flare of the fixed plate, through the active
             # sleeve, and include the bend and return under the trigger.
-            start = len(head.upper(t, side, sign)[0]) - 1
+            start = len(head.upper(t, side, sign, spec=spec)[0]) - 1
             strand = sweep_wire(path[start:], wire.WIRE)
             free(strand, body.frame(), ("frame wire", t, side, sign))
             free(strand, trigger, ("trigger wire", t, side, sign))
@@ -195,11 +196,11 @@ def travel():
         "poses": len(poses),
         "cover_tip_spacing_mm": [
             round(stem.GUARD + 2 * p.EXTENSION, 3),
-            round(stem.GUARD + head.travel(1) + 2 * p.EXTENSION, 3),
+            round(stem.GUARD + head.travel(1, spec=spec) + 2 * p.EXTENSION, 3),
         ],
         "cuff_spacing_mm": [
             round(stem.GUARD, 3),
-            round(stem.GUARD + head.travel(1), 3),
+            round(stem.GUARD + head.travel(1, spec=spec), 3),
         ],
         "minimum_hook_gap_mm": round(min(gaps), 4),
         "minimum_guard_wire_gap_mm": round(min(wire_gaps), 4),

@@ -1,4 +1,4 @@
-"""Captive B4 Blue .3 guard and removable first-layer ties. Dimensions in mm.
+"""Shared B4 guard and removable first-layer ties. Dimensions in mm.
 
 Two opposed fingers on each dock enter windows in a rigid cuff, clear of
 the working turns. Each cuff projects into its dock. +Z is the flat printing

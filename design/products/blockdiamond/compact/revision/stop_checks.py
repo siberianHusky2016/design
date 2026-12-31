@@ -1,4 +1,4 @@
-"""Check the Blue .3 thumb-loop stop against the grip, both crimps and four leads.
+"""Check the B4 thumb-loop stop against the grip, both crimps and four leads.
 
 Run after building the grip plate with the CAD environment active.
 
@@ -20,6 +20,7 @@ from design.core.validation import sweep_wire
 
 from ...fit import cam as stem
 from . import body, checks, head, model, protector
+from .specs import BLUE, STROKE
 
 TRIGGER_PLAY = 0.30  # radial allowance in stem.trigger()
 TUBE_FLOAT = (2.90 - wire.ENVELOPE[0]) / 2  # each side of the formed tube in its seat
@@ -51,8 +52,9 @@ def footprint(nose, underside, dx, dz):
     return contact.area, left.area, right.area
 
 
-def cad():
-    stroke = head.travel(1.0)
+def cad(spec=BLUE):
+    stroke = head.travel(1.0, spec=spec)
+    assert np.isclose(stroke, STROKE, atol=1e-6, rtol=0)
     stop = body.CONTACT
     assert np.isclose(stop, stem.BASE + stroke, rtol=0, atol=1e-6)
     trigger = protector.trigger().translate((0, -stroke, 0))
@@ -69,7 +71,7 @@ def cad():
     grip = trigger.trim_by_plane((0, -1, 0), stop - 6)
     bottom = section(grip, stop - SECTION)
     top = section(nose, stop + SECTION)
-    items, lines = head.build(1.0)
+    items, lines = head.build(1.0, spec=spec)
     crimps = [item.geom for item in items if item.label == "16_splice"]
     shifted = [
         item.geom.translate((0, 0, -item.side * TUBE_FLOAT))
@@ -134,22 +136,22 @@ def beads(p, mask):
     return sh.union_all(sh.buffer(paths, q[:, 4] / 2, quad_segs=12))
 
 
-def sliced():
+def sliced(output=model.OUT):
     """Project the first grip layer and corresponding upright loop-wall strips."""
-    job, _ = checks.toolpaths("grip")
+    job, _ = checks.toolpaths("grip", output)
     for obj in job["objects"]:
         if int(obj["stl"][:2]) in (2, 5):
             assert (
-                sha256((model.OUT / "stl" / obj["stl"]).read_bytes()).hexdigest()
+                sha256((output / "stl" / obj["stl"]).read_bytes()).hexdigest()
                 == obj["source_sha256"]
             )
-    p, o, part, _ = checks.placed("grip", 5)
+    p, o, part, _ = checks.placed("grip", 5, output)
     assert part.bed == (90, 0, 0) and np.isclose(o[2], stem.BASE)
     first = p.z[p.model].min()
     lower = beads(p, p.layer(first))
     lower = affinity.translate(lower, xoff=-o[0], yoff=-o[1])
     lower = affinity.scale(lower, xfact=1, yfact=-1, origin=(0, 0))
-    p, o, part, _ = checks.placed("grip", 2)
+    p, o, part, _ = checks.placed("grip", 2, output)
     assert part.bed == (0, -90, 0)
     face_y = o[1] - body.CONTACT
     line = sh.LineString([(o[0] - 8, face_y - PROBE), (o[0] + 8, face_y - PROBE)])

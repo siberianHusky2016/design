@@ -13,6 +13,8 @@ from matplotlib.collections import LineCollection
 
 from . import body, checks, head, protector
 from .model import OUT
+from .specs import BLUE as DEFAULT
+from .specs import STROKE
 
 INK = "#132c43"
 BLUE = "#16569d"
@@ -23,12 +25,20 @@ mpl.rcParams.update({"pdf.fonttype": 42, "font.family": "DejaVu Sans"})
 
 
 class Sheet:
-    def __init__(self, page, title):
+    def __init__(self, page, title, spec=DEFAULT, output=OUT, shared=OUT):
+        self.spec = spec
+        self.output = output
+        self.shared = shared
         self.fig = plt.figure(figsize=(210 / 25.4, 297 / 25.4), dpi=125)
         self.ax = self.fig.add_axes([0, 0, 1, 1], xlim=(0, 210), ylim=(297, 0))
         self.ax.axis("off")
         self.text(
-            15, 13, "BLOCKDIAMOND   /   B4 BLUE .3     +     STUDY 12", 8, BLUE, True
+            15,
+            13,
+            f"BLOCKDIAMOND   /   B4 {spec.label.upper()} {spec.size}     +     STUDY 12",
+            8,
+            BLUE,
+            True,
         )
         self.text(
             195, 13, f"BENCH GUIDE     /     {page} OF 4", 8, SLATE, True, "right"
@@ -70,7 +80,8 @@ class Sheet:
         self.text(15, y, t, 12, BLUE, True)
 
     def art(self, name, left, top, width):
-        with Image.open(OUT / "art" / (name + ".webp")) as im:
+        root = self.output if name in ("whole-open", "pair") else self.shared
+        with Image.open(root / "art" / (name + ".webp")) as im:
             self.ax.imshow(
                 np.asarray(im),
                 extent=(left, left + width, top + width * im.height / im.width, top),
@@ -88,12 +99,12 @@ class Sheet:
             rect = obj.get_window_extent().transformed(tx.inverted())
             assert rect.xmin >= 8 and rect.xmax <= 202, (obj.get_text(), rect)
         pdf.savefig(self.fig, dpi=225)
-        self.fig.savefig(OUT / "art" / f"sheet-{n}.png", dpi=108)
+        self.fig.savefig(self.output / "art" / f"sheet-{n}.png", dpi=108)
         plt.close(self.fig)
 
 
 def frame_supports(sheet):
-    paths, o, _, _ = checks.placed("frame", 1)
+    paths, o, _, _ = checks.placed("frame", 1, sheet.shared)
     # Orthographic elevation of the actual sliced paths, projected along X.
     for mask, color in [(~paths.model, "#d97e34"), (paths.model, "#32669a")]:
         q = paths.q[mask]
@@ -107,13 +118,14 @@ def frame_supports(sheet):
         )
 
 
-def start(pdf, jobs):
-    p = Sheet(1, "Print and check the fit")
+def start(pdf, jobs, **options):
+    p = Sheet(1, "Print and check the fit", **options)
     p.art("whole-open", 12, 31, 186)
+    material = "PLA lobes + PETG" if p.spec.key == "orange" else "PETG Basic"
     p.text(
         15,
         97,
-        "Bambu A1   /   PETG Basic   /   0.4 mm nozzle   /   Textured PEI   /   100% scale",
+        f"Bambu A1   /   {material}   /   0.4 mm nozzle   /   Textured PEI   /   100% scale",
         9,
         SLATE,
         True,
@@ -127,7 +139,11 @@ def start(pdf, jobs):
                 "Frame",
                 "White   /    01 stem with guide and four 08 half-axles",
             ),
-            ("lobes", "Lobes", "Blue      /    Two 06 and two 07 lobes"),
+            (
+                "lobes",
+                "Lobes",
+                f"{p.spec.label} {p.spec.size}    /    Two 06 and two 07 lobes",
+            ),
             (
                 "grip",
                 "Grip",
@@ -138,11 +154,14 @@ def start(pdf, jobs):
     ):
         job = jobs[k]
         y = 110 + 8.6 * i
-        minutes = round(job["seconds"] / 60)
+        minutes = (
+            f"{round(job['seconds'] / 60)} min" if "seconds" in job else "Unsliced"
+        )
+        weight = f"{job['grams']:.2f} g" if "grams" in job else "—"
         p.text(15, y, label, 9, BLUE, True)
         p.text(48, y, note, 8.75, INK)
-        p.text(173, y, f"{minutes} min", 8.7, SLATE, False, "right")
-        p.text(195, y, f"{job['grams']:.2f} g", 8.7, SLATE, False, "right")
+        p.text(173, y, minutes, 8.7, SLATE, False, "right")
+        p.text(195, y, weight, 8.7, SLATE, False, "right")
     p.rule(151)
     p.lines(
         158,
@@ -152,11 +171,28 @@ def start(pdf, jobs):
             "If the fit needs sanding, stop before the full kit. Keep the marked loop off until the last step.",
         ],
     )
-    frame_supports(p)
-    p.text(15, 217, "FRAME   /   SIDE VIEW", 8, BLUE, True)
-    p.text(
-        195, 217, "Orange shows removable supports and brim.", 8, RUST, True, "right"
-    )
+    if "gcode_sha256" in jobs["frame"]:
+        frame_supports(p)
+        p.text(15, 217, "FRAME   /   SIDE VIEW", 8, BLUE, True)
+        p.text(
+            195,
+            217,
+            "Orange shows removable supports and brim.",
+            8,
+            RUST,
+            True,
+            "right",
+        )
+    else:
+        p.label(187, "Use one common set and four matching lobes")
+        p.lines(
+            197,
+            [
+                "Print Frame, Grip and Guard once per cam. Keep the supports on the frame and trigger.",
+                f"Add one {p.spec.label} {p.spec.size} lobe plate. The Fit and Loop plates are optional.",
+                "Check the sliced preview before printing. Check each of the four cuff windows after printing.",
+            ],
+        )
     p.label(230, "Clear the moving parts")
     p.lines(
         240,
@@ -171,8 +207,8 @@ def start(pdf, jobs):
     p.save(pdf, 1)
 
 
-def head_page(pdf):
-    p = Sheet(2, "Build the two lobe pairs")
+def head_page(pdf, **options):
+    p = Sheet(2, "Build the two lobe pairs", **options)
     p.text(
         15,
         38,
@@ -197,7 +233,7 @@ def head_page(pdf):
             )
         for x, a in [(0, "0"), (180, "180 mm")]:
             p.text(x + 15, y - 4, a, 8.2, SLATE, False, "left" if not x else "right")
-        for mark, letter in zip(head.marks(s), "ABC", strict=True):
+        for mark, letter in zip(head.marks(s, spec=p.spec), "ABC", strict=True):
             x = 15 + mark
             p.ax.plot([x, x], [y - 3, y + 3], color=RUST, lw=1)
             p.text(x, y - 5.75, f"{letter}   {mark:.2f}", 8.8, RUST, True, "center")
@@ -243,8 +279,8 @@ def head_page(pdf):
     p.save(pdf, 2)
 
 
-def finish(pdf):
-    p = Sheet(3, "Fit the cover and finish the wires")
+def finish(pdf, **options):
+    p = Sheet(3, "Fit the cover and finish the wires", **options)
     p.art("guide-open", 15, 34, 84)
     p.art("loop-open", 106, 45, 89)
     p.text(57, 105, "Two catches on each cuff", 8.6, BLUE, True, "center")
@@ -290,8 +326,8 @@ def finish(pdf):
     p.save(pdf, 3)
 
 
-def features(pdf):
-    p = Sheet(4, "Check the stop and the cover")
+def features(pdf, **options):
+    p = Sheet(4, "Check the stop and the cover", **options)
     p.text(
         15,
         38,
@@ -319,7 +355,7 @@ def features(pdf):
         [
             f"Insert the stem {body.INSERTION:.2f} mm. The first {body.INSERTION - body.DEPTH:.2f} mm guides the stem into the glue seat.",
             "Hold the loop against the seat. Start with a 2 mm pull. Release and check all four lobes.",
-            f"Increase the pull slowly. Stop at the first resistance. The maximum nominal travel is {head.travel(1):.2f} mm.",
+            f"Increase the pull slowly. Stop at the first resistance. The maximum nominal travel is {STROKE:.2f} mm.",
             "Only the trigger hub can touch the pads. Both crimps must stay free in their recesses.",
             "If a lobe reaches its slot end first, release the trigger. Never force it to touch the collar.",
             "If the cover binds, a catch lifts or the loop moves, stop. Check the parts before glue.",
@@ -359,7 +395,7 @@ def detail_strip():
             (
                 "stop",
                 "Trigger stop",
-                f"{head.travel(1):.2f} mm pull · Gold crimps stay clear",
+                f"{STROKE:.2f} mm pull · Gold crimps stay clear",
             ),
             (
                 "rest",
@@ -389,17 +425,23 @@ def detail_strip():
     plt.close(fig)
 
 
+def guide(output, shared, spec, jobs):
+    name = "Blue-03-bench.pdf" if output == OUT else "bench.pdf"
+    options = {"output": output, "shared": shared, "spec": spec}
+    with PdfPages(
+        output / name,
+        metadata={"Title": f"B4 {spec.label} {spec.size} • Study 12 bench guide"},
+    ) as pdf:
+        start(pdf, jobs, **options)
+        head_page(pdf, **options)
+        finish(pdf, **options)
+        features(pdf, **options)
+
+
 def run():
     detail_strip()
     jobs = json.loads((OUT / "jobs.json").read_text())
-    with PdfPages(
-        OUT / "Blue-03-bench.pdf",
-        metadata={"Title": "B4 Blue .3 • Study 12 bench guide"},
-    ) as pdf:
-        start(pdf, jobs)
-        head_page(pdf)
-        finish(pdf)
-        features(pdf)
+    guide(OUT, OUT, DEFAULT, jobs)
 
 
 if __name__ == "__main__":

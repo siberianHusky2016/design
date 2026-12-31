@@ -18,12 +18,13 @@ from ...fit import cam as stem
 from ...rings.plates import Paths
 from .. import draw_lock, snap_guide
 from . import body, head, model
+from .specs import BLUE
 
 OUT = model.OUT
 
 
-def pose(i):
-    items, paths = model.build(i / 46)
+def pose(i, spec=BLUE):
+    items, paths = model.build(i / 46, spec=spec)
     bad = assembly.overlaps(items)
     assert not bad, (i, bad)
     wire_hits(items, paths)
@@ -74,19 +75,20 @@ def joint():
 
 
 @lru_cache(None)
-def toolpaths(name):
-    folder = OUT / "slices" / name
+def toolpaths(name, output=OUT):
+    folder = output / "slices" / name
     job = json.loads((folder / "job.json").read_text())
     gcode = folder / "plate_1.gcode"
     assert sha256(gcode.read_bytes()).hexdigest() == job["gcode_sha256"]
     assert (
-        sha256((OUT / "plates" / job["file"]).read_bytes()).hexdigest() == job["sha256"]
+        sha256((output / "plates" / job["file"]).read_bytes()).hexdigest()
+        == job["sha256"]
     )
     return job, list(plates.paths(gcode))
 
 
-def placed(name, n):
-    job, rows = toolpaths(name)
+def placed(name, n, output=OUT):
+    job, rows = toolpaths(name, output)
     part = next(
         p for k, p in {**model.designs(), **model.samples()}.items() if int(k[:2]) == n
     )
@@ -99,8 +101,8 @@ def placed(name, n):
     return local, origin, part, (x, y)
 
 
-def socket_paths(name, n):
-    paths, origin, _, _ = placed(name, n)
+def socket_paths(name, n, output=OUT):
+    paths, origin, _, _ = placed(name, n, output)
     assert not np.any(paths.support)
     x, y, z = origin
     # In bed coordinates the socket axis is -Y. A horizontal layer is an X
@@ -119,8 +121,8 @@ def socket_paths(name, n):
     return round(min(margins), 4)
 
 
-def shaft_paths(name, n):
-    paths, origin, _, _ = placed(name, n)
+def shaft_paths(name, n, output=OUT):
+    paths, origin, _, _ = placed(name, n, output)
     x, y, z = origin
     # Check the nominal interface gap and continuity along the entire bearing
     # length. Support can only touch the underside after removal of the gap.
@@ -167,12 +169,12 @@ def shaft_paths(name, n):
     }
 
 
-def channels(name, n):
-    paths, placed_origin, part, center = placed(name, n)
+def channels(name, n, output=OUT, spec=BLUE):
+    paths, placed_origin, part, center = placed(name, n, output)
     # Bed-space probes include the flare and a short approach on both ends.
     lo, hi = (23, 35) if n == 1 else (64, 78)
     probes = []
-    for line in head.build(0)[1].values():
+    for line in head.build(0, spec=spec)[1].values():
         near = direct.resample(line)
         keep = (-near[:, 1] >= lo) & (-near[:, 1] <= hi)
         probes.extend(direct.bed_points(near[keep], part, center))
@@ -210,7 +212,7 @@ def channels(name, n):
     return result
 
 
-def thumb_rest():
+def thumb_rest(output=OUT):
     """Probe the contact surface inside the eye, excluding its rounded edges."""
     loop = body.loop()
     z = np.linspace(-body.REST_WIDTH / 2, body.REST_WIDTH / 2, 41)
@@ -239,8 +241,18 @@ def thumb_rest():
         )
         assert rod.min_gap(loop, 1) > 0.04
         assert (rod.translate((0, 0.15, 0)) ^ loop).volume() > 1
+    result = {
+        "width_mm": body.REST_WIDTH,
+        "depth_with_edge_rounds_mm": body.REST_DEPTH,
+        "dish_mm": body.DISH,
+        "cad_profile_samples": len(errors),
+        "cad_max_error_mm": round(float(max(errors)), 4),
+        "gauge_diameters_mm": gauges,
+    }
+    if output is None:
+        return result
     # Independent check of the inside outline from the actual Grip beads.
-    paths, (x, y, base), _, _ = placed("grip", 2)
+    paths, (x, y, base), _, _ = placed("grip", 2, output)
     mask = paths.model & (paths.z - base >= -1.35) & (paths.z - base <= 5.35)
     q = paths.q[mask]
     nearby = (np.maximum(q[:, 1], q[:, 3]) > y - 131) & (
@@ -266,29 +278,41 @@ def thumb_rest():
             )
     assert len(deviations) > 1200 and max(deviations) < 0.10, max(deviations)
     return {
-        "width_mm": body.REST_WIDTH,
-        "depth_with_edge_rounds_mm": body.REST_DEPTH,
-        "dish_mm": body.DISH,
-        "cad_profile_samples": len(errors),
-        "cad_max_error_mm": round(float(max(errors)), 4),
-        "gauge_diameters_mm": gauges,
+        **result,
         "sliced_profile_samples": len(deviations),
         "sliced_max_error_mm": round(float(max(deviations)), 4),
     }
 
 
-def run():
+def assembly_checks(spec=BLUE, quick=False):
+    from functools import partial
+
     with ProcessPoolExecutor(5) as pool:
-        results = list(pool.map(pose, range(47)))
-    report = {
-        "joint": joint(),
-        "thumb_rest": thumb_rest(),
+        results = list(
+            pool.map(partial(pose, spec=spec), (0, 23, 46) if quick else range(47))
+        )
+    return {
         "full_assembly_poses": len(results),
         "wire_past_stop_plane_at_full_pull_mm": round(-min(results), 3),
-        "frame": shaft_paths("frame", 1),
-        "test_tip": shaft_paths("fit", 21),
-        "loop_margin_mm": socket_paths("grip", 2),
-        "sample_margin_mm": socket_paths("fit", 22),
+    }
+
+
+def shared_checks(output=None):
+    data = {"joint": joint(), "thumb_rest": thumb_rest(output)}
+    if output is not None:
+        data.update(
+            frame=shaft_paths("frame", 1, output),
+            test_tip=shaft_paths("fit", 21, output),
+            loop_margin_mm=socket_paths("grip", 2, output),
+            sample_margin_mm=socket_paths("fit", 22, output),
+        )
+    return data
+
+
+def run():
+    report = {
+        **shared_checks(OUT),
+        **assembly_checks(),
         "guide": channels("frame", 1),
         "trigger": channels("grip", 5),
         "scope": "Rigid CAD and nominal toolpath widths only. No sag, adhesion, friction, or fit prediction.",

@@ -5,8 +5,8 @@ import argparse
 import numpy as np
 from PIL import Image
 
-from ... import render as rt
 from .model import OUT
+from .specs import BLUE, STROKE
 
 # Longitudinal center, width in mm, height in mm, yaw, pitch, page rotation.
 VIEWS = {
@@ -19,9 +19,11 @@ VIEWS = {
 }
 
 
-def view(pose, key, width, spp):
+def view(pose, key, width, spp, output=OUT):
+    from ... import render as rt
+
     center, field, high, yaw, pitch, roll = VIEWS[key]
-    parts = rt.read_parts(OUT / f"{pose}.glb")
+    parts = rt.read_parts(output / f"{pose}.glb")
     rot = rt.rotate(roll, 2) @ rt.rotate(pitch, 0) @ rt.rotate(yaw, 1)
     for p in parts:
         p.shape.apply_translation([0, center, 0])
@@ -43,6 +45,7 @@ def detail(key, width, spp):
     from design.core.geometry import mesh
 
     from ... import model as colors
+    from ... import render as rt
     from . import body, head, protector
 
     parts = []
@@ -58,7 +61,7 @@ def detail(key, width, spp):
         add(body.loop(), "33475e")
     else:
         assert key == "stop"
-        stroke = head.travel(1.0)
+        stroke = STROKE
         y, field, yaw, pitch = body.CONTACT - 0.5, 35, -51, -12
         add(body.loop(), "176f79")
         add(body.rail(), colors.WHITE[1:])
@@ -74,13 +77,14 @@ def detail(key, width, spp):
     return trace(parts, field, width, round(width * 0.69), spp)
 
 
-def exploded(width, spp):
+def exploded(width, spp, spec=BLUE):
     """One screw-side pair, in insertion order. Omit wire and rings for clarity."""
     from design.core.geometry import mesh
 
+    from ... import render as rt
     from . import body, head
 
-    items, _ = head.build(0)
+    items, _ = head.build(0, spec=spec)
     parts = [
         rt.Part(
             "bridge",
@@ -108,6 +112,8 @@ def exploded(width, spp):
 
 
 def trace(keep, field, width, height, spp):
+    from ... import render as rt
+
     scene = rt.studio(keep, field, width, height, spp, "exploded")
     rgba = np.asarray(rt.mi.render(scene, seed=224))
     alpha = rgba[:, :, 3:4]
@@ -134,6 +140,32 @@ def render(key, width, spp, dest):
         print(path, flush=True)
 
 
+def family(output, specs, spp=9):
+    """Render each head at a matching scale and the shared details only once."""
+    from ... import render as rt
+
+    rt.dr.set_thread_count(9)
+    width = 1400 if spp >= 25 else 900
+    details = output / "shared" / "art"
+    details.mkdir(parents=True, exist_ok=True)
+    for key in ("cuffs", "rest", "stop"):
+        render(key, width, spp, details)
+    for spec in specs:
+        folder = output / spec.key
+        dest = folder / "art"
+        dest.mkdir(exist_ok=True)
+        for key in ("whole", "guide", "loop", "head"):
+            if key in ("guide", "loop"):
+                path = details / f"{key}-open.webp"
+                if spec != specs[0]:
+                    continue
+            else:
+                path = dest / f"{key}-open.webp"
+            view("open", key, width, spp, folder).save(path, quality=94, method=5)
+        exploded(width, spp, spec).save(dest / "pair.webp", quality=94, method=5)
+        print(f"Rendered {spec.label} {spec.size}", flush=True)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--spp", type=int, default=64)
@@ -144,6 +176,8 @@ if __name__ == "__main__":
         default=["whole", "head", "loop", "guide", "pair", "stop", "rest", "cuffs"],
     )
     args = ap.parse_args()
+    from ... import render as rt
+
     rt.dr.set_thread_count(9)
     dest = OUT / "art"
     dest.mkdir(exist_ok=True)

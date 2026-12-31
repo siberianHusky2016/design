@@ -10,7 +10,6 @@ from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
 from shutil import copyfile
-from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 import numpy as np
@@ -48,28 +47,13 @@ def project():
     folder = OUT / "plates"
     source = folder / grip["file"]
     assert sha256(source.read_bytes()).hexdigest() == grip["sha256"]
-    with ZipFile(source) as archive:
-        profile = json.loads(archive.read(bambu.SETTINGS))
-
-    # Match the actual grip profile, including the gap to its 3 mm brim.
-    # The trigger uses supports on Grip. The loop prints alone without them.
-    job = plates.generate(PLATE, {2: (stl, info, mesh)}, folder)
-    path = folder / job["file"]
-    with ZipFile(path) as archive:
-        files = {name: archive.read(name) for name in archive.namelist()}
-    settings = ET.fromstring(files[bambu.MODEL_SETTINGS])
-    (obj,) = settings.findall("object")
-    assert bambu.values(obj)["enable_support"] == "0"
-    # With Auto, Studio spans 12.9 mm along the collar. The saved angle
-    # sends those strands across the short dimension of the aperture.
-    bambu.set_value(obj, "bridge_angle", "180")
-    files[bambu.MODEL_SETTINGS] = ET.tostring(
-        settings, encoding="utf-8", xml_declaration=True
-    )
-    profile["enable_support"] = "0"
-    files[bambu.SETTINGS] = json.dumps(profile, sort_keys=True, ensure_ascii=False)
-    bambu.archive(path, files)
-    job.update(sha256=sha256(path.read_bytes()).hexdigest(), material="PETG")
+    job = printing.project("upgrade", {2: (stl, info, mesh)}, output=OUT, plate=PLATE)
+    # The same profile serves the two jobs. Only the trigger on Grip
+    # needs supports, so disable them on the replacement plate.
+    with ZipFile(source) as original, ZipFile(folder / job["file"]) as new:
+        profile = json.loads(original.read(bambu.SETTINGS))
+        profile["enable_support"] = "0"
+        assert json.loads(new.read(bambu.SETTINGS)) == profile
     assert job["objects"][0]["center"] == [128.0, 128.0]
     return job
 
@@ -113,9 +97,9 @@ def collar(paths, origin):
     }
 
 
-def bore(name, number):
-    gap = checks.socket_paths(name, number)
-    paths, (x, y, z), _, _ = checks.placed(name, number)
+def bore(name, number, output=OUT):
+    gap = checks.socket_paths(name, number, output=output)
+    paths, (x, y, z), _, _ = checks.placed(name, number, output=output)
     # Longitudinal bridges along the full socket could sag into the rail.
     # Include off-center runs parallel to the bore. A centerline-only
     # check would miss these completely.
@@ -151,16 +135,16 @@ def bore(name, number):
     }
 
 
-def inspect():
+def inspect(output=OUT):
     checks.toolpaths.cache_clear()
-    job, rows = checks.toolpaths("upgrade")
+    job, rows = checks.toolpaths("upgrade", output=output)
     assert any(feature == "Brim" for _, feature, *_ in rows)
     assert not job["supports"] and job["support_g"] == 0
-    cfg = json.loads((OUT / "slices" / "upgrade" / "effective.json").read_text())
+    cfg = json.loads((output / "slices" / "upgrade" / "effective.json").read_text())
     assert cfg["brim_type"] == "outer_only" and float(cfg["brim_width"]) == PLATE.brim
     assert cfg["enable_support"] == "0" and len(cfg["filament_type"]) == 1
     assert cfg["filament_colour"] == [plates.COLORS["black"]]
-    return bore("upgrade", 2)
+    return bore("upgrade", 2, output=output)
 
 
 def run(slicer):

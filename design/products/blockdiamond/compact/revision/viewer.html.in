@@ -61,17 +61,43 @@ aside footer{margin-top:24px;font-size:12px;line-height:1.5;color:#586b7d;border
 [hidden]{display:none!important}
 @media(max-height:855px){aside{padding-block:17px}h1{font-size:37px;margin-bottom:14px}h2{margin-top:12px}#tools,nav{margin-block:12px}.row,aside footer{margin-top:14px;padding-top:12px}}
 @media(max-width:780px){main{display:block}aside{padding:18px;max-width:580px;margin:auto}h1{font-size:31px;margin:4px 0 13px}h2{margin-top:11px}#stage header,#stage footer{left:10px;right:10px}#stage header{top:12px}#stage footer{bottom:10px}button{padding:8px 10px}nav{margin:12px 0 6px}#stage footer span{font-size:11px}#stage .brand{font-size:10px}#stage header b{font-size:10px}}
+#sizeTabs{display:flex;gap:5px}
+#sizeTabs button{padding:10px 2px;white-space:nowrap}
+#sizeTabs button:first-child{flex:0.7}
+#sizeTabs button[aria-pressed=true]{background:#173853;border-color:#173853}
+#sizeTabs button+button::before,.pick::before,#sizeTable button::before{content:"";display:inline-block;background:var(--swatch);width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 1px #ffffff5e}
+#sizeTabs+#revisions{margin-top:8px}#sizeTabs[hidden]+#revisions{margin-top:0}
+#labels{position:absolute;top:44px;width:100%;display:grid;align-items:start;grid-auto-flow:column;grid-auto-columns:1fr}
+.pick{justify-self:center;position:relative;font-size:14px;border:0;padding:6px 13px;background:#fafeffdf;box-shadow:0 1px 4px #15355210}
+.pick:hover{color:#134e92;box-shadow:0 0 0 1px #488ab8}
+.pick span{display:block;margin-top:3px;font-weight:500;color:#405972;font-variant-numeric:tabular-nums;font-size:12px}
+.pick.contact{background:#ddf6eb}.pick.contact span{color:#006843;font-weight:600}
+#sizeTable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;font-size:13px;color:#1d4059}
+#sizeTable th{font-size:12px;font-weight:500;color:#435969}
+#sizeTable th:first-child,#sizeTable td:first-child{text-align:left}
+#sizeTable td,#sizeTable th{padding:6px 0;border-bottom:1px solid #d3dfe6}
+#sizeTable button{border:none;padding:3px 1px;background:none}
+#sizeTable button:hover{text-decoration:underline}
+#sizeTable tr:last-child td{border:none}
+.family h1{font-size:clamp(31px,3vw,45px);margin-bottom:16px}
+.family aside{padding:clamp(18px,2.3vw,44px)}
+.family aside footer{margin-top:14px}.family h2{font-size:21px}
+@media(max-height:900px){.family aside{padding-block:17px}.family h1{font-size:33px;margin:7px 0 13px}.family h2{margin-top:12px}.family #tools,.family nav{margin-block:12px}.family .row,.family aside footer{margin-top:11px;padding-top:11px}}
+@media(max-width:780px){#labels{top:32px}.pick{padding:5px 8px;font-size:12px}.pick span{font-size:11px}.family h1{font-size:29px}.family #stage header{top:9px}}
+@media(max-width:390px){#sizeTabs button{font-size:11px}.pick{padding:4px 7px}.pick::before{margin-right:4px;width:7px;height:7px}}
 </style></head>
 <body><main>
 <div id="stage">
 <header><span class="brand" id="version"></span><b id="tag"></b></header>
+<div id="labels" hidden></div>
 <div id="stopMeter" hidden><div><span id="stopState">Stop gap</span><output id="stopGap"></output></div><div><span>Crimp clearance</span><output id="crimpGap"></output></div></div>
 <footer><section role="group" aria-label="Drag mode"><button id="pan" title="Drag to pan the camera" aria-pressed="true">Pan</button><button id="orbit" title="Drag to rotate the assembly" aria-pressed="false">Orbit</button></section><span id="gestureHint"></span><section aria-label="Zoom and reset"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset" title="Reset the camera for this view">Reset</button></section></footer>
 </div>
 <aside>
 <small>BlockDiamond &nbsp; / &nbsp; B4 Compact</small>
-<h1>Blue .3</h1>
-<fieldset aria-label="Compare designs"><button id="old">11 · Original</button><button id="new">12 · Revised</button></fieldset>
+<h1 id="title">Blue .3</h1>
+<fieldset id="sizeTabs" aria-label="Inspect a size" hidden><button data-size="all">All</button></fieldset>
+<fieldset id="revisions" aria-label="Compare designs"><button id="old">11 · Original</button><button id="new">12 · Revised</button></fieldset>
 <nav aria-label="Inspect parts"><button id="whole">Whole</button><button id="head">Head</button><button id="thumb">Loop</button><button id="restView" title="Thumb rest">Rest</button><button id="cover">Cover</button><button id="guide">Guide</button><button id="trigger">Trigger</button><button id="stop">Stop</button></nav>
 <div id="separation">
 <div class="row"><label for="explode"><strong>Part separation</strong> <span id="separationValue">0%</span></label><button id="toggleExplode">Explode</button></div>
@@ -83,6 +109,7 @@ aside footer{margin-top:24px;font-size:12px;line-height:1.5;color:#586b7d;border
 <div id="motion">
 <div class="row"><label for="pull"><strong>Trigger pull</strong> <span id="percent"></span></label><button id="play">Cycle</button></div>
 <input type="range" id="pull" aria-label="Trigger pull" min="0" max="46" step="1" value="0">
+<table id="sizeTable" hidden aria-label="Live CAD measurements"><thead><tr><th>Size</th><th>Travel</th><th id="col2">Span</th><th id="col3">Angle</th></tr></thead><tbody></tbody></table>
 <div id="measures"><div>Travel<output id="travel"></output></div><div>Lobe span<output id="span"></output></div><div>Rotation<output id="angle"></output></div></div>
 </div>
 <p id="reference" hidden>Study 11 shows the intended assembly at rest. The physical build stopped before wiring. Choose Revised to test the motion.</p>
@@ -90,7 +117,10 @@ aside footer{margin-top:24px;font-size:12px;line-height:1.5;color:#586b7d;border
 </aside></main>
 <script>/* LIBRARY */</script>
 <script>
-const d=/* STUDY */;
+const project=/* STUDY */;
+const designs=project.designs||[project],family=designs.length>1;
+let selected=family?'all':designs[0].key;
+const d=designs.find(item=>item.key==='blue')||designs[0];
 const T=THREE,$=id=>document.getElementById(id),V=(...p)=>new T.Vector3(...p);
 const stage=$('stage'),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,1200);
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),canvas=renderer.domElement;
@@ -101,15 +131,14 @@ for(const [x,y,z,k] of [[6,9,5,2.2],[-6,2,6,1.35],[-3,4,-6,2.15],[3,-4,1,.56]]){
  const light=new T.DirectionalLight(0xffffff,k);light.position.set(x,y,z);scene.add(light)
 }
 const root=new T.Group(),body=new T.Group();scene.add(root);root.add(body);
-const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+function bytes(s){
+ const data=typeof s==='number'?project.buffers[s]:s;
+ return Uint8Array.fromBase64?Uint8Array.fromBase64(data).buffer:Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer
+}
 function mesh(pair){
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.BufferAttribute(new Float32Array(bytes(pair[0])),3));
  g.setIndex(new T.BufferAttribute(new Uint16Array(bytes(pair[1])),1));g.computeVertexNormals();return g
-}
-function add(g,col){
- const o=new T.Mesh(g,new T.MeshStandardMaterial({color:col,roughness:.42,metalness:col==='#939FA9'?.36:.055,flatShading:true,side:T.DoubleSide}));
- body.add(o);return o
 }
 // Explode along the axle stack. Leave the one-piece frame at the origin.
 // The cover and grip move to opposite sides to expose the entire rail.
@@ -142,10 +171,36 @@ function spread(id,side,sign,kind,original,center){
   default:throw Error('Missing separation for part '+id)
  }
 }
+function tube(path,side){
+ const pts=path.map(([x,y,z])=>V(x,y,z*side)),line=new T.CurvePath();
+ for(let i=1;i<pts.length;i++)line.add(new T.LineCurve3(pts[i-1],pts[i]));
+ return new T.TubeGeometry(line,226,.305,8,false)
+}
+let prior=false,view='whole',yaw,pitch,roll,zoom=1,anim=0;
+const info={
+ whole:['One continuous stem','The white stem now includes the routing plate. The wider lobes turn on smooth printed axles. The curved loop slips over the solid tip.','The original used a separate blue plate, a wedge in the thumb loop and twelve loose bushings and spacers.','Reveal cables'],
+ head:['A wider bearing surface','Each tread measures '+d.tread.toFixed(2)+' mm along the axle. Four printed axle sections ride on two 2 in screws. Their shoulders leave a gap for the wires.','Each narrow lobe turned on a separate bushing. Two split-tip axles held the stack between black end plates.','Hide end plates'],
+ thumb:['A slimmer thumb loop','A curved thumb rest sits below the new stop collar. The stem enters '+d.stop.insertion.toFixed(2)+' mm. Keep adhesive in the last '+d.depth+' mm of the socket.','The 13.05 mm socket held a transverse screw, hex nut and sliding wedge. The notch is visible through the socket.','See inside socket'],
+ restView:['Thumb rest','The thumb platform measures '+d.stop.width+' mm across and '+d.stop.depth+' mm front to back. Its center dips '+d.stop.dish+' mm below the rounded shoulders.','The old loop opened below the broad wedge pocket. It had no dedicated thumb platform.','See inside loop'],
+ stop:['Trigger stop','Pull the trigger to bring the orange hub face against the teal collar. Green marks contact. Clearance is the shorter distance from either gold crimp to the collar.','The original loop had no stop collar. The bare stem extended from the trigger to the screw socket.','See through the joint'],
+ cover:['Four dedicated sockets','Two orange catches fit into teal windows at each end of the cover. Each window measures '+d.window.map(x=>x.toFixed(2)).join(' × ')+' mm. Select Guide or Trigger for a closer look.','Shallow seats located the cover. Both ends needed adhesive to stay in place.','See through cover'],
+ guide:['Upper sockets','The two orange guide teeth enter the teal windows in the upper cuff. The guide and stem form one piece. Cut through the sockets to see both retaining edges.','A small black pin crossed the stem to hold the separate blue cable guide. The guide rocked during the dry fit.','See through guide'],
+ trigger:['Lower sockets','Two orange trigger teeth enter matching teal windows in the lower cuff. Pull the trigger and follow the cuff. The opening of each socket stays the same size.','The grip slid along the white stem. The lower cuff sat against a shallow rim above the four cable passages.','See through grip']
+};
+
+// The three models share a camera and lights. Each keeps its own flexible
+// mesh, cables and ring cache so the actual travel can differ at mid-stroke.
+function makeModel(d){
+const group=new T.Group();body.add(group);
+let last=-1;
+function add(g,col){
+ const o=new T.Mesh(g,new T.MeshStandardMaterial({color:col,roughness:.42,metalness:col==='#939FA9'?.36:.055,flatShading:true,side:T.DoubleSide}));
+ group.add(o);return o
+}
 const guideMaterial=new T.LineDashedMaterial({color:0x58718a,transparent:true,opacity:.6,dashSize:1.9,gapSize:1.5,depthWrite:false});
 const guides=new T.LineSegments(new T.BufferGeometry(),guideMaterial);
 guides.geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(5*6),3));
-guides.frustumCulled=false;body.add(guides);
+guides.frustumCulled=false;group.add(guides);
 function guideLines(f,pull){
  guides.visible=f>.03;
  if(!guides.visible)return;
@@ -184,14 +239,14 @@ const facePairs=d.stop.faces.map(raw=>{
  const g=mesh(raw);
  return [false,true].map(moving=>{
   const face=new T.Mesh(g,new T.MeshBasicMaterial({side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
-  body.add(face);return {face,moving,delta:spread(moving?5:2)}
+  group.add(face);return {face,moving,delta:spread(moving?5:2)}
  })
 }).flat();
 function showStop(p,f){
  const active=view==='stop'&&!prior;
  const seated=!f&&p.gap<.0001, meter=$('stopMeter');
- meter.hidden=!active;
- if(active){
+ meter.hidden=!active||selected==='all';
+ if(active&&selected!=='all'){
   meter.className=f?'separated':seated?'contact':'';
   $('stopState').textContent=f?'Parts separated':seated?'Faces in contact':'Stop gap';
   $('stopGap').textContent=f?'Reassemble':Math.max(p.gap,0).toFixed(2)+' mm';
@@ -204,51 +259,37 @@ function showStop(p,f){
  }
 }
 const weights=new Float32Array(bytes(d.weights)),rest=helix.attributes.position.array.slice(),rings=[],wires=[];
-function tube(path,side){
- const pts=path.map(([x,y,z])=>V(x,y,z*side)),line=new T.CurvePath();
- for(let i=1;i<pts.length;i++)line.add(new T.LineCurve3(pts[i-1],pts[i]));
- return new T.TubeGeometry(line,226,.305,8,false)
-}
 for(const side of [-1,1])for(const sign of [-1,1])wires.push({o:add(new T.BufferGeometry(),'#818e99'),side,sign});
 const oldWires=d.oldPaths.map(path=>({o:add(tube(path,1),'#818e99'),side:Math.sign(path[0][2])}));
 for(const line of [...oldWires,...wires])line.delta=spread(17,line.side);
-let prior=false,view='whole',yaw,pitch,roll,zoom=1,last=-1,anim=0;
-const info={
- whole:['One continuous stem','The white stem now includes the routing plate. The wider blue lobes turn on smooth printed axles. The curved loop slips over the solid tip.','The original used a separate blue plate, a wedge in the thumb loop and twelve loose bushings and spacers.','Reveal cables'],
- head:['A wider bearing surface','Each tread grew from 2.80 to '+d.tread.toFixed(2)+' mm. Four printed axle sections ride on two 2 in screws. Their shoulders leave a gap for the wires.','Each narrow lobe turned on a separate bushing. Two split-tip axles held the stack between black end plates.','Hide end plates'],
- thumb:['A slimmer thumb loop','A curved thumb rest sits below the new stop collar. The stem enters '+d.stop.insertion.toFixed(2)+' mm. Keep adhesive in the last '+d.depth+' mm of the socket.','The 13.05 mm socket held a transverse screw, hex nut and sliding wedge. The notch is visible through the socket.','See inside socket'],
- restView:['Thumb rest','The thumb platform measures '+d.stop.width+' mm across and '+d.stop.depth+' mm front to back. Its center dips '+d.stop.dish+' mm below the rounded shoulders.','The old loop opened below the broad wedge pocket. It had no dedicated thumb platform.','See inside loop'],
- stop:['Trigger stop','Pull the trigger to bring the orange hub face against the teal collar. Green marks contact. Clearance is the shorter distance from either gold crimp to the collar.','The original loop had no stop collar. The bare stem extended from the trigger to the screw socket.','See through the joint'],
- cover:['Four dedicated sockets','Two orange catches fit into teal windows at each end of the cover. Each window measures '+d.window.map(x=>x.toFixed(2)).join(' × ')+' mm. Select Guide or Trigger for a closer look.','Shallow seats located the cover. Both ends needed adhesive to stay in place.','See through cover'],
- guide:['Upper sockets','The two orange guide teeth enter the teal windows in the upper cuff. The guide and stem form one piece. Cut through the sockets to see both retaining edges.','A small black pin crossed the stem to hold the separate blue cable guide. The guide rocked during the dry fit.','See through guide'],
- trigger:['Lower sockets','Two orange trigger teeth enter matching teal windows in the lower cuff. Pull the trigger and follow the cuff. The opening of each socket stays the same size.','The grip slid along the white stem. The lower cuff sat against a shallow rim above the four cable passages.','See through grip']
-};
 // The section plane follows the cam during orbit. Return to the full
 // assembly while the cover moves sideways in the exploded view.
 const sectionPlane=new T.Plane();
-function draw(){
+function render(width,height,multi){
  const i=prior?0:+$('pull').value,p=d.poses[i],a=p.angle*Math.PI/180,inside=$('inside').checked;
- const height=stage.clientHeight,width=stage.clientWidth,aspect=width/height;
+ const aspect=width/height;
+ // Keep the scale and camera centers identical across the three columns.
+ const travel=multi?Math.max(...designs.map(item=>item.poses[i].travel)):p.travel;
  const f=+$('explode').value/100;
  const sectionRequested=!$('sectionRow').hidden&&$('section').checked;
  const cut=sectionRequested&&f===0;
  const detail=sectionRequested&&view!=='cover';
- const [y,h,w]=detail?[view==='guide'?d.seat+d.reach:d.bar-d.reach+p.travel,14,20]:{whole:[85,211,111],head:[2,49,72],thumb:[136,109,56],restView:[d.stop.rest,39,43],stop:[prior?88:82+p.travel/2,prior?46:35,51],cover:[51+p.travel/2,72+p.travel,58],guide:[33,27,38],trigger:[65+p.travel,29,46]}[view];
+ const [y,h,w]=detail?[view==='guide'?d.seat+d.reach:d.bar-d.reach+travel,14,20]:{whole:[85,211,multi?73:111],head:[2,49,72],thumb:[136,109,56],restView:[d.stop.rest,39,43],stop:[prior?88:82+travel/2,prior?46:35,51],cover:[51+travel/2,72+travel,58],guide:[33,27,38],trigger:[65+travel,29,46]}[view];
  const mix=(x,y)=>x+(y-x)*f;
  const [cy,cz,expandedH,expandedW]={
   whole:[112,prior?0:15,278,prior?295:282],
   head:[3,prior?0:23,99,prior?281:266],
   thumb:[165,0,173,102],
   restView:[d.stop.rest+58,0,58,83],
-  stop:[128+p.travel/2,0,102,199],
-  cover:[76+p.travel/2,0,136+p.travel,151],
-  guide:[48+p.travel/2,prior?29:14,86+p.travel,prior?93:83],
-  trigger:[101+p.travel,-22,85,110]
+  stop:[128+travel/2,0,102,199],
+  cover:[76+travel/2,0,136+travel,151],
+  guide:[48+travel/2,prior?29:14,86+travel,prior?93:83],
+  trigger:[101+travel,-22,85,110]
  }[view];
- const hh=Math.max(mix(h,expandedH)*height/Math.max(160,height-100),mix(w,expandedW)/aspect)/2/zoom;
+ const hh=Math.max(mix(h,expandedH)*height/Math.max(125,height-(multi?174:100)),mix(w,expandedW)/aspect)/2/zoom;
  cam.top=hh;cam.bottom=-hh;cam.left=-hh*aspect;cam.right=hh*aspect;cam.updateProjectionMatrix();
  const wide=view==='whole'||view==='head';
- root.rotation.set(pitch+(wide ? .24*f : 0),yaw+(view==='head' ? -.20*f : sectionRequested?-.95*f:0),roll+(view==='whole' ? .26*f : 0),'ZXY');
+ root.rotation.set(pitch+(wide ? .24*f : 0),yaw+(view==='head' ? -.20*f : sectionRequested?-.95*f:0),roll+(view==='whole' ? .26*f+(multi?.2*(1-f):0) : 0),'ZXY');
  body.position.set(0,mix(y,cy),-cz*f);
  if(cut){
   body.updateWorldMatrix(true,false);
@@ -291,15 +332,100 @@ function draw(){
  for(const line of (prior?wires:oldWires))line.o.visible=false;
  for(const {o,delta} of (prior?oldWires:wires)){o.visible=true;o.position.copy(delta).multiplyScalar(f)}
  (prior?oldWires:wires).forEach(({o},j)=>o.material.color.set(inside&&view!=='head'?['#cb5223','#058273','#c48810','#245ea5'][j]:'#778794'));
- $('percent').textContent=Math.round(i*100/46)+'%';
- $('travel').textContent=p.travel.toFixed(2)+' mm';$('span').textContent=p.span.toFixed(2)+' mm';$('angle').textContent=p.angle.toFixed(1)+'°';
  renderer.render(scene,cam)
 }
+return {d,group,render,current,old,wires,oldWires,helix}
+}
+
+const models=designs.map(makeModel),bySize=new Map(models.map(m=>[m.d.key,m]));
+const {current,old,wires,oldWires,helix}=bySize.get(d.key);
+const wholeKey=()=>view==='restView'?'rest':view;
+const hashFor=key=>'#'+(family?selected+'/':'')+(prior?'original/':'')+key;
+function dockKey(){
+ return $('section').checked&&!prior?({guide:'upper',trigger:'lower',cover:'docks'})[view]:wholeKey()
+}
+function changeSize(key){
+ if(key===selected)return;
+ prior=false;selected=key;
+ history.replaceState(null,'',hashFor(dockKey()));
+ zoom=1;cam.position.set(0,0,500);refresh()
+}
+function sizeButton(data,host,cls){
+ const button=document.createElement('button');
+ button.className=cls;button.style.setProperty('--swatch',data.color);
+ button.textContent=data.name;button.dataset.size=data.key;
+ button.onclick=()=>changeSize(data.key);host.append(button);return button
+}
+document.title='BlockDiamond B4 · '+d.name+' · Study 12';
+if(family){
+ document.body.classList.add('family');
+ document.title='BlockDiamond B4 · Study 12 · Compact family';
+ $('sizeTabs').hidden=false;
+ $('sizeTabs').firstElementChild.onclick=()=>changeSize('all');
+ for(const model of models){
+  sizeButton(model.d,$('sizeTabs'),'');
+  const label=sizeButton(model.d,$('labels'),'pick');
+  label.title='Inspect '+model.d.name;
+  model.label=label;model.value=document.createElement('span');label.append(model.value);
+  const row=$('sizeTable').tBodies[0].insertRow();
+  sizeButton(model.d,row.insertCell(),'');
+  model.cells=[row.insertCell(),row.insertCell(),row.insertCell()]
+ }
+}
+function compareRow(model,i){
+ const p=model.d.poses[i],separated=+$('explode').value>0;
+ const contact=view==='stop'&&!separated&&p.gap<.0001;
+ const gap=Math.max(p.gap,0).toFixed(2)+' mm';
+ model.label.classList.toggle('contact',contact);
+ model.value.textContent=view==='stop'&&!separated?(contact?'In contact':gap+' gap'):p.span.toFixed(2)+' mm';
+ const mm=n=>n.toFixed(2)+' mm';
+ const values=[mm(p.travel),mm(p.span),p.angle.toFixed(1)+'°'];
+ if(view==='stop')values.splice(1,2,separated?'—':gap,separated?'—':mm(p.crimpGap));
+ model.cells.forEach((cell,k)=>cell.textContent=values[k])
+}
+function draw(){
+ const multi=selected==='all',i=prior?0:+$('pull').value;
+ const p=(multi?models[0]:bySize.get(selected)).d.poses[i];
+ const width=stage.clientWidth,height=stage.clientHeight;
+ if(!width||!height)return;
+ const visible=multi?models:[bySize.get(selected)];
+ renderer.setScissorTest(false);renderer.clear();
+ for(const model of models)model.group.visible=false;
+ renderer.setScissorTest(multi);
+ for(const [j,model] of visible.entries()){
+  const w=width/visible.length,x=Math.round(j*w),right=Math.round((j+1)*w);
+  renderer.setViewport(x,0,right-x,height);
+  if(multi){
+   renderer.setScissor(x,55,right-x,Math.max(height-(width<700?138:151),1));
+   compareRow(model,i)
+  }
+  model.group.visible=true;
+  model.render(w,height,multi);
+  if(multi)model.group.visible=false
+ }
+ renderer.setScissorTest(false);
+ $('percent').textContent=Math.round(i*100/46)+'%';
+ $('travel').textContent=p.travel.toFixed(2)+' mm';$('span').textContent=p.span.toFixed(2)+' mm';$('angle').textContent=p.angle.toFixed(1)+'°';
+}
 function refresh(){
+ const multi=selected==='all';
+ $('labels').hidden=$('sizeTable').hidden=!multi;
+ $('measures').hidden=multi;
+ $('revisions').hidden=selected!=='blue';
+ $('title').textContent=multi?'Compact family':bySize.get(selected).d.name;
+ $('col2').textContent=view==='stop'?'Stop gap':'Span';
+ $('col3').textContent=view==='stop'?'Crimp gap':'Rotation';
+ for(const el of $('sizeTabs').children)el.setAttribute('aria-pressed',el.dataset.size===selected);
  $('version').textContent=prior?'Study 11  /  Original':'Study 12  /  Revised';
+ if(multi)$('version').textContent='Study 12  /  Same scale';
+ else if((family||d.key!=='blue')&&!prior)$('version').textContent='Study 12  /  '+bySize.get(selected).d.name;
  $('tag').textContent=$(view).textContent.toUpperCase();
  $('heading').textContent=prior?(view==='stop'?'Original trigger gap':'Original '+$(view).textContent.toLowerCase()):info[view][0];
  $('description').textContent=info[view][prior?2:1];$('tool').textContent=info[view][3];
+ if(multi&&view==='whole'){
+  $('heading').textContent='One body, three heads';
+  $('description').textContent='Only the four lobes change. Move the trigger to compare all three sizes at the same scale. Select a size to inspect it on its own.'
+ }
  $('markRow').hidden=prior||!['cover','guide','trigger'].includes(view);
  $('sectionRow').hidden=$('markRow').hidden;
  $('motion').hidden=prior;$('reference').hidden=!prior;
@@ -312,13 +438,14 @@ function select(id){
  [yaw,pitch,roll]={whole:[-1,.07,-.28],head:[-.91,.23,0],thumb:[-1.27,.03,-.12],restView:[-1.20,-.62,.02],stop:[-1.19,-.32,0],cover:[-.76,.08,.2],guide:[-.89,-.17,0],trigger:[-.91,.17,0]}[view];
  $('section').checked=false;$('inside').checked=view==='stop';$('mark').checked=true;refresh()
 }
-for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{select(b.id);history.replaceState(null,'','#'+(b.id==='restView'?'rest':b.id))};
-$('new').onclick=$('old').onclick=e=>{stop();prior=e.currentTarget.id==='old';refresh()};
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{select(b.id);history.replaceState(null,'',hashFor(wholeKey()))};
+$('new').onclick=$('old').onclick=e=>{
+ stop();prior=e.currentTarget.id==='old';refresh();history.replaceState(null,'',hashFor(dockKey()))
+};
 $('inside').onchange=$('mark').onchange=draw;
 $('section').onchange=()=>{
  const cut=$('section').checked;
- const hash=cut?({guide:'upper',trigger:'lower',cover:'docks'})[view]:view;
- history.replaceState(null,'','#'+hash);
+ history.replaceState(null,'',hashFor(dockKey()));
  if(!cut){select(view);return}
  $('inside').checked=false;$('mark').checked=true;
  yaw=0;pitch=0;roll=0;zoom=1;cam.position.set(0,0,500);draw()
@@ -339,6 +466,16 @@ $('pull').oninput=()=>{stop();draw()};
 // so a pan tracks the pointer even when inspecting a small part at 5x.
 let mode='pan',separationFrame=0,target=0;
 const pointers=new Map();
+let pickStart;
+function pickSize(e){
+ const box=canvas.getBoundingClientRect(),width=box.width/models.length;
+ const x=e.clientX-box.left,y=e.clientY-box.top,j=Math.floor(x/width);
+ if(!models[j]||y<80||y>box.height-55)return;
+ const ray=new T.Raycaster();
+ ray.setFromCamera(new T.Vector2(2*(x/width-j)-1,1-2*y/box.height),cam);
+ const objects=models[j].current.filter(p=>p.o.visible&&p.id<98).map(p=>p.o);
+ if(ray.intersectObjects(objects,false).length)changeSize(models[j].d.key)
+}
 function dragMode(next){
  mode=next;
  for(const id of ['pan','orbit'])$(id).setAttribute('aria-pressed',id===mode);
@@ -355,7 +492,9 @@ function scale(k,clientX,clientY){
  zoom=Math.max(.35,Math.min(8,zoom*k));
  if(clientX!==undefined){
   const box=canvas.getBoundingClientRect(),f=1-previous/zoom;
-  pan((box.left+box.width/2-clientX)*f,(box.top+box.height/2-clientY)*f);
+  const column=box.width/(selected==='all'?models.length:1);
+  const x=(clientX-box.left)%column;
+  pan((column/2-x)*f,(box.top+box.height/2-clientY)*f);
  }
  draw()
 }
@@ -366,11 +505,17 @@ canvas.onpointerdown=e=>{
  if(pointers.size>=2)return;
  canvas.setPointerCapture(e.pointerId);
  const orbit=e.button===2 || (e.button===0 && ((mode==='orbit')!==e.shiftKey));
+ pickStart=selected==='all'&&!pointers.size&&e.button===0?[e.clientX,e.clientY]:null;
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,orbit});
 };
-canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>pointers.delete(e.pointerId);
+canvas.onlostpointercapture=canvas.onpointercancel=e=>{pointers.delete(e.pointerId);pickStart=null};
+canvas.onpointerup=e=>{
+ if(pointers.delete(e.pointerId)&&pickStart&&selected==='all')pickSize(e);
+ pickStart=null
+};
 canvas.onpointermove=e=>{
  const prev=pointers.get(e.pointerId);if(!prev)return;
+ if(pickStart&&Math.hypot(e.clientX-pickStart[0],e.clientY-pickStart[1])>4)pickStart=null;
  const dx=e.clientX-prev.x,dy=e.clientY-prev.y;
  const other=[...pointers.values()].find(p=>p!==prev);
  const before=other?Math.hypot(prev.x-other.x,prev.y-other.y):0;
@@ -415,10 +560,20 @@ $('toggleExplode').onclick=()=>{
 };
 dragMode('pan');
 function resize(){renderer.setSize(stage.clientWidth,stage.clientHeight,false);draw()}
-const key=location.hash.slice(1);
-if(key==='exploded')$('explode').value=100;
-const dock=new Map([['upper','guide'],['lower','trigger'],['docks','cover']]).get(key);
-select(dock||(key==='rest'?'restView':Object.hasOwn(info,key)?key:'whole'));
-if(dock)$('section').click();
+function openPreset(){
+ stop();cancelSeparation();
+ const path=location.hash.slice(1).split('/');
+ selected=family?(bySize.has(path[0])?path[0]:'all'):d.key;
+ prior=bySize.has('blue')&&path.includes('original');
+ if(prior)selected='blue';
+ $('explode').value=path.includes('exploded')?100:0;
+ $('pull').value=path.includes('closed')?46:0;
+ const key=path.find(part=>Object.hasOwn(info,part)||['rest','upper','lower','docks'].includes(part))||'whole';
+ const dock={upper:'guide',lower:'trigger',docks:'cover'}[key];
+ select(dock||(key==='rest'?'restView':key));
+ if(dock&&!prior&&!$('section').disabled)$('section').click()
+}
+window.addEventListener('hashchange',openPreset);
+openPreset();
 resize();new ResizeObserver(resize).observe(stage);window.ready=true;
 </script></body></html>

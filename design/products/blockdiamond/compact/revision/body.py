@@ -1,4 +1,4 @@
-"""One-piece stem and a glue-in loop for the B4 Blue .3 tabletop model.
+"""One-piece stem and a glue-in loop for the B4 family of tabletop models.
 
 Y points to the head. Stations increase from the axle line toward the thumb.
 The rear (-X) face of the loop and the guide's -Z edge are the print datums.
@@ -17,16 +17,15 @@ from shared.cams.contours import bezier, symmetric
 from ... import model as m
 from ...direct.cam import stages
 from ...fit import cam as stem
-from ...fit import grip
 from .. import cam
-from . import head
+from .specs import STROKE
 
 # The frame and glue seat keep the original dimensions. Only the thumb piece
 # changes. The extension is a free slip fit until the last 15 mm of insertion.
 MOUTH = stem.STOP
 DEPTH = 15.0
 TIP = MOUTH + DEPTH
-CONTACT = stem.BASE + head.travel(1.0)
+CONTACT = stem.BASE + STROKE
 INSERTION = TIP - CONTACT
 STOP_HALF = 3.50
 RELIEF = 0.26
@@ -192,8 +191,9 @@ def loop(gap=FIT):
     # Open relief to the mouth along one edge, so a dry test can vent and a
     # small quantity of adhesive has a return path. The flat end is the stop.
     flute = m.rail(box(-0.45, 2.62, 0.45, 3.23), MOUTH - 1, TIP)
+    # The size belongs to the lobe set. Every loop carries the same split diamond.
     deboss = (
-        prism(grip.number(), 1.2, FRONT - 0.52)
+        prism(stem.badge(), 1.2, FRONT - 0.52)
         .rotate((0, 90, 0))
         .translate((0, -MARK, 0))
     )
