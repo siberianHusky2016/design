@@ -14,7 +14,7 @@ The [blue D014BA02 product photo](https://www.petzl.com/dw/image/v2/BLQG_PRD/on/
 | --- | --- |
 | [Digital reference](../../../releases/grigri/v3/reference.png) | Curved sheet, rolled lip, pressed collar, spun rivets, engraved graphics and the English warning on the photographed blue version |
 | [Desk model](../../../releases/grigri/v3/desk.png) | Connected PRETZL lettering in an oval on the silver cam, visible through the curved window in the blue cover |
-| [Keychain](../../../releases/grigri/v3/mini.png) | Simplified climber and hand, stacked GRI / GRI lettering, raised lip, domed rivets and a 6.6 mm ring hole |
+| [Keychain](../../../releases/grigri/v3/mini.png) | Tapered lip, single-line GRIGRI engraving, curved cam window, rounded triangular eye and raised rear grip |
 
 The [reference](reference.py) uses 28 named meshes. Its closed envelope measures 103 × 60 × 44 mm. The [Vertical Museum’s 2019 specimen](https://www.verticalmuseum.com/Classic/Belay/LeverBelayPages/LeverBoxBelay0626.php#anchorVersionB) supplied the dimensions. The [engraving paths](markings.py) follow the photograph. The model omits serial numbers and certification marks. Surface contours and hidden geometry are estimates. The static study has no working internals or print project.
 
@@ -61,22 +61,43 @@ The cover still swings through 135°. The cam now stops at 40° so the pin appro
 
 ## Choose a print
 
-Use PETG, a 0.4 mm nozzle, 0.20 mm layers and textured PEI. Keep the saved orientations. Leave supports off.
+Use PETG, a 0.4 mm nozzle and textured PEI. Keep the saved orientations and layer heights. Only the projecting grip needs supports.
 
 | Print | A1 project | STL | Estimated time | PETG |
 | --- | --- | --- | ---: | ---: |
 | Desk model · 103 × 60 × 44 mm | [Three plates](../../../releases/grigri/v3/Desk-A1.3mf) | [Nine parts and fitting pin](../../../releases/grigri/v3/Desk-STL.zip) | 4 h 32 min | 58.3 g |
 | Replacement cam · flush PRETZL mark | [Silver and gray](../../../releases/grigri/v3/06%20Cam-PRETZL-A1.3mf) | [Engraved version](../../../releases/grigri/v3/06%20Cam.stl) | 59 min | 11.8 g |
-| Keychain · 44.3 × 25.8 × 9.8 mm | [Three colors](../../../releases/grigri/v3/Mini-A1.3mf) | [One solid](../../../releases/grigri/v3/Mini.stl) | 1 h 05 min | 13.1 g |
-| Same keychain | [One color](../../../releases/grigri/v3/Mini-single-A1.3mf) | [One solid](../../../releases/grigri/v3/Mini.stl) | 30 min | 4.6 g |
+| Keychain · projecting grip · 16.6 mm thick | [Three colors with supports](../../../releases/grigri/v3/Mini-projecting-A1.3mf) | [One solid](../../../releases/grigri/v3/Mini-projecting.stl) | 2 h 07 min | 25.3 g |
+| Keychain · compact grip · 13.4 mm thick | [Three colors](../../../releases/grigri/v3/Mini-A1.3mf) | [One solid](../../../releases/grigri/v3/Mini.stl) | 1 h 51 min | 21.4 g |
+| Keychain · compact grip · 13.4 mm thick | [One color](../../../releases/grigri/v3/Mini-single-A1.3mf) | [One solid](../../../releases/grigri/v3/Mini.stl) | 42 min | 5.5 g |
 
 The standard kit prints a silver cam with the lettering and oval recessed 0.60 mm. For the two-color cam, omit 06 from the silver plate and print the replacement project instead.
 
-Bambu Studio 02.09.02.65 sliced all six plates. Times include startup. Material estimates include purge. Allow extra time for manual plate changes. Physical fit, spring return and durability remain untested.
+Bambu Studio 02.09.02.65 sliced all seven plates. Times include startup. Material estimates include purge. Allow extra time for manual plate changes. Physical fit, spring return and durability remain untested.
 
-Keep the three keychain volumes together for the multicolor print. Fit a 20 mm split ring through the 6.6 mm opening. Dimensions exclude the ring.
+### Print the keychain
 
-### Two independent returns
+[Inspect both grips and the sliced layers in 3D](../../../releases/grigri/v3/Mini-3D.html) · [Download the projecting grip GLB](../../../releases/grigri/v3/Mini-projecting.glb)
+
+Both versions measure 44.3 × 25.8 mm. They share the [orange front plate](mini.py), the PRETZL engraving and the same eye. The [grip](rear.py) stays fixed.
+
+- **Projecting grip.** The handle extends 3.2 mm behind the rear plate and 2 mm past the cam housing. The A1 project includes removable supports.
+- **Compact grip.** The handle rises 2.6 mm above a recessed plate. The grip and the other rear pads rest on the bed. This version needs no supports.
+
+[![Two views of the projecting grip, its channel and the three silver pivots.](../../../releases/grigri/v3/mini-handle.png)](../../../releases/grigri/v3/Mini-projecting.glb)
+
+The projects use 0.20 mm layers through 12 mm for the projecting grip and 8.8 mm for the compact grip. The last 46 layers use 0.10 mm. The STL files contain only the geometry. The family viewer shows the compact version.
+
+1. Clean the plate. Keep the grip on the bed.
+2. For three colors, keep the graphite, silver and orange PETG volumes together.
+3. For the projecting grip, leave the bed supports on.
+4. After the print cools, remove the supports under the plate and cam housing.
+5. Check the handle channel and the eye for support material.
+6. Fit a separate 20 mm split ring through the eye.
+
+The eye measures 8.0 × 6.9 mm. The viewer shows a separate ring with 1.25 mm wire. The print dimensions exclude the ring. The sliced paths keep all six GRIGRI letters separate. Check the lettering and ring fit on the first print.
+
+### Desk model returns
 
 - **Cam.** The [Alpine O-ring B design](../keychains/alpine/oring_b/band.py) supplies the 11 × 1 mm loop and its contact geometry. The moving peg stretches the ring around a 9.2 mm axle. Mean extension rises from 9.9% to 17.7% as the cam turns.
 - **Handle.** A single loop around that axle cannot provide a consistent return through 174°. A separate [PETG spiral](spring.py) winds around the moving sleeve. The strip measures 0.64 × 3.4 mm. The tapered key in part 04 gives it 18° of preload. The print files contain the relaxed spring. The viewer shows the installed shape.
@@ -102,7 +123,7 @@ python -m design.products.grigri.check
 python -m design.products.grigri.make
 ```
 
-The checks cover 56,457 pin positions, 101 cam and cover positions, 59 handle positions and all six stops. The centered split ring has 1.17 mm clearance. The spring calculation covers 193 positions from the free shape through full travel and 33 steps of key insertion.
+The checks cover 56,457 pin positions, 101 cam and cover positions, 59 handle positions and all six stops. The centered split ring has 1.16 mm clearance in the CAD model. The spring calculation covers 193 positions from the free shape through full travel and 33 steps of key insertion.
 
 The model predicts 1.06% peak bending strain, 0.36 mm minimum turn spacing and 0.31–3.31 N mm of return torque. The minimum modeled clearance on the key ramp is only 0.057 mm. The calculations exclude friction, creep, fatigue, print variation and local stresses at the anchors.
 

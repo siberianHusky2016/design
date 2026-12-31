@@ -9,7 +9,7 @@ from manifold3d import Manifold, OpType
 
 from design.components.printing import bambu as bp
 from design.components.printing.profiles import a1_petg, add_third_slot
-from design.core.geometry import mesh_of
+from design.core.geometry import mesh, mesh_of
 from design.products.keychains.alpine.pull.plate import _layout
 
 from . import model as m
@@ -101,7 +101,19 @@ def desk(directory):
     )
 
 
+def _mini_layers(offset=0.0):
+    """Keep the last silver layer at 0.20 mm and halve the upper step."""
+    from .mini import RIM
+
+    # The build item index starts at one and is independent of its object ID.
+    change = 8.8 + offset
+    return (
+        f"object_id=1|0;0.2;{change - 0.001:.3f};0.2;{change:.1f};0.1;{RIM + offset:.1f};0.1\n"
+    ).encode()
+
+
 def keychain(directory):
+    heights = _mini_layers()
     parts = m.miniature()
     full = mesh_of(Manifold.batch_boolean([p.body for p in parts], OpType.Add))
     (directory / "Mini.stl").write_bytes(stl(full))
@@ -112,8 +124,10 @@ def keychain(directory):
         "GRIGRI mini",
         profile=profile([m.ORANGE, m.ALLOY, m.DARK], 1),
     )
+    single["Metadata/layer_heights_profile.txt"] = heights
     bp.archive(directory / "Mini-single-A1.3mf", single)
-    bodies = [(p.name, mesh_of(p.body)) for p in parts]
+    # The silver volume includes three separate flush rear inlays.
+    bodies = [(p.name, mesh(p.body)) for p in parts]
     color_part(
         directory / "Mini-A1.3mf",
         full,
@@ -124,6 +138,48 @@ def keychain(directory):
         plate_name="Keychain",
         base_name="Mini",
         base_color=m.ORANGE,
+        layer_heights=heights,
+    )
+    projecting_keychain(directory)
+
+
+def projecting_keychain(directory):
+    """Three-color Mini with the full grip standing proud of the rear plate."""
+    from . import rear
+
+    parts = m.miniature(projecting=True)
+    bodies = [(p.name, mesh(p.body)) for p in parts]
+    full = mesh_of(Manifold.batch_boolean([p.body for p in parts], OpType.Add))
+    (directory / "Mini-projecting.stl").write_bytes(stl(full))
+    colors = [p.color for p in parts]
+    settings = profile(colors, 1, multicolor=True)
+    settings.update(
+        enable_support="1",
+        support_type="normal(auto)",
+        support_style="snug",
+        support_on_build_plate_only="1",
+        support_threshold_angle="35",
+        support_filament="1",
+        support_interface_filament="1",
+        support_interface_top_layers="3",
+        support_top_z_distance="0.2",
+        support_interface_spacing="0.25",
+        support_object_xy_distance="0.35",
+        support_base_pattern_spacing="1.8",
+        support_remove_small_overhang="0",
+    )
+    heights = _mini_layers(rear.PROJECTION)
+    color_part(
+        directory / "Mini-projecting-A1.3mf",
+        full,
+        bodies,
+        colors,
+        "GRIGRI Mini - projecting handle",
+        "Fixed raised grip. Keep all volumes together and leave bed supports on. Decoration only.",
+        base_name="Mini",
+        base_color=m.ORANGE,
+        layer_heights=heights,
+        print_profile=settings,
     )
 
 
@@ -138,13 +194,15 @@ def color_part(
     plate_name=None,
     base_name=None,
     base_color=None,
+    layer_heights=None,
+    print_profile=None,
 ):
     """Group bed-oriented filament volumes at a common origin."""
     assert abs(sum(t.volume for _, t in bodies) - full.volume) < 0.001
     files = bp.project_files(
         [(base_name or title, base_color or colors[0], bodies)],
         title,
-        profile=profile(colors, 1, multicolor=True),
+        profile=print_profile or profile(colors, 1, multicolor=True),
     )
     # Each material shares a single parent transform so Studio cannot drop the
     # upper volumes to the bed. The different Z origins come from project_files.
@@ -191,4 +249,6 @@ def color_part(
     )
     for path, element in [(bp.MODEL, root), (bp.MODEL_SETTINGS, settings)]:
         files[path] = ET.tostring(element, encoding="utf-8", xml_declaration=True)
+    if layer_heights is not None:
+        files["Metadata/layer_heights_profile.txt"] = layer_heights
     bp.archive(destination, files)

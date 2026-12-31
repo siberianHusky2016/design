@@ -280,10 +280,10 @@ def engrave(body, variant):
 
     artwork = markings.plate(variant) | markings.bridge(variant)
     if variant == "mini":
-        # A slightly wider groove keeps the line visible over the layer
-        # steps where the rope path crosses the sloped bridge.
-        artwork = small(artwork | markings.artwork("mini")["rope"].buffer(0.12))
-        z, depth = 6.4, 0.6
+        from .mini import FACE
+
+        artwork = small(artwork)
+        z, depth = FACE, 0.6
     else:
         z, depth = 32.8, 0.6
     # The stencil stays above the bearing surfaces and internal cavities.
@@ -574,39 +574,24 @@ def small(shape):
 
 
 @lru_cache(None)
-def miniature():
-    """One solid, split into three filament regions. All features build from below."""
-    # Back the entire relief. The long handle becomes a narrow dark edge.
-    outer = small(BACK | GRIP | PLATE | CAM).buffer(0.6).buffer(-0.6)
-    middle = small(PLATE | CAM).buffer(0.5).buffer(-0.5)
-    hole = cylinder(E * S, 6.6, -1, 11)
-    back = slab(outer, 0, 2.4, 0, 0.62) - hole
-    metal = slab(middle, 2.4, 4.6, 0.34) - hole
-    face = slab(small(PLATE), 4.6, 6.4, 0.54)
-    face += slab(small(LIP), 6.25, 9.8, 1.3)
-    face += crest().translate((0, 0, -32.8)).scale((S, S, 0.4)).translate((0, 0, 6.4))
-    face += slab(small(EYE.buffer(3.5)), 6.22, 7.4, 0.8)
-    face -= hole
-    face -= slab(small(KIDNEY | SLIT), 4.4, 6.6)
-    face = engrave(face, "mini")
-    for p, d in [(P, 4.65), (C, 4.1)]:
-        rivet = slab(circle(d, *(p * S)), 4.6, 7.2, 0.66)
-        face -= rivet
-        metal += rivet
-    return [
-        Part("Back and handle", back, DARK, "mini"),
-        Part("Cam and rivets", metal, ALLOY, "mini"),
-        Part("Orange shell", face, ORANGE, "mini"),
-    ]
+def miniature(*, projecting=False):
+    """One solid, split into three printable filament regions."""
+    from . import mini
+
+    return mini.parts(projecting=projecting)
 
 
 def split_ring():
     """Two coils of 1.25 mm wire. The split ring is purchased hardware."""
+    from .mini import RING_CENTER
+
     # The coil runs through the eye in the YZ plane. Its axis passes along X.
     a = np.linspace(0.12, 4 * pi - 0.12, 385)
     wire, r = 0.625, 9.375
     x = (a / (2 * pi) - 1) * 1.32
-    path = np.c_[x + E[0] * S, E[1] * S - r + r * np.cos(a), 3.7 + r * np.sin(a)]
+    path = np.c_[
+        x + E[0] * S, E[1] * S - r + r * np.cos(a), RING_CENTER + r * np.sin(a)
+    ]
     normal = np.c_[np.zeros_like(a), np.cos(a), np.sin(a)]
     across = np.cross(np.gradient(path, axis=0), normal)
     across /= np.linalg.norm(across, axis=1)[:, None]

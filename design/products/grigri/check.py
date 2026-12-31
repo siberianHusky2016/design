@@ -163,13 +163,80 @@ def cam_text():
 
 
 def miniature():
+    """Test the complete print, its color boundaries and its engraved surfaces."""
+    from . import markings, mini
+
     parts = m.miniature()
+    for p, q in combinations(parts, 2):
+        clear(p.body, q.body, (p.name, q.name))
+    assert [len(p.body.decompose()) for p in parts] == [1, 4, 1]
     solid = m.md.Manifold.batch_boolean([p.body for p in parts], m.md.OpType.Add)
     geo = mesh_of(solid)
-    np.testing.assert_allclose(geo.extents, [25.8, 44.29, 9.8], atol=0.01)
+    np.testing.assert_allclose(geo.extents, [25.8, 44.29, 13.4], atol=0.01)
     clearance = solid.min_gap(m.split_ring(), 3.0)
     assert clearance > 1.0, clearance
-    print(f"One fused keychain, {clearance:.2f} mm centered split ring clearance.")
+    clear(solid, m.cylinder(m.E * m.S, 6.6, -1, 14), "centered eye gauge")
+
+    art = {k: m.small(v) for k, v in markings.artwork("mini").items()}
+    letters = art["name"].geoms
+    assert len(letters) == 6 and sum(len(p.interiors) for p in letters) == 2
+    assert min(p.distance(q) for p, q in combinations(letters, 2)) > 0.37
+    assert all(art["rope"].distance(art[k]) > 0.5 for k in ("name", "hand", "climber"))
+    # Leave a printable perimeter at both ends of the word. The last fine
+    # layer engages the radius at the outer edge of the thumb rest.
+    bridge, slot = mini._bridge()
+    assert slot.min_gap(m.slab(art["hand"], 7, 9), 1) > 0.5
+    land_solid = bridge - slot
+    for i in range(6):
+        z = mini.BRIDGE - 0.55 + 0.1 * i
+        (section,) = land_solid.slice(z).to_polygons()
+        land = shapely.Polygon(section)
+        assert land.contains(art["name"])
+        assert land.exterior.distance(art["name"]) > (0.32 if i == 5 else 0.39)
+
+    # Require both a recessed stroke and solid material directly under it.
+    for label, drawing, top, depth in [
+        ("hand", art["hand"], mini.FACE, 0.6),
+        ("climber", art["climber"], mini.FACE, 0.6),
+        ("GRIGRI", art["name"], mini.BRIDGE, 0.6),
+        ("PRETZL", mini.badge(), mini.SEAT, 0.4),
+    ]:
+        floor = top - depth
+        clear(solid, m.slab(drawing, floor + 0.01, top + 0.01), label)
+        assert (m.slab(drawing, floor - 0.2, floor - 0.01) - solid).volume() < 1e-5
+    assert m.small(mini.WINDOW).contains(mini.badge())
+    print(f"Compact grip, {clearance:.2f} mm centered split ring clearance.")
+    raised_handle(solid)
+
+
+def raised_handle(compact):
+    """Both grip options must fuse and retain the same face and eye."""
+    from . import rear
+
+    parts = m.miniature(projecting=True)
+    for p, q in combinations(parts, 2):
+        clear(p.body, q.body, (p.name, q.name))
+    solid = m.md.Manifold.batch_boolean([p.body for p in parts], m.md.OpType.Add)
+    np.testing.assert_allclose(mesh_of(solid).extents, [25.8, 44.29, 16.6], atol=0.01)
+    clearance = solid.min_gap(m.split_ring(), 3)
+    assert clearance > 1.0
+    clear(solid, m.cylinder(m.E * m.S, 6.6, -4, 14), "projecting grip eye")
+    # Above the rear plate both versions share the same visible shape.
+    front = m.md.Manifold.cube((32, 50, 14)).translate((-2, -2, 3.0))
+    assert ((compact - solid) ^ front).volume() < 1e-5
+    assert ((solid - compact) ^ front).volume() < 1e-5
+    # Check the two grip rails beside the channel and the stepped rear bosses.
+    for point, level in [
+        (m.H * m.S, -rear.PROJECTION),
+        ((1.0, 19.8), -rear.PROJECTION),
+        ((4.0, 19.8), -rear.PROJECTION),
+        (m.C * m.S + (1, 0), -rear.FAIRING_HEIGHT),
+        (m.P * m.S, 0),
+    ]:
+        gauge = m.cylinder(point, 0.3, level, level + 0.4)
+        assert (gauge - solid).volume() < 1e-5, point
+        clear(solid, m.cylinder(point, 0.3, -4, level - 0.01), point)
+    print(f"Projecting grip, {clearance:.2f} mm centered split ring clearance.")
 
 
 if __name__ == "__main__":

@@ -112,7 +112,9 @@ def _hand(variant):
                 (363, 306),
             )
         )
-    hand = _fit(hand, 22.9, 72.9, 33.4, 79.55)
+        hand = _fit(hand, 20.1, 71.9, 33.0, 79.95)
+    else:
+        hand = _fit(hand, 22.9, 72.9, 33.4, 79.55)
     w = 1.34 if variant == "mini" else 0.62
     return _stroke(hand, w).buffer(w * 0.4).buffer(-w * 0.4)
 
@@ -196,19 +198,17 @@ def _rope(variant):
         top = _photo(_curve((486, 313), (578, 326, 624, 394, 643, 491)))
         bottom = _photo(_curve((661, 564), (671, 695, 571, 740, 474, 763)))
         width = 0.36
+    elif variant == "mini":
+        # Thicken the rope across the layer steps on both ramps.
+        width = 1.46
+        tail = _curve((17.7, 72.2), (19.15, 72.4, 20.45, 73.05))
+        top = _curve((35.1, 77.35), (42.1, 75.5, 47.3, 69.9, 48.9, 63.55))
+        bottom = _curve((50.35, 52.9), (51.1, 42.8, 44.3, 36.0, 35.1, 34.45))
     else:
-        mini = variant == "mini"
-        width = 1.34 if mini else 0.62
+        width = 0.62
         tail = _curve((21.75, 73.1), (22.75, 73.2, 23.4, 73.8))
-        top = _curve(
-            (35.35 if mini else 34.8, 77.75),
-            (41.2, 76.1, 46.7, 70.9, 48.9, 65 if mini else 62.9),
-        )
-        bottom = (
-            _curve((50.25, 47.3), (49.05, 40.1, 43.7, 36.0, 35.1, 34.45))
-            if mini
-            else _curve((50.5, 54.1), (51.25, 43.25, 44.9, 36.45, 34.1, 34.4))
-        )
+        top = _curve((34.8, 77.75), (41.2, 76.1, 46.7, 70.9, 48.9, 62.9))
+        bottom = _curve((50.5, 54.1), (51.25, 43.25, 44.9, 36.45, 34.1, 34.4))
     return unary_union([_stroke(line, width) for line in (tail, top, bottom)])
 
 
@@ -241,10 +241,33 @@ def _gri(width, spacing=3.59):
 def bridge(variant="full"):
     """Word on the raised thumb rest. Angles follow its face in the photograph."""
     if variant == "mini":
-        # Two lines preserve the G bar and both R counters on a 0.4 mm nozzle.
-        piece = _fit(_gri(0.89, 3.97), -6.68, -3.09, 6.68, 3.09)
-        name = translate(piece, 0, 3.72) | translate(piece, 0, -3.72)
-        return _clean(translate(rotate(name, 8, origin=(0, 0)), 47.45, 56.1))
+        # Draw condensed centerlines, then stroke them at a constant width.
+        # Simply shrinking the large lettering also shrinks the R counters.
+        g = _curve(
+            (2.34, 4.08),
+            (2.2, 4.95, 1.64, 5.12, 1.20, 5.12),
+            (0.18, 5.12, 0, 4.15, 0, 2.51),
+            (0, 0.69, 0.38, 0, 1.25, 0),
+            (2.38, 0, 2.44, 1.03, 2.44, 2.22),
+            (1.56, 2.22),
+        )
+        r = _curve(
+            (0, 0),
+            (0, 5.12),
+            (1.20, 5.12),
+            (2.94, 5.12, 2.94, 2.42, 1.2, 2.42),
+            (0, 2.42),
+        )
+        kick = _curve((1.02, 2.42), (2.55, 0))
+        piece = unary_union(
+            [
+                _stroke(g, 0.97),
+                translate(_stroke(r, 0.97) | _stroke(kick, 0.97), 4.37),
+                translate(_stroke(_curve((0, 0), (0, 5.12)), 0.97), 8.78),
+            ]
+        )
+        name = translate(piece | translate(piece, 10.70), -9.74, -2.56)
+        return _clean(translate(rotate(name, 21, origin=(0, 0)), 46.15, 56.85))
     if variant not in ("reference", "full"):
         raise ValueError(variant)
     gri = _gri(0.44 if variant == "reference" else 0.65)
